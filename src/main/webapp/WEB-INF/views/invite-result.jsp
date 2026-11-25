@@ -1,0 +1,18 @@
+<%@ include file="parts/header.jspf" %>
+<c:set var="activationUrl" value="${pageContext.request.scheme}://${header.host}${pageContext.request.contextPath}/kich-hoat?token=${invited.activation.token}"/>
+<div class="dl">
+    <img class="dl-drum" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" aria-hidden="true" width="800" height="800">
+    <section class="dl-card" aria-labelledby="iv-title">
+        <header class="dl-head">
+            <p class="dl-auth">Mời cán bộ mới</p>
+            <h1 id="iv-title">Đã tạo lời mời</h1>
+            <p class="dl-desc"><c:out value="${invited.name}"/> (<c:out value="${invited.email}"/>) đang chờ kích hoạt.</p>
+        </header>
+        <div class="dl-f"><label for="iv-link">Liên kết kích hoạt</label>
+            <input class="dl-in" id="iv-link" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
+        <p class="dl-note">Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
+            <b><c:out value="${ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b> (giờ UTC). Trang này không hiện lại liên kết sau khi rời đi.</p>
+        <a class="dl-btn dl-btn-link" href="<c:url value='/can-bo'/>">Về Cán bộ và phòng ban</a>
+    </section>
+</div>
+<%@ include file="parts/footer.jspf" %>

@@ -51,7 +51,7 @@ public final class SessionFilter implements Filter {
             return;
         }
         response.setHeader("Cache-Control", "no-store");
-        if (path.equals("/dang-nhap") || path.equals("/api/health")) {
+        if (path.equals("/dang-nhap") || path.equals("/kich-hoat") || path.equals("/api/health")) {
             chain.doFilter(request, response);
             return;
         }

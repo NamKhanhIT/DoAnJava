@@ -1,7 +1,9 @@
 package vn.ubnd.doan.controller;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -10,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
 
@@ -24,10 +27,17 @@ public final class WorkflowServlet extends HttpServlet {
             List<?> args = arguments(form, action);
             JsonObject responseData = Web.service(request).command(Web.session(request), J.obj(
                 "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
-            String id = J.s(J.o(responseData, "result"), "id");
+            JsonObject result = J.o(responseData, "result");
+            String id = J.s(result, "id");
+            if (action.equals("inviteUser")) {
+                request.setAttribute("invited", Views.of(result));
+                Web.view(request, response, "invite-result");
+                return;
+            }
+            // Chỉ nhận đường dẫn nội bộ dạng /trang?tham-so để quay lại đúng màn đang xem.
             String back = form.text("back");
-            boolean calendarBack = action.equals("respond") && back.matches("/lich\\?[A-Za-z0-9=&%._-]{0,300}");
-            Web.redirect(request, response, calendarBack ? back : destination(action, form.text("id"), id));
+            boolean safeBack = back.matches("/[a-z0-9][a-z0-9/-]{0,60}(\\?[A-Za-z0-9=&%._-]{0,300})?");
+            Web.redirect(request, response, safeBack ? back : destination(action, form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (Exception failure) {
@@ -60,6 +70,23 @@ public final class WorkflowServlet extends HttpServlet {
             case "cancelEvent" -> List.of(id, form.text("reason"));
             case "saveOutgoing" -> List.of(form.outgoing());
             case "transitionOutgoing" -> List.of(id, form.text("transition"), form.text("reason"));
+            case "createGrant" -> List.of(form.grant());
+            case "revokeGrant" -> List.of(id, form.text("reason"));
+            case "inviteUser" -> List.of(J.obj("name", form.text("name"), "title", form.text("title"), "dept", form.text("dept"),
+                "email", form.text("email"), "phone", form.text("phone"), "skills", form.list("skills")));
+            case "reactivate", "revokeSession", "revokeSupport" -> List.of(id);
+            case "confirmHandover" -> List.of(form.handover());
+            case "communeDecide" -> form.text("decision").equals("reject") ? List.of(id, "reject")
+                : List.of(id, "grant", form.values("scope"), Double.parseDouble(form.number("hours")));
+            case "saveProfile" -> List.of(form.text("uid"), J.obj("name", form.text("name"), "phone", form.text("phone"),
+                "skills", form.list("skills")));
+            case "setPref" -> List.of(form.text("group"), form.text("key"), form.prefValue());
+            case "saveOrgSettings" -> List.of(J.obj("workFrom", form.text("workFrom"), "workTo", form.text("workTo"),
+                "remindBefore", form.text("remindBefore"), "escalateLate", form.text("escalateLate").equals("true")));
+            case "adminRequest" -> List.of(J.obj("commune", form.text("commune"), "reason", form.text("reason"),
+                "scopeReq", form.values("scope"), "durReq", form.number("hours") + " giờ"));
+            case "createCommune" -> List.of(J.obj("name", form.text("name"), "province", form.text("province")));
+            case "updateCommune" -> List.of(id, J.obj("status", form.text("status")));
             default -> {
                 J.check(false, 400, "UNKNOWN_COMMAND", "Thao tác không được hỗ trợ.");
                 yield List.of();
@@ -75,6 +102,13 @@ public final class WorkflowServlet extends HttpServlet {
             case "createEvent", "updateEvent", "eventRead", "respond", "cancelEvent" ->
                 "/lich/chi-tiet?id=" + Web.urlPart(id);
             case "markRead", "markAllRead" -> "/thong-bao";
+            case "createGrant", "revokeGrant", "revokeSession" -> "/uy-quyen";
+            case "reactivate" -> "/can-bo";
+            case "confirmHandover" -> "/ban-giao";
+            case "communeDecide", "revokeSupport", "setPref", "saveOrgSettings" -> "/cai-dat";
+            case "saveProfile" -> "/ho-so";
+            case "adminRequest" -> "/quan-tri/ho-tro";
+            case "createCommune", "updateCommune" -> "/quan-tri";
             default -> "/cong-viec/chi-tiet?id=" + Web.urlPart(id);
         };
     }
@@ -125,6 +159,38 @@ public final class WorkflowServlet extends HttpServlet {
             return J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
                 "host", text("host"), "att", values("att"), "start", text("start"), "end", text("end"),
                 "scope", "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
+        }
+
+        String number(String field) {
+            String value = text(field);
+            J.check(value.matches("[0-9]{1,3}(\\.[0-9]{1,2})?"), 400, "VALIDATION", "Nhập số hợp lệ.");
+            return value;
+        }
+
+        List<String> list(String field) {
+            return Arrays.stream(text(field).split("[,;\\n]")).map(String::trim).filter(value -> !value.isBlank())
+                .distinct().limit(30).toList();
+        }
+
+        JsonObject grant() {
+            return J.obj("to", text("to"), "title", text("title"), "perms", values("perms"), "dept", text("dept"),
+                "start", text("start"), "end", text("end"), "regrant", text("regrant").equals("true"), "reason", text("reason"));
+        }
+
+        JsonObject handover() {
+            JsonObject choices = new JsonObject();
+            for (String taskId : values("task")) choices.addProperty(taskId, text("to-" + taskId));
+            return J.obj("uid", text("uid"), "choices", choices, "reason", text("reason"));
+        }
+
+        JsonElement prefValue() {
+            String raw = text("value");
+            return switch (text("kind")) {
+                case "bool" -> new JsonPrimitive(raw.equals("true"));
+                case "int" -> new JsonPrimitive(Integer.parseInt(number("value").split("\\.")[0]));
+                case "channel" -> J.obj(text("channel"), raw.equals("true"));
+                default -> new JsonPrimitive(raw);
+            };
         }
 
         JsonObject outgoing() {

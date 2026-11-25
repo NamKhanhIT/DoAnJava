@@ -70,6 +70,14 @@ Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu tron
 | Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có bản phân tích mô phỏng, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
 | Lịch công tác | Bốn kiểu xem **Ngày, Tuần, Tháng, Danh sách**; **Lịch của tôi** hoặc **Lịch chung**; bật tắt sự kiện và hạn công việc trên lịch; lưới giờ 15 phút có vạch giờ hiện tại; cảnh báo trùng giờ; lời mời chờ phản hồi trả lời ngay tại chỗ; lịch nhỏ; xem nhanh chi tiết bên cạnh. |
 | Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% chất lượng (lần nộp không bị trả) + 20% hoàn thành, xếp loại tham khảo bốn mức, **xuất CSV** cho tài khoản có quyền `export`. |
+| Chờ tôi duyệt | Kết quả chờ duyệt có nút duyệt nhanh, việc đã trả đang bổ sung, kết quả của mình đang chờ người khác. |
+| Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
+| Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
+| Tài khoản và ủy quyền | Chuỗi ủy quyền có trạng thái hiệu lực, cấp mới trong phạm vi mình có, thu hồi có lý do, đăng xuất phiên khác. |
+| Hồ sơ, cấu hình, hướng dẫn | Sửa thông tin cá nhân; bật tắt kênh thông báo, nhắc việc, giờ yên lặng; lãnh đạo sửa giờ làm việc và quyết định yêu cầu hỗ trợ; trang hướng dẫn theo vai trò. |
+| Trợ lý hỏi nhanh | Trả lời câu hỏi thường gặp (hôm nay làm gì, việc trễ, chờ duyệt, văn bản chưa đọc, lịch tuần) và tìm theo từ khóa, chỉ trên dữ liệu được xem, không gọi AI bên ngoài. |
+| Khu quản trị nền tảng | Tài khoản vận hành xem các xã, đổi trạng thái dịch vụ, gửi yêu cầu hỗ trợ có thời hạn, xem nhật ký của mình. |
+| Đăng nhập, kích hoạt | Thiết kế ubnd-admin: thẻ viền vàng đồng trên mặt trống đồng xoay chậm; trang `/kich-hoat` để cán bộ được mời đặt mật khẩu. |
 | Tìm kiếm | Tìm chung trong công việc, văn bản và lịch trong phạm vi quyền của người đăng nhập. |
 
 Bản VPS dùng tài khoản nhóm được cấp riêng. Thành viên chỉ kiểm thử bản VPS cần trình duyệt và tài khoản thử. [Hướng dẫn VPS](docs/huong-dan-vps.md)
@@ -92,7 +100,7 @@ WAR nằm ở `target/doan.war`. Khi Tomcat local đang chạy, `.\scripts\Smoke
 
 - `src/main/java/vn/ubnd/doan/controller/` nhận yêu cầu và chuyển kết quả sang JSP.
 - `service/` cùng `repository/` giữ các quy tắc từ backend Java cũ và lưu snapshot có khóa.
-- `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần/tháng/danh sách, trùng giờ, lời mời), `Reports` (báo cáo, KPI, CSV), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
+- `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần/tháng/danh sách, trùng giờ, lời mời), `People` (cán bộ, bàn giao), `Access` (ủy quyền), `Assistant` (hỏi nhanh), `Reports` (báo cáo, KPI, CSV), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
 - `src/main/webapp/WEB-INF/views/` chứa JSP, `WEB-INF/tags/` chứa tag dùng chung (nhãn trạng thái, hạn, ưu tiên, avatar, thanh tiến độ), `WEB-INF/ui.tld` khai báo hàm EL. `src/main/webapp/assets/` chứa CSS, JS và font.
 - `src/test/java/` có các ca kiểm thử nghiệp vụ Java. `src/main/resources/demo/` chứa dữ liệu mẫu trong WAR.
 

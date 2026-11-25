@@ -12,8 +12,8 @@
     <title><c:out value="${empty pageTitle ? 'Văn phòng thông minh' : pageTitle}"/> · Văn phòng thông minh UBND xã</title>
     <link rel="preload" href="<c:url value='/assets/fonts/literata-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<c:url value='/assets/fonts/literata-latin.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112601'/>">
-    <script src="<c:url value='/assets/app.js?v=2026112601'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112602'/>">
+    <script src="<c:url value='/assets/app.js?v=2026112602'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>
@@ -28,6 +28,14 @@
             </a>
         </div>
         <nav class="sb-nav" aria-label="Điều hướng chính">
+        <c:choose><c:when test="${isAdmin}">
+            <div class="sb-grp">
+                <span class="sb-h">Khu quản trị nền tảng</span>
+                <a class="sb-item" href="<c:url value='/quan-tri'/>" <c:if test="${adminTab eq 'communes'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-home"/></svg><span class="sb-l">Các xã</span></a>
+                <a class="sb-item" href="<c:url value='/quan-tri/ho-tro'/>" <c:if test="${adminTab eq 'support'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-chat"/></svg><span class="sb-l">Yêu cầu hỗ trợ</span></a>
+                <a class="sb-item" href="<c:url value='/quan-tri/nhat-ky'/>" <c:if test="${adminTab eq 'logs'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-list"/></svg><span class="sb-l">Nhật ký</span></a>
+            </div>
+        </c:when><c:otherwise>
             <div class="sb-grp">
                 <a class="sb-item" href="<c:url value='/'/>" <c:if test="${section eq 'home'}">aria-current="page"</c:if>>
                     <svg class="ic"><use href="#i-home"/></svg><span class="sb-l">Tổng quan</span></a>
@@ -35,6 +43,8 @@
                 <a class="sb-item" href="<c:out value='${myTasks}'/>" <c:if test="${section eq 'tasks'}">aria-current="page"</c:if>>
                     <svg class="ic"><use href="#i-tasks"/></svg><span class="sb-l">Công việc</span>
                     <c:if test="${navCounts.late gt 0}"><span class="sb-cnt hot" title="Việc quá hạn"><c:out value="${navCounts.late}"/></span></c:if></a>
+                <a class="sb-item" href="<c:url value='/cho-duyet'/>" <c:if test="${section eq 'approvals'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-check"/></svg><span class="sb-l">Chờ tôi duyệt</span>
+                    <c:if test="${navCounts.review gt 0}"><span class="sb-cnt"><c:out value="${navCounts.review}"/></span></c:if></a>
                 <a class="sb-item" href="<c:url value='/van-ban'/>" <c:if test="${section eq 'docs'}">aria-current="page"</c:if>>
                     <svg class="ic"><use href="#i-doc"/></svg><span class="sb-l">Văn bản</span></a>
                 <a class="sb-item" href="<c:url value='/lich'/>" <c:if test="${section eq 'calendar'}">aria-current="page"</c:if>>
@@ -42,19 +52,24 @@
                 <a class="sb-item" href="<c:url value='/thong-bao'/>" <c:if test="${section eq 'notifs'}">aria-current="page"</c:if>>
                     <svg class="ic"><use href="#i-bell"/></svg><span class="sb-l">Thông báo</span>
                     <c:if test="${unread gt 0}"><span class="sb-cnt"><c:out value="${unread}"/></span></c:if></a>
-                <a class="sb-item" href="<c:url value='/bao-cao'/>" <c:if test="${section eq 'report'}">aria-current="page"</c:if>>
-                    <svg class="ic"><use href="#i-chart"/></svg><span class="sb-l">Báo cáo và KPI</span></a>
             </div>
             <div class="sb-grp">
-                <span class="sb-h">Lối tắt</span>
-                <c:url value="/cong-viec" var="reviewTasks"><c:param name="pham-vi" value="review"/></c:url>
-                <a class="sb-item" href="<c:out value='${reviewTasks}'/>"><svg class="ic"><use href="#i-check"/></svg><span class="sb-l">Chờ tôi duyệt</span>
-                    <c:if test="${navCounts.review gt 0}"><span class="sb-cnt"><c:out value="${navCounts.review}"/></span></c:if></a>
-                <c:url value="/cong-viec" var="boardView"><c:param name="xem" value="board"/></c:url>
-                <a class="sb-item" href="<c:out value='${boardView}'/>"><svg class="ic"><use href="#i-board"/></svg><span class="sb-l">Bảng Kanban</span></a>
+                <span class="sb-h">Điều hành</span>
+                <a class="sb-item" href="<c:url value='/bao-cao'/>" <c:if test="${section eq 'report'}">aria-current="page"</c:if>>
+                    <svg class="ic"><use href="#i-chart"/></svg><span class="sb-l">Báo cáo và KPI</span></a>
+                <a class="sb-item" href="<c:url value='/can-bo'/>" <c:if test="${section eq 'staff' or section eq 'handover'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-users"/></svg><span class="sb-l">Cán bộ và phòng ban</span></a>
+                <a class="sb-item" href="<c:url value='/uy-quyen'/>" <c:if test="${section eq 'access'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-key"/></svg><span class="sb-l">Tài khoản và ủy quyền</span></a>
                 <c:if test="${canImport}"><a class="sb-item" href="<c:url value='/van-ban/tiep-nhan'/>"><svg class="ic"><use href="#i-inbox"/></svg><span class="sb-l">Tiếp nhận văn bản</span></a></c:if>
                 <a class="sb-item" href="<c:url value='/van-ban/soan'/>"><svg class="ic"><use href="#i-send"/></svg><span class="sb-l">Soạn văn bản đi</span></a>
             </div>
+            <div class="sb-grp">
+                <span class="sb-h">Cá nhân</span>
+                <a class="sb-item" href="<c:url value='/tro-ly'/>" <c:if test="${section eq 'assistant'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-spark"/></svg><span class="sb-l">Trợ lý hỏi nhanh</span></a>
+                <a class="sb-item" href="<c:url value='/ho-so'/>" <c:if test="${section eq 'profile'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-user"/></svg><span class="sb-l">Hồ sơ cá nhân</span></a>
+                <a class="sb-item" href="<c:url value='/cai-dat'/>" <c:if test="${section eq 'settings'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-gear"/></svg><span class="sb-l">Cấu hình và tùy chọn</span></a>
+                <a class="sb-item" href="<c:url value='/huong-dan'/>" <c:if test="${section eq 'guide'}">aria-current="page"</c:if>><svg class="ic"><use href="#i-help"/></svg><span class="sb-l">Hướng dẫn sử dụng</span></a>
+            </div>
+        </c:otherwise></c:choose>
         </nav>
         <div class="sb-foot">
             <div class="me">

@@ -2,6 +2,16 @@
 (() => {
   const shell = document.getElementById('shell');
   document.addEventListener('click', (event) => {
+    const eye = event.target.closest('[data-toggle-password]');
+    if (eye) {
+      const field = document.getElementById(eye.dataset.togglePassword);
+      const show = field.type === 'password';
+      field.type = show ? 'text' : 'password';
+      eye.textContent = show ? 'Ẩn' : 'Hiện';
+      eye.setAttribute('aria-pressed', String(show));
+      eye.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      return;
+    }
     if (event.target.closest('[data-toggle-sidebar]')) shell?.classList.toggle('sb-open');
     else if (event.target.closest('[data-close-sidebar]')) shell?.classList.remove('sb-open');
   });

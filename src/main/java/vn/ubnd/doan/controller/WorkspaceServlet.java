@@ -16,7 +16,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import vn.ubnd.doan.model.Access;
 import vn.ubnd.doan.model.Agenda;
+import vn.ubnd.doan.model.Assistant;
+import vn.ubnd.doan.model.People;
 import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.IncomingSample;
 import vn.ubnd.doan.model.Reports;
@@ -28,7 +31,8 @@ import vn.ubnd.doan.service.WorkspaceService;
 
 @WebServlet({"", "/cong-viec", "/cong-viec/giao", "/cong-viec/chi-tiet", "/van-ban",
     "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan", "/lich",
-    "/lich/chi-tiet", "/thong-bao", "/bao-cao", "/bao-cao/xuat", "/tim-kiem"})
+    "/lich/chi-tiet", "/thong-bao", "/bao-cao", "/bao-cao/xuat", "/tim-kiem", "/cho-duyet", "/can-bo", "/ban-giao",
+    "/uy-quyen", "/ho-so", "/cai-dat", "/huong-dan", "/tro-ly", "/quan-tri", "/quan-tri/ho-tro", "/quan-tri/nhat-ky"})
 public final class WorkspaceServlet extends HttpServlet {
     private static final Map<String, String> STATUSES = ordered("draft", "Bản nháp", "todo", "Chưa thực hiện",
         "doing", "Đang thực hiện", "review", "Chờ duyệt", "done", "Hoàn thành");
@@ -77,6 +81,11 @@ public final class WorkspaceServlet extends HttpServlet {
             request.setAttribute("unread", Views.rows(J.a(workspace, "notifs")).stream()
                 .filter(item -> !J.b(item, "read")).count());
             request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
+            boolean admin = J.s(account, "role").equals("admin");
+            request.setAttribute("isAdmin", admin);
+            request.setAttribute("isLeader", !admin && List.of("ct", "pct").contains(J.s(account, "role"))
+                && service.may(session, "regrant", null));
+            request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
             render(request, response, service, session, workspace, uid, time, people, tasks);
         } catch (ApiError failure) {
             Web.error(request, response, failure);
@@ -216,11 +225,98 @@ public final class WorkspaceServlet extends HttpServlet {
                 request.setAttribute("query", query);
                 page(request, response, "search", "Tìm kiếm", "search");
             }
+            case "/cho-duyet" -> {
+                request.setAttribute("reviewTasks", tasks.stream().filter(task -> TaskBoard.inScope(task, "review", uid, time))
+                    .map(task -> TaskBoard.decorate(task, time)).toList());
+                request.setAttribute("myWaiting", tasks.stream().filter(task -> J.s(task, "st").equals("review") && uid.equals(J.s(task, "owner")))
+                    .map(task -> TaskBoard.decorate(task, time)).toList());
+                request.setAttribute("returned", tasks.stream().filter(task -> task.has("returned") && task.get("returned").isJsonObject()
+                        && uid.equals(J.s(J.o(task, "returned"), "by")) && !J.s(task, "st").equals("done"))
+                    .map(task -> TaskBoard.decorate(task, time)).toList());
+                page(request, response, "approvals", "Chờ tôi duyệt", "approvals");
+            }
+            case "/can-bo" -> {
+                List<JsonObject> users = Views.rows(J.a(workspace, "users"));
+                request.setAttribute("depts", People.departments(Views.rows(J.a(workspace, "depts")), users, tasks, time));
+                request.setAttribute("userStatuses", People.STATUS);
+                page(request, response, "staff", "Cán bộ và phòng ban", "staff");
+            }
+            case "/ban-giao" -> {
+                J.check(Boolean.TRUE.equals(request.getAttribute("isLeader")), 403, "FORBIDDEN", "Chỉ lãnh đạo xã được quyết định bàn giao.");
+                List<JsonObject> users = Views.rows(J.a(workspace, "users"));
+                request.setAttribute("staffList", users.stream().filter(user -> J.s(user, "status").equals("active")
+                    && !J.s(user, "id").equals(uid) && !J.s(user, "role").equals("admin")).map(Views::map).toList());
+                String who = Web.text(request, "cb");
+                if (!who.isBlank()) {
+                    request.setAttribute("leaving", Views.of(find(workspace, "users", who)));
+                    request.setAttribute("handoverItems", People.handover(who, users, tasks));
+                }
+                request.setAttribute("lastHandover", Views.of(workspace.get("handover")));
+                page(request, response, "handover", "Bàn giao khi tạm ngưng", "handover");
+            }
+            case "/uy-quyen" -> {
+                request.setAttribute("grants", Access.grants(Views.rows(J.a(workspace, "grants")), uid, time.toLocalDate()));
+                request.setAttribute("perms", Access.PERMS);
+                request.setAttribute("sessions", sessions(workspace));
+                request.setAttribute("staffList", Views.rows(J.a(workspace, "users")).stream()
+                    .filter(user -> J.s(user, "status").equals("active") && !J.s(user, "id").equals(uid)).map(Views::map).toList());
+                page(request, response, "access", "Tài khoản và ủy quyền", "access");
+            }
+            case "/ho-so" -> {
+                JsonObject me = find(workspace, "users", uid);
+                request.setAttribute("me", People.member(me, tasks, time));
+                request.setAttribute("myGrants", Access.grants(Views.rows(J.a(workspace, "grants")), uid, time.toLocalDate())
+                    .stream().filter(grant -> "in".equals(grant.get("direction"))).toList());
+                request.setAttribute("sessions", sessions(workspace));
+                page(request, response, "profile", "Hồ sơ cá nhân", "profile");
+            }
+            case "/cai-dat" -> {
+                request.setAttribute("prefs", Views.of(J.o(workspace, "prefs")));
+                request.setAttribute("org", Views.of(J.o(workspace, "org")));
+                request.setAttribute("supportRequests", Views.of(J.a(workspace, "support")));
+                page(request, response, "settings", "Cấu hình và tùy chọn", "settings");
+            }
+            case "/huong-dan" -> page(request, response, "guide", "Hướng dẫn sử dụng", "guide");
+            case "/tro-ly" -> {
+                request.setAttribute("questions", Assistant.QUESTIONS);
+                request.setAttribute("asked", Web.text(request, "hoi"));
+                request.setAttribute("query", Web.text(request, "q"));
+                request.setAttribute("answer", Assistant.answer(Web.text(request, "hoi"), Web.text(request, "q"), workspace, uid, time));
+                page(request, response, "assistant", "Trợ lý hỏi nhanh", "assistant");
+            }
+            case "/quan-tri", "/quan-tri/ho-tro", "/quan-tri/nhat-ky" -> {
+                J.check(Boolean.TRUE.equals(request.getAttribute("isAdmin")), 403, "FORBIDDEN", "Khu này chỉ dành cho đội vận hành nền tảng.");
+                request.setAttribute("communes", Views.of(J.a(workspace, "communes")));
+                request.setAttribute("supportRequests", Views.of(J.a(workspace, "support")));
+                request.setAttribute("logs", Views.rows(J.a(workspace, "logs")).stream()
+                    .sorted(Comparator.comparing((JsonObject log) -> J.s(log, "at")).reversed()).map(Views::map).toList());
+                String path = request.getServletPath();
+                request.setAttribute("adminTab", path.endsWith("ho-tro") ? "support" : path.endsWith("nhat-ky") ? "logs" : "communes");
+                page(request, response, "admin", "Khu quản trị nền tảng", "admin");
+            }
             default -> {
+                if (Boolean.TRUE.equals(request.getAttribute("isAdmin"))) {
+                    Web.redirect(request, response, "/quan-tri");
+                    return;
+                }
                 request.setAttribute("board", Dashboard.build(workspace, uid, time));
                 page(request, response, "home", "Tổng quan", "home");
             }
         }
+    }
+
+    /** Phiên đăng nhập của người xem, giờ bắt đầu đổi sang giờ Việt Nam. */
+    private static List<Map<String, Object>> sessions(JsonObject workspace) {
+        return Views.rows(J.a(workspace, "sessions")).stream().map(row -> {
+            Map<String, Object> session = Views.map(row);
+            try {
+                session.put("last", java.time.Instant.parse(J.s(row, "last"))
+                    .atZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDateTime().toString());
+            } catch (RuntimeException ignored) {
+                // giữ nguyên chuỗi gốc nếu không đọc được
+            }
+            return session;
+        }).sorted(Comparator.comparing((Map<String, Object> row) -> String.valueOf(row.get("last"))).reversed()).toList();
     }
 
     private static boolean unseen(JsonObject doc, String uid) {

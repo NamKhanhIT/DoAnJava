@@ -12,10 +12,14 @@ import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
-@WebServlet({"/dang-nhap", "/dang-xuat"})
+@WebServlet({"/dang-nhap", "/dang-xuat", "/kich-hoat"})
 public final class AuthServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        if (request.getServletPath().equals("/kich-hoat")) {
+            showActivation(request, response, null, false);
+            return;
+        }
         if (!request.getServletPath().equals("/dang-nhap")) {
             response.sendError(405);
             return;
@@ -38,6 +42,18 @@ public final class AuthServlet extends HttpServlet {
             HttpSession browser = request.getSession(false);
             J.check(browser != null && J.constant((String) browser.getAttribute("loginCsrf"),
                     request.getParameter("csrf")), 403, "CSRF_INVALID", "Vui lòng tải lại trang đăng nhập.");
+            if (request.getServletPath().equals("/kich-hoat")) {
+                try {
+                    J.check(J.constant(request.getParameter("password"), request.getParameter("password2")), 400,
+                        "VALIDATION", "Hai mật khẩu chưa trùng nhau.");
+                    service.activate(J.obj("token", Web.text(request, "token"), "password", request.getParameter("password")));
+                    showActivation(request, response, null, true);
+                } catch (ApiError failure) {
+                    response.setStatus(failure.status());
+                    showActivation(request, response, failure.getMessage(), false);
+                }
+                return;
+            }
             String step = Web.text(request, "step");
             JsonObject result;
             if (step.equals("verify") && !service.isShared()) {
@@ -65,6 +81,17 @@ public final class AuthServlet extends HttpServlet {
             getServletContext().log("Lỗi đăng nhập bản demo.", failure);
             Web.error(request, response, 500, "Chưa hoàn tất đăng nhập.");
         }
+    }
+
+    private void showActivation(HttpServletRequest request, HttpServletResponse response, String error, boolean done)
+            throws ServletException, IOException {
+        HttpSession session = request.getSession();
+        if (session.getAttribute("loginCsrf") == null) session.setAttribute("loginCsrf", J.token());
+        request.setAttribute("csrf", session.getAttribute("loginCsrf"));
+        request.setAttribute("token", Web.text(request, "token"));
+        request.setAttribute("errorMessage", error);
+        request.setAttribute("activated", done);
+        Web.view(request, response, "activate");
     }
 
     private void showLogin(HttpServletRequest request, HttpServletResponse response, String error)
