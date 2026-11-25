@@ -29,6 +29,12 @@
     }
   });
 
+  // Lưới giờ của lịch mở ở quanh giờ hiện tại (hoặc 07:00) thay vì nửa đêm; mỗi hàng 15 phút cao 12px.
+  document.querySelectorAll('.tg-body[data-scroll-row]').forEach((body) => {
+    const row = Math.max(1, Number(body.dataset.scrollRow) || 1);
+    body.scrollTop = (row - 1) * 12;
+  });
+
   // Bộ lọc tự áp dụng khi đổi lựa chọn.
   document.querySelectorAll('[data-autosubmit] select').forEach((select) => {
     select.addEventListener('change', () => select.form.requestSubmit());

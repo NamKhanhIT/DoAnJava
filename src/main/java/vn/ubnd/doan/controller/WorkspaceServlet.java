@@ -166,13 +166,8 @@ public final class WorkspaceServlet extends HttpServlet {
                 page(request, response, "outgoing", "Soạn văn bản đi", "docs");
             }
             case "/lich" -> {
-                List<JsonObject> events = Views.rows(J.a(workspace, "events"));
-                request.setAttribute("week", Agenda.week(events, Agenda.anchor(Web.text(request, "tuan"), time.toLocalDate()),
-                    time.toLocalDate(), uid));
-                request.setAttribute("upcoming", events.stream()
-                    .filter(event -> J.s(event, "start").compareTo(time.toString()) >= 0)
-                    .sorted(Comparator.comparing(event -> J.s(event, "start")))
-                    .limit(6).map(Views::map).toList());
+                Agenda.Filter filter = Agenda.Filter.from(request::getParameter, time.toLocalDate());
+                request.setAttribute("cal", Agenda.view(Views.rows(J.a(workspace, "events")), tasks, filter, uid, time));
                 page(request, response, "calendar", "Lịch công tác", "calendar");
             }
             case "/lich/chi-tiet" -> {

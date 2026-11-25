@@ -25,7 +25,9 @@ public final class WorkflowServlet extends HttpServlet {
             JsonObject responseData = Web.service(request).command(Web.session(request), J.obj(
                 "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
             String id = J.s(J.o(responseData, "result"), "id");
-            Web.redirect(request, response, destination(action, form.text("id"), id));
+            String back = form.text("back");
+            boolean calendarBack = action.equals("respond") && back.matches("/lich\\?[A-Za-z0-9=&%._-]{0,300}");
+            Web.redirect(request, response, calendarBack ? back : destination(action, form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (Exception failure) {

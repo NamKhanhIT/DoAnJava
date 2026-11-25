@@ -12,8 +12,8 @@
     <title><c:out value="${empty pageTitle ? 'Văn phòng thông minh' : pageTitle}"/> · Văn phòng thông minh UBND xã</title>
     <link rel="preload" href="<c:url value='/assets/fonts/literata-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="<c:url value='/assets/fonts/literata-latin.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112502'/>">
-    <script src="<c:url value='/assets/app.js?v=2026112502'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112601'/>">
+    <script src="<c:url value='/assets/app.js?v=2026112601'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>

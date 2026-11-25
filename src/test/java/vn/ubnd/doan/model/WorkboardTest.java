@@ -84,18 +84,13 @@ class WorkboardTest {
     }
 
     @Test
-    void agendaWeekStartsMondayAndPlacesEventsOnTheirDay() {
+    void agendaDayListsOnlyThatDaysEventsWithViewerResponse() {
         List<JsonObject> events = List.of(
             J.obj("id", "e1", "title", "Họp", "start", "2026-11-25T14:00", "end", "2026-11-25T15:30", "resp", J.obj("u1", "accepted")),
             J.obj("id", "e2", "title", "Tiếp dân", "start", "2026-11-30T08:00", "end", "2026-11-30T11:00", "resp", new JsonObject()));
-        Map<String, Object> week = Agenda.week(events, LocalDate.parse("2026-11-27"), LocalDate.parse("2026-11-25"), "u1");
-        List<?> days = (List<?>) week.get("days");
-        assertEquals("2026-11-23", ((Map<?, ?>) days.get(0)).get("date"));
-        assertEquals(1, ((List<?>) ((Map<?, ?>) days.get(2)).get("events")).size());
-        assertEquals(true, ((Map<?, ?>) days.get(2)).get("today"));
-        assertEquals(1, week.get("total"));
-        assertEquals("2026-11-30", week.get("next"));
-        Map<?, ?> first = (Map<?, ?>) ((List<?>) ((Map<?, ?>) days.get(2)).get("events")).get(0);
+        List<Map<String, Object>> day = Agenda.on(events, LocalDate.parse("2026-11-25"), "u1");
+        assertEquals(1, day.size());
+        Map<?, ?> first = day.get(0);
         assertEquals("14:00–15:30", first.get("time"));
         assertEquals("accepted", first.get("mine"));
         assertEquals(LocalDate.parse("2026-11-25"), Agenda.anchor("không-phải-ngày", LocalDate.parse("2026-11-25")));
