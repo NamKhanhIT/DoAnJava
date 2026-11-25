@@ -1,0 +1,99 @@
+# Đồ án Văn phòng thông minh UBND cấp xã
+
+Ứng dụng Java Servlet/JSP độc lập cho học phần. Bản demo dùng dữ liệu mô phỏng, chạy trong VS Code để kiểm thử tại chỗ và có thể đóng gói WAR để nhóm thử qua tên miền HTTPS.
+
+## Chạy trên máy Windows đã chuẩn bị
+
+Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\University\Java\Doan`. Bộ công cụ riêng nằm trong `.tools/` của dự án.
+
+| Công cụ | Bản cài | Vị trí trong Doan |
+| --- | --- | --- |
+| Temurin JDK | 25.0.5.1+2, đã vá Java4Shell | `.tools/jdk-25.0.5.1+2` |
+| Tomcat | 11.0.29 | `.tools/apache-tomcat-11.0.29` |
+| Maven | 3.10.2 | `.tools/apache-maven-3.10.2` |
+| VS Code | Extension Pack for Java | **Extensions** trong VS Code |
+
+1. Mở terminal PowerShell trong thư mục gốc và chạy lệnh sau. Script xác nhận JDK, kiểm thử nghiệp vụ, đóng gói WAR và mở Tomcat trên loopback.
+
+   ```powershell
+   .\scripts\Start-Doan.ps1
+   ```
+
+2. Khi log hiện **Server startup in**, mở [bản demo local](http://127.0.0.1:8080). Cổng HTTP mặc định là **8080**. Nếu cổng đã được dùng, chạy `.\scripts\Start-Doan.ps1 -Port 8082` và dùng địa chỉ mà script in ra.
+3. Trong VS Code có thể dùng **Tasks: Run Task → Doan: Chạy Tomcat**. Để đặt breakpoint, mở **Run and Debug → Java demo (Tomcat)** rồi nhấn **F5**. Trình gỡ lỗi gắn vào `127.0.0.1:8000`.
+4. Dừng bằng **Ctrl+C** ở terminal đã chạy Tomcat hoặc **Tasks: Terminate Task** trong VS Code. Hồ sơ mẫu đã chỉnh được giữ trong `data/`.
+
+## Cài trên máy Windows của thành viên
+
+1. Cài **VS Code** và **Extension Pack for Java**. Trong VS Code, nhấn `Ctrl+Shift+X` và tìm extension của Microsoft. [Tài liệu VS Code Java](https://code.visualstudio.com/docs/java/java-tutorial)
+2. Tải **Temurin JDK 25 LTS đã vá** bản JDK đúng kiến trúc máy. Giải nén vào thư mục chứa `bin\java.exe` và `bin\javac.exe`. Mốc vá xác nhận là **25.0.5.1+2**. Nếu học phần yêu cầu JVM 21, dùng Temurin **21.0.13.1+2** hoặc bản cập nhật bảo mật mới hơn trong nhánh đó. Maven biên dịch đích Java 21. [Tải Temurin 25 đã vá](https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2) · [Thông báo bản vá của Adoptium](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/)
+3. Tải **Tomcat 11 Core ZIP** bản cập nhật ổn định của nhánh 11.0.x. Đối chiếu SHA-512 theo trang Apache rồi giải nén vào thư mục có `bin\catalina.bat`. [Tải Tomcat 11](https://tomcat.apache.org/download-11.cgi)
+4. Mở **Edit environment variables for your account** trong Windows. Tạo hai biến người dùng `UBND_JAVA_HOME` và `UBND_TOMCAT_HOME` trỏ vào hai thư mục vừa giải nén. Đóng hẳn rồi mở lại VS Code. Chọn thư mục Doan và mở terminal mới.
+5. Xác nhận phiên bản trước khi chạy mã.
+
+   ```powershell
+   $env:JAVA_HOME = $env:UBND_JAVA_HOME
+   $env:JRE_HOME = $env:JAVA_HOME
+   $env:CATALINA_HOME = $env:UBND_TOMCAT_HOME
+   & (Join-Path $env:JAVA_HOME 'bin\java.exe') -version
+   & (Join-Path $env:JAVA_HOME 'bin\javac.exe') -version
+   & (Join-Path $env:CATALINA_HOME 'bin\catalina.bat') version
+   ```
+
+   Dòng JVM của Tomcat cần khớp bản JDK vừa kiểm tra. Nếu VS Code chưa nhận JDK, mở **Java: Configure Java Runtime** để đối chiếu đường dẫn. [Tài liệu runtime của VS Code](https://code.visualstudio.com/docs/java/java-project#_configure-runtime-for-projects)
+6. Chạy `.\scripts\Start-Doan.ps1`. Script dùng Maven cài sẵn trong `.tools/` nếu có, hoặc Maven Wrapper đi kèm dự án. Lần đầu Wrapper và Maven cần tải các gói từ Maven Central. [Maven Wrapper](https://maven.apache.org/wrapper/)
+
+## Dữ liệu thử trên máy cá nhân
+
+| Vai trò | Tài khoản demo |
+| --- | --- |
+| Văn thư | `tam.ntt@namdan.example` |
+| Lãnh đạo | `lan.ttm@namdan.example` |
+| Cán bộ phụ trách | `duc.hm@namdan.example` |
+
+Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
+
+1. Văn thư vào **Văn bản → Tiếp nhận văn bản**, chọn mẫu có hạn hoặc mẫu cần xác nhận hạn, kiểm tra và ghi sổ.
+2. Lãnh đạo mở văn bản, chọn **Xác nhận đề xuất và giao việc**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
+3. Cán bộ làm checklist, đặt nhắc việc, thử đính kèm tệp mẫu và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
+4. Kiểm tra **Lịch công tác**, **Thông báo**, **Báo cáo** và luồng văn bản đi mô phỏng.
+
+## Chức năng và giao diện
+
+Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu trong `assets/fonts`, không tải từ mạng), nền xám dịu, một màu nhấn đất nung, nhãn trạng thái luôn có chữ đi kèm màu. Bố cục có sidebar, thanh trên cùng có ô tìm kiếm (phím `/`), và chạy được trên màn hình điện thoại.
+
+| Màn hình | Chức năng |
+| --- | --- |
+| Tổng quan | Lời chào theo giờ, câu tóm tắt, việc nên làm trước, chỉ số trễ hạn/chờ duyệt, lịch hôm nay, việc chờ bạn duyệt, kết quả đã nộp hoặc bị trả, văn bản đến chưa đọc. |
+| Công việc | Tab Tất cả/Việc của tôi/Tôi giao/Chờ tôi duyệt/Quá hạn, lọc theo trạng thái và ưu tiên, sắp xếp theo hạn/ưu tiên/mới giao, chế độ **Danh sách** và **Kanban**. Hạn hiển thị tương đối (“Trễ 17 giờ”, “Còn 2 ngày”). |
+| Chi tiết việc | Checklist dạng ô đánh dấu có thanh tiến độ, phần phối hợp, nộp/duyệt/trả bổ sung, **trao đổi (bình luận)**, dòng thời gian các lần nộp, lịch sử đổi hạn, nhắc việc cá nhân. |
+| Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có bản phân tích mô phỏng, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
+| Lịch công tác | **Lưới tuần** Thứ Hai–Chủ nhật có chuyển tuần, danh sách sắp diễn ra, trạng thái phản hồi của từng người tham dự. |
+| Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% chất lượng (lần nộp không bị trả) + 20% hoàn thành, xếp loại tham khảo bốn mức, **xuất CSV** cho tài khoản có quyền `export`. |
+| Tìm kiếm | Tìm chung trong công việc, văn bản và lịch trong phạm vi quyền của người đăng nhập. |
+
+Bản VPS dùng tài khoản nhóm được cấp riêng. Thành viên chỉ kiểm thử bản VPS cần trình duyệt và tài khoản thử. [Hướng dẫn VPS](docs/huong-dan-vps.md)
+
+## Build và kiểm thử riêng
+
+Trong PowerShell tại thư mục gốc, chọn JDK đã cài rồi chạy Maven Wrapper.
+
+```powershell
+$env:JAVA_HOME = $env:UBND_JAVA_HOME
+$env:MAVEN_USER_HOME = Join-Path (Get-Location) '.tools\maven-home'
+$repository = Join-Path (Get-Location) '.tools\maven-repository'
+.\mvnw.cmd -v
+.\mvnw.cmd -B -ntp "-Dmaven.repo.local=$repository" clean verify
+```
+
+WAR nằm ở `target/doan.war`. Khi Tomcat local đang chạy, `.\scripts\Smoke-Doan.ps1` chạy kịch bản HTTP ba vai trò. Kịch bản tạo hồ sơ mẫu trong kho đang chạy để kiểm chứng các bước ghi sổ, giao, nộp, trả và duyệt.
+
+## Cấu trúc mã
+
+- `src/main/java/vn/ubnd/doan/controller/` nhận yêu cầu và chuyển kết quả sang JSP.
+- `service/` cùng `repository/` giữ các quy tắc từ backend Java cũ và lưu snapshot có khóa.
+- `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần), `Reports` (báo cáo, KPI, CSV), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
+- `src/main/webapp/WEB-INF/views/` chứa JSP, `WEB-INF/tags/` chứa tag dùng chung (nhãn trạng thái, hạn, ưu tiên, avatar, thanh tiến độ), `WEB-INF/ui.tld` khai báo hàm EL. `src/main/webapp/assets/` chứa CSS, JS và font.
+- `src/test/java/` có các ca kiểm thử nghiệp vụ Java. `src/main/resources/demo/` chứa dữ liệu mẫu trong WAR.
+
+[Đặc tả](docs/superpowers/specs/2026-11-24-java-servlet-jsp-demo-design.md) · [Bàn giao nghiệp vụ](docs/ban-giao-nghiep-vu.md)

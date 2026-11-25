@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <description>Hàm hiển thị ngày giờ Việt Nam và tên viết tắt cho JSP.</description>
+    <tlib-version>1.0</tlib-version>
+    <short-name>ui</short-name>
+    <uri>urn:doan:ui</uri>
+    <function>
+        <name>dt</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String dt(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>d</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String d(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>hm</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String hm(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>initials</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String initials(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>given</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String given(java.lang.Object)</function-signature>
+    </function>
+    <function>
+        <name>pct</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>int pct(java.lang.Object)</function-signature>
+    </function>
+</taglib>

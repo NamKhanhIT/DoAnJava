@@ -1,0 +1,79 @@
+package vn.ubnd.doan.filter;
+
+import com.google.gson.JsonObject;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.Set;
+import vn.ubnd.doan.controller.Web;
+import vn.ubnd.doan.service.ApiError;
+import vn.ubnd.doan.service.J;
+import vn.ubnd.doan.service.WorkspaceService;
+
+@WebFilter("/*")
+public final class SessionFilter implements Filter {
+    private static final Set<String> LOCAL = Set.of("localhost", "127.0.0.1", "::1", "[::1]", "0:0:0:0:0:0:0:1");
+
+    @Override
+    public void doFilter(ServletRequest input, ServletResponse output, FilterChain chain)
+            throws IOException, ServletException {
+        HttpServletRequest request = (HttpServletRequest) input;
+        HttpServletResponse response = (HttpServletResponse) output;
+        request.setCharacterEncoding("UTF-8");
+        response.setCharacterEncoding("UTF-8");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        response.setHeader("Referrer-Policy", "same-origin");
+        response.setHeader("Content-Security-Policy",
+            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+        WorkspaceService service = Web.service(request);
+        if (service == null) {
+            Web.error(request, response, 503, "Bản demo đang khởi động.");
+            return;
+        }
+        if (service.isShared() && !request.isSecure()) {
+            Web.error(request, response, 403, "Bản demo của nhóm cần dùng địa chỉ HTTPS.");
+            return;
+        }
+        if (!service.isShared()
+                && (!LOCAL.contains(request.getServerName()) || !LOCAL.contains(request.getRemoteAddr()))) {
+            Web.error(request, response, 403, "Địa chỉ này dùng cấu hình chạy trên máy cá nhân.");
+            return;
+        }
+        String path = request.getServletPath();
+        if (path.startsWith("/assets/")) {
+            chain.doFilter(request, response);
+            return;
+        }
+        response.setHeader("Cache-Control", "no-store");
+        if (path.equals("/dang-nhap") || path.equals("/api/health")) {
+            chain.doFilter(request, response);
+            return;
+        }
+        boolean reading = request.getMethod().equals("GET") || request.getMethod().equals("HEAD");
+        try {
+            JsonObject session = service.authenticateToken(Web.cookie(request, Web.AUTH_COOKIE));
+            if (!reading) {
+                J.check(J.constant(J.s(session, "csrf"), request.getParameter("csrf")), 403,
+                    "CSRF_INVALID", "Phiên xác thực thao tác không hợp lệ.");
+            }
+            request.setAttribute(Web.SESSION_ATTRIBUTE, session);
+        } catch (ApiError failure) {
+            if (reading && failure.status() == 401) {
+                Web.redirect(request, response, "/dang-nhap");
+            } else {
+                Web.error(request, response, failure);
+            }
+            return;
+        } catch (IllegalStateException oversized) {
+            Web.error(request, response, 413, "Tệp vượt giới hạn tải lên.");
+            return;
+        }
+        chain.doFilter(request, response);
+    }
+}

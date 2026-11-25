@@ -1,0 +1,9 @@
+/.tools/
+/.runtime/
+/target/
+/data/
+/.test-data/
+*.log
+.env
+.env.*
+!.env.example

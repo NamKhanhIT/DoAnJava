@@ -1,0 +1,24 @@
+<div class="fld"><label for="event-title">Nội dung</label><input id="event-title" name="title" maxlength="300" value="<c:out value='${event.title}'/>" required></div>
+<div class="form-grid">
+    <div class="fld"><label for="event-start">Bắt đầu</label><input id="event-start" name="start" type="datetime-local" value="<c:out value='${empty event.start ? now : event.start}'/>" required></div>
+    <div class="fld"><label for="event-end">Kết thúc</label><input id="event-end" name="end" type="datetime-local" value="<c:out value='${empty event.end ? soon : event.end}'/>" required></div>
+    <div class="fld"><label for="event-place">Địa điểm</label><input id="event-place" name="place" value="<c:out value='${event.place}'/>" placeholder="Phòng họp tầng 2"></div>
+    <div class="fld"><label for="event-host">Người chủ trì</label><select id="event-host" name="host" required>
+        <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
+            <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq (empty event.host ? account.id : event.host)}">selected</c:if>><c:out value="${person.name}"/></option>
+        </c:if></c:forEach>
+    </select></div>
+</div>
+<div class="fld"><label for="event-att">Người tham dự</label><select id="event-att" name="att" multiple size="5" aria-describedby="att-help">
+    <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
+        <c:set var="selectedAttendee" value="${false}"/><c:forEach var="member" items="${event.att}"><c:if test="${member eq person.id}"><c:set var="selectedAttendee" value="${true}"/></c:if></c:forEach>
+        <option value="<c:out value='${person.id}'/>" <c:if test="${selectedAttendee}">selected</c:if>><c:out value="${person.name}"/></option>
+    </c:if></c:forEach>
+</select><span class="hint" id="att-help">Giữ Ctrl để chọn nhiều người.</span></div>
+<div class="fld"><label for="event-doc">Văn bản liên quan</label><select id="event-doc" name="doc">
+    <option value="">Không gắn văn bản</option>
+    <c:forEach var="record" items="${workspace.docs}">
+        <option value="<c:out value='${record.id}'/>" <c:if test="${record.id eq param.doc or record.id eq event.docs[0]}">selected</c:if>><c:out value="${record.no}"/> · <c:out value="${record.title}"/></option>
+    </c:forEach>
+</select></div>
+<div class="fld"><label for="event-desc">Ghi chú</label><textarea id="event-desc" name="description" rows="3"><c:out value="${event.desc}"/></textarea></div>

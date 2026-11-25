@@ -1,0 +1,5647 @@
+{
+  "org": {
+    "workFrom": "07:30",
+    "workTo": "17:00",
+    "lunch": "11:30–13:30",
+    "workDays": "Thứ Hai – Thứ Sáu",
+    "holidays": [
+      {
+        "d": "01-01-2027",
+        "n": "Tết Dương lịch"
+      },
+      {
+        "d": "16-02-2027 → 20-02-2027",
+        "n": "Tết Nguyên đán (dự kiến)"
+      }
+    ],
+    "books": [
+      {
+        "id": "den",
+        "name": "Sổ văn bản đến 2026",
+        "next": 1047,
+        "pattern": "Số đến tự tăng theo năm"
+      },
+      {
+        "id": "di",
+        "name": "Sổ văn bản đi 2026",
+        "next": 215,
+        "pattern": "{số}/{loại}-UBND"
+      }
+    ],
+    "dueDefault": {
+      "urgent": 1,
+      "high": 3,
+      "med": 7,
+      "low": 14
+    },
+    "remindBefore": "24 giờ và 3 giờ",
+    "escalateLate": true,
+    "requireReturnReason": true,
+    "allowSelfApprove": false,
+    "ai": {
+      "read": true,
+      "summary": true,
+      "assign": true,
+      "draft": true,
+      "risk": true,
+      "assistant": true,
+      "weekly": true,
+      "noClassified": true,
+      "keep": "30 ngày (đề xuất)",
+      "host": "Chưa chốt nơi xử lý (máy chủ trong nước / dịch vụ bên ngoài)"
+    },
+    "integ": {
+      "ioffice": "Mô phỏng",
+      "sign": "Mô phỏng",
+      "zalo": "Chưa kết nối",
+      "email": "Mô phỏng",
+      "sms": "Chưa kết nối"
+    }
+  },
+  "aiLog": [
+    {
+      "at": "2026-10-29T08:11",
+      "uid": "u7",
+      "kind": "Đọc văn bản",
+      "obj": "CV_0498_TuanLeHocTapSuotDoi.pdf",
+      "result": "Tạo bản nháp, 2 trường cần kiểm tra"
+    },
+    {
+      "at": "2026-10-28T16:05",
+      "uid": "u2",
+      "kind": "Tóm tắt văn bản",
+      "obj": "0460/MP-SVHTTDL",
+      "result": "Đã xem, không chỉnh sửa"
+    },
+    {
+      "at": "2026-10-28T10:30",
+      "uid": "u4",
+      "kind": "Gợi ý soạn thảo",
+      "obj": "Báo cáo VHXH tháng 10",
+      "result": "Người soạn sửa 6 đoạn trước khi trình"
+    },
+    {
+      "at": "2026-10-27T09:12",
+      "uid": "u2",
+      "kind": "Gợi ý giao việc",
+      "obj": "0312/MP-UBND",
+      "result": "Chấp nhận 1 / 2 gợi ý"
+    }
+  ],
+  "users": [
+    {
+      "id": "u1",
+      "name": "Nguyễn Văn Hòa",
+      "title": "Chủ tịch UBND xã",
+      "dept": "ld",
+      "role": "ct",
+      "email": "hoa.nv@namdan.example",
+      "status": "active",
+      "skills": [
+        "điều hành chung"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-001",
+        "Phân công kiêm nhiệm": "Chủ tài khoản ban đầu"
+      },
+      "color": 0,
+      "last": "29-10-2026 07:55",
+      "commune": "nd",
+      "phone": "0912 ••• 101",
+      "joined": "01-09-2026",
+      "sign": "Đã đăng ký chứng thư số (mô phỏng)",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u2",
+      "name": "Trần Thị Mai Lan",
+      "title": "Phó Chủ tịch UBND xã",
+      "dept": "ld",
+      "role": "pct",
+      "email": "lan.ttm@namdan.example",
+      "status": "active",
+      "skills": [
+        "văn hóa – xã hội",
+        "điều hành chung"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-002",
+        "Phụ trách": "Văn hóa – Xã hội"
+      },
+      "color": 1,
+      "last": "29-10-2026 08:12",
+      "commune": "nd",
+      "phone": "0912 ••• 202",
+      "joined": "01-09-2026",
+      "sign": "Đã đăng ký chứng thư số (mô phỏng)",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u3",
+      "name": "Lê Quang Huy",
+      "title": "Trưởng phòng Văn hóa – Xã hội",
+      "dept": "vhxh",
+      "role": "tp",
+      "email": "huy.lq@namdan.example",
+      "status": "active",
+      "skills": [
+        "văn hóa cơ sở",
+        "tổ chức sự kiện",
+        "thể thao"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-011"
+      },
+      "color": 2,
+      "last": "29-10-2026 07:40",
+      "commune": "nd",
+      "phone": "0913 ••• 303",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u4",
+      "name": "Phạm Thị Thu Hà",
+      "title": "Phó Trưởng phòng Văn hóa – Xã hội",
+      "dept": "vhxh",
+      "role": "pp",
+      "email": "ha.ptt@namdan.example",
+      "status": "active",
+      "skills": [
+        "an sinh",
+        "tổng hợp báo cáo",
+        "giáo dục – y tế"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-012"
+      },
+      "color": 3,
+      "last": "29-10-2026 07:51",
+      "commune": "nd",
+      "phone": "0914 ••• 404",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u5",
+      "name": "Hoàng Minh Đức",
+      "title": "Chuyên viên",
+      "dept": "vhxh",
+      "role": "cv",
+      "email": "duc.hm@namdan.example",
+      "status": "active",
+      "skills": [
+        "văn hóa cơ sở",
+        "thống kê",
+        "an sinh"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-021"
+      },
+      "color": 4,
+      "last": "29-10-2026 08:03",
+      "commune": "nd",
+      "phone": "0915 ••• 505",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u6",
+      "name": "Đặng Thị Ngọc Anh",
+      "title": "Chuyên viên",
+      "dept": "vhxh",
+      "role": "cv",
+      "email": "anh.dtn@namdan.example",
+      "status": "active",
+      "skills": [
+        "an sinh",
+        "tổng hợp báo cáo",
+        "giáo dục – y tế"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-022"
+      },
+      "color": 5,
+      "last": "28-10-2026 16:45",
+      "commune": "nd",
+      "phone": "0916 ••• 606",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u7",
+      "name": "Ngô Thị Thanh Tâm",
+      "title": "Chuyên viên (được phân công văn thư)",
+      "dept": "vhxh",
+      "role": "vt",
+      "email": "tam.ntt@namdan.example",
+      "status": "active",
+      "skills": [
+        "văn thư",
+        "tổ chức sự kiện",
+        "tổng hợp báo cáo"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-023",
+        "Phân công kiêm nhiệm": "Văn thư (theo Quyết định phân công — mô phỏng)"
+      },
+      "color": 6,
+      "last": "29-10-2026 08:20",
+      "commune": "nd",
+      "phone": "0917 ••• 707",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    },
+    {
+      "id": "u8",
+      "name": "Vũ Đình Khang",
+      "title": "Trưởng phòng Kinh tế",
+      "dept": "kt",
+      "role": "tp",
+      "email": "khang.vd@namdan.example",
+      "status": "active",
+      "skills": [
+        "kinh tế",
+        "thống kê"
+      ],
+      "cf": {
+        "Mã cán bộ": "ND-031"
+      },
+      "color": 7,
+      "last": "28-10-2026 17:10",
+      "commune": "nd",
+      "phone": "0918 ••• 808",
+      "joined": "05-09-2026",
+      "sign": "Chưa đăng ký",
+      "twofa": "OTP qua email (mô phỏng)"
+    }
+  ],
+  "depts": [
+    {
+      "id": "ld",
+      "name": "Lãnh đạo UBND xã",
+      "head": "u1"
+    },
+    {
+      "id": "vhxh",
+      "name": "Phòng Văn hóa – Xã hội",
+      "head": "u3"
+    },
+    {
+      "id": "kt",
+      "name": "Phòng Kinh tế (mô phỏng để thể hiện phạm vi)",
+      "head": "u8"
+    }
+  ],
+  "docs": [
+    {
+      "id": "d1",
+      "dir": "in",
+      "no": "0451/MP-SVHTTDL",
+      "title": "V/v tổ chức các hoạt động chào mừng Ngày Nhà giáo Việt Nam 20/11",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-22",
+      "received": "2026-10-23T08:40",
+      "due": "2026-11-10",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-23T08:42",
+      "updatedAt": "2026-10-23T14:10",
+      "files": [
+        {
+          "name": "CV_0451_NhaGiao.pdf",
+          "size": "312 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Đề nghị UBND các xã xây dựng kế hoạch hoạt động chào mừng Ngày Nhà giáo Việt Nam; báo cáo kết quả trước ngày 10-11-2026.",
+      "inNo": 1040,
+      "book": "Sổ văn bản đến 2026",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "d2",
+      "dir": "in",
+      "no": "0312/MP-UBND",
+      "title": "Kế hoạch tổ chức Ngày hội Đại đoàn kết toàn dân tộc năm 2026",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-10-20",
+      "received": "2026-10-21T09:05",
+      "due": "2026-11-07",
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-21T09:10",
+      "updatedAt": "2026-10-21T15:30",
+      "files": [
+        {
+          "name": "KH_NgayHoi_DaiDoanKet.docx",
+          "size": "186 KB",
+          "kind": "doc"
+        }
+      ],
+      "tasks": [
+        "t8"
+      ],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Hướng dẫn tổ chức Ngày hội Đại đoàn kết toàn dân tộc tại khu dân cư; xã gửi báo cáo trước 07-11-2026.",
+      "inNo": 1038,
+      "book": "Sổ văn bản đến 2026",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "d3",
+      "dir": "in",
+      "no": "0287/MP-SLDTBXH",
+      "title": "Đề nghị báo cáo số liệu an sinh xã hội quý IV năm 2026",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-10-19",
+      "received": "2026-10-19T10:20",
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Hỏa tốc (mô phỏng)",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-19T10:25",
+      "updatedAt": "2026-10-20T09:00",
+      "files": [
+        {
+          "name": "CV_0287_ANSinh.pdf",
+          "size": "254 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [
+        "t1"
+      ],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Đề nghị tổng hợp số liệu an sinh xã hội. Văn bản không nêu rõ hạn nộp — hạn của việc được người giao việc ấn định.",
+      "inNo": 1035,
+      "book": "Sổ văn bản đến 2026",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "d4",
+      "dir": "in",
+      "no": "0460/MP-SVHTTDL",
+      "title": "Giấy mời dự Hội nghị tổng kết công tác văn hóa cơ sở",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-26",
+      "received": "2026-10-26T15:12",
+      "due": "2026-11-04",
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-26T15:20",
+      "updatedAt": "2026-10-27T08:00",
+      "files": [
+        {
+          "name": "GM_HoiNghi_TongKet.pdf",
+          "size": "148 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [
+        "t9"
+      ],
+      "events": [
+        "e3"
+      ],
+      "recipient": "u2",
+      "summary": "Mời lãnh đạo và cán bộ văn hóa xã dự hội nghị ngày 04-11-2026 tại hội trường UBND xã.",
+      "inNo": 1044,
+      "book": "Sổ văn bản đến 2026",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "d5",
+      "dir": "out",
+      "no": "(chưa cấp số)",
+      "title": "Giấy mời họp giao ban tháng 11/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-29",
+      "received": null,
+      "due": null,
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Dự thảo",
+      "importedAt": null,
+      "updatedAt": "2026-10-29T07:30",
+      "files": [],
+      "tasks": [
+        "t4"
+      ],
+      "events": [
+        "e7"
+      ],
+      "recipient": null,
+      "summary": "Dự thảo giấy mời họp giao ban tháng 11/2026 (bản mô phỏng, chưa trình duyệt).",
+      "to": "Các phòng; lưu VT"
+    },
+    {
+      "id": "d6",
+      "dir": "out",
+      "no": "(chưa cấp số)",
+      "title": "Thông báo lịch tiếp công dân tháng 11/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-28",
+      "received": null,
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Chờ trình duyệt",
+      "importedAt": null,
+      "updatedAt": "2026-10-28T16:20",
+      "files": [
+        {
+          "name": "TB_TiepCongDan_T11_v1.docx",
+          "size": "96 KB",
+          "kind": "doc"
+        }
+      ],
+      "tasks": [
+        "t5"
+      ],
+      "events": [],
+      "recipient": null,
+      "summary": "Dự thảo thông báo lịch tiếp công dân; nộp cho Phó Chủ tịch duyệt nội dung (chưa ký số).",
+      "to": "Các phòng; lưu VT"
+    },
+    {
+      "id": "g1",
+      "dir": "in",
+      "no": "0300/MP-SVHTTDL",
+      "inNo": 1046,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Hướng dẫn tổ chức Tết Nguyên đán năm 2027",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-28",
+      "received": "2026-10-28T08:00",
+      "due": "2026-11-10",
+      "type": "Hướng dẫn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-28T08:00",
+      "updatedAt": "2026-10-28T08:00",
+      "files": [
+        {
+          "name": "HƯ_0300.pdf",
+          "size": "120 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Văn bản mô phỏng: Hướng dẫn tổ chức Tết Nguyên đán năm 2027. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": []
+    },
+    {
+      "id": "g2",
+      "dir": "in",
+      "no": "0307/MP-SVHTTDL",
+      "inNo": 1045,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v rà soát thiết chế văn hóa, thể thao cơ sở",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-27",
+      "received": "2026-10-27T09:07",
+      "due": "2026-11-09",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-27T09:07",
+      "updatedAt": "2026-10-27T09:07",
+      "files": [
+        {
+          "name": "CO_0307.pdf",
+          "size": "157 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Văn bản mô phỏng: V/v rà soát thiết chế văn hóa, thể thao cơ sở. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": []
+    },
+    {
+      "id": "g3",
+      "dir": "in",
+      "no": "0314/MP-SVHTTDL",
+      "inNo": 1043,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v đăng ký tham gia Hội thi văn nghệ quần chúng",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-26",
+      "received": "2026-10-26T10:14",
+      "due": "2026-11-08",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-26T10:14",
+      "updatedAt": "2026-10-26T10:14",
+      "files": [
+        {
+          "name": "CO_0314.pdf",
+          "size": "194 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u5",
+      "summary": "Văn bản mô phỏng: V/v đăng ký tham gia Hội thi văn nghệ quần chúng. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": []
+    },
+    {
+      "id": "g4",
+      "dir": "in",
+      "no": "0321/MP-SNV",
+      "inNo": 1042,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Kế hoạch chuyển đổi số năm 2027 (dự thảo góp ý)",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-10-24",
+      "received": "2026-10-24T11:21",
+      "due": null,
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Để biết",
+      "importedAt": "2026-10-24T11:21",
+      "updatedAt": "2026-10-24T11:21",
+      "files": [
+        {
+          "name": "KẾ_0321.pdf",
+          "size": "231 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u6",
+      "summary": "Văn bản mô phỏng: Kế hoạch chuyển đổi số năm 2027 (dự thảo góp ý). Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": []
+    },
+    {
+      "id": "g5",
+      "dir": "in",
+      "no": "0328/MP-SNNMT",
+      "inNo": 1041,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v báo cáo tình hình thực hiện chương trình nông thôn mới",
+      "issuer": "Sở Nông nghiệp và Môi trường (mô phỏng)",
+      "date": "2026-10-23",
+      "received": "2026-10-23T12:28",
+      "due": "2026-11-05",
+      "type": "Công văn",
+      "urgency": "Khẩn",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-23T12:28",
+      "updatedAt": "2026-10-23T12:28",
+      "files": [
+        {
+          "name": "CO_0328.pdf",
+          "size": "268 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u2",
+      "summary": "Văn bản mô phỏng: V/v báo cáo tình hình thực hiện chương trình nông thôn mới. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": []
+    },
+    {
+      "id": "g6",
+      "dir": "in",
+      "no": "0335/MP-UBND",
+      "inNo": 1039,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Thông báo lịch tiếp công dân của lãnh đạo tỉnh",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-10-22",
+      "received": "2026-10-22T13:35",
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-22T13:35",
+      "updatedAt": "2026-10-22T13:35",
+      "files": [
+        {
+          "name": "TH_0335.pdf",
+          "size": "305 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u8",
+      "summary": "Văn bản mô phỏng: Thông báo lịch tiếp công dân của lãnh đạo tỉnh. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g7",
+      "dir": "in",
+      "no": "0342/MP-SYT",
+      "inNo": 1037,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v phòng, chống dịch bệnh mùa đông xuân",
+      "issuer": "Sở Y tế (mô phỏng)",
+      "date": "2026-10-20",
+      "received": "2026-10-20T14:42",
+      "due": "2026-11-02",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-10-20T14:42",
+      "updatedAt": "2026-10-20T14:42",
+      "files": [
+        {
+          "name": "CO_0342.pdf",
+          "size": "342 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u7",
+      "summary": "Văn bản mô phỏng: V/v phòng, chống dịch bệnh mùa đông xuân. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g8",
+      "dir": "in",
+      "no": "0349/MP-SNV",
+      "inNo": 1036,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v tổng hợp nhu cầu đào tạo, bồi dưỡng cán bộ năm 2027",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-10-19",
+      "received": "2026-10-19T15:49",
+      "due": "2026-11-01",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đang xử lý",
+      "importedAt": "2026-10-19T15:49",
+      "updatedAt": "2026-10-19T15:49",
+      "files": [
+        {
+          "name": "CO_0349.pdf",
+          "size": "379 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u1",
+      "summary": "Văn bản mô phỏng: V/v tổng hợp nhu cầu đào tạo, bồi dưỡng cán bộ năm 2027. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g9",
+      "dir": "in",
+      "no": "0356/MP-STC",
+      "inNo": 1034,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Quyết định phân bổ kinh phí hỗ trợ (mô phỏng)",
+      "issuer": "Sở Tài chính (mô phỏng)",
+      "date": "2026-10-18",
+      "received": "2026-10-18T08:56",
+      "due": null,
+      "type": "Quyết định",
+      "urgency": "Hỏa tốc (mô phỏng)",
+      "source": "iOffice",
+      "status": "Để biết",
+      "importedAt": "2026-10-18T08:56",
+      "updatedAt": "2026-10-18T08:56",
+      "files": [
+        {
+          "name": "QU_0356.pdf",
+          "size": "416 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Văn bản mô phỏng: Quyết định phân bổ kinh phí hỗ trợ (mô phỏng). Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g10",
+      "dir": "in",
+      "no": "0363/MP-SLDTBXH",
+      "inNo": 1033,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v triển khai tháng hành động vì người cao tuổi",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-10-16",
+      "received": "2026-10-16T09:03",
+      "due": "2026-10-28",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-16T09:03",
+      "updatedAt": "2026-10-16T09:03",
+      "files": [
+        {
+          "name": "CO_0363.pdf",
+          "size": "453 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Văn bản mô phỏng: V/v triển khai tháng hành động vì người cao tuổi. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g11",
+      "dir": "in",
+      "no": "0370/MP-SNV",
+      "inNo": 1032,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Giấy mời tập huấn phần mềm quản lý văn bản",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-10-15",
+      "received": "2026-10-15T10:10",
+      "due": "2026-10-27",
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-15T10:10",
+      "updatedAt": "2026-10-15T10:10",
+      "files": [
+        {
+          "name": "GI_0370.pdf",
+          "size": "490 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u5",
+      "summary": "Văn bản mô phỏng: Giấy mời tập huấn phần mềm quản lý văn bản. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g12",
+      "dir": "in",
+      "no": "0377/MP-CAT",
+      "inNo": 1031,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v kiểm tra công tác phòng cháy, chữa cháy cuối năm",
+      "issuer": "Công an tỉnh (mô phỏng)",
+      "date": "2026-10-14",
+      "received": "2026-10-14T11:17",
+      "due": "2026-10-26",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-10-14T11:17",
+      "updatedAt": "2026-10-14T11:17",
+      "files": [
+        {
+          "name": "CO_0377.pdf",
+          "size": "127 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u6",
+      "summary": "Văn bản mô phỏng: V/v kiểm tra công tác phòng cháy, chữa cháy cuối năm. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g13",
+      "dir": "in",
+      "no": "0384/MP-SLDTBXH",
+      "inNo": 1030,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v rà soát hộ nghèo, hộ cận nghèo năm 2026",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-10-12",
+      "received": "2026-10-12T12:24",
+      "due": "2026-10-24",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đang xử lý",
+      "importedAt": "2026-10-12T12:24",
+      "updatedAt": "2026-10-12T12:24",
+      "files": [
+        {
+          "name": "CO_0384.pdf",
+          "size": "164 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u2",
+      "summary": "Văn bản mô phỏng: V/v rà soát hộ nghèo, hộ cận nghèo năm 2026. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g14",
+      "dir": "in",
+      "no": "0391/MP-SVHTTDL",
+      "inNo": 1029,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Hướng dẫn tổng kết công tác gia đình năm 2026",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-11",
+      "received": "2026-10-11T13:31",
+      "due": null,
+      "type": "Hướng dẫn",
+      "urgency": "Khẩn",
+      "source": "iOffice",
+      "status": "Để biết",
+      "importedAt": "2026-10-11T13:31",
+      "updatedAt": "2026-10-11T13:31",
+      "files": [
+        {
+          "name": "HƯ_0391.pdf",
+          "size": "201 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u8",
+      "summary": "Văn bản mô phỏng: Hướng dẫn tổng kết công tác gia đình năm 2026. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g15",
+      "dir": "in",
+      "no": "0398/MP-SGDDT",
+      "inNo": 1028,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v báo cáo kết quả tuyển sinh năm học 2026–2027",
+      "issuer": "Sở Giáo dục và Đào tạo (mô phỏng)",
+      "date": "2026-10-10",
+      "received": "2026-10-10T14:38",
+      "due": "2026-10-22",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-10T14:38",
+      "updatedAt": "2026-10-10T14:38",
+      "files": [
+        {
+          "name": "CO_0398.pdf",
+          "size": "238 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u7",
+      "summary": "Văn bản mô phỏng: V/v báo cáo kết quả tuyển sinh năm học 2026–2027. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g16",
+      "dir": "in",
+      "no": "0405/MP-BCHQS",
+      "inNo": 1027,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Kế hoạch tuyển quân năm 2027",
+      "issuer": "Ban Chỉ huy Quân sự (mô phỏng)",
+      "date": "2026-10-08",
+      "received": "2026-10-08T15:45",
+      "due": "2026-10-20",
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-08T15:45",
+      "updatedAt": "2026-10-08T15:45",
+      "files": [
+        {
+          "name": "KẾ_0405.pdf",
+          "size": "275 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u1",
+      "summary": "Văn bản mô phỏng: Kế hoạch tuyển quân năm 2027. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g17",
+      "dir": "in",
+      "no": "0412/MP-UBND",
+      "inNo": 1026,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v cung cấp số liệu thống kê dân số giữa kỳ",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-10-07",
+      "received": "2026-10-07T08:52",
+      "due": "2026-10-19",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-10-07T08:52",
+      "updatedAt": "2026-10-07T08:52",
+      "files": [
+        {
+          "name": "CO_0412.pdf",
+          "size": "312 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Văn bản mô phỏng: V/v cung cấp số liệu thống kê dân số giữa kỳ. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g18",
+      "dir": "in",
+      "no": "0419/MP-SVHTTDL",
+      "inNo": 1025,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v tăng cường quản lý hoạt động lễ hội",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-10-06",
+      "received": "2026-10-06T09:59",
+      "due": "2026-10-18",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đang xử lý",
+      "importedAt": "2026-10-06T09:59",
+      "updatedAt": "2026-10-06T09:59",
+      "files": [
+        {
+          "name": "CO_0419.pdf",
+          "size": "349 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Văn bản mô phỏng: V/v tăng cường quản lý hoạt động lễ hội. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g19",
+      "dir": "in",
+      "no": "0426/MP-UBND",
+      "inNo": 1024,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Thông báo kết luận hội nghị giao ban khối văn hóa – xã hội",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-10-04",
+      "received": "2026-10-04T10:06",
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Để biết",
+      "importedAt": "2026-10-04T10:06",
+      "updatedAt": "2026-10-04T10:06",
+      "files": [
+        {
+          "name": "TH_0426.pdf",
+          "size": "386 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u5",
+      "summary": "Văn bản mô phỏng: Thông báo kết luận hội nghị giao ban khối văn hóa – xã hội. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g20",
+      "dir": "in",
+      "no": "0433/MP-UBND",
+      "inNo": 1023,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v chuẩn bị nội dung kỳ họp HĐND cuối năm",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-10-03",
+      "received": "2026-10-03T11:13",
+      "due": "2026-10-15",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-10-03T11:13",
+      "updatedAt": "2026-10-03T11:13",
+      "files": [
+        {
+          "name": "CO_0433.pdf",
+          "size": "423 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u6",
+      "summary": "Văn bản mô phỏng: V/v chuẩn bị nội dung kỳ họp HĐND cuối năm. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g21",
+      "dir": "in",
+      "no": "0440/MP-SLDTBXH",
+      "inNo": 1022,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v chi trả trợ cấp xã hội tháng 11",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-10-01",
+      "received": "2026-10-01T12:20",
+      "due": "2026-10-13",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-10-01T12:20",
+      "updatedAt": "2026-10-01T12:20",
+      "files": [
+        {
+          "name": "CO_0440.pdf",
+          "size": "460 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u2",
+      "summary": "Văn bản mô phỏng: V/v chi trả trợ cấp xã hội tháng 11. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g22",
+      "dir": "in",
+      "no": "0447/MP-SYT",
+      "inNo": 1021,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v tiêm chủng mở rộng đợt cuối năm",
+      "issuer": "Sở Y tế (mô phỏng)",
+      "date": "2026-09-30",
+      "received": "2026-09-30T13:27",
+      "due": "2026-10-12",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-09-30T13:27",
+      "updatedAt": "2026-09-30T13:27",
+      "files": [
+        {
+          "name": "CO_0447.pdf",
+          "size": "497 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u8",
+      "summary": "Văn bản mô phỏng: V/v tiêm chủng mở rộng đợt cuối năm. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g23",
+      "dir": "in",
+      "no": "0454/MP-SNNMT",
+      "inNo": 1020,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Hướng dẫn kiểm kê đất đai (mô phỏng)",
+      "issuer": "Sở Nông nghiệp và Môi trường (mô phỏng)",
+      "date": "2026-09-29",
+      "received": "2026-09-29T14:34",
+      "due": "2026-10-11",
+      "type": "Hướng dẫn",
+      "urgency": "Khẩn",
+      "source": "iOffice",
+      "status": "Đang xử lý",
+      "importedAt": "2026-09-29T14:34",
+      "updatedAt": "2026-09-29T14:34",
+      "files": [
+        {
+          "name": "HƯ_0454.pdf",
+          "size": "134 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u7",
+      "summary": "Văn bản mô phỏng: Hướng dẫn kiểm kê đất đai (mô phỏng). Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g24",
+      "dir": "in",
+      "no": "0461/MP-SNV",
+      "inNo": 1019,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v thực hiện cải cách hành chính quý IV",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-09-27",
+      "received": "2026-09-27T15:41",
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Để biết",
+      "importedAt": "2026-09-27T15:41",
+      "updatedAt": "2026-09-27T15:41",
+      "files": [
+        {
+          "name": "CO_0461.pdf",
+          "size": "171 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u1",
+      "summary": "Văn bản mô phỏng: V/v thực hiện cải cách hành chính quý IV. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g25",
+      "dir": "in",
+      "no": "0468/MP-SGDDT",
+      "inNo": 1018,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Giấy mời dự lễ phát động phong trào đọc sách",
+      "issuer": "Sở Giáo dục và Đào tạo (mô phỏng)",
+      "date": "2026-09-26",
+      "received": "2026-09-26T08:48",
+      "due": "2026-10-08",
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã giao việc",
+      "importedAt": "2026-09-26T08:48",
+      "updatedAt": "2026-09-26T08:48",
+      "files": [
+        {
+          "name": "GI_0468.pdf",
+          "size": "208 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Văn bản mô phỏng: Giấy mời dự lễ phát động phong trào đọc sách. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g26",
+      "dir": "in",
+      "no": "0475/MP-SVHTTDL",
+      "inNo": 1017,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v đánh giá xếp loại thiết chế văn hóa thôn, xóm",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-09-25",
+      "received": "2026-09-25T09:55",
+      "due": "2026-10-07",
+      "type": "Công văn",
+      "urgency": "Hỏa tốc (mô phỏng)",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-09-25T09:55",
+      "updatedAt": "2026-09-25T09:55",
+      "files": [
+        {
+          "name": "CO_0475.pdf",
+          "size": "245 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Văn bản mô phỏng: V/v đánh giá xếp loại thiết chế văn hóa thôn, xóm. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g27",
+      "dir": "in",
+      "no": "0482/MP-SVHTTDL",
+      "inNo": 1016,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v tổ chức giải bóng đá thanh niên cấp xã",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-09-23",
+      "received": "2026-09-23T10:02",
+      "due": "2026-10-05",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-09-23T10:02",
+      "updatedAt": "2026-09-23T10:02",
+      "files": [
+        {
+          "name": "CO_0482.pdf",
+          "size": "282 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u5",
+      "summary": "Văn bản mô phỏng: V/v tổ chức giải bóng đá thanh niên cấp xã. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g28",
+      "dir": "in",
+      "no": "0489/MP-SNV",
+      "inNo": 1015,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Thông báo nghỉ lễ Tết Dương lịch 2027",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-09-22",
+      "received": "2026-09-22T11:09",
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đang xử lý",
+      "importedAt": "2026-09-22T11:09",
+      "updatedAt": "2026-09-22T11:09",
+      "files": [
+        {
+          "name": "TH_0489.pdf",
+          "size": "319 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u6",
+      "summary": "Văn bản mô phỏng: Thông báo nghỉ lễ Tết Dương lịch 2027. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g29",
+      "dir": "in",
+      "no": "0496/MP-SLDTBXH",
+      "inNo": 1014,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v báo cáo công tác bình đẳng giới năm 2026",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-09-21",
+      "received": "2026-09-21T12:16",
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Để biết",
+      "importedAt": "2026-09-21T12:16",
+      "updatedAt": "2026-09-21T12:16",
+      "files": [
+        {
+          "name": "CO_0496.pdf",
+          "size": "356 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u2",
+      "summary": "Văn bản mô phỏng: V/v báo cáo công tác bình đẳng giới năm 2026. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g30",
+      "dir": "in",
+      "no": "0503/MP-SLDTBXH",
+      "inNo": 1013,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v rà soát đối tượng bảo trợ xã hội",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-09-19",
+      "received": "2026-09-19T13:23",
+      "due": "2026-10-01",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-09-19T13:23",
+      "updatedAt": "2026-09-19T13:23",
+      "files": [
+        {
+          "name": "CO_0503.pdf",
+          "size": "393 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u8",
+      "summary": "Văn bản mô phỏng: V/v rà soát đối tượng bảo trợ xã hội. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g31",
+      "dir": "in",
+      "no": "0510/MP-UBND",
+      "inNo": 1012,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Kế hoạch tổ chức Ngày Pháp luật Việt Nam 9/11",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-09-18",
+      "received": "2026-09-18T14:30",
+      "due": "2026-09-30",
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-09-18T14:30",
+      "updatedAt": "2026-09-18T14:30",
+      "files": [
+        {
+          "name": "KẾ_0510.pdf",
+          "size": "430 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u7",
+      "summary": "Văn bản mô phỏng: Kế hoạch tổ chức Ngày Pháp luật Việt Nam 9/11. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g32",
+      "dir": "in",
+      "no": "0517/MP-UBND",
+      "inNo": 1011,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v phát động ủng hộ Quỹ Vì người nghèo",
+      "issuer": "UBND tỉnh Nghệ An (mô phỏng)",
+      "date": "2026-09-17",
+      "received": "2026-09-17T15:37",
+      "due": "2026-09-29",
+      "type": "Công văn",
+      "urgency": "Khẩn",
+      "source": "iOffice",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-09-17T15:37",
+      "updatedAt": "2026-09-17T15:37",
+      "files": [
+        {
+          "name": "CO_0517.pdf",
+          "size": "467 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u1",
+      "summary": "Văn bản mô phỏng: V/v phát động ủng hộ Quỹ Vì người nghèo. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g33",
+      "dir": "in",
+      "no": "0524/MP-SVHTTDL",
+      "inNo": 1010,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v rà soát di tích lịch sử – văn hóa trên địa bàn",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-09-15",
+      "received": "2026-09-15T08:44",
+      "due": "2026-09-27",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đang xử lý",
+      "importedAt": "2026-09-15T08:44",
+      "updatedAt": "2026-09-15T08:44",
+      "files": [
+        {
+          "name": "CO_0524.pdf",
+          "size": "504 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u3",
+      "summary": "Văn bản mô phỏng: V/v rà soát di tích lịch sử – văn hóa trên địa bàn. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g34",
+      "dir": "in",
+      "no": "0531/MP-SYT",
+      "inNo": 1009,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v kiểm tra an toàn thực phẩm dịp cuối năm",
+      "issuer": "Sở Y tế (mô phỏng)",
+      "date": "2026-09-14",
+      "received": "2026-09-14T09:51",
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Để biết",
+      "importedAt": "2026-09-14T09:51",
+      "updatedAt": "2026-09-14T09:51",
+      "files": [
+        {
+          "name": "CO_0531.pdf",
+          "size": "141 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u4",
+      "summary": "Văn bản mô phỏng: V/v kiểm tra an toàn thực phẩm dịp cuối năm. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g35",
+      "dir": "in",
+      "no": "0538/MP-SNV",
+      "inNo": 1008,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Giấy mời hội nghị trực tuyến về chuyển đổi số cấp xã",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-09-13",
+      "received": "2026-09-13T10:58",
+      "due": "2026-09-25",
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đã giao việc",
+      "importedAt": "2026-09-13T10:58",
+      "updatedAt": "2026-09-13T10:58",
+      "files": [
+        {
+          "name": "GI_0538.pdf",
+          "size": "178 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u5",
+      "summary": "Văn bản mô phỏng: Giấy mời hội nghị trực tuyến về chuyển đổi số cấp xã. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g36",
+      "dir": "in",
+      "no": "0545/MP-SVHTTDL",
+      "inNo": 1007,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v thống kê cơ sở kinh doanh dịch vụ văn hóa",
+      "issuer": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+      "date": "2026-09-11",
+      "received": "2026-09-11T11:05",
+      "due": "2026-09-23",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Chờ xử lý",
+      "importedAt": "2026-09-11T11:05",
+      "updatedAt": "2026-09-11T11:05",
+      "files": [
+        {
+          "name": "CO_0545.pdf",
+          "size": "215 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u6",
+      "summary": "Văn bản mô phỏng: V/v thống kê cơ sở kinh doanh dịch vụ văn hóa. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g37",
+      "dir": "in",
+      "no": "0552/MP-STC",
+      "inNo": 1006,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v hướng dẫn quyết toán kinh phí năm 2026",
+      "issuer": "Sở Tài chính (mô phỏng)",
+      "date": "2026-09-10",
+      "received": "2026-09-10T12:12",
+      "due": "2026-09-22",
+      "type": "Hướng dẫn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã xử lý xong",
+      "importedAt": "2026-09-10T12:12",
+      "updatedAt": "2026-09-10T12:12",
+      "files": [
+        {
+          "name": "HƯ_0552.pdf",
+          "size": "252 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u2",
+      "summary": "Văn bản mô phỏng: V/v hướng dẫn quyết toán kinh phí năm 2026. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g38",
+      "dir": "in",
+      "no": "0559/MP-BCHQS",
+      "inNo": 1005,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v tổ chức Lễ kỷ niệm ngày thành lập Hội Cựu chiến binh",
+      "issuer": "Ban Chỉ huy Quân sự (mô phỏng)",
+      "date": "2026-09-09",
+      "received": "2026-09-09T13:19",
+      "due": "2026-09-21",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Đang xử lý",
+      "importedAt": "2026-09-09T13:19",
+      "updatedAt": "2026-09-09T13:19",
+      "files": [
+        {
+          "name": "CO_0559.pdf",
+          "size": "289 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u8",
+      "summary": "Văn bản mô phỏng: V/v tổ chức Lễ kỷ niệm ngày thành lập Hội Cựu chiến binh. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g39",
+      "dir": "in",
+      "no": "0566/MP-SNV",
+      "inNo": 1004,
+      "book": "Sổ văn bản đến 2026",
+      "title": "Thông báo tuyển dụng viên chức (để biết)",
+      "issuer": "Sở Nội vụ (mô phỏng)",
+      "date": "2026-09-07",
+      "received": "2026-09-07T14:26",
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "iOffice",
+      "status": "Để biết",
+      "importedAt": "2026-09-07T14:26",
+      "updatedAt": "2026-09-07T14:26",
+      "files": [
+        {
+          "name": "TH_0566.pdf",
+          "size": "326 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u7",
+      "summary": "Văn bản mô phỏng: Thông báo tuyển dụng viên chức (để biết). Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "g40",
+      "dir": "in",
+      "no": "0573/MP-SLDTBXH",
+      "inNo": 1003,
+      "book": "Sổ văn bản đến 2026",
+      "title": "V/v báo cáo tình hình trẻ em có hoàn cảnh đặc biệt",
+      "issuer": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+      "date": "2026-09-06",
+      "received": "2026-09-06T15:33",
+      "due": "2026-09-18",
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Tải lên",
+      "status": "Đã giao việc",
+      "importedAt": "2026-09-06T15:33",
+      "updatedAt": "2026-09-06T15:33",
+      "files": [
+        {
+          "name": "CO_0573.pdf",
+          "size": "363 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": "u1",
+      "summary": "Văn bản mô phỏng: V/v báo cáo tình hình trẻ em có hoàn cảnh đặc biệt. Nội dung chi tiết được tóm tắt bằng AI (mô phỏng) trong trang chi tiết.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o1",
+      "dir": "out",
+      "no": "214/BC-UBND",
+      "outNo": 214,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Báo cáo kết quả công tác văn hóa – xã hội tháng 10/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-27",
+      "received": null,
+      "due": null,
+      "type": "Báo cáo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-27T16:00",
+      "files": [
+        {
+          "name": "BC_214.pdf",
+          "size": "90 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Phòng VHXH; Sở VHTTDL",
+      "signer": "u1",
+      "drafter": "u4",
+      "summary": "Văn bản đi mô phỏng: Báo cáo kết quả công tác văn hóa – xã hội tháng 10/2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o2",
+      "dir": "out",
+      "no": "213/KH-UBND",
+      "outNo": 213,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Kế hoạch tổ chức Ngày hội Đại đoàn kết tại các thôn",
+      "issuer": "{ORG}",
+      "date": "2026-10-26",
+      "received": null,
+      "due": null,
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-26T16:00",
+      "files": [
+        {
+          "name": "KH_213.pdf",
+          "size": "101 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các thôn, xóm; MTTQ xã",
+      "signer": "u2",
+      "drafter": "u5",
+      "summary": "Văn bản đi mô phỏng: Kế hoạch tổ chức Ngày hội Đại đoàn kết tại các thôn.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o3",
+      "dir": "out",
+      "no": "212/TB-UBND",
+      "outNo": 212,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Thông báo lịch trực lãnh đạo tháng 11/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-25",
+      "received": null,
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-25T16:00",
+      "files": [
+        {
+          "name": "TB_212.pdf",
+          "size": "112 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các phòng; các thôn",
+      "signer": "u2",
+      "drafter": "u6",
+      "summary": "Văn bản đi mô phỏng: Thông báo lịch trực lãnh đạo tháng 11/2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o4",
+      "dir": "out",
+      "no": "211/QĐ-UBND",
+      "outNo": 211,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Quyết định thành lập Ban tổ chức Giải bóng đá thanh niên",
+      "issuer": "{ORG}",
+      "date": "2026-10-23",
+      "received": null,
+      "due": null,
+      "type": "Quyết định",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-23T16:00",
+      "files": [
+        {
+          "name": "QĐ_211.pdf",
+          "size": "123 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các thành viên Ban tổ chức",
+      "signer": "u1",
+      "drafter": "u7",
+      "summary": "Văn bản đi mô phỏng: Quyết định thành lập Ban tổ chức Giải bóng đá thanh niên.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o5",
+      "dir": "out",
+      "no": "210/UBND-UBND",
+      "outNo": 210,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Công văn đề nghị hỗ trợ kinh phí sửa chữa nhà văn hóa",
+      "issuer": "{ORG}",
+      "date": "2026-10-22",
+      "received": null,
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-22T16:00",
+      "files": [
+        {
+          "name": "UBND_210.pdf",
+          "size": "134 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Phòng Tài chính (mô phỏng)",
+      "signer": "u2",
+      "drafter": "u3",
+      "summary": "Văn bản đi mô phỏng: Công văn đề nghị hỗ trợ kinh phí sửa chữa nhà văn hóa.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o6",
+      "dir": "out",
+      "no": "209/BC-UBND",
+      "outNo": 209,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Báo cáo số liệu an sinh xã hội quý III/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-20",
+      "received": null,
+      "due": null,
+      "type": "Báo cáo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-20T16:00",
+      "files": [
+        {
+          "name": "BC_209.pdf",
+          "size": "145 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Sở LĐTBXH (mô phỏng)",
+      "signer": "u2",
+      "drafter": "u4",
+      "summary": "Văn bản đi mô phỏng: Báo cáo số liệu an sinh xã hội quý III/2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o7",
+      "dir": "out",
+      "no": "208/GM-UBND",
+      "outNo": 208,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Giấy mời họp triển khai Tháng hành động vì người cao tuổi",
+      "issuer": "{ORG}",
+      "date": "2026-10-19",
+      "received": null,
+      "due": null,
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-19T16:00",
+      "files": [
+        {
+          "name": "GM_208.pdf",
+          "size": "156 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Hội Người cao tuổi; các thôn",
+      "signer": "u1",
+      "drafter": "u5",
+      "summary": "Văn bản đi mô phỏng: Giấy mời họp triển khai Tháng hành động vì người cao tuổi.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o8",
+      "dir": "out",
+      "no": "207/KH-UBND",
+      "outNo": 207,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Kế hoạch kiểm tra an toàn thực phẩm cuối năm",
+      "issuer": "{ORG}",
+      "date": "2026-10-18",
+      "received": null,
+      "due": null,
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-18T16:00",
+      "files": [
+        {
+          "name": "KH_207.pdf",
+          "size": "167 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Trạm Y tế; các thôn",
+      "signer": "u2",
+      "drafter": "u6",
+      "summary": "Văn bản đi mô phỏng: Kế hoạch kiểm tra an toàn thực phẩm cuối năm.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o9",
+      "dir": "out",
+      "no": "206/TB-UBND",
+      "outNo": 206,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Thông báo tiếp nhận hồ sơ trợ cấp xã hội đợt 2",
+      "issuer": "{ORG}",
+      "date": "2026-10-16",
+      "received": null,
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-16T16:00",
+      "files": [
+        {
+          "name": "TB_206.pdf",
+          "size": "178 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Nhân dân; các thôn",
+      "signer": "u2",
+      "drafter": "u7",
+      "summary": "Văn bản đi mô phỏng: Thông báo tiếp nhận hồ sơ trợ cấp xã hội đợt 2.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o10",
+      "dir": "out",
+      "no": "205/UBND-UBND",
+      "outNo": 205,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Công văn báo cáo tình hình thiết chế văn hóa cơ sở",
+      "issuer": "{ORG}",
+      "date": "2026-10-15",
+      "received": null,
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-15T16:00",
+      "files": [
+        {
+          "name": "UBND_205.pdf",
+          "size": "189 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Sở VHTTDL (mô phỏng)",
+      "signer": "u1",
+      "drafter": "u3",
+      "summary": "Văn bản đi mô phỏng: Công văn báo cáo tình hình thiết chế văn hóa cơ sở.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o11",
+      "dir": "out",
+      "no": "204/KH-UBND",
+      "outNo": 204,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Kế hoạch tuyên truyền chuyển đổi số tại cộng đồng",
+      "issuer": "{ORG}",
+      "date": "2026-10-13",
+      "received": null,
+      "due": null,
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-13T16:00",
+      "files": [
+        {
+          "name": "KH_204.pdf",
+          "size": "200 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các thôn; Đoàn Thanh niên",
+      "signer": "u2",
+      "drafter": "u4",
+      "summary": "Văn bản đi mô phỏng: Kế hoạch tuyên truyền chuyển đổi số tại cộng đồng.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o12",
+      "dir": "out",
+      "no": "203/BC-UBND",
+      "outNo": 203,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Báo cáo kết quả cải cách hành chính quý III",
+      "issuer": "{ORG}",
+      "date": "2026-10-12",
+      "received": null,
+      "due": null,
+      "type": "Báo cáo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-12T16:00",
+      "files": [
+        {
+          "name": "BC_203.pdf",
+          "size": "211 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Sở Nội vụ (mô phỏng)",
+      "signer": "u2",
+      "drafter": "u5",
+      "summary": "Văn bản đi mô phỏng: Báo cáo kết quả cải cách hành chính quý III.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o13",
+      "dir": "out",
+      "no": "202/QĐ-UBND",
+      "outNo": 202,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Quyết định phân công nhiệm vụ cán bộ văn hóa – xã hội",
+      "issuer": "{ORG}",
+      "date": "2026-10-11",
+      "received": null,
+      "due": null,
+      "type": "Quyết định",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-11T16:00",
+      "files": [
+        {
+          "name": "QĐ_202.pdf",
+          "size": "222 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Cán bộ có tên; lưu VT",
+      "signer": "u1",
+      "drafter": "u6",
+      "summary": "Văn bản đi mô phỏng: Quyết định phân công nhiệm vụ cán bộ văn hóa – xã hội.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o14",
+      "dir": "out",
+      "no": "201/UBND-UBND",
+      "outNo": 201,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Công văn đăng ký tham gia Hội thi văn nghệ quần chúng",
+      "issuer": "{ORG}",
+      "date": "2026-10-09",
+      "received": null,
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-09T16:00",
+      "files": [
+        {
+          "name": "UBND_201.pdf",
+          "size": "233 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Sở VHTTDL (mô phỏng)",
+      "signer": "u2",
+      "drafter": "u7",
+      "summary": "Văn bản đi mô phỏng: Công văn đăng ký tham gia Hội thi văn nghệ quần chúng.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o15",
+      "dir": "out",
+      "no": "200/TB-UBND",
+      "outNo": 200,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Thông báo lịch tiêm chủng mở rộng tháng 11",
+      "issuer": "{ORG}",
+      "date": "2026-10-08",
+      "received": null,
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-08T16:00",
+      "files": [
+        {
+          "name": "TB_200.pdf",
+          "size": "244 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Trạm Y tế; các thôn",
+      "signer": "u2",
+      "drafter": "u3",
+      "summary": "Văn bản đi mô phỏng: Thông báo lịch tiêm chủng mở rộng tháng 11.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o16",
+      "dir": "out",
+      "no": "199/BC-UBND",
+      "outNo": 199,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Báo cáo tổng kết phong trào thể dục thể thao năm 2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-06",
+      "received": null,
+      "due": null,
+      "type": "Báo cáo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-06T16:00",
+      "files": [
+        {
+          "name": "BC_199.pdf",
+          "size": "255 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Sở VHTTDL (mô phỏng)",
+      "signer": "u1",
+      "drafter": "u4",
+      "summary": "Văn bản đi mô phỏng: Báo cáo tổng kết phong trào thể dục thể thao năm 2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o17",
+      "dir": "out",
+      "no": "198/GM-UBND",
+      "outNo": 198,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Giấy mời dự lễ phát động phong trào đọc sách cấp xã",
+      "issuer": "{ORG}",
+      "date": "2026-10-05",
+      "received": null,
+      "due": null,
+      "type": "Giấy mời",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-05T16:00",
+      "files": [
+        {
+          "name": "GM_198.pdf",
+          "size": "266 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các trường; thư viện xã",
+      "signer": "u2",
+      "drafter": "u5",
+      "summary": "Văn bản đi mô phỏng: Giấy mời dự lễ phát động phong trào đọc sách cấp xã.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o18",
+      "dir": "out",
+      "no": "197/KH-UBND",
+      "outNo": 197,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Kế hoạch tổ chức Ngày Pháp luật Việt Nam tại xã",
+      "issuer": "{ORG}",
+      "date": "2026-10-04",
+      "received": null,
+      "due": null,
+      "type": "Kế hoạch",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-04T16:00",
+      "files": [
+        {
+          "name": "KH_197.pdf",
+          "size": "277 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Công chức Tư pháp; các thôn",
+      "signer": "u2",
+      "drafter": "u6",
+      "summary": "Văn bản đi mô phỏng: Kế hoạch tổ chức Ngày Pháp luật Việt Nam tại xã.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o19",
+      "dir": "out",
+      "no": "196/UBND-UBND",
+      "outNo": 196,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Công văn rà soát hộ nghèo, hộ cận nghèo năm 2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-02",
+      "received": null,
+      "due": null,
+      "type": "Công văn",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-02T16:00",
+      "files": [
+        {
+          "name": "UBND_196.pdf",
+          "size": "288 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các thôn, xóm",
+      "signer": "u1",
+      "drafter": "u7",
+      "summary": "Văn bản đi mô phỏng: Công văn rà soát hộ nghèo, hộ cận nghèo năm 2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    },
+    {
+      "id": "o20",
+      "dir": "out",
+      "no": "195/TB-UBND",
+      "outNo": 195,
+      "book": "Sổ văn bản đi 2026",
+      "title": "Thông báo kết luận giao ban tháng 10/2026",
+      "issuer": "{ORG}",
+      "date": "2026-10-01",
+      "received": null,
+      "due": null,
+      "type": "Thông báo",
+      "urgency": "Thường",
+      "source": "Soạn thảo",
+      "status": "Đã ban hành",
+      "importedAt": null,
+      "updatedAt": "2026-10-01T16:00",
+      "files": [
+        {
+          "name": "TB_195.pdf",
+          "size": "299 KB",
+          "kind": "pdf"
+        }
+      ],
+      "tasks": [],
+      "events": [],
+      "recipient": null,
+      "to": "Các phòng; lãnh đạo xã",
+      "signer": "u2",
+      "drafter": "u3",
+      "summary": "Văn bản đi mô phỏng: Thông báo kết luận giao ban tháng 10/2026.",
+      "seenBy": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7",
+        "u8"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "desc": "Tổng hợp số liệu an sinh xã hội trên địa bàn xã theo mẫu của Sở và biểu số liệu của xã. Số liệu cần đối chiếu với báo cáo từng khu dân cư.",
+      "pr": "high",
+      "st": "doing",
+      "collab": [
+        "u6"
+      ],
+      "collabParts": [
+        {
+          "uid": "u6",
+          "part": "Số liệu trợ giúp xã hội và hộ nghèo",
+          "done": true
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Có số liệu trợ giúp xã hội thường xuyên",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Có số liệu hộ nghèo, cận nghèo",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Đối chiếu với báo cáo các khu dân cư",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c4",
+          "text": "Trình bày đúng mẫu báo cáo của Sở",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [
+        {
+          "name": "Mau_BaoCao_ANSinh.docx",
+          "size": "74 KB",
+          "kind": "doc"
+        },
+        {
+          "name": "SoLieu_ANSinh_T10.xlsx",
+          "size": "132 KB",
+          "kind": "xls"
+        }
+      ],
+      "comments": [
+        {
+          "by": "u2",
+          "at": "2026-10-27T10:05",
+          "text": "Đức lưu ý đối chiếu số liệu hộ cận nghèo với danh sách năm trước, đừng lấy trực tiếp từ báo cáo tháng 9."
+        },
+        {
+          "by": "u5",
+          "at": "2026-10-27T10:40",
+          "text": "Dạ, em đã nhận. Em đang chờ Ngọc Anh gửi số liệu trợ giúp xã hội."
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-10-20T09:10",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Hoàng Minh Đức, phối hợp: Đặng Thị Ngọc Anh"
+        },
+        {
+          "at": "2026-10-20T09:40",
+          "by": "u5",
+          "type": "status",
+          "text": "Chuyển sang Đang thực hiện"
+        },
+        {
+          "at": "2026-10-27T14:20",
+          "by": "u6",
+          "type": "coll",
+          "text": "Hoàn thành phần việc phối hợp: Số liệu trợ giúp xã hội và hộ nghèo"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "an sinh",
+        "tổng hợp báo cáo"
+      ],
+      "doc": "d3",
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 50,
+      "createdBy": null,
+      "id": "t1",
+      "code": "CV-2610-021",
+      "title": "Tổng hợp báo cáo an sinh xã hội tháng 10/2026",
+      "assigner": "u2",
+      "owner": "u5",
+      "dept": "vhxh",
+      "due": "2026-10-30T17:00",
+      "created": "2026-10-20T09:10"
+    },
+    {
+      "desc": "Rà soát danh sách thử đã được ẩn danh (mã hộ, không có họ tên) để phát hiện trùng lặp và thiếu trường dữ liệu. Chỉ làm việc trên bộ dữ liệu thử do nhóm dự án cung cấp.",
+      "pr": "urgent",
+      "st": "doing",
+      "collab": [
+        "u5"
+      ],
+      "collabParts": [
+        {
+          "uid": "u5",
+          "part": "Đối chiếu trùng mã hộ",
+          "done": false
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Không còn mã hộ trùng",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Đủ các trường bắt buộc",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Có báo cáo danh sách bất thường",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [
+        {
+          "name": "DanhSachThu_AnDanh.xlsx",
+          "size": "88 KB",
+          "kind": "xls"
+        }
+      ],
+      "comments": [
+        {
+          "by": "u2",
+          "at": "2026-10-28T09:00",
+          "text": "Việc này đã quá hạn từ chiều 27-10. Ngọc Anh cho biết còn vướng ở đâu để tôi hỗ trợ."
+        }
+      ],
+      "history": [
+        {
+          "at": "2026-10-15T14:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Đặng Thị Ngọc Anh"
+        },
+        {
+          "at": "2026-10-16T08:30",
+          "by": "u6",
+          "type": "status",
+          "text": "Chuyển sang Đang thực hiện"
+        },
+        {
+          "at": "2026-10-22T16:00",
+          "by": "u2",
+          "type": "due",
+          "text": "Đổi hạn từ 23-10-2026 sang 27-10-2026 — lý do: chờ dữ liệu thử từ nhóm dự án"
+        }
+      ],
+      "subs": [],
+      "dueHist": [
+        {
+          "at": "2026-10-22T16:00",
+          "by": "u2",
+          "from": "2026-10-23T17:00",
+          "to": "2026-10-27T17:00",
+          "reason": "Chờ dữ liệu thử từ nhóm dự án"
+        }
+      ],
+      "tags": [
+        "an sinh",
+        "thống kê"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 33,
+      "createdBy": null,
+      "id": "t2",
+      "code": "CV-2610-019",
+      "title": "Rà soát danh sách thử (đã ẩn danh) hộ thuộc diện chính sách",
+      "assigner": "u2",
+      "owner": "u6",
+      "dept": "vhxh",
+      "due": "2026-10-27T17:00",
+      "created": "2026-10-15T14:00"
+    },
+    {
+      "desc": "Lập danh sách theo mã hộ/mã đối tượng, chưa dùng họ tên. Dùng mẫu của Phòng.",
+      "pr": "high",
+      "st": "todo",
+      "collab": [
+        "u6"
+      ],
+      "collabParts": [
+        {
+          "uid": "u6",
+          "part": "Nhập liệu theo mẫu",
+          "done": false
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Danh sách theo đúng mẫu",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Phân loại theo nhóm đối tượng",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-21T10:00",
+          "by": "u3",
+          "type": "create",
+          "text": "Giao việc cho Phạm Thị Thu Hà"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "an sinh"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u3",
+      "returned": null,
+      "progress": 0,
+      "createdBy": null,
+      "id": "t3",
+      "code": "CV-2610-017",
+      "title": "Lập danh sách trẻ em có hoàn cảnh đặc biệt nhận quà Tết (đã ẩn danh)",
+      "assigner": "u3",
+      "owner": "u4",
+      "dept": "vhxh",
+      "due": "2026-10-28T17:00",
+      "created": "2026-10-21T10:00"
+    },
+    {
+      "desc": "Chuẩn bị báo cáo tóm tắt tình hình tháng 10, nội dung đề xuất tháng 11 và danh mục công việc cần lãnh đạo chỉ đạo.",
+      "pr": "med",
+      "st": "doing",
+      "collab": [
+        "u5",
+        "u7"
+      ],
+      "collabParts": [
+        {
+          "uid": "u5",
+          "part": "Số liệu văn hóa cơ sở",
+          "done": true
+        },
+        {
+          "uid": "u7",
+          "part": "Giấy mời và in tài liệu",
+          "done": false
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Báo cáo tóm tắt tháng 10",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Danh mục việc cần chỉ đạo",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Giấy mời và danh sách thành phần",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-23T09:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Hoàng Minh Đức, Ngô Thị Thanh Tâm"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "tổng hợp báo cáo",
+        "tổ chức sự kiện"
+      ],
+      "doc": "d5",
+      "event": "e7",
+      "approver": "u2",
+      "returned": null,
+      "progress": 33,
+      "createdBy": null,
+      "id": "t4",
+      "code": "CV-2610-024",
+      "title": "Chuẩn bị tài liệu họp giao ban tháng 11",
+      "assigner": "u2",
+      "owner": "u4",
+      "dept": "vhxh",
+      "due": "2026-10-31T11:00",
+      "created": "2026-10-23T09:00"
+    },
+    {
+      "desc": "Dự thảo thông báo theo thể thức văn bản hành chính; lịch do lãnh đạo xã phân công.",
+      "pr": "med",
+      "st": "review",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Đúng thể thức văn bản",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Đủ lịch các ngày trong tháng",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Có đầu mối liên hệ",
+          "done": true,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-26T08:15",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Ngô Thị Thanh Tâm"
+        },
+        {
+          "at": "2026-10-28T16:20",
+          "by": "u7",
+          "type": "submit",
+          "text": "Nộp kết quả lần 1"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u7",
+          "at": "2026-10-28T16:20",
+          "note": "Em gửi bản dự thảo lần 1, nhờ Phó Chủ tịch xem nội dung.",
+          "files": [
+            {
+              "name": "TB_TiepCongDan_T11_v1.docx",
+              "size": "96 KB",
+              "kind": "doc"
+            }
+          ],
+          "review": null
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "văn thư"
+      ],
+      "doc": "d6",
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 100,
+      "createdBy": null,
+      "id": "t5",
+      "code": "CV-2610-022",
+      "title": "Dự thảo thông báo lịch tiếp công dân tháng 11",
+      "assigner": "u2",
+      "owner": "u7",
+      "dept": "vhxh",
+      "due": "2026-10-30T11:00",
+      "created": "2026-10-26T08:15"
+    },
+    {
+      "desc": "Báo cáo kết quả quý III, có so sánh cùng kỳ, đánh giá và kiến nghị.",
+      "pr": "high",
+      "st": "review",
+      "collab": [
+        "u5"
+      ],
+      "collabParts": [
+        {
+          "uid": "u5",
+          "part": "Số liệu thiết chế văn hóa",
+          "done": true
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Có số liệu so sánh cùng kỳ",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Có đánh giá ưu điểm, hạn chế",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Có kiến nghị, đề xuất",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c4",
+          "text": "Đúng mẫu báo cáo của xã",
+          "done": true,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-14T09:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Hoàng Minh Đức"
+        },
+        {
+          "at": "2026-10-27T15:00",
+          "by": "u4",
+          "type": "submit",
+          "text": "Nộp kết quả lần 1"
+        },
+        {
+          "at": "2026-10-28T09:00",
+          "by": "u2",
+          "type": "return",
+          "text": "Trả lại để bổ sung (lần 1)"
+        },
+        {
+          "at": "2026-10-29T07:50",
+          "by": "u4",
+          "type": "submit",
+          "text": "Nộp kết quả lần 2"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u4",
+          "at": "2026-10-27T15:00",
+          "note": "Báo cáo lần 1.",
+          "files": [
+            {
+              "name": "BaoCao_QuyIII_VanHoa_v1.docx",
+              "size": "231 KB",
+              "kind": "doc"
+            }
+          ],
+          "review": {
+            "by": "u2",
+            "at": "2026-10-28T09:00",
+            "result": "returned",
+            "reason": "Bổ sung số liệu so sánh cùng kỳ năm 2025 và phần kiến nghị, đề xuất.",
+            "items": [
+              "c1",
+              "c3"
+            ]
+          }
+        },
+        {
+          "n": 2,
+          "by": "u4",
+          "at": "2026-10-29T07:50",
+          "note": "Đã bổ sung bảng so sánh cùng kỳ (mục II) và kiến nghị (mục IV).",
+          "files": [
+            {
+              "name": "BaoCao_QuyIII_VanHoa_v2.docx",
+              "size": "248 KB",
+              "kind": "doc"
+            }
+          ],
+          "review": null
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "tổng hợp báo cáo",
+        "văn hóa cơ sở"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 100,
+      "createdBy": null,
+      "id": "t6",
+      "code": "CV-2610-018",
+      "title": "Báo cáo kết quả phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” quý III",
+      "assigner": "u2",
+      "owner": "u4",
+      "dept": "vhxh",
+      "due": "2026-10-31T17:00",
+      "created": "2026-10-14T09:00"
+    },
+    {
+      "desc": "Lập bảng hiện trạng nhà văn hóa các xóm: diện tích, thiết bị, tình trạng sử dụng, đề xuất sửa chữa.",
+      "pr": "med",
+      "st": "doing",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Bảng hiện trạng đủ các xóm",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Ảnh hiện trạng từng nhà văn hóa",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Số liệu diện tích và thiết bị",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c4",
+          "text": "Đề xuất sửa chữa theo ưu tiên",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-18T09:00",
+          "by": "u3",
+          "type": "create",
+          "text": "Giao việc cho Hoàng Minh Đức"
+        },
+        {
+          "at": "2026-10-27T17:10",
+          "by": "u5",
+          "type": "submit",
+          "text": "Nộp kết quả lần 1"
+        },
+        {
+          "at": "2026-10-28T11:30",
+          "by": "u3",
+          "type": "return",
+          "text": "Trả lại để bổ sung (lần 1)"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u5",
+          "at": "2026-10-27T17:10",
+          "note": "Em gửi bảng hiện trạng lần 1.",
+          "files": [
+            {
+              "name": "BangHienTrang_NVH.xlsx",
+              "size": "92 KB",
+              "kind": "xls"
+            }
+          ],
+          "review": {
+            "by": "u3",
+            "at": "2026-10-28T11:30",
+            "result": "returned",
+            "reason": "Bổ sung ảnh hiện trạng của 3 xóm còn thiếu và số liệu diện tích từng nhà văn hóa.",
+            "items": [
+              "c2",
+              "c3"
+            ]
+          }
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "văn hóa cơ sở",
+        "thống kê"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u3",
+      "returned": {
+        "at": "2026-10-28T11:30",
+        "by": "u3",
+        "reason": "Bổ sung ảnh hiện trạng của 3 xóm còn thiếu và số liệu diện tích từng nhà văn hóa.",
+        "items": [
+          "c2",
+          "c3"
+        ],
+        "subN": 1,
+        "seen": false
+      },
+      "progress": 25,
+      "createdBy": null,
+      "id": "t7",
+      "code": "CV-2610-020",
+      "title": "Rà soát cơ sở vật chất các nhà văn hóa xóm",
+      "assigner": "u3",
+      "owner": "u5",
+      "dept": "vhxh",
+      "due": "2026-11-02T17:00",
+      "created": "2026-10-18T09:00"
+    },
+    {
+      "desc": "Xây dựng kế hoạch, chương trình văn nghệ và phân công các khu dân cư.",
+      "pr": "med",
+      "st": "todo",
+      "collab": [
+        "u5",
+        "u4"
+      ],
+      "collabParts": [
+        {
+          "uid": "u5",
+          "part": "Chương trình văn nghệ",
+          "done": false
+        },
+        {
+          "uid": "u4",
+          "part": "Dự trù kinh phí",
+          "done": false
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Kế hoạch tổ chức",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Chương trình văn nghệ",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Phân công khu dân cư",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-24T08:30",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Hoàng Minh Đức, Phạm Thị Thu Hà"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "tổ chức sự kiện",
+        "văn hóa cơ sở"
+      ],
+      "doc": "d2",
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 0,
+      "createdBy": null,
+      "id": "t8",
+      "code": "CV-2610-026",
+      "title": "Chuẩn bị nội dung Ngày hội Đại đoàn kết toàn dân tộc",
+      "assigner": "u2",
+      "owner": "u6",
+      "dept": "vhxh",
+      "due": "2026-11-07T17:00",
+      "created": "2026-10-24T08:30"
+    },
+    {
+      "desc": "Chuẩn bị giấy mời, hội trường, tài liệu cho hội nghị 04-11-2026.",
+      "pr": "med",
+      "st": "doing",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Giấy mời gửi đúng thành phần",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Hội trường, âm thanh",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Bộ tài liệu hội nghị",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-26T15:30",
+          "by": "u3",
+          "type": "create",
+          "text": "Giao việc cho Ngô Thị Thanh Tâm"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "tổ chức sự kiện",
+        "văn thư"
+      ],
+      "doc": "d4",
+      "event": "e3",
+      "approver": "u3",
+      "returned": null,
+      "progress": 33,
+      "createdBy": null,
+      "id": "t9",
+      "code": "CV-2610-027",
+      "title": "Chuẩn bị giấy mời và tài liệu hội nghị tổng kết công tác văn hóa",
+      "assigner": "u3",
+      "owner": "u7",
+      "dept": "vhxh",
+      "due": "2026-11-02T11:00",
+      "created": "2026-10-26T15:30"
+    },
+    {
+      "desc": "Thống kê các di tích xuống cấp, mức độ và đề xuất tu bổ.",
+      "pr": "med",
+      "st": "review",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Danh mục di tích đủ",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Đánh giá mức độ xuống cấp",
+          "done": true,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Đề xuất tu bổ",
+          "done": true,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-12T10:00",
+          "by": "u3",
+          "type": "create",
+          "text": "Giao việc cho Hoàng Minh Đức"
+        },
+        {
+          "at": "2026-10-29T08:05",
+          "by": "u5",
+          "type": "submit",
+          "text": "Nộp kết quả lần 1"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u5",
+          "at": "2026-10-29T08:05",
+          "note": "Em nộp bảng thống kê di tích.",
+          "files": [
+            {
+              "name": "ThongKe_DiTich.xlsx",
+              "size": "64 KB",
+              "kind": "xls"
+            }
+          ],
+          "review": null
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "văn hóa cơ sở",
+        "thống kê"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u3",
+      "returned": null,
+      "progress": 100,
+      "createdBy": null,
+      "id": "t10",
+      "code": "CV-2610-016",
+      "title": "Thống kê di tích xuống cấp trên địa bàn",
+      "assigner": "u3",
+      "owner": "u5",
+      "dept": "vhxh",
+      "due": "2026-10-30T17:00",
+      "created": "2026-10-12T10:00"
+    },
+    {
+      "desc": "Cập nhật số liệu cuối tháng; phối hợp phòng Kinh tế.",
+      "pr": "low",
+      "st": "doing",
+      "collab": [
+        "u8"
+      ],
+      "collabParts": [
+        {
+          "uid": "u8",
+          "part": "Số liệu kinh tế liên quan",
+          "done": false
+        }
+      ],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Số liệu giáo dục",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Số liệu y tế",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c3",
+          "text": "Đối chiếu số liệu kinh tế",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-25T09:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Vũ Đình Khang"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "giáo dục – y tế",
+        "tổng hợp báo cáo"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 0,
+      "createdBy": null,
+      "id": "t11",
+      "code": "CV-2610-028",
+      "title": "Cập nhật số liệu giáo dục – y tế vào báo cáo kinh tế – xã hội",
+      "assigner": "u2",
+      "owner": "u6",
+      "dept": "vhxh",
+      "due": "2026-11-05T17:00",
+      "created": "2026-10-25T09:00"
+    },
+    {
+      "desc": "Lập kế hoạch kiểm tra, phối hợp các xóm.",
+      "pr": "low",
+      "st": "todo",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Kế hoạch kiểm tra",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Phân công đoàn kiểm tra",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-28T10:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Phạm Thị Thu Hà"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "giáo dục – y tế"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 0,
+      "createdBy": null,
+      "id": "t12",
+      "code": "CV-2610-029",
+      "title": "Kiểm tra an toàn thực phẩm dịp lễ, Tết",
+      "assigner": "u2",
+      "owner": "u4",
+      "dept": "vhxh",
+      "due": "2026-11-12T17:00",
+      "created": "2026-10-28T10:00"
+    },
+    {
+      "desc": "Hồ sơ đề nghị công nhận.",
+      "pr": "med",
+      "st": "done",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Hồ sơ đủ thành phần",
+          "done": true,
+          "verified": true
+        },
+        {
+          "id": "c2",
+          "text": "Biên bản kiểm tra",
+          "done": true,
+          "verified": true
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-05T09:00",
+          "by": "u2",
+          "type": "create",
+          "text": "Giao việc cho Phạm Thị Thu Hà"
+        },
+        {
+          "at": "2026-10-27T10:30",
+          "by": "u4",
+          "type": "submit",
+          "text": "Nộp kết quả lần 1"
+        },
+        {
+          "at": "2026-10-27T16:00",
+          "by": "u2",
+          "type": "approve",
+          "text": "Duyệt hoàn thành"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u4",
+          "at": "2026-10-27T10:30",
+          "note": "Nộp hồ sơ hoàn thiện.",
+          "files": [
+            {
+              "name": "HoSo_CongNhan_NVH.pdf",
+              "size": "1.2 MB",
+              "kind": "pdf"
+            }
+          ],
+          "review": {
+            "by": "u2",
+            "at": "2026-10-27T16:00",
+            "result": "approved",
+            "reason": "Đạt yêu cầu.",
+            "items": []
+          }
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "văn hóa cơ sở"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u2",
+      "returned": null,
+      "progress": 100,
+      "createdBy": null,
+      "id": "t13",
+      "code": "CV-2610-012",
+      "title": "Hoàn thiện hồ sơ đề nghị công nhận nhà văn hóa đạt chuẩn",
+      "assigner": "u2",
+      "owner": "u4",
+      "dept": "vhxh",
+      "due": "2026-10-28T17:00",
+      "created": "2026-10-05T09:00",
+      "completedAt": "2026-10-27T16:00"
+    },
+    {
+      "desc": "Báo cáo định kỳ tháng 10.",
+      "pr": "med",
+      "st": "done",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Số liệu đủ",
+          "done": true,
+          "verified": true
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-02T09:00",
+          "by": "u3",
+          "type": "create",
+          "text": "Giao việc cho Đặng Thị Ngọc Anh"
+        },
+        {
+          "at": "2026-10-26T14:00",
+          "by": "u3",
+          "type": "approve",
+          "text": "Duyệt hoàn thành"
+        }
+      ],
+      "subs": [
+        {
+          "n": 1,
+          "by": "u6",
+          "at": "2026-10-26T11:00",
+          "note": "Nộp báo cáo.",
+          "files": [
+            {
+              "name": "BC_NguoiCoCong_T10.docx",
+              "size": "120 KB",
+              "kind": "doc"
+            }
+          ],
+          "review": {
+            "by": "u3",
+            "at": "2026-10-26T14:00",
+            "result": "approved",
+            "reason": "Đạt.",
+            "items": []
+          }
+        }
+      ],
+      "dueHist": [],
+      "tags": [
+        "an sinh"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u3",
+      "returned": null,
+      "progress": 100,
+      "createdBy": null,
+      "id": "t14",
+      "code": "CV-2610-010",
+      "title": "Báo cáo tình hình thực hiện chính sách người có công",
+      "assigner": "u3",
+      "owner": "u6",
+      "dept": "vhxh",
+      "due": "2026-10-27T17:00",
+      "created": "2026-10-02T09:00",
+      "completedAt": "2026-10-26T14:00"
+    },
+    {
+      "desc": "Rà soát danh mục và kế hoạch vốn.",
+      "pr": "high",
+      "st": "doing",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Danh mục công trình",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Kế hoạch vốn",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-22T09:00",
+          "by": "u1",
+          "type": "create",
+          "text": "Giao việc cho Vũ Đình Khang"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "kinh tế"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u1",
+      "returned": null,
+      "progress": 0,
+      "createdBy": null,
+      "id": "t15",
+      "code": "CV-2610-030",
+      "title": "Rà soát kế hoạch vốn đầu tư công năm 2027",
+      "assigner": "u1",
+      "owner": "u8",
+      "dept": "kt",
+      "due": "2026-11-06T17:00",
+      "created": "2026-10-22T09:00"
+    },
+    {
+      "desc": "Bản nháp chưa giao: dự kiến giao cho chuyên viên phụ trách thể thao.",
+      "pr": "low",
+      "st": "draft",
+      "collab": [],
+      "collabParts": [],
+      "cl": [
+        {
+          "id": "c1",
+          "text": "Kế hoạch giải",
+          "done": false,
+          "verified": null
+        },
+        {
+          "id": "c2",
+          "text": "Dự trù kinh phí",
+          "done": false,
+          "verified": null
+        }
+      ],
+      "files": [],
+      "comments": [],
+      "history": [
+        {
+          "at": "2026-10-29T07:20",
+          "by": "u3",
+          "type": "create",
+          "text": "Lưu bản nháp"
+        }
+      ],
+      "subs": [],
+      "dueHist": [],
+      "tags": [
+        "thể thao",
+        "tổ chức sự kiện"
+      ],
+      "doc": null,
+      "event": null,
+      "approver": "u3",
+      "returned": null,
+      "progress": null,
+      "createdBy": null,
+      "id": "t16",
+      "code": "Bản nháp",
+      "title": "Phối hợp tổ chức giải bóng chuyền mừng Xuân Đinh Mùi 2027",
+      "assigner": "u3",
+      "owner": null,
+      "dept": "vhxh",
+      "due": "2026-11-20T17:00",
+      "created": "2026-10-29T07:20"
+    }
+  ],
+  "events": [
+    {
+      "id": "e1",
+      "title": "Họp giao ban lãnh đạo UBND tuần 44",
+      "desc": "Nghe các phòng báo cáo tình hình và triển khai công việc tuần.",
+      "host": "u1",
+      "att": [
+        "u1",
+        "u2",
+        "u3",
+        "u8"
+      ],
+      "start": "2026-10-29T14:00",
+      "end": "2026-10-29T15:30",
+      "place": "Phòng họp tầng 2",
+      "scope": "shared",
+      "status": "scheduled",
+      "docs": [],
+      "remind": "30 phút trước",
+      "resp": {
+        "u1": "accepted",
+        "u2": "accepted",
+        "u3": "accepted",
+        "u8": "accepted"
+      },
+      "history": []
+    },
+    {
+      "id": "e6",
+      "title": "Làm việc với đoàn công tác của Sở về thiết chế văn hóa",
+      "desc": "Đoàn kiểm tra làm việc tại xã theo kế hoạch của Sở.",
+      "host": "u2",
+      "att": [
+        "u2",
+        "u4",
+        "u5"
+      ],
+      "start": "2026-10-29T15:00",
+      "end": "2026-10-29T16:00",
+      "place": "Phòng tiếp khách",
+      "scope": "shared",
+      "status": "scheduled",
+      "docs": [],
+      "remind": "30 phút trước",
+      "resp": {
+        "u2": "accepted",
+        "u4": "accepted",
+        "u5": "pending"
+      },
+      "history": []
+    },
+    {
+      "id": "e2",
+      "title": "Làm việc với Hội Liên hiệp Phụ nữ về chương trình văn nghệ",
+      "desc": "Thống nhất nội dung và lực lượng tham gia văn nghệ Ngày hội.",
+      "host": "u2",
+      "att": [
+        "u2",
+        "u4",
+        "u6"
+      ],
+      "start": "2026-10-30T08:30",
+      "end": "2026-10-30T10:00",
+      "place": "Phòng họp tầng 2",
+      "scope": "shared",
+      "status": "scheduled",
+      "docs": [],
+      "remind": "1 giờ trước",
+      "resp": {
+        "u2": "accepted",
+        "u4": "accepted",
+        "u6": "pending"
+      },
+      "history": []
+    },
+    {
+      "id": "e4",
+      "title": "Kiểm tra nhà văn hóa các xóm",
+      "desc": "Kiểm tra hiện trạng thực tế để bổ sung hồ sơ.",
+      "host": "u3",
+      "att": [
+        "u3",
+        "u5"
+      ],
+      "start": "2026-10-31T14:00",
+      "end": "2026-10-31T17:00",
+      "place": "Các xóm 1, 2, 3",
+      "scope": "shared",
+      "status": "changed",
+      "docs": [],
+      "remind": "1 giờ trước",
+      "resp": {
+        "u3": "accepted",
+        "u5": "pending"
+      },
+      "origStart": "2026-10-31T08:00",
+      "history": [
+        {
+          "at": "2026-10-28T17:00",
+          "by": "u3",
+          "text": "Đổi giờ từ 08:00 sang 14:00, 31-10-2026 (lý do: trùng buổi làm việc với xóm)"
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "title": "Tập huấn công tác an sinh xã hội",
+      "desc": "Tập huấn của Sở (đã hủy).",
+      "host": "u2",
+      "att": [
+        "u2",
+        "u4",
+        "u6"
+      ],
+      "start": "2026-11-03T14:00",
+      "end": "2026-11-03T16:00",
+      "place": "Hội trường UBND xã",
+      "scope": "shared",
+      "status": "cancelled",
+      "docs": [],
+      "remind": "1 giờ trước",
+      "resp": {
+        "u2": "accepted",
+        "u4": "accepted",
+        "u6": "accepted"
+      },
+      "history": [
+        {
+          "at": "2026-10-28T15:00",
+          "by": "u2",
+          "text": "Hủy sự kiện theo thông báo của Sở"
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "title": "Họp giao ban tháng 11",
+      "desc": "Giao ban đầu tháng của UBND xã.",
+      "host": "u1",
+      "att": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u8"
+      ],
+      "start": "2026-11-03T08:00",
+      "end": "2026-11-03T10:00",
+      "place": "Hội trường UBND xã",
+      "scope": "shared",
+      "status": "scheduled",
+      "docs": [
+        "d5"
+      ],
+      "remind": "1 ngày trước",
+      "resp": {
+        "u1": "accepted",
+        "u2": "accepted",
+        "u3": "pending",
+        "u4": "pending",
+        "u8": "pending"
+      },
+      "history": []
+    },
+    {
+      "id": "e3",
+      "title": "Hội nghị tổng kết công tác văn hóa cơ sở",
+      "desc": "Dự hội nghị do Sở tổ chức tại xã.",
+      "host": "u1",
+      "att": [
+        "u1",
+        "u2",
+        "u3",
+        "u4",
+        "u5",
+        "u6",
+        "u7"
+      ],
+      "start": "2026-11-04T08:00",
+      "end": "2026-11-04T11:30",
+      "place": "Hội trường UBND xã",
+      "scope": "shared",
+      "status": "scheduled",
+      "docs": [
+        "d4"
+      ],
+      "remind": "1 ngày trước",
+      "resp": {
+        "u1": "accepted",
+        "u2": "pending",
+        "u3": "accepted",
+        "u4": "pending",
+        "u5": "pending",
+        "u6": "pending",
+        "u7": "accepted"
+      },
+      "history": []
+    },
+    {
+      "id": "e8",
+      "title": "Nghe báo cáo tiến độ Ngày hội (cá nhân)",
+      "desc": "Lịch cá nhân của Phó Chủ tịch.",
+      "host": "u2",
+      "att": [
+        "u2"
+      ],
+      "start": "2026-10-29T10:30",
+      "end": "2026-10-29T11:00",
+      "place": "Phòng làm việc",
+      "scope": "personal",
+      "status": "scheduled",
+      "docs": [],
+      "remind": "15 phút trước",
+      "resp": {
+        "u2": "accepted"
+      },
+      "history": []
+    }
+  ],
+  "grants": [
+    {
+      "id": "g0",
+      "from": "platform",
+      "to": "u1",
+      "title": "Chủ tài khoản ban đầu",
+      "perms": [
+        "view",
+        "edit",
+        "assign",
+        "changeDue",
+        "changeAssignee",
+        "approve",
+        "export",
+        "regrant",
+        "docImport"
+      ],
+      "dept": "*",
+      "start": "2026-09-01",
+      "end": null,
+      "regrant": true,
+      "reason": "Đội cung cấp phần mềm cấp tài khoản ban đầu cho Chủ tịch/Phó Chủ tịch.",
+      "revoked": null
+    },
+    {
+      "id": "g1",
+      "from": "u1",
+      "to": "u2",
+      "title": "Phụ trách lĩnh vực Văn hóa – Xã hội",
+      "perms": [
+        "view",
+        "edit",
+        "assign",
+        "changeDue",
+        "changeAssignee",
+        "approve",
+        "export",
+        "regrant",
+        "docImport"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-01",
+      "end": "2026-12-31",
+      "regrant": true,
+      "reason": "Chủ tịch phân công Phó Chủ tịch phụ trách lĩnh vực Văn hóa – Xã hội.",
+      "revoked": null,
+      "grantable": [
+        "view",
+        "edit",
+        "assign",
+        "changeDue",
+        "changeAssignee",
+        "approve",
+        "export",
+        "docImport"
+      ]
+    },
+    {
+      "id": "g2",
+      "from": "u2",
+      "to": "u3",
+      "title": "Điều hành công việc trong phòng",
+      "perms": [
+        "view",
+        "edit",
+        "assign",
+        "changeDue",
+        "changeAssignee",
+        "export",
+        "regrant"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-05",
+      "end": "2026-12-31",
+      "regrant": true,
+      "reason": "Trưởng phòng giao việc và điều chỉnh hạn trong phòng; được cấp tiếp các quyền xem, giao việc và đổi hạn.",
+      "revoked": null,
+      "grantable": [
+        "view",
+        "assign",
+        "changeDue"
+      ]
+    },
+    {
+      "id": "g3",
+      "from": "u2",
+      "to": "u4",
+      "title": "Duyệt thay khi Phó Chủ tịch vắng",
+      "perms": [
+        "view",
+        "approve"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-27",
+      "end": "2026-10-31T17:00",
+      "regrant": false,
+      "reason": "Phó Chủ tịch đi công tác 27–31/10; ủy quyền duyệt các việc do Phó Chủ tịch giao thuộc Phòng Văn hóa – Xã hội.",
+      "revoked": null,
+      "onBehalf": "u2"
+    },
+    {
+      "id": "g4",
+      "from": "u3",
+      "to": "u4",
+      "title": "Giao việc trong phòng",
+      "perms": [
+        "view",
+        "assign",
+        "changeDue"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-12",
+      "end": "2026-12-12",
+      "regrant": false,
+      "reason": "Phó Trưởng phòng giao việc cho chuyên viên khi Trưởng phòng vắng.",
+      "revoked": null
+    },
+    {
+      "id": "g5",
+      "from": "u1",
+      "to": "u8",
+      "title": "Phụ trách lĩnh vực Kinh tế",
+      "perms": [
+        "view",
+        "edit",
+        "assign",
+        "changeDue",
+        "changeAssignee",
+        "approve",
+        "export"
+      ],
+      "dept": "kt",
+      "start": "2026-10-01",
+      "end": "2026-12-31",
+      "regrant": false,
+      "reason": "Phân công phụ trách lĩnh vực Kinh tế.",
+      "revoked": null
+    },
+    {
+      "id": "g6",
+      "from": "u2",
+      "to": "u7",
+      "title": "Thao tác văn thư (nhập văn bản, kiểm tra bản nháp)",
+      "perms": [
+        "view",
+        "docImport"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-01",
+      "end": "2026-12-31",
+      "regrant": false,
+      "reason": "Phân công văn thư theo quyết định của đơn vị (mô phỏng).",
+      "revoked": null
+    },
+    {
+      "id": "g7",
+      "from": "u2",
+      "to": "u5",
+      "title": "Duyệt thử nghiệm (đã hết hạn)",
+      "perms": [
+        "view",
+        "approve"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-10",
+      "end": "2026-10-20",
+      "regrant": false,
+      "reason": "Thử nghiệm duyệt thay trong đợt tập huấn.",
+      "revoked": null
+    },
+    {
+      "id": "g8",
+      "from": "u3",
+      "to": "u6",
+      "title": "Giao việc tạm thời (đã thu hồi)",
+      "perms": [
+        "view",
+        "assign"
+      ],
+      "dept": "vhxh",
+      "start": "2026-10-18",
+      "end": "2026-11-18",
+      "regrant": false,
+      "reason": "Hỗ trợ giao việc cho chuyên viên mới.",
+      "revoked": {
+        "at": "2026-10-25T09:00",
+        "by": "u3",
+        "reason": "Không còn nhu cầu."
+      }
+    }
+  ],
+  "notifs": [
+    {
+      "id": "n1",
+      "to": "u2",
+      "type": "review",
+      "title": "Chờ duyệt: Báo cáo quý III (nộp lần 2)",
+      "body": "Phạm Thị Thu Hà đã nộp lại sau khi bổ sung số liệu cùng kỳ.",
+      "at": "2026-10-29T07:50",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t6"
+      }
+    },
+    {
+      "id": "n2",
+      "to": "u2",
+      "type": "review",
+      "title": "Chờ duyệt: Dự thảo thông báo tiếp công dân",
+      "body": "Ngô Thị Thanh Tâm đã nộp kết quả lần 1.",
+      "at": "2026-10-28T16:20",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t5"
+      }
+    },
+    {
+      "id": "n3",
+      "to": "u2",
+      "type": "due",
+      "title": "Quá hạn 2 ngày: Rà soát danh sách thử",
+      "body": "Đặng Thị Ngọc Anh chưa nộp kết quả.",
+      "at": "2026-10-29T07:00",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t2"
+      }
+    },
+    {
+      "id": "n4",
+      "to": "u2",
+      "type": "invite",
+      "title": "Lời mời: Hội nghị tổng kết công tác văn hóa cơ sở",
+      "body": "04-11-2026, 08:00 — Hội trường UBND xã. Chờ bạn phản hồi.",
+      "at": "2026-10-27T08:00",
+      "read": false,
+      "target": {
+        "kind": "event",
+        "id": "e3"
+      }
+    },
+    {
+      "id": "n5",
+      "to": "u2",
+      "type": "invite",
+      "title": "Trùng lịch hôm nay 15:00–15:30",
+      "body": "Họp giao ban (14:00) và Làm việc với đoàn công tác của Sở (15:00).",
+      "at": "2026-10-29T06:30",
+      "read": true,
+      "target": {
+        "kind": "event",
+        "id": "e6"
+      }
+    },
+    {
+      "id": "n6",
+      "to": "u2",
+      "type": "system",
+      "title": "Ủy quyền duyệt thay sắp hết hạn",
+      "body": "Ủy quyền cho Phạm Thị Thu Hà hết hạn lúc 17:00, 31-10-2026.",
+      "at": "2026-10-29T06:00",
+      "read": true,
+      "target": {
+        "kind": "access",
+        "id": "g3"
+      }
+    },
+    {
+      "id": "n7",
+      "to": "u2",
+      "type": "support",
+      "title": "Yêu cầu hỗ trợ từ đội cung cấp phần mềm",
+      "body": "Đội cung cấp phần mềm đề nghị cấp quyền hỗ trợ có thời hạn (báo cáo điều hành).",
+      "at": "2026-10-28T14:20",
+      "read": false,
+      "target": {
+        "kind": "support",
+        "id": "sr1"
+      }
+    },
+    {
+      "id": "n8",
+      "to": "u5",
+      "type": "return",
+      "title": "Bị yêu cầu bổ sung: Rà soát cơ sở vật chất nhà văn hóa",
+      "body": "Lê Quang Huy: Bổ sung ảnh hiện trạng của 3 xóm còn thiếu và số liệu diện tích.",
+      "at": "2026-10-28T11:30",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t7"
+      }
+    },
+    {
+      "id": "n9",
+      "to": "u5",
+      "type": "due",
+      "title": "Sắp đến hạn: Tổng hợp báo cáo an sinh tháng 10",
+      "body": "Hạn 17:00, 30-10-2026.",
+      "at": "2026-10-29T06:00",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t1"
+      }
+    },
+    {
+      "id": "n10",
+      "to": "u5",
+      "type": "invite",
+      "title": "Lời mời: Làm việc với đoàn công tác của Sở",
+      "body": "29-10-2026, 15:00 — Phòng tiếp khách.",
+      "at": "2026-10-28T09:00",
+      "read": false,
+      "target": {
+        "kind": "event",
+        "id": "e6"
+      }
+    },
+    {
+      "id": "n11",
+      "to": "u3",
+      "type": "review",
+      "title": "Chờ duyệt: Thống kê di tích xuống cấp",
+      "body": "Hoàng Minh Đức đã nộp kết quả lần 1.",
+      "at": "2026-10-29T08:05",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t10"
+      }
+    },
+    {
+      "id": "n12",
+      "to": "u3",
+      "type": "due",
+      "title": "Quá hạn: Lập danh sách trẻ em hoàn cảnh đặc biệt",
+      "body": "Phạm Thị Thu Hà — hạn 17:00, 28-10-2026.",
+      "at": "2026-10-29T07:00",
+      "read": false,
+      "target": {
+        "kind": "task",
+        "id": "t3"
+      }
+    },
+    {
+      "id": "n13",
+      "to": "u4",
+      "type": "assign",
+      "title": "Bạn được ủy quyền duyệt thay",
+      "body": "Trần Thị Mai Lan ủy quyền duyệt (đến 17:00, 31-10-2026).",
+      "at": "2026-10-27T08:30",
+      "read": true,
+      "target": {
+        "kind": "access",
+        "id": "g3"
+      }
+    },
+    {
+      "id": "n14",
+      "to": "u7",
+      "type": "doc",
+      "title": "Bản nháp văn bản chờ kiểm tra",
+      "body": "Công văn 0498/MP-SVHTTDL đã được nhập qua tiện ích iOffice.",
+      "at": "2026-10-29T08:10",
+      "read": false,
+      "target": {
+        "kind": "import",
+        "id": "i1"
+      }
+    },
+    {
+      "id": "n15",
+      "to": "u1",
+      "type": "system",
+      "title": "Báo cáo điều hành tháng 10 sẵn sàng",
+      "body": "Số liệu đến hết ngày 28-10-2026.",
+      "at": "2026-10-29T06:10",
+      "read": true,
+      "target": {
+        "kind": "report",
+        "id": "r1"
+      }
+    },
+    {
+      "id": "n16",
+      "to": "u8",
+      "type": "assign",
+      "title": "Bạn được phối hợp: Cập nhật số liệu giáo dục – y tế",
+      "body": "Đặng Thị Ngọc Anh phụ trách chính.",
+      "at": "2026-10-25T09:00",
+      "read": true,
+      "target": {
+        "kind": "task",
+        "id": "t11"
+      }
+    }
+  ],
+  "imports": [
+    {
+      "id": "i1",
+      "file": "CV_0498_TuanLeHocTapSuotDoi.pdf",
+      "kind": "pdf",
+      "size": "276 KB",
+      "status": "ready",
+      "progress": 100,
+      "by": "u7",
+      "at": "2026-10-29T08:10",
+      "from": "ioffice",
+      "dupOf": null,
+      "lines": [
+        {
+          "id": "l0",
+          "text": "V/v tổ chức Tuần lễ hưởng ứng học tập suốt đời năm 2026",
+          "hl": "trichyeu"
+        },
+        {
+          "id": "l1",
+          "text": "Kính gửi: Ủy ban nhân dân các xã, phường.",
+          "hl": "nguoinhan"
+        },
+        {
+          "id": "l2",
+          "text": "Thực hiện kế hoạch công tác năm 2026, Sở đề nghị UBND các xã, phường tổ chức Tuần lễ hưởng ứng học tập suốt đời năm 2026 trên địa bàn.",
+          "hl": null
+        },
+        {
+          "id": "l3",
+          "text": "1. Thời gian: từ ngày 16/11/2026 đến ngày 22/11/2026.",
+          "hl": "sk"
+        },
+        {
+          "id": "l4",
+          "text": "2. Nội dung: tuyên truyền, tổ chức sinh hoạt chuyên đề tại thư viện, nhà văn hóa và các điểm sinh hoạt cộng đồng.",
+          "hl": null
+        },
+        {
+          "id": "l5",
+          "text": "3. Đề nghị UBND xã xây dựng kế hoạch và gửi về Sở trước ngày 12/11/2026.",
+          "hl": "han"
+        },
+        {
+          "id": "l6",
+          "text": "4. Giao đầu mối phối hợp: bộ phận văn hóa – xã hội của xã.",
+          "hl": "nguoinhan"
+        },
+        {
+          "id": "l7",
+          "text": "Nơi nhận: - Như trên; - Lưu: VT.",
+          "hl": null
+        }
+      ],
+      "head": {
+        "left1": "SỞ VĂN HÓA, THỂ THAO VÀ DU LỊCH (MÔ PHỎNG)",
+        "left2": "Số: 0498/MP-SVHTTDL",
+        "place": "Nghệ An, ngày 26 tháng 10 năm 2026",
+        "hlSo": "so",
+        "hlCq": "coquan",
+        "hlNgay": "ngay"
+      },
+      "fields": {
+        "so": {
+          "label": "Số / ký hiệu",
+          "value": "0493/MP-SVHTTDL",
+          "state": "check",
+          "note": "Ký tự cuối có thể bị đọc sai (3 hay 8?). Đối chiếu với bản gốc.",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "trichyeu": {
+          "label": "Trích yếu",
+          "value": "V/v tổ chức Tuần lễ hưởng ứng học tập suốt đời năm 2026",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · dòng 1"
+        },
+        "coquan": {
+          "label": "Cơ quan ban hành",
+          "value": "Sở Văn hóa, Thể thao và Du lịch (mô phỏng)",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "ngay": {
+          "label": "Ngày ban hành",
+          "value": "26-10-2026",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "loai": {
+          "label": "Loại văn bản",
+          "value": "Công văn",
+          "state": "inf",
+          "note": "Suy luận từ bố cục (có “V/v”, “Kính gửi”). Không ghi rõ trong văn bản.",
+          "src": ""
+        },
+        "nguoinhan": {
+          "label": "Người/phòng xử lý đề xuất",
+          "value": "Phòng Văn hóa – Xã hội",
+          "state": "inf",
+          "note": "Đề xuất từ nội dung; văn bản chỉ nêu “bộ phận văn hóa – xã hội”.",
+          "src": "Trang 1 · mục 4"
+        },
+        "han": {
+          "label": "Hạn gửi kế hoạch",
+          "value": "12-11-2026",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · mục 3"
+        }
+      },
+      "sugTasks": [
+        {
+          "id": "s1",
+          "on": true,
+          "title": "Xây dựng kế hoạch tổ chức Tuần lễ hưởng ứng học tập suốt đời năm 2026",
+          "owner": "u6",
+          "collab": [
+            "u5"
+          ],
+          "due": "2026-11-09T17:00",
+          "dueState": "inf",
+          "dueNote": "Hạn đề xuất sớm hơn hạn gửi Sở 3 ngày làm việc để lãnh đạo duyệt.",
+          "pr": "med"
+        },
+        {
+          "id": "s2",
+          "on": true,
+          "title": "Gửi kế hoạch về Sở Văn hóa, Thể thao và Du lịch",
+          "owner": "u7",
+          "collab": [],
+          "due": "2026-11-12T11:00",
+          "dueState": "ok",
+          "dueNote": "Theo văn bản: trước ngày 12/11/2026.",
+          "pr": "med"
+        }
+      ],
+      "sugEvents": [
+        {
+          "id": "v1",
+          "on": true,
+          "title": "Khai mạc Tuần lễ hưởng ứng học tập suốt đời (cấp xã)",
+          "start": "2026-11-16T08:00",
+          "end": "2026-11-16T09:30",
+          "place": "",
+          "state": "inf",
+          "note": "Ngày bắt đầu theo văn bản; giờ và địa điểm chưa có — đề xuất, cần xác nhận."
+        }
+      ]
+    },
+    {
+      "id": "i2",
+      "file": "Scan_CV_ANSinh_QuyIV.pdf",
+      "kind": "scan",
+      "size": "2.4 MB",
+      "status": "ready",
+      "progress": 100,
+      "by": "u7",
+      "at": "2026-10-29T08:22",
+      "from": "upload",
+      "dupOf": null,
+      "lines": [
+        {
+          "id": "l0",
+          "text": "V/v báo cáo kết quả thực hiện chính sách an sinh xã hội quý IV năm 2026",
+          "hl": "trichyeu"
+        },
+        {
+          "id": "l1",
+          "text": "Kính gửi: UBND các xã, phường.",
+          "hl": null
+        },
+        {
+          "id": "l2",
+          "text": "Đề nghị UBND xã tổng hợp và gửi báo cáo kết quả thực hiện (…) về Sở. [vùng chữ mờ, độ tin cậy thấp]",
+          "hl": null
+        },
+        {
+          "id": "l3",
+          "text": "Thời hạn gửi báo cáo: [không đọc được — vết gấp trên bản scan]",
+          "hl": "han"
+        },
+        {
+          "id": "l4",
+          "text": "Nơi nhận: - Như trên; - Lưu: VT.",
+          "hl": null
+        }
+      ],
+      "head": {
+        "left1": "SỞ LAO ĐỘNG – THƯƠNG BINH VÀ XÃ HỘI (MÔ PHỎNG)",
+        "left2": "Số: 0301/MP-SLDTBXH",
+        "place": "Nghệ An, ngày 27 tháng 10 năm 2026",
+        "hlSo": "so",
+        "hlCq": "coquan",
+        "hlNgay": "ngay"
+      },
+      "fields": {
+        "so": {
+          "label": "Số / ký hiệu",
+          "value": "0301/MP-SLDTBXH",
+          "state": "check",
+          "note": "Bản scan nghiêng nhẹ; cần đối chiếu.",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "trichyeu": {
+          "label": "Trích yếu",
+          "value": "V/v báo cáo kết quả thực hiện chính sách an sinh xã hội quý IV năm 2026",
+          "state": "check",
+          "note": "Một phần chữ bị mờ.",
+          "src": "Trang 1 · dòng 1"
+        },
+        "coquan": {
+          "label": "Cơ quan ban hành",
+          "value": "Sở Lao động – Thương binh và Xã hội (mô phỏng)",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "ngay": {
+          "label": "Ngày ban hành",
+          "value": "27-10-2026",
+          "state": "ok",
+          "note": "",
+          "src": "Trang 1 · đầu văn bản"
+        },
+        "loai": {
+          "label": "Loại văn bản",
+          "value": "Công văn",
+          "state": "inf",
+          "note": "Suy luận từ bố cục.",
+          "src": ""
+        },
+        "nguoinhan": {
+          "label": "Người/phòng xử lý đề xuất",
+          "value": "",
+          "state": "miss",
+          "note": "Văn bản không nêu bộ phận xử lý. Hãy chọn người xử lý.",
+          "src": ""
+        },
+        "han": {
+          "label": "Hạn gửi báo cáo",
+          "value": "",
+          "state": "miss",
+          "note": "Không đọc được hạn trên bản scan. Cần nhập thủ công hoặc hỏi nơi ban hành.",
+          "src": "Trang 1 · mục thời hạn"
+        }
+      },
+      "sugTasks": [
+        {
+          "id": "s1",
+          "on": true,
+          "title": "Tổng hợp báo cáo kết quả chính sách an sinh xã hội quý IV năm 2026",
+          "owner": null,
+          "collab": [],
+          "due": null,
+          "dueState": "miss",
+          "dueNote": "Chưa có hạn và người xử lý.",
+          "pr": "med"
+        }
+      ],
+      "sugEvents": []
+    },
+    {
+      "id": "i3",
+      "file": "KH_NgayHoi_DaiDoanKet_banmoi.docx",
+      "kind": "word",
+      "size": "186 KB",
+      "status": "dup",
+      "progress": 100,
+      "by": "u7",
+      "at": "2026-10-29T08:25",
+      "from": "upload",
+      "dupOf": "d2",
+      "lines": [],
+      "head": {},
+      "fields": {},
+      "sugTasks": [],
+      "sugEvents": []
+    },
+    {
+      "id": "i4",
+      "file": "IMG_20261028_congvan.jpg",
+      "kind": "image",
+      "size": "4.8 MB",
+      "status": "failed",
+      "progress": 35,
+      "by": "u7",
+      "at": "2026-10-29T08:28",
+      "from": "upload",
+      "dupOf": null,
+      "error": "Không đọc được nội dung: ảnh bị lóa và quá nghiêng. Hãy chụp lại hoặc tải bản PDF.",
+      "lines": [],
+      "head": {},
+      "fields": {},
+      "sugTasks": [],
+      "sugEvents": []
+    }
+  ],
+  "communes": [
+    {
+      "id": "nd",
+      "name": "UBND xã Nam Đàn",
+      "province": "Nghệ An",
+      "status": "active",
+      "accounts": 8,
+      "leaders": 2,
+      "since": "01-09-2026",
+      "storage": "1,8 GB",
+      "backup": "29-10-2026 06:00",
+      "backupOk": true,
+      "version": "Bản thí điểm 0.9",
+      "plan": "Thí điểm (đồ án + phát triển thực tế)",
+      "short": "Nam Đàn",
+      "display": "UBND xã Nam Đàn",
+      "code": "17XXX (mô phỏng)",
+      "address": "Trụ sở UBND xã (địa chỉ mô phỏng)",
+      "abbr": "UBND"
+    },
+    {
+      "id": "tn1",
+      "name": "Xã thử nghiệm A (dữ liệu mô phỏng)",
+      "province": "Nghệ An",
+      "status": "preparing",
+      "accounts": 0,
+      "leaders": 1,
+      "since": "—",
+      "storage": "0 GB",
+      "backup": "—",
+      "backupOk": null,
+      "version": "—",
+      "plan": "Đang chuẩn bị (chưa kích hoạt)",
+      "short": "Xã thử nghiệm A (dữ liệu mô phỏng)",
+      "display": "Xã thử nghiệm A (dữ liệu mô phỏng)"
+    },
+    {
+      "id": "tn2",
+      "name": "Xã thử nghiệm B (dữ liệu mô phỏng)",
+      "province": "Nghệ An",
+      "status": "paused",
+      "accounts": 4,
+      "leaders": 1,
+      "since": "10-10-2026",
+      "storage": "0,3 GB",
+      "backup": "25-10-2026 12:00",
+      "backupOk": true,
+      "version": "Bản thí điểm 0.9",
+      "plan": "Tạm dừng dịch vụ",
+      "short": "Xã thử nghiệm B (dữ liệu mô phỏng)",
+      "display": "Xã thử nghiệm B (dữ liệu mô phỏng)"
+    }
+  ],
+  "leaders": [
+    {
+      "id": "a1",
+      "name": "Nguyễn Văn Hòa",
+      "title": "Chủ tịch",
+      "commune": "nd",
+      "email": "hoa.nv@namdan.example",
+      "status": "Đang hoạt động",
+      "last": "29-10-2026 07:55",
+      "auth": "Mật khẩu + OTP email"
+    },
+    {
+      "id": "a2",
+      "name": "Trần Thị Mai Lan",
+      "title": "Phó Chủ tịch",
+      "commune": "nd",
+      "email": "lan.ttm@namdan.example",
+      "status": "Đang hoạt động",
+      "last": "29-10-2026 08:12",
+      "auth": "Mật khẩu + OTP email"
+    },
+    {
+      "id": "a3",
+      "name": "Lãnh đạo xã thử nghiệm A",
+      "title": "Chủ tịch (dự kiến)",
+      "commune": "tn1",
+      "email": "lanhdao.a@thunghiem.example",
+      "status": "Đã gửi lời mời — chưa kích hoạt",
+      "last": "—",
+      "auth": "Chưa thiết lập"
+    }
+  ],
+  "support": [
+    {
+      "id": "sr1",
+      "commune": "nd",
+      "by": "Kỹ sư hỗ trợ — Trịnh Quốc Bảo (đội cung cấp phần mềm)",
+      "reason": "Báo cáo điều hành tháng 10 hiển thị sai số liệu “đúng hạn/trễ hạn”; cần xem cấu hình báo cáo để sửa lỗi.",
+      "scopeReq": [
+        "Báo cáo điều hành (chỉ xem)",
+        "Cấu hình hiển thị báo cáo"
+      ],
+      "durReq": "2 giờ",
+      "status": "pending",
+      "at": "2026-10-28T14:20",
+      "decidedBy": null,
+      "decidedAt": null,
+      "expiresAt": null,
+      "scopeGranted": null,
+      "log": []
+    },
+    {
+      "id": "sr0",
+      "commune": "nd",
+      "by": "Kỹ sư hỗ trợ — Trịnh Quốc Bảo (đội cung cấp phần mềm)",
+      "reason": "Lỗi gửi thông báo qua email — kiểm tra cấu hình gửi thư.",
+      "scopeReq": [
+        "Cấu hình thông báo email"
+      ],
+      "durReq": "1 giờ",
+      "status": "expired",
+      "at": "2026-10-20T09:00",
+      "decidedBy": "u1",
+      "decidedAt": "2026-10-20T09:20",
+      "expiresAt": "2026-10-20T10:20",
+      "scopeGranted": [
+        "Cấu hình thông báo email"
+      ],
+      "log": [
+        {
+          "at": "2026-10-20T09:25",
+          "text": "Mở phiên hỗ trợ — cấu hình thông báo email"
+        },
+        {
+          "at": "2026-10-20T09:48",
+          "text": "Cập nhật cấu hình gửi thư (SMTP) — không truy cập nội dung nghiệp vụ"
+        },
+        {
+          "at": "2026-10-20T10:20",
+          "text": "Phiên hỗ trợ tự động kết thúc khi hết hạn"
+        }
+      ]
+    }
+  ],
+  "backups": [
+    {
+      "id": "b0",
+      "at": "2026-10-29T06:00",
+      "size": "1,70 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b1",
+      "at": "2026-10-29T00:00",
+      "size": "1,70 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b2",
+      "at": "2026-10-28T18:00",
+      "size": "1,71 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b3",
+      "at": "2026-10-28T12:00",
+      "size": "1,71 GB",
+      "status": "warn",
+      "note": "Hoàn tất chậm hơn bình thường (6 phút); không mất dữ liệu."
+    },
+    {
+      "id": "b4",
+      "at": "2026-10-28T06:00",
+      "size": "1,71 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b5",
+      "at": "2026-10-28T00:00",
+      "size": "1,71 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b6",
+      "at": "2026-10-27T18:00",
+      "size": "1,72 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b7",
+      "at": "2026-10-27T12:00",
+      "size": "1,72 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b8",
+      "at": "2026-10-27T06:00",
+      "size": "1,72 GB",
+      "status": "ok",
+      "note": ""
+    },
+    {
+      "id": "b9",
+      "at": "2026-10-27T00:00",
+      "size": "1,73 GB",
+      "status": "ok",
+      "note": ""
+    }
+  ],
+  "restoreTests": [
+    {
+      "id": "rt1",
+      "at": "2026-10-27T02:30",
+      "point": "2026-10-26T18:00",
+      "result": "Thành công (mô phỏng)",
+      "dur": "12 phút",
+      "note": "Phục hồi lên môi trường thử, kiểm tra số lượng bản ghi."
+    },
+    {
+      "id": "rt2",
+      "at": "2026-10-20T02:30",
+      "point": "2026-10-19T18:00",
+      "result": "Thành công (mô phỏng)",
+      "dur": "11 phút",
+      "note": ""
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-10-29T08:12",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Đăng nhập (xác minh OTP email)",
+      "object": "Phiên mới trên Chrome/Windows"
+    },
+    {
+      "at": "2026-10-29T07:50",
+      "actor": "Phạm Thị Thu Hà",
+      "area": "Khu nghiệp vụ",
+      "action": "Nộp kết quả công việc",
+      "object": "CV-2610-018 (lần 2)"
+    },
+    {
+      "at": "2026-10-28T14:20",
+      "actor": "Kỹ sư hỗ trợ — Trịnh Quốc Bảo",
+      "area": "Khu quản trị",
+      "action": "Gửi yêu cầu cấp quyền hỗ trợ",
+      "object": "UBND xã Nam Đàn · yêu cầu sr1"
+    },
+    {
+      "at": "2026-10-28T09:00",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Trả lại kết quả để bổ sung",
+      "object": "CV-2610-018 (lần 1)"
+    },
+    {
+      "at": "2026-10-27T08:30",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Cấp ủy quyền có thời hạn",
+      "object": "Phạm Thị Thu Hà — duyệt thay đến 31-10-2026"
+    },
+    {
+      "at": "2026-10-25T09:00",
+      "actor": "Lê Quang Huy",
+      "area": "Khu nghiệp vụ",
+      "action": "Thu hồi ủy quyền",
+      "object": "Đặng Thị Ngọc Anh — giao việc tạm thời"
+    },
+    {
+      "at": "2026-10-20T10:20",
+      "actor": "Hệ thống",
+      "area": "Khu quản trị",
+      "action": "Kết thúc phiên hỗ trợ do hết hạn",
+      "object": "Yêu cầu sr0"
+    },
+    {
+      "at": "2026-10-20T09:20",
+      "actor": "Nguyễn Văn Hòa",
+      "area": "Khu nghiệp vụ",
+      "action": "Chấp nhận quyền hỗ trợ có thời hạn (1 giờ)",
+      "object": "Yêu cầu sr0"
+    },
+    {
+      "at": "2026-10-26T08:00",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt hoàn thành công việc",
+      "object": "Mã đối tượng 2600"
+    },
+    {
+      "at": "2026-10-26T13:13",
+      "actor": "Ngô Thị Thanh Tâm",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt nhập văn bản đến",
+      "object": "Mã đối tượng 2601"
+    },
+    {
+      "at": "2026-10-26T09:26",
+      "actor": "Lê Quang Huy",
+      "area": "Khu nghiệp vụ",
+      "action": "Giao việc mới",
+      "object": "Mã đối tượng 2602"
+    },
+    {
+      "at": "2026-10-25T14:39",
+      "actor": "Phạm Thị Thu Hà",
+      "area": "Khu nghiệp vụ",
+      "action": "Nộp kết quả công việc",
+      "object": "Mã đối tượng 2603"
+    },
+    {
+      "at": "2026-10-25T10:52",
+      "actor": "Hoàng Minh Đức",
+      "area": "Khu nghiệp vụ",
+      "action": "Đăng nhập (xác minh OTP email)",
+      "object": "Mã đối tượng 2604"
+    },
+    {
+      "at": "2026-10-25T15:05",
+      "actor": "Hệ thống",
+      "area": "Khu quản trị",
+      "action": "Sao lưu tự động hoàn tất",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-24T11:18",
+      "actor": "Kỹ sư vận hành — Trịnh Quốc Bảo",
+      "area": "Khu quản trị",
+      "action": "Xem tình trạng dịch vụ",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-24T16:31",
+      "actor": "Nguyễn Văn Hòa",
+      "area": "Khu nghiệp vụ",
+      "action": "Ký số văn bản đi (mô phỏng)",
+      "object": "Mã đối tượng 2607"
+    },
+    {
+      "at": "2026-10-24T12:44",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt hoàn thành công việc",
+      "object": "Mã đối tượng 2608"
+    },
+    {
+      "at": "2026-10-23T08:57",
+      "actor": "Ngô Thị Thanh Tâm",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt nhập văn bản đến",
+      "object": "Mã đối tượng 2609"
+    },
+    {
+      "at": "2026-10-23T13:10",
+      "actor": "Lê Quang Huy",
+      "area": "Khu nghiệp vụ",
+      "action": "Giao việc mới",
+      "object": "Mã đối tượng 2610"
+    },
+    {
+      "at": "2026-10-23T09:23",
+      "actor": "Phạm Thị Thu Hà",
+      "area": "Khu nghiệp vụ",
+      "action": "Nộp kết quả công việc",
+      "object": "Mã đối tượng 2611"
+    },
+    {
+      "at": "2026-10-22T14:36",
+      "actor": "Hoàng Minh Đức",
+      "area": "Khu nghiệp vụ",
+      "action": "Đăng nhập (xác minh OTP email)",
+      "object": "Mã đối tượng 2612"
+    },
+    {
+      "at": "2026-10-22T10:49",
+      "actor": "Hệ thống",
+      "area": "Khu quản trị",
+      "action": "Sao lưu tự động hoàn tất",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-22T15:02",
+      "actor": "Kỹ sư vận hành — Trịnh Quốc Bảo",
+      "area": "Khu quản trị",
+      "action": "Xem tình trạng dịch vụ",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-21T11:15",
+      "actor": "Nguyễn Văn Hòa",
+      "area": "Khu nghiệp vụ",
+      "action": "Ký số văn bản đi (mô phỏng)",
+      "object": "Mã đối tượng 2615"
+    },
+    {
+      "at": "2026-10-21T16:28",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt hoàn thành công việc",
+      "object": "Mã đối tượng 2616"
+    },
+    {
+      "at": "2026-10-21T12:41",
+      "actor": "Ngô Thị Thanh Tâm",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt nhập văn bản đến",
+      "object": "Mã đối tượng 2617"
+    },
+    {
+      "at": "2026-10-20T08:54",
+      "actor": "Lê Quang Huy",
+      "area": "Khu nghiệp vụ",
+      "action": "Giao việc mới",
+      "object": "Mã đối tượng 2618"
+    },
+    {
+      "at": "2026-10-20T13:07",
+      "actor": "Phạm Thị Thu Hà",
+      "area": "Khu nghiệp vụ",
+      "action": "Nộp kết quả công việc",
+      "object": "Mã đối tượng 2619"
+    },
+    {
+      "at": "2026-10-20T09:20",
+      "actor": "Hoàng Minh Đức",
+      "area": "Khu nghiệp vụ",
+      "action": "Đăng nhập (xác minh OTP email)",
+      "object": "Mã đối tượng 2620"
+    },
+    {
+      "at": "2026-10-19T14:33",
+      "actor": "Hệ thống",
+      "area": "Khu quản trị",
+      "action": "Sao lưu tự động hoàn tất",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-19T10:46",
+      "actor": "Kỹ sư vận hành — Trịnh Quốc Bảo",
+      "area": "Khu quản trị",
+      "action": "Xem tình trạng dịch vụ",
+      "object": "Nền tảng"
+    },
+    {
+      "at": "2026-10-19T15:59",
+      "actor": "Nguyễn Văn Hòa",
+      "area": "Khu nghiệp vụ",
+      "action": "Ký số văn bản đi (mô phỏng)",
+      "object": "Mã đối tượng 2623"
+    },
+    {
+      "at": "2026-10-18T11:12",
+      "actor": "Trần Thị Mai Lan",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt hoàn thành công việc",
+      "object": "Mã đối tượng 2624"
+    },
+    {
+      "at": "2026-10-18T16:25",
+      "actor": "Ngô Thị Thanh Tâm",
+      "area": "Khu nghiệp vụ",
+      "action": "Duyệt nhập văn bản đến",
+      "object": "Mã đối tượng 2625"
+    },
+    {
+      "at": "2026-10-18T12:38",
+      "actor": "Lê Quang Huy",
+      "area": "Khu nghiệp vụ",
+      "action": "Giao việc mới",
+      "object": "Mã đối tượng 2626"
+    },
+    {
+      "at": "2026-10-17T08:51",
+      "actor": "Phạm Thị Thu Hà",
+      "area": "Khu nghiệp vụ",
+      "action": "Nộp kết quả công việc",
+      "object": "Mã đối tượng 2627"
+    },
+    {
+      "at": "2026-10-17T13:04",
+      "actor": "Hoàng Minh Đức",
+      "area": "Khu nghiệp vụ",
+      "action": "Đăng nhập (xác minh OTP email)",
+      "object": "Mã đối tượng 2628"
+    },
+    {
+      "at": "2026-10-17T09:17",
+      "actor": "Hệ thống",
+      "area": "Khu quản trị",
+      "action": "Sao lưu tự động hoàn tất",
+      "object": "Nền tảng"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ss1",
+      "dev": "Chrome trên Windows 11",
+      "place": "Vinh, Nghệ An",
+      "last": "29-10-2026 08:12",
+      "current": true,
+      "icon": "monitor"
+    },
+    {
+      "id": "ss2",
+      "dev": "Safari trên iPhone",
+      "place": "Vinh, Nghệ An",
+      "last": "28-10-2026 19:40",
+      "current": false,
+      "icon": "phone"
+    },
+    {
+      "id": "ss3",
+      "dev": "Edge trên Windows 10",
+      "place": "Nam Đàn, Nghệ An",
+      "last": "22-10-2026 10:05",
+      "current": false,
+      "icon": "monitor"
+    }
+  ],
+  "prefs": {
+    "types": [
+      {
+        "key": "assign",
+        "label": "Được giao việc / được phối hợp",
+        "app": true,
+        "push": true,
+        "email": true,
+        "zalo": false
+      },
+      {
+        "key": "due",
+        "label": "Sắp đến hạn / quá hạn",
+        "app": true,
+        "push": true,
+        "email": false,
+        "zalo": false
+      },
+      {
+        "key": "review",
+        "label": "Có kết quả chờ duyệt hoặc bị trả lại",
+        "app": true,
+        "push": true,
+        "email": true,
+        "zalo": false
+      },
+      {
+        "key": "invite",
+        "label": "Lời mời, đổi giờ, hủy lịch",
+        "app": true,
+        "push": true,
+        "email": false,
+        "zalo": false
+      },
+      {
+        "key": "doc",
+        "label": "Văn bản mới và bản nháp chờ kiểm tra",
+        "app": true,
+        "push": false,
+        "email": false,
+        "zalo": false
+      },
+      {
+        "key": "ai",
+        "label": "Gợi ý từ trợ lý AI (tóm tắt buổi sáng, cảnh báo có thể trễ hạn)",
+        "app": true,
+        "push": false,
+        "email": false,
+        "zalo": false
+      },
+      {
+        "key": "system",
+        "label": "Bảo mật tài khoản (đăng nhập mới, đổi mật khẩu)",
+        "app": true,
+        "push": true,
+        "email": true,
+        "zalo": false,
+        "locked": true
+      }
+    ],
+    "quiet": {
+      "on": true,
+      "from": "21:00",
+      "to": "06:30"
+    },
+    "remind": {
+      "h24": true,
+      "h3": true,
+      "overdue": true
+    },
+    "zalo": {
+      "state": "none"
+    },
+    "push": {
+      "state": "off"
+    },
+    "display": {
+      "density": "comfortable",
+      "font": "100",
+      "start": "dashboard",
+      "taskView": "list",
+      "pageSize": 10
+    },
+    "cal": {
+      "weekStart": "mon",
+      "showDue": true,
+      "defaultView": "week",
+      "remindEvent": "30"
+    },
+    "ai": {
+      "summary": true,
+      "assign": true,
+      "draft": true,
+      "risk": true,
+      "assistant": true
+    },
+    "digest": {
+      "daily": true,
+      "at": "07:30",
+      "weekly": true
+    }
+  },
+  "handover": null,
+  "nseq": 100
+}

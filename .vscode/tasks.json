@@ -1,0 +1,33 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Doan: Chạy Tomcat",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-File", "${workspaceFolder}/scripts/Start-Doan.ps1"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Doan: Chạy Tomcat debug",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": ["-NoProfile", "-File", "${workspaceFolder}/scripts/Start-Doan.ps1", "-DebugServer"],
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "doan-tomcat",
+                "pattern": {
+                    "regexp": "^(.*):(\\d+):\\s+(error.*)$",
+                    "file": 1,
+                    "line": 2,
+                    "message": 3
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^.*Doan .*http://127\\.0\\.0\\.1:8080.*$",
+                    "endsPattern": "^.*Server startup in.*$"
+                }
+            }
+        }
+    ]
+}

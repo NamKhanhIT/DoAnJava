@@ -1,0 +1,1113 @@
+package vn.ubnd.doan.service;
+
+import vn.ubnd.doan.repository.SnapshotRepository;
+import vn.ubnd.doan.model.IncomingSample;
+import com.google.gson.*;
+import java.io.*;
+import java.nio.*;
+import java.nio.channels.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.*;
+import java.time.*;
+import java.util.*;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.Mac;
+import javax.crypto.spec.PBEKeySpec;
+import javax.crypto.spec.SecretKeySpec;
+
+/** Business rules shared by the demo's Servlet controllers. */
+public final class WorkspaceService implements AutoCloseable {
+    final boolean demo;
+    final Clock clock;
+    final Path directory;
+    private final SnapshotRepository repository;
+    private final boolean realBusinessClock;
+    private final boolean shared;
+    private JsonObject state;
+    private final Instant boot;
+    private long loginWindowEnds;
+    private int failedLogins;
+    static final List<String> PERMS = List.of("view", "edit", "assign", "changeDue", "changeAssignee", "approve", "export", "regrant", "docImport");
+
+    WorkspaceService(Path directory, Path seedPath, boolean demo, Clock clock) throws Exception {
+        this(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
+    }
+
+    public static WorkspaceService browserDemo(Path directory, Path seedPath, Clock clock,
+            Map<String, String> teamPasswords) throws Exception {
+        return new WorkspaceService(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8),
+            true, clock, true, teamPasswords);
+    }
+
+    public static WorkspaceService browserDemo(Path directory, String bundledSeed, Clock clock,
+            Map<String, String> teamPasswords) throws Exception {
+        return new WorkspaceService(directory, () -> bundledSeed, true, clock, true, teamPasswords);
+    }
+
+    @FunctionalInterface
+    private interface SeedReader {
+        String read() throws IOException;
+    }
+
+    private WorkspaceService(Path directory, SeedReader seedReader, boolean demo, Clock clock,
+            boolean realBusinessClock, Map<String, String> teamPasswords) throws Exception {
+        this.demo = demo;
+        this.clock = clock;
+        this.boot = clock.instant();
+        this.realBusinessClock = realBusinessClock;
+        shared = !teamPasswords.isEmpty();
+        repository = new SnapshotRepository(directory);
+        this.directory = repository.directory();
+        try {
+            String snapshot = repository.load();
+            if (snapshot == null) {
+                JsonObject seed = J.GSON.fromJson(seedReader.read(), JsonObject.class);
+                if (realBusinessClock) {
+                    long days = java.time.temporal.ChronoUnit.DAYS.between(
+                        LocalDate.of(2026, 10, 29), currentBusinessTime().toLocalDate());
+                    shiftSampleDates(seed, days);
+                }
+                initialize(seed);
+                if (realBusinessClock) {
+                    state.addProperty("profile", shared ? "shared" : "local");
+                }
+            } else {
+                state = J.GSON.fromJson(snapshot, JsonObject.class);
+            }
+            J.check(state != null && state.has("workspace") && state.has("version"), 500, "STORE_INVALID", "Kho dữ liệu không hợp lệ.");
+            if (realBusinessClock) {
+                J.check(J.s(state, "profile").equals(shared ? "shared" : "local"), 500,
+                    "STORE_PROFILE", "Hãy dùng thư mục dữ liệu riêng cho chế độ đang chạy.");
+            }
+            boolean migrated = snapshot == null;
+            if (shared && synchronizeAccounts(teamPasswords)) {
+                migrated = true;
+            }
+            for (String key : List.of("invitations", "reminderCursors")) if (!state.has(key)) { state.add(key, new JsonObject()); migrated = true; }
+            for (JsonElement raw : list("events")) {
+                JsonObject event = raw.getAsJsonObject();
+                if (!event.has("files")) { event.add("files", new JsonArray()); migrated = true; }
+                if (!event.has("readBy")) { event.add("readBy", new JsonArray()); migrated = true; }
+                if (!event.has("requireRead")) { event.addProperty("requireRead", false); migrated = true; }
+            }
+            if (migrated) save();
+        } catch (Exception err) {
+            repository.close();
+            throw err;
+        }
+    }
+
+    private static final Set<String> SAMPLE_DATE_FIELDS = Set.of("at", "date", "start", "end", "due", "created",
+        "received", "importedAt", "updatedAt", "completedAt", "issuedAt", "origStart");
+
+    private static void shiftSampleDates(JsonElement value, long days) {
+        if (value.isJsonArray()) {
+            for (JsonElement item : value.getAsJsonArray()) {
+                shiftSampleDates(item, days);
+            }
+        } else if (value.isJsonObject()) {
+            for (var field : value.getAsJsonObject().entrySet()) {
+                JsonElement item = field.getValue();
+                if (SAMPLE_DATE_FIELDS.contains(field.getKey()) && item.isJsonPrimitive()
+                        && item.getAsJsonPrimitive().isString()) {
+                    String raw = item.getAsString();
+                    if (raw.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                        field.setValue(new JsonPrimitive(LocalDate.parse(raw).plusDays(days).toString()));
+                    } else if (raw.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?")) {
+                        field.setValue(new JsonPrimitive(LocalDateTime.parse(raw).plusDays(days).toString()));
+                    }
+                } else {
+                    shiftSampleDates(item, days);
+                }
+            }
+        }
+    }
+    private void initialize(JsonObject seed) throws Exception {
+        state = J.obj("schema", 1, "version", 1, "workspace", seed, "credentials", new JsonObject(), "sessions", new JsonObject(), "challenges", new JsonObject(), "commands", new JsonObject(), "userPrefs", new JsonObject(), "orgSettings", new JsonObject(), "fileRecords", new JsonArray());
+        seed = workspace();
+        for (String key : List.of("users", "depts", "docs", "tasks", "events", "grants", "notifs", "imports", "aiLog", "support", "logs", "leaders")) {
+            for (JsonElement raw : J.a(seed, key)) raw.getAsJsonObject().addProperty("tenantId", "namdan");
+        }
+        seed.add("sessions", new JsonArray());
+        Map<String, String> parents = Map.of("g1", "g0", "g2", "g1", "g3", "g1", "g4", "g2", "g5", "g0", "g6", "g1", "g7", "g1", "g8", "g2");
+        for (JsonElement raw : list("grants")) { JsonObject g = raw.getAsJsonObject(); if (parents.containsKey(J.s(g, "id"))) g.addProperty("parentId", parents.get(J.s(g, "id"))); }
+        list("users").add(J.obj("id", "ad1", "name", "Trịnh Quốc Bảo", "title", "Kỹ sư vận hành nền tảng", "dept", "platform", "role", "admin", "email", "bao.tq@dev.example", "status", "active", "tenantId", null, "skills", new JsonArray(), "cf", new JsonObject(), "color", 6));
+        list("users").add(J.obj("id", "mh_u1", "name", "Nguyễn Văn Hòa (Minh Họa)", "title", "Chủ tịch xã Minh Họa", "dept", "mh_ld", "role", "ct", "email", "hoa.nv@minhhoa.example", "status", "active", "tenantId", "minhhoa", "commune", "minhhoa", "skills", new JsonArray(), "cf", new JsonObject(), "color", 0));
+        list("depts").add(J.obj("id", "mh_ld", "name", "Lãnh đạo xã Minh Họa", "head", "mh_u1", "tenantId", "minhhoa"));
+        list("grants").add(J.obj("id", "mh_g0", "from", "platform", "to", "mh_u1", "title", "Chủ tài khoản Minh Họa", "perms", PERMS, "dept", "*", "start", "2026-09-01", "end", null, "regrant", true, "revoked", null, "tenantId", "minhhoa"));
+        list("communes").add(J.obj("id", "minhhoa", "name", "UBND xã Minh Họa", "short", "Minh Họa", "display", "UBND xã Minh Họa", "status", "active", "province", "Dữ liệu minh họa", "accounts", 1, "leaders", 1));
+        for (JsonElement raw : list("support")) raw.getAsJsonObject().addProperty("requestedBy", "ad1");
+        for (JsonElement raw : list("docs")) {
+            JsonObject d = raw.getAsJsonObject();
+            if (J.s(d, "dir").equals("out")) { JsonObject linked = null; for (String taskId : strings(J.a(d, "tasks"))) { linked = find("tasks", taskId); if (linked != null) break; } d.addProperty("author", linked == null || J.s(linked, "owner").isBlank() ? "u7" : J.s(linked, "owner")); d.addProperty("approver", linked == null ? "u2" : J.s(linked, "assigner")); d.add("history", new JsonArray()); d.addProperty("simulated", true); }
+            for (JsonElement file : J.a(d, "files")) { file.getAsJsonObject().addProperty("stored", false); file.getAsJsonObject().addProperty("simulated", true); }
+        }
+        for (JsonElement raw : list("imports")) { raw.getAsJsonObject().addProperty("simulated", true); raw.getAsJsonObject().addProperty("stored", false); }
+        if (!shared) {
+            for (JsonElement raw : list("users")) {
+                setPassword(J.s(raw.getAsJsonObject(), "id"), "DemoNamDan!2026");
+            }
+        }
+        J.o(state, "orgSettings").add("namdan", seed.get("org").deepCopy());
+        J.o(state, "orgSettings").add("minhhoa", seed.get("org").deepCopy());
+        for (JsonElement raw : J.a(J.o(J.o(state, "orgSettings"), "minhhoa"), "books")) raw.getAsJsonObject().addProperty("next", 1);
+    }
+    private void setPassword(String uid, String password) throws GeneralSecurityException {
+        String salt = J.token();
+        J.o(state, "credentials").add(uid, J.obj("salt", salt, "hash", passwordHash(password, salt), "iterations", 210000));
+    }
+
+    private boolean synchronizeAccounts(Map<String, String> desired) throws GeneralSecurityException {
+        Set<String> passwords = new HashSet<>();
+        for (var entry : desired.entrySet()) {
+            J.check(active(user(entry.getKey())) && !admin(user(entry.getKey())), 500,
+                "ACCOUNT_CONFIG", "Cấu hình tài khoản chứa người dùng mẫu không hợp lệ.");
+            String password = entry.getValue();
+            J.check(password.length() >= 12 && password.length() <= 256 && password.equals(password.trim())
+                    && !password.equals("DemoNamDan!2026") && passwords.add(password), 500,
+                "ACCOUNT_CONFIG", "Mỗi tài khoản thử cần mật khẩu riêng từ 12 đến 256 ký tự.");
+        }
+        JsonObject credentials = J.o(state, "credentials");
+        Set<String> changed = new HashSet<>(credentials.keySet());
+        changed.removeAll(desired.keySet());
+        changed.forEach(credentials::remove);
+        for (var entry : desired.entrySet()) {
+            JsonObject credential = J.o(credentials, entry.getKey());
+            String salt = J.s(credential, "salt");
+            if (salt.isBlank() || !J.constant(J.s(credential, "hash"), passwordHash(entry.getValue(), salt))) {
+                setPassword(entry.getKey(), entry.getValue());
+                changed.add(entry.getKey());
+            }
+        }
+        for (JsonElement session : J.o(state, "sessions").asMap().values()) {
+            if (changed.contains(J.s(session.getAsJsonObject(), "uid"))) {
+                session.getAsJsonObject().addProperty("revoked", true);
+            }
+        }
+        return !changed.isEmpty();
+    }
+
+    private static String passwordHash(String password, String salt) throws GeneralSecurityException {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), Base64.getUrlDecoder().decode(salt), 210000, 256);
+        try { return Base64.getEncoder().encodeToString(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded()); }
+        finally { spec.clearPassword(); }
+    }
+    private void save() throws IOException {
+        repository.save(J.GSON.toJson(state));
+    }
+    private JsonObject workspace() { return J.o(state, "workspace"); }
+    private JsonArray list(String name) { return J.a(workspace(), name); }
+    private JsonObject find(String name, String id) { for (JsonElement raw : list(name)) if (J.s(raw.getAsJsonObject(), "id").equals(id)) return raw.getAsJsonObject(); return null; }
+    private JsonObject user(String id) { return find("users", id); }
+    private long version() { return J.n(state, "version"); }
+    private long epoch() { return clock.instant().getEpochSecond(); }
+    private LocalDateTime businessNow() { return demo && !realBusinessClock ? LocalDateTime.parse("2026-10-29T08:30").plusSeconds(Duration.between(boot, clock.instant()).getSeconds()) : LocalDateTime.ofInstant(clock.instant(), ZoneId.of("Asia/Ho_Chi_Minh")); }
+    public LocalDateTime currentBusinessTime() { return businessNow(); }
+    public boolean isShared() { return shared; }
+    private String now() { return businessNow().withNano(0).toString(); }
+    private static LocalDateTime localMinute(String value) {
+        J.check(value.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"), 400, "VALIDATION", "Ngày giờ Việt Nam phải có định dạng YYYY-MM-DDTHH:mm."); return date(value, false);
+    }
+    private JsonObject me(JsonObject session) { return user(J.s(session, "uid")); }
+    private String tenant(JsonObject user) { return J.s(user, "tenantId"); }
+    private boolean active(JsonObject u) { return u != null && J.s(u, "status").equals("active"); }
+    private boolean admin(JsonObject u) { return J.s(u, "role").equals("admin"); }
+    private void audit(JsonObject u, String action, String object, String tenantId) { list("logs").add(J.obj("at", now(), "actor", J.s(u, "name"), "uid", J.s(u, "id"), "tenantId", tenantId, "area", admin(u) ? "Khu quản trị" : "Khu nghiệp vụ", "action", action, "object", object)); }
+    public synchronized JsonObject login(JsonObject input) throws Exception {
+        J.allow(input, "email", "password", "remember");
+        String email = J.required(input, "email").toLowerCase(Locale.ROOT), password = J.required(input, "password");
+        if (shared) {
+            if (epoch() >= loginWindowEnds) {
+                failedLogins = 0;
+                loginWindowEnds = epoch() + 60;
+            }
+            J.check(failedLogins < 50, 429, "RATE_LIMITED", "Đã thử đăng nhập quá nhiều lần. Vui lòng đợi một phút.");
+        }
+        JsonObject u = null;
+        for (JsonElement raw : list("users")) if (J.s(raw.getAsJsonObject(), "email").equalsIgnoreCase(email)) { u = raw.getAsJsonObject(); break; }
+        JsonObject credential = u == null ? new JsonObject() : J.o(J.o(state, "credentials"), J.s(u, "id"));
+        boolean matches = false;
+        if (!J.s(credential, "salt").isEmpty()) matches = J.constant(J.s(credential, "hash"), passwordHash(password, J.s(credential, "salt")));
+        else passwordHash(password, Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32]));
+        if (!active(u) || !matches) {
+            if (shared) failedLogins++;
+            throw new ApiError(401, "INVALID_CREDENTIALS", "Email, mật khẩu hoặc trạng thái tài khoản không hợp lệ.");
+        }
+        if (shared) {
+            return createSession(u, J.b(input, "remember"), "Đăng nhập bằng tài khoản thử được cấp");
+        }
+        J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình gửi OTP email; chỉ có thể đăng nhập khi bật chế độ minh họa cục bộ.");
+        JsonObject attempts = J.o(state, "challenges"); int recent = 0;
+        for (JsonElement raw : attempts.asMap().values()) { JsonObject c = raw.getAsJsonObject(); if (J.s(c, "uid").equals(J.s(u, "id")) && J.n(c, "created") > epoch() - 300) recent++; }
+        J.check(recent < 20, 429, "RATE_LIMITED", "Đã gửi quá nhiều yêu cầu OTP. Vui lòng thử lại sau.");
+        String id = J.token(), code = String.format(Locale.ROOT, "%06d", J.RANDOM.nextInt(1_000_000));
+        attempts.add(id, J.obj("uid", J.s(u, "id"), "hash", J.sha(id + ":" + code), "created", epoch(), "expires", epoch() + 300, "attempts", 0, "remember", J.b(input, "remember"), "used", false));
+        save(); String masked = email.substring(0, 1) + "***" + email.substring(email.indexOf('@'));
+        return J.ok(J.obj("challengeId", id, "maskedEmail", masked, "expiresInSeconds", 300, "demoOtp", code));
+    }
+    public synchronized JsonObject verify(JsonObject input) throws Exception {
+        J.allow(input, "challengeId", "code"); String id = J.required(input, "challengeId"), code = J.required(input, "code");
+        JsonObject c = J.o(J.o(state, "challenges"), id);
+        J.check(c.has("uid") && !J.b(c, "used") && J.n(c, "attempts") < 5 && J.n(c, "expires") > epoch() && active(user(J.s(c, "uid"))), 401, "INVALID_OTP", "Mã OTP không hợp lệ, đã hết hạn hoặc đã dùng.");
+        c.addProperty("attempts", J.n(c, "attempts") + 1);
+        if (!J.constant(J.s(c, "hash"), J.sha(id + ":" + code))) { save(); throw new ApiError(401, "INVALID_OTP", "Mã OTP không hợp lệ, đã hết hạn hoặc đã dùng."); }
+        c.addProperty("used", true);
+        return createSession(user(J.s(c, "uid")), J.b(c, "remember"), "Đăng nhập và xác minh OTP");
+    }
+
+    private JsonObject createSession(JsonObject user, boolean remember, String action) throws IOException {
+        String token = J.token(), sessionId = "ss_" + J.token(), csrf = J.token();
+        long duration = remember ? 14L * 86400 : 12L * 3600;
+        JsonObject session = J.obj("id", sessionId, "uid", J.s(user, "id"), "csrf", csrf,
+            "created", epoch(), "expires", epoch() + duration, "revoked", false);
+        J.o(state, "sessions").add(J.sha(token), session);
+        audit(user, action, sessionId, tenant(user));
+        save();
+        JsonObject result = sessionResult(session); result.addProperty("cookie", token); result.addProperty("maxAge", duration); return result;
+    }
+    public synchronized JsonObject activate(JsonObject input) throws Exception {
+        J.allow(input, "token", "password"); String token = J.required(input, "token"), password = J.required(input, "password");
+        J.check(password.length() >= 10 && password.length() <= 256 && password.chars().anyMatch(Character::isUpperCase) && password.chars().anyMatch(Character::isLowerCase) && password.chars().anyMatch(Character::isDigit), 400, "VALIDATION", "Mật khẩu cần ít nhất 10 ký tự, có chữ hoa, chữ thường và chữ số.");
+        JsonObject invitation = J.o(J.o(state, "invitations"), J.sha(token)); JsonObject target = user(J.s(invitation, "uid"));
+        J.check(invitation.has("uid") && !J.b(invitation, "used") && J.n(invitation, "expires") > epoch() && target != null && J.s(target, "status").equals("invited"), 400, "INVALID_ACTIVATION", "Liên kết kích hoạt không hợp lệ, đã dùng hoặc đã hết hạn.");
+        JsonObject backup = state.deepCopy();
+        try {
+            String salt = J.token(); J.o(state, "credentials").add(J.s(target, "id"), J.obj("salt", salt, "hash", passwordHash(password, salt), "iterations", 210000));
+            target.addProperty("status", "active"); invitation.addProperty("used", true); invitation.addProperty("usedAt", epoch());
+            state.addProperty("version", version() + 1); audit(target, "Kích hoạt tài khoản từ liên kết thủ công", J.s(target, "id"), tenant(target)); save();
+            return J.obj("ok", true, "result", J.obj("email", J.s(target, "email")), "version", version());
+        } catch (Exception err) { state = backup; throw err; }
+    }
+    synchronized JsonObject authenticate(String cookie) {
+        String token = ""; if (cookie != null) for (String piece : cookie.split(";")) { String[] parts = piece.trim().split("=", 2); if (parts.length == 2 && parts[0].equals("ubnd_session")) token = parts[1]; }
+        return authenticateToken(token);
+    }
+
+    public synchronized JsonObject authenticateToken(String token) {
+        J.check(token != null && !token.isBlank() && token.length() <= 128,
+            401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
+        JsonObject session = J.o(J.o(state, "sessions"), J.sha(token));
+        J.check(session.has("uid") && !J.b(session, "revoked") && J.n(session, "expires") > epoch()
+            && active(me(session)), 401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
+        return session.deepCopy();
+    }
+    private JsonObject ensureSession(JsonObject session) {
+        JsonObject stored = null; for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "id").equals(J.s(session, "id"))) { stored = raw.getAsJsonObject(); break; }
+        J.check(stored != null && !J.b(stored, "revoked") && J.n(stored, "expires") > epoch() && active(me(stored)), 401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
+        return stored;
+    }
+    public synchronized JsonObject sessionResult(JsonObject session) { ensureSession(session); return J.ok(J.obj("user", me(session), "csrfToken", J.s(session, "csrf"))); }
+    public synchronized void logout(JsonObject session) throws IOException { ensureSession(session).addProperty("revoked", true); save(); }
+    public synchronized JsonObject workspaceResult(JsonObject session) { ensureSession(session); JsonObject w = filtered(session); return J.obj("ok", true, "result", w, "workspace", w, "version", version()); }
+
+    public synchronized boolean may(JsonObject session, String permission, String department) {
+        ensureSession(session);
+        return has(me(session), permission, department);
+    }
+
+    public synchronized JsonObject taskActions(JsonObject session, String taskId) {
+        ensureSession(session);
+        JsonObject user = me(session);
+        JsonObject selected = task(user, taskId);
+        String uid = J.s(user, "id");
+        String status = J.s(selected, "st");
+        boolean owner = J.s(selected, "owner").equals(uid);
+        boolean assigner = J.s(selected, "assigner").equals(uid);
+        boolean editable = Set.of("todo", "doing").contains(status);
+        return J.obj(
+            "owner", owner,
+            "submit", owner && editable,
+            "review", status.equals("review") && approver(user, selected),
+            "move", editable && (owner || assigner || has(user, "edit", J.s(selected, "dept"))),
+            "changeDue", !status.equals("done") && (assigner || has(user, "changeDue", J.s(selected, "dept"))),
+            "editDraft", status.equals("draft") && assigner && has(user, "assign", J.s(selected, "dept")),
+            "mayUpload", (owner || assigner) && editable
+        );
+    }
+    private JsonObject filtered(JsonObject session) {
+        JsonObject u = me(session), result = workspace().deepCopy(); String t = tenant(u);
+        for (String key : List.of("users", "depts", "docs", "tasks", "events", "grants", "notifs", "imports", "aiLog", "support", "logs", "leaders")) {
+            JsonArray visible = new JsonArray();
+            for (JsonElement raw : list(key)) {
+                JsonObject item = raw.getAsJsonObject(); boolean permitted = !admin(u) && !t.isBlank() && J.s(item, "tenantId").equals(t);
+                if (admin(u)) permitted = key.equals("support") && J.s(item, "requestedBy").equals(J.s(u, "id")) || key.equals("logs") && J.s(item, "uid").equals(J.s(u, "id"));
+                else if (permitted) permitted = switch (key) {
+                    case "tasks" -> canSeeTask(u, item);
+                    case "docs" -> canSeeDocument(u, item);
+                    case "events" -> canSeeEvent(u, item);
+                    case "notifs" -> J.s(item, "to").equals(J.s(u, "id"));
+                    case "grants" -> J.s(item, "to").equals(J.s(u, "id")) || J.s(item, "from").equals(J.s(u, "id")) || has(u, "regrant", J.s(item, "dept"));
+                    case "imports" -> J.s(item, "by").equals(J.s(u, "id")) || has(u, "docImport", J.s(item, "dept").isBlank() ? "vhxh" : J.s(item, "dept"));
+                    case "support", "leaders" -> leader(u);
+                    case "logs" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
+                    case "aiLog" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
+                    default -> true;
+                };
+                if (permitted) {
+                    JsonObject copy = item.deepCopy();
+                    if (key.equals("grants")) copy.addProperty("effective", live(item));
+                    if (key.equals("docs")) { JsonArray tasks = new JsonArray(), events = new JsonArray(); for (String id : strings(J.a(item, "tasks"))) { JsonObject task = find("tasks", id); if (task != null && canSeeTask(u, task)) tasks.add(id); } for (String id : strings(J.a(item, "events"))) { JsonObject event = find("events", id); if (event != null && canSeeEvent(u, event)) events.add(id); } copy.add("tasks", tasks); copy.add("events", events); }
+                    if (key.equals("support")) copy.remove("expiresEpoch");
+                    visible.add(copy);
+                }
+            }
+            result.add(key, visible);
+        }
+        result.add("org", admin(u) ? new JsonObject() : J.o(J.o(state, "orgSettings"), t).deepCopy());
+        JsonObject ownPreferences = J.o(J.o(state, "userPrefs"), J.s(u, "id")).size() > 0 ? J.o(J.o(state, "userPrefs"), J.s(u, "id")).deepCopy() : J.o(workspace(), "prefs").deepCopy();
+        if (!ownPreferences.has("taskReminders")) ownPreferences.add("taskReminders", new JsonObject());
+        result.add("prefs", ownPreferences);
+        JsonObject h = J.o(workspace(), "handover"); result.add("handover", leader(u) && tenant(u).equals(J.s(h, "tenantId")) ? h.deepCopy() : JsonNull.INSTANCE); JsonArray sessions = new JsonArray();
+        for (JsonElement raw : J.o(state, "sessions").asMap().values()) { JsonObject s = raw.getAsJsonObject(); if (J.s(s, "uid").equals(J.s(u, "id")) && !J.b(s, "revoked") && J.n(s, "expires") > epoch()) sessions.add(J.obj("id", J.s(s, "id"), "dev", "Phiên trình duyệt", "place", "Cục bộ", "last", Instant.ofEpochSecond(J.n(s, "created")).toString(), "current", J.s(s, "id").equals(J.s(session, "id")), "icon", "monitor")); }
+        result.add("sessions", sessions);
+        if (!admin(u)) { result.add("backups", new JsonArray()); result.add("restoreTests", new JsonArray()); JsonArray communes = new JsonArray(); for (JsonElement raw : list("communes")) if (J.s(raw.getAsJsonObject(), "id").equals(t.equals("namdan") ? "nd" : t)) communes.add(raw.deepCopy()); result.add("communes", communes); }
+        return result;
+    }
+    public synchronized JsonObject command(JsonObject session, JsonObject input) throws Exception {
+        ensureSession(session);
+        // ponytail: one repository lock serializes this local prototype; migrate to DB transactions for multi-process throughput.
+        J.allow(input, "action", "args", "expectedVersion", "commandId", "clientId");
+        String action = J.required(input, "action"), commandId = J.required(input, "commandId");
+        J.check(commandId.length() <= 128 && commandId.matches("[A-Za-z0-9_-]+"), 400, "VALIDATION", "Mã yêu cầu không hợp lệ.");
+        J.check(input.has("args") && input.get("args").isJsonArray(), 400, "VALIDATION", "args phải là danh sách.");
+        JsonArray args = input.getAsJsonArray("args");
+        J.check(args.size() <= 8 && input.has("expectedVersion") && input.get("expectedVersion").isJsonPrimitive() && input.get("expectedVersion").getAsString().matches("[0-9]+"), 400, "VALIDATION", "Thiếu phiên bản dữ liệu hợp lệ.");
+        JsonObject u = me(session);
+        J.check(active(u), 401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
+        String scopeKey = J.s(session, "id") + ":" + J.s(u, "id") + ":" + commandId;
+        String hash = J.sha(canonical(J.obj("action", action, "args", args, "clientId", input.get("clientId"))));
+        JsonObject prior = J.o(J.o(state, "commands"), scopeKey);
+        if (prior.has("hash")) {
+            J.check(J.constant(J.s(prior, "hash"), hash), 409, "COMMAND_ID_CONFLICT", "Mã yêu cầu đã được dùng cho nội dung khác.");
+            return J.obj("ok", true, "result", replayResult(session, action, prior.get("result")), "workspace", filtered(session), "version", J.n(prior, "version"), "currentVersion", version(), "replayed", true);
+        }
+        J.check(J.n(input, "expectedVersion") == version(), 409, "VERSION_CONFLICT", "Dữ liệu đã thay đổi. Vui lòng tải lại rồi thử lại.");
+        JsonObject backup = state.deepCopy();
+        try {
+            JsonElement result = dispatch(session, action, args, J.s(input, "clientId"));
+            state.addProperty("version", version() + 1);
+            JsonElement receipt = result.deepCopy();
+            if (Set.of("inviteUser", "getInvitation").contains(action) && receipt.isJsonObject()) J.o(receipt.getAsJsonObject(), "activation").remove("token");
+            J.o(state, "commands").add(scopeKey, J.obj("hash", hash, "result", receipt, "version", version()));
+            audit(u, action, commandId, tenant(u));
+            save();
+            return J.obj("ok", true, "result", result, "workspace", filtered(session), "version", version());
+        } catch (Exception err) {
+            state = backup;
+            if (action.equals("supportAccess")) {
+                String id = args.size() > 0 && args.get(0).isJsonPrimitive() ? args.get(0).getAsString() : "";
+                String requested = args.size() > 1 && args.get(1).isJsonPrimitive() ? args.get(1).getAsString() : "";
+                JsonObject sr = find("support", id);
+                String targetTenant = sr == null ? "" : J.s(sr, "tenantId");
+                if (sr != null && (admin(u) && J.s(sr, "requestedBy").equals(J.s(u, "id")) || tenant(u).equals(targetTenant))) J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "scope", requested, "allowed", false, "text", "Từ chối truy cập ngoài quyền hỗ trợ"));
+                audit(u, "supportAccess.denied", id, targetTenant); state.addProperty("version", version() + 1); save();
+            }
+            if (err instanceof IllegalStateException || err instanceof UnsupportedOperationException || err instanceof ClassCastException) throw new ApiError(400, "VALIDATION", "Kiểu dữ liệu không hợp lệ.");
+            throw err;
+        }
+    }
+    private static String canonical(JsonElement value) {
+        if (value == null || value.isJsonNull()) return "null";
+        if (value.isJsonObject()) { JsonObject result = new JsonObject(); new TreeSet<>(value.getAsJsonObject().keySet()).forEach(k -> result.add(k, J.GSON.fromJson(canonical(value.getAsJsonObject().get(k)), JsonElement.class))); return J.GSON.toJson(result); }
+        if (value.isJsonArray()) { JsonArray result = new JsonArray(); for (JsonElement item : value.getAsJsonArray()) result.add(J.GSON.fromJson(canonical(item), JsonElement.class)); return J.GSON.toJson(result); }
+        return J.GSON.toJson(value);
+    }
+    private JsonElement dispatch(JsonObject session, String action, JsonArray args, String clientId) throws Exception {
+        JsonObject u = me(session);
+        return switch (action) {
+            case "createTask" -> createTask(u, argObj(args, 0), clientId);
+            case "updateTask" -> updateTask(u, argString(args, 0), argObj(args, 1), optionalString(args, 2));
+            case "moveTask" -> moveTask(u, argString(args, 0), argString(args, 1));
+            case "toggleCheck", "togglePart" -> toggleTask(u, action, argString(args, 0), argString(args, 1));
+            case "submitResult", "approve", "returnTask" -> reviewTask(u, action, argString(args, 0), argObj(args, 1));
+            case "seenReturn", "addComment", "addFile" -> taskAccessory(u, action, args);
+            case "createEvent" -> createEvent(u, argObj(args, 0), clientId);
+            case "updateEvent" -> updateEvent(u, argString(args, 0), argObj(args, 1), optionalString(args, 2));
+            case "cancelEvent", "respond" -> eventAction(u, action, argString(args, 0), argString(args, 1));
+            case "markRead", "markAllRead", "markDocSeen" -> markRead(u, action, args);
+            case "createGrant" -> createGrant(u, argObj(args, 0), clientId);
+            case "revokeGrant" -> revokeGrant(u, argString(args, 0), optionalString(args, 1));
+            case "inviteUser" -> inviteUser(session, u, argObj(args, 0), clientId);
+            case "getInvitation" -> getInvitation(u, argString(args, 0));
+            case "setTaskReminder" -> setTaskReminder(u, argString(args, 0), argObj(args, 1));
+            case "eventRead" -> eventRead(u, argString(args, 0));
+            case "importEvents" -> importEvents(u, arg(args, 0));
+            case "reactivate" -> reactivate(u, argString(args, 0));
+            case "revokeSession" -> revokeSession(u, argString(args, 0));
+            case "confirmHandover" -> handover(u, argObj(args, 0));
+            case "adminRequest" -> requestSupport(u, argObj(args, 0), clientId);
+            case "communeDecide" -> decideSupport(u, args);
+            case "supportAccess" -> supportAccess(u, argString(args, 0), argString(args, 1));
+            case "revokeSupport" -> revokeSupport(u, argString(args, 0));
+            case "saveProfile" -> saveProfile(u, argString(args, 0), argObj(args, 1));
+            case "setPref" -> setPref(u, argString(args, 0), argString(args, 1), arg(args, 2));
+            case "saveOrgSettings" -> saveOrgSettings(u, argObj(args, 0));
+            case "createCommune", "updateCommune" -> commune(u, action, args, clientId);
+            case "addImportFile", "runImport", "retryImport", "approveImport" -> importAction(u, action, args, clientId);
+            case "registerIncoming" -> registerIncoming(u, argObj(args, 0));
+            case "saveOutgoing" -> saveOutgoing(u, argObj(args, 0), clientId);
+            case "transitionOutgoing" -> transitionOutgoing(u, argString(args, 0), argString(args, 1), optionalString(args, 2));
+            default -> throw new ApiError(400, "UNKNOWN_COMMAND", "Lệnh không được hỗ trợ.");
+        };
+    }
+    private static JsonElement arg(JsonArray a, int i) { J.check(i < a.size() && !a.get(i).isJsonNull(), 400, "VALIDATION", "Thiếu tham số thao tác."); return a.get(i); }
+    private static JsonObject argObj(JsonArray a, int i) { JsonElement v = arg(a, i); J.check(v.isJsonObject(), 400, "VALIDATION", "Tham số phải là đối tượng."); return v.getAsJsonObject(); }
+    private static String argString(JsonArray a, int i) { JsonElement v = arg(a, i); J.check(v.isJsonPrimitive() && v.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Tham số phải là chuỗi."); return v.getAsString(); }
+    private static String optionalString(JsonArray a, int i) { return i < a.size() && !a.get(i).isJsonNull() ? argString(a, i) : ""; }
+    private String newId(String prefix, String proposed) {
+        String id = proposed.isBlank() ? prefix + "_" + UUID.randomUUID() : proposed;
+        J.check(id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}"), 400, "VALIDATION", "Mã đối tượng không hợp lệ.");
+        for (String key : List.of("tasks", "events", "docs", "users", "grants", "imports", "support", "communes")) J.check(find(key, id) == null, 409, "ID_CONFLICT", "Mã đối tượng đã tồn tại."); return id;
+    }
+    private JsonObject tenantObject(JsonObject u, String collection, String id) {
+        JsonObject item = find(collection, id);
+        J.check(!admin(u) && item != null && !tenant(u).isBlank() && tenant(u).equals(J.s(item, "tenantId")), 404, "NOT_FOUND", "Không tìm thấy đối tượng trong phạm vi của bạn."); return item;
+    }
+    private JsonObject participant(JsonObject u, String id) {
+        JsonObject target = user(id);
+        J.check(target != null && active(target) && !admin(target) && !tenant(u).isBlank() && tenant(u).equals(tenant(target)), 403, "FORBIDDEN", "Người tham gia không thuộc phạm vi tài khoản hoạt động của đơn vị."); return target;
+    }
+    private static LocalDateTime date(String value, boolean end) {
+        try { J.check(value.matches("\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?"), 400, "VALIDATION", "Ngày giờ không hợp lệ."); return value.length() == 10 ? LocalDate.parse(value).atTime(end ? LocalTime.of(23, 59, 59) : LocalTime.MIDNIGHT) : LocalDateTime.parse(value); }
+        catch (java.time.format.DateTimeParseException e) { throw new ApiError(400, "VALIDATION", "Ngày giờ không hợp lệ."); }
+    }
+    private boolean scope(String parent, String child) { return parent.equals("*") || parent.equals(child); }
+    private boolean live(JsonObject g, Set<String> visited) {
+        if (g == null || !visited.add(J.s(g, "id")) || g.has("revoked") && !g.get("revoked").isJsonNull() || !active(user(J.s(g, "to")))) return false;
+        if (!J.s(g, "start").isBlank() && date(J.s(g, "start"), false).isAfter(businessNow())) return false;
+        if (!J.s(g, "end").isBlank() && date(J.s(g, "end"), true).isBefore(businessNow())) return false;
+        if (J.s(g, "from").equals("platform")) return Set.of("g0", "mh_g0").contains(J.s(g, "id"));
+        JsonObject from = user(J.s(g, "from")), parent = find("grants", J.s(g, "parentId"));
+        if (!active(from) || !tenant(from).equals(J.s(g, "tenantId")) || parent == null || !J.s(parent, "to").equals(J.s(g, "from")) || !scope(J.s(parent, "dept"), J.s(g, "dept")) || !J.b(parent, "regrant")) return false;
+        for (JsonElement p : J.a(g, "perms")) if (!J.contains(J.a(parent, "perms"), p.getAsString())) return false;
+        if (!J.s(parent, "end").isBlank() && (J.s(g, "end").isBlank() || date(J.s(g, "end"), true).isAfter(date(J.s(parent, "end"), true)))) return false;
+        return live(parent, visited);
+    }
+    private boolean live(JsonObject g) { return live(g, new HashSet<>()); }
+    private boolean has(JsonObject u, String permission, String dept) {
+        if (!active(u) || admin(u)) return false;
+        for (JsonElement raw : list("grants")) { JsonObject g = raw.getAsJsonObject(); if (tenant(u).equals(J.s(g, "tenantId")) && J.s(g, "to").equals(J.s(u, "id")) && J.contains(J.a(g, "perms"), permission) && (dept == null || scope(J.s(g, "dept"), dept)) && live(g)) return true; } return false;
+    }
+    private boolean leader(JsonObject u) { return !admin(u) && Set.of("ct", "pct").contains(J.s(u, "role")) && has(u, "regrant", null); }
+    private boolean involved(JsonObject u, JsonObject t) { String uid = J.s(u, "id"); return J.s(t, "owner").equals(uid) || J.s(t, "assigner").equals(uid) || J.contains(J.a(t, "collab"), uid) || J.s(t, "approver").equals(uid) && delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept")); }
+    private boolean canSeeTask(JsonObject u, JsonObject t) { return !admin(u) && tenant(u).equals(J.s(t, "tenantId")) && (J.s(t, "st").equals("draft") ? J.s(t, "assigner").equals(J.s(u, "id")) : involved(u, t) || has(u, "view", J.s(t, "dept"))); }
+    private JsonObject task(JsonObject u, String id) { JsonObject t = tenantObject(u, "tasks", id); J.check(canSeeTask(u, t), 404, "NOT_FOUND", "Không tìm thấy công việc trong phạm vi của bạn."); return t; }
+    private boolean delegates(JsonObject u, String assigner, String permission, String dept) {
+        for (JsonElement raw : list("grants")) { JsonObject g = raw.getAsJsonObject(); if (!J.s(g, "to").equals(J.s(u, "id")) || !J.contains(J.a(g, "perms"), permission) || !scope(J.s(g, "dept"), dept) || !live(g)) continue;
+            JsonObject cursor = g; Set<String> seen = new HashSet<>(); while (cursor != null && seen.add(J.s(cursor, "id"))) { if (J.s(cursor, "from").equals(assigner)) return true; cursor = find("grants", J.s(cursor, "parentId")); }
+        } return false;
+    }
+    private boolean approver(JsonObject u, JsonObject t) { return !J.s(t, "owner").equals(J.s(u, "id")) && (J.s(t, "assigner").equals(J.s(u, "id")) || delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept"))); }
+    private void mutable(JsonObject t) { J.check(!J.s(t, "st").equals("done"), 409, "WORKFLOW_CONFLICT", "Công việc đã hoàn thành; không thể mở lại hoặc sửa âm thầm."); }
+    private void history(JsonObject t, JsonObject u, String type, String text) { J.a(t, "history").add(J.obj("at", now(), "by", J.s(u, "id"), "type", type, "text", text)); }
+    private void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) { for (String target : new LinkedHashSet<>(to)) if (!target.isBlank() && !target.equals(J.s(u, "id"))) list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", kind, "id", id))); }
+    private List<String> strings(JsonArray items) { List<String> result = new ArrayList<>(); for (JsonElement raw : items) { J.check(raw.isJsonPrimitive() && raw.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Danh sách phải gồm các chuỗi."); J.check(!result.contains(raw.getAsString()), 400, "VALIDATION", "Danh sách bị trùng."); result.add(raw.getAsString()); } return result; }
+    private void validateTaskForm(JsonObject u, JsonObject f, boolean draft) {
+        J.required(f, "title");
+        if (!draft || !J.s(f, "owner").isBlank()) participant(u, J.required(f, "owner"));
+        if (!draft || !J.s(f, "due").isBlank()) date(J.required(f, "due"), true);
+        String dept = J.required(f, "dept"); JsonObject d = find("depts", dept);
+        J.check(d != null && tenant(u).equals(J.s(d, "tenantId")), 403, "FORBIDDEN", "Phòng không thuộc đơn vị của bạn.");
+        for (String id : strings(J.a(f, "collab"))) { participant(u, id); J.check(!id.equals(J.s(f, "owner")), 400, "VALIDATION", "Người phụ trách chính không đồng thời ở danh sách phối hợp."); }
+        if (!J.s(f, "owner").isBlank()) J.check(J.s(user(J.s(f, "owner")), "dept").equals(dept), 400, "VALIDATION", "Người phụ trách phải thuộc phòng được giao.");
+        if (!J.s(f, "pr").isBlank()) J.check(Set.of("low", "med", "high", "urgent").contains(J.s(f, "pr")), 400, "VALIDATION", "Mức ưu tiên không hợp lệ.");
+        String reviewer = J.s(f, "approver");
+        if (!reviewer.isBlank()) { JsonObject approver = participant(u, reviewer); String assigner = J.s(f, "assigner").isBlank() ? J.s(u, "id") : J.s(f, "assigner"); J.check(reviewer.equals(assigner) || delegates(approver, assigner, "approve", dept), 403, "FORBIDDEN", "Người duyệt phải là người giao hoặc người được ủy quyền duyệt còn hiệu lực."); }
+        if (f.has("collab")) J.check(f.get("collab").isJsonArray(), 400, "VALIDATION", "Danh sách phối hợp không hợp lệ.");
+    }
+    private JsonArray fileMetadata(JsonObject u, JsonArray values, String contextType, String contextId) {
+        JsonArray result = new JsonArray();
+        for (JsonElement raw : values) {
+            J.check(raw.isJsonObject(), 400, "VALIDATION", "Tệp đính kèm phải có mã tải lên."); String id = J.required(raw.getAsJsonObject(), "id"); JsonObject record = null;
+            for (JsonElement file : J.a(state, "fileRecords")) if (J.s(file.getAsJsonObject(), "id").equals(id)) record = file.getAsJsonObject();
+            J.check(record != null && tenant(u).equals(J.s(record, "tenantId")) && J.s(record, "contextType").equals(contextType) && J.s(record, "contextId").equals(contextId), 400, "VALIDATION", "Tệp chưa được tải lên trong đúng ngữ cảnh.");
+            result.add(publicFile(record));
+        } return result;
+    }
+    private JsonObject publicFile(JsonObject record) { return J.obj("id", J.s(record, "id"), "name", J.s(record, "name"), "size", J.s(record, "size"), "kind", J.s(record, "kind"), "mime", J.s(record, "mime"), "bytes", J.n(record, "bytes"), "stored", true); }
+    private JsonObject createTask(JsonObject u, JsonObject f, String clientId) {
+        J.allow(f, "title", "desc", "pr", "draft", "owner", "dept", "due", "collab", "cl", "tags", "doc", "approver", "files");
+        JsonObject fields = f.deepCopy(); boolean draft = J.b(f, "draft");
+        if (J.s(fields, "dept").isBlank()) { JsonObject owner = user(J.s(f, "owner")); fields.addProperty("dept", owner == null ? J.s(u, "dept") : J.s(owner, "dept")); }
+        validateTaskForm(u, fields, draft); String dept = J.s(fields, "dept");
+        J.check(has(u, "assign", dept), 403, "FORBIDDEN", "Bạn không có quyền giao việc trong phòng này.");
+        String id = newId("t", clientId); JsonArray checklist = new JsonArray(), parts = new JsonArray(); int index = 0;
+        for (String text : strings(J.a(fields, "cl"))) if (!text.trim().isBlank()) checklist.add(J.obj("id", "c" + (++index), "text", text.trim(), "done", false, "verified", null));
+        for (String member : strings(J.a(fields, "collab"))) parts.add(J.obj("uid", member, "part", "Phối hợp theo yêu cầu của người phụ trách chính", "done", false));
+        String docId = J.s(f, "doc"); if (!docId.isBlank()) document(u, docId);
+        JsonObject t = J.obj("id", id, "code", draft ? "Bản nháp" : "CV-" + UUID.randomUUID().toString().substring(0, 8), "title", J.required(f, "title"), "desc", J.s(f, "desc"), "pr", J.s(f, "pr").isBlank() ? "med" : J.s(f, "pr"), "st", draft ? "draft" : "todo", "owner", J.s(f, "owner").isBlank() ? null : J.s(f, "owner"), "assigner", J.s(u, "id"), "createdBy", J.s(u, "id"), "dept", dept, "due", J.s(f, "due").isBlank() ? null : J.s(f, "due"), "created", now(), "collab", J.a(f, "collab"), "collabParts", parts, "cl", checklist, "files", fileMetadata(u, J.a(f, "files"), "task", id), "comments", new JsonArray(), "history", new JsonArray(), "subs", new JsonArray(), "dueHist", new JsonArray(), "tags", strings(J.a(f, "tags")), "doc", docId.isBlank() ? null : docId, "event", null, "approver", J.s(f, "approver").isBlank() ? J.s(u, "id") : J.s(f, "approver"), "returned", null, "progress", 0, "tenantId", tenant(u));
+        history(t, u, "create", draft ? "Lưu bản nháp" : "Giao công việc"); list("tasks").add(t);
+        if (!docId.isBlank()) J.a(find("docs", docId), "tasks").add(id);
+        List<String> recipients = strings(J.a(t, "collab")); recipients.add(J.s(t, "owner"));
+        if (!draft) notifyUsers(u, recipients, "assign", "Bạn được giao việc: " + J.s(t, "title"), "task", id); return t;
+    }
+    private JsonElement updateTask(JsonObject u, String id, JsonObject patch, String reason) {
+        J.allow(patch, "title", "desc", "pr", "due", "owner", "collab", "approver");
+        JsonObject t = task(u, id); mutable(t); String dept = J.s(t, "dept"); boolean assigner = J.s(t, "assigner").equals(J.s(u, "id"));
+        for (String key : patch.keySet()) { String permission = key.equals("due") ? "changeDue" : Set.of("owner", "collab", "approver").contains(key) ? "changeAssignee" : "edit"; J.check(assigner || has(u, permission, dept), 403, "FORBIDDEN", "Bạn không có quyền sửa trường này."); }
+        JsonObject candidate = t.deepCopy(); for (var field : patch.entrySet()) candidate.add(field.getKey(), field.getValue().deepCopy());
+        validateTaskForm(u, candidate, J.s(t, "st").equals("draft"));
+        if (patch.has("due") && !J.s(patch, "due").equals(J.s(t, "due"))) { J.check(!reason.trim().isBlank(), 400, "VALIDATION", "Phải nhập lý do đổi hạn."); J.a(t, "dueHist").add(J.obj("at", now(), "by", J.s(u, "id"), "from", t.get("due"), "to", patch.get("due"), "reason", reason)); }
+        if (patch.has("owner") && J.s(t, "st").equals("review") && !J.s(patch, "owner").equals(J.s(t, "owner"))) throw new ApiError(409, "WORKFLOW_CONFLICT", "Hãy trả lại kết quả trước khi thay người đang chờ duyệt.");
+        for (var field : patch.entrySet()) t.add(field.getKey(), field.getValue().deepCopy());
+        if (patch.has("collab")) { JsonArray parts = new JsonArray(); for (String member : strings(J.a(t, "collab"))) { JsonObject previous = null; for (JsonElement raw : J.a(t, "collabParts")) if (J.s(raw.getAsJsonObject(), "uid").equals(member)) previous = raw.getAsJsonObject(); parts.add(previous == null ? J.obj("uid", member, "part", "Phối hợp theo yêu cầu", "done", false) : previous); } t.add("collabParts", parts); }
+        history(t, u, "edit", reason.isBlank() ? "Cập nhật thông tin công việc" : reason); return new JsonPrimitive(true);
+    }
+    private JsonElement moveTask(JsonObject u, String id, String target) {
+        JsonObject t = task(u, id); mutable(t); String from = J.s(t, "st");
+        J.check(Set.of("todo", "doing").contains(target) && (Set.of("todo", "doing").contains(from) || from.equals("draft") && target.equals("todo")), 409, "WORKFLOW_CONFLICT", "Chuyển trạng thái không hợp lệ; cần dùng quy trình nộp và duyệt kết quả.");
+        J.check(J.s(t, "owner").equals(J.s(u, "id")) || J.s(t, "assigner").equals(J.s(u, "id")) || has(u, "edit", J.s(t, "dept")), 403, "FORBIDDEN", "Bạn không được đổi trạng thái công việc.");
+        if (from.equals("draft")) { J.check(J.s(t, "assigner").equals(J.s(u, "id")) && has(u, "assign", J.s(t, "dept")), 403, "FORBIDDEN", "Bạn không được phát hành bản nháp."); validateTaskForm(u, t, false); }
+        J.check(!from.equals(target), 409, "WORKFLOW_CONFLICT", "Công việc đã ở trạng thái này.");
+        t.addProperty("st", target); history(t, u, "status", "Chuyển sang " + target); return J.obj("ok", true, "via", "status");
+    }
+    private JsonElement toggleTask(JsonObject u, String action, String id, String item) {
+        JsonObject t = task(u, id); mutable(t);
+        J.check(Set.of("todo", "doing").contains(J.s(t, "st")), 409, "WORKFLOW_CONFLICT", "Chỉ cập nhật khi công việc đang thực hiện.");
+        boolean found = false;
+        if (action.equals("toggleCheck")) {
+            J.check(J.s(t, "owner").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người phụ trách chính cập nhật checklist.");
+            for (JsonElement raw : J.a(t, "cl")) { JsonObject c = raw.getAsJsonObject(); if (J.s(c, "id").equals(item)) { c.addProperty("done", !J.b(c, "done")); found = true; } }
+            int done = 0; for (JsonElement raw : J.a(t, "cl")) if (J.b(raw.getAsJsonObject(), "done")) done++; t.addProperty("progress", J.a(t, "cl").isEmpty() ? 0 : done * 100 / J.a(t, "cl").size());
+        } else {
+            J.check(J.s(t, "owner").equals(J.s(u, "id")) || J.s(u, "id").equals(item), 403, "FORBIDDEN", "Chỉ cập nhật phần phối hợp của mình.");
+            for (JsonElement raw : J.a(t, "collabParts")) { JsonObject p = raw.getAsJsonObject(); if (J.s(p, "uid").equals(item)) { p.addProperty("done", !J.b(p, "done")); found = true; } }
+        }
+        J.check(found, 404, "NOT_FOUND", "Không tìm thấy mục công việc."); history(t, u, "check", "Cập nhật mục " + item); return new JsonPrimitive(true);
+    }
+    private JsonElement reviewTask(JsonObject u, String action, String id, JsonObject data) {
+        JsonObject t = task(u, id); mutable(t);
+        if (action.equals("submitResult")) {
+            J.allow(data, "note", "text", "files");
+            J.check(J.s(t, "owner").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người phụ trách chính được nộp kết quả.");
+            J.check(Set.of("todo", "doing").contains(J.s(t, "st")), 409, "WORKFLOW_CONFLICT", "Công việc không ở trạng thái được nộp kết quả.");
+            JsonArray files = fileMetadata(u, J.a(data, "files"), "task", id); String note = J.s(data, "note").isBlank() ? J.s(data, "text") : J.s(data, "note");
+            J.check(!note.isBlank() || !files.isEmpty(), 400, "VALIDATION", "Cần mô tả hoặc đính kèm kết quả.");
+            for (JsonElement c : J.a(t, "cl")) J.check(J.b(c.getAsJsonObject(), "done"), 409, "WORKFLOW_CONFLICT", "Cần hoàn thành checklist trước khi nộp.");
+            J.a(t, "subs").add(J.obj("n", J.a(t, "subs").size() + 1, "by", J.s(u, "id"), "at", now(), "note", note, "files", files, "review", null));
+            for (JsonElement file : files) J.a(t, "files").add(file); for (JsonElement c : J.a(t, "cl")) c.getAsJsonObject().add("verified", JsonNull.INSTANCE);
+            t.addProperty("st", "review"); t.add("returned", JsonNull.INSTANCE);
+            notifyUsers(u, List.of(J.s(t, "assigner")), "review", "Chờ duyệt: " + J.s(t, "title"), "task", id);
+        } else {
+            J.check(approver(u, t), 403, "FORBIDDEN", "Người thực hiện không được tự duyệt; cần người giao hoặc ủy quyền hợp lệ.");
+            J.check(J.s(t, "st").equals("review") && !J.a(t, "subs").isEmpty(), 409, "WORKFLOW_CONFLICT", "Công việc chưa có kết quả chờ duyệt.");
+            J.allow(data, "comment", "verified", "reason", "items"); String reason = action.equals("returnTask") ? J.required(data, "reason") : J.s(data, "comment");
+            JsonArray selected = J.a(data, "items"); for (String check : strings(selected)) { boolean exists = false; for (JsonElement c : J.a(t, "cl")) if (J.s(c.getAsJsonObject(), "id").equals(check)) exists = true; J.check(exists, 400, "VALIDATION", "Mục cần bổ sung không hợp lệ."); }
+            JsonObject submission = J.a(t, "subs").get(J.a(t, "subs").size() - 1).getAsJsonObject();
+            submission.add("review", J.obj("by", J.s(u, "id"), "at", now(), "result", action.equals("approve") ? "approved" : "returned", "reason", reason, "items", selected));
+            if (action.equals("approve")) { t.addProperty("st", "done"); t.addProperty("completedAt", now()); t.addProperty("progress", 100); t.add("returned", JsonNull.INSTANCE); for (JsonElement raw : J.a(t, "cl")) { JsonObject c = raw.getAsJsonObject(); c.addProperty("verified", !J.o(data, "verified").has(J.s(c, "id")) || J.b(J.o(data, "verified"), J.s(c, "id"))); } }
+            else { t.addProperty("st", "doing"); t.add("returned", J.obj("at", now(), "by", J.s(u, "id"), "reason", reason, "items", selected, "subN", J.n(submission, "n"), "seen", false)); for (JsonElement raw : J.a(t, "cl")) if (J.contains(selected, J.s(raw.getAsJsonObject(), "id"))) { raw.getAsJsonObject().addProperty("done", false); raw.getAsJsonObject().addProperty("verified", false); } }
+            notifyUsers(u, List.of(J.s(t, "owner")), "review", action.equals("approve") ? "Đã duyệt hoàn thành" : "Yêu cầu bổ sung kết quả", "task", id);
+        }
+        history(t, u, action, action.equals("submitResult") ? "Nộp kết quả" : action.equals("approve") ? "Duyệt hoàn thành" : "Trả lại bổ sung"); return new JsonPrimitive(true);
+    }
+    private JsonElement taskAccessory(JsonObject u, String action, JsonArray args) {
+        JsonObject t = task(u, argString(args, 0));
+        if (action.equals("seenReturn")) { J.check(J.s(t, "owner").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người phụ trách được xác nhận đã đọc."); if (t.has("returned") && t.get("returned").isJsonObject()) J.o(t, "returned").addProperty("seen", true); }
+        else {
+            J.check(involved(u, t) || has(u, "edit", J.s(t, "dept")), 403, "FORBIDDEN", "Bạn không có quyền bổ sung nội dung.");
+            if (action.equals("addComment")) { String text = argString(args, 1).trim(); J.check(!text.isBlank() && text.length() <= 10000, 400, "VALIDATION", "Nội dung bình luận không hợp lệ."); J.a(t, "comments").add(J.obj("by", J.s(u, "id"), "at", now(), "text", text)); }
+            else { JsonArray files = new JsonArray(); files.add(argObj(args, 1)); JsonArray verified = fileMetadata(u, files, "task", J.s(t, "id")); for (JsonElement file : verified) J.a(t, "files").add(file); }
+        } return new JsonPrimitive(true);
+    }
+    private JsonObject createGrant(JsonObject u, JsonObject f, String clientId) {
+        J.allow(f, "to", "title", "perms", "dept", "start", "end", "regrant", "grantable", "reason", "parentId");
+        String recipient = J.required(f, "to"), dept = J.required(f, "dept"); participant(u, recipient);
+        J.check(!recipient.equals(J.s(u, "id")), 403, "FORBIDDEN", "Không được tự cấp hoặc tạo vòng ủy quyền.");
+        J.check(f.has("perms") && f.get("perms").isJsonArray() && !J.a(f, "perms").isEmpty(), 400, "VALIDATION", "Phải chọn ít nhất một quyền.");
+        List<String> perms = strings(J.a(f, "perms")); for (String p : perms) J.check(PERMS.contains(p), 400, "VALIDATION", "Quyền không được hỗ trợ.");
+        LocalDateTime start = date(J.required(f, "start"), false); String endText = J.required(f, "end"); LocalDateTime end = date(endText, true);
+        J.check(end.isAfter(start), 400, "VALIDATION", "Ngày hết hạn phải sau ngày bắt đầu.");
+        if (!dept.equals("*")) tenantObject(u, "depts", dept);
+        JsonObject parent = null;
+        for (JsonElement raw : list("grants")) {
+            JsonObject g = raw.getAsJsonObject();
+            if (!J.s(f, "parentId").isBlank() && !J.s(g, "id").equals(J.s(f, "parentId"))) continue;
+            if (!J.s(g, "to").equals(J.s(u, "id")) || !tenant(u).equals(J.s(g, "tenantId")) || !live(g) || !J.b(g, "regrant") || !scope(J.s(g, "dept"), dept)) continue;
+            JsonArray grantable = g.has("grantable") ? J.a(g, "grantable") : J.a(g, "perms");
+            boolean match = true; for (String p : perms) if (!J.contains(J.a(g, "perms"), p) || !J.contains(grantable, p)) match = false;
+            if (J.b(f, "regrant") && !J.contains(grantable, "regrant")) match = false;
+            if (start.isBefore(date(J.s(g, "start"), false)) || !J.s(g, "end").isBlank() && end.isAfter(date(J.s(g, "end"), true))) match = false;
+            if (match) { parent = g; break; }
+        }
+        J.check(parent != null, 403, "FORBIDDEN", "Không được cấp rộng hơn, lâu hơn hoặc vượt quyền được phép cấp tiếp.");
+        JsonObject cursor = parent; Set<String> ancestors = new HashSet<>();
+        while (cursor != null && ancestors.add(J.s(cursor, "id"))) { J.check(!J.s(cursor, "from").equals(recipient), 403, "FORBIDDEN", "Không được tạo vòng ủy quyền."); cursor = find("grants", J.s(cursor, "parentId")); }
+        JsonArray grantable = f.has("grantable") ? J.a(f, "grantable") : J.b(f, "regrant") ? J.a(f, "perms").deepCopy() : new JsonArray();
+        for (String p : strings(grantable)) J.check(perms.contains(p), 403, "FORBIDDEN", "Quyền được cấp tiếp phải là tập con của quyền vừa cấp.");
+        J.check(J.b(f, "regrant") || grantable.isEmpty(), 403, "FORBIDDEN", "Không được khai báo quyền cấp tiếp khi chưa cho phép ủy quyền tiếp.");
+        JsonObject grant = J.obj("id", newId("g", clientId), "from", J.s(u, "id"), "to", recipient, "title", J.s(f, "title").isBlank() ? "Ủy quyền" : J.s(f, "title"), "perms", perms, "dept", dept, "start", J.s(f, "start"), "end", endText, "regrant", J.b(f, "regrant"), "grantable", grantable, "reason", J.s(f, "reason"), "revoked", null, "parentId", J.s(parent, "id"), "onBehalf", perms.contains("approve") ? J.s(u, "id") : null, "tenantId", tenant(u));
+        list("grants").add(grant); notifyUsers(u, List.of(recipient), "assign", "Bạn được cấp quyền: " + J.s(grant, "title"), "access", J.s(grant, "id")); return grant;
+    }
+    private JsonElement revokeGrant(JsonObject u, String id, String reason) {
+        JsonObject grant = tenantObject(u, "grants", id);
+        J.check(!J.s(grant, "from").equals("platform"), 403, "FORBIDDEN", "Không thể thu hồi tài khoản gốc bằng thao tác này.");
+        boolean ancestor = J.s(grant, "from").equals(J.s(u, "id")); JsonObject cursor = find("grants", J.s(grant, "parentId")); Set<String> seen = new HashSet<>();
+        while (cursor != null && seen.add(J.s(cursor, "id"))) { if (J.s(cursor, "from").equals(J.s(u, "id"))) ancestor = true; cursor = find("grants", J.s(cursor, "parentId")); }
+        J.check(ancestor && has(u, "regrant", J.s(grant, "dept")) || leader(u) && has(u, "regrant", J.s(grant, "dept")), 403, "FORBIDDEN", "Bạn không có quyền thu hồi ủy quyền này.");
+        J.check(!reason.trim().isBlank(), 400, "VALIDATION", "Phải nhập lý do thu hồi.");
+        grant.add("revoked", J.obj("at", now(), "by", J.s(u, "id"), "reason", reason)); notifyUsers(u, List.of(J.s(grant, "to")), "system", "Quyền đã bị thu hồi", "access", id); return new JsonPrimitive(true);
+    }
+    private JsonObject inviteUser(JsonObject session, JsonObject u, JsonObject f, String clientId) throws Exception {
+        J.allow(f, "name", "title", "dept", "email", "skills", "phone"); String dept = J.required(f, "dept"); tenantObject(u, "depts", dept);
+        J.check(has(u, "regrant", dept), 403, "FORBIDDEN", "Bạn không có quyền mời tài khoản trong phòng này.");
+        String email = J.required(f, "email").toLowerCase(Locale.ROOT); J.check(email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"), 400, "VALIDATION", "Email không hợp lệ.");
+        for (JsonElement raw : list("users")) J.check(!J.s(raw.getAsJsonObject(), "email").equalsIgnoreCase(email), 409, "ACCOUNT_CONFLICT", "Địa chỉ email đã được sử dụng.");
+        JsonObject invited = J.obj("id", newId("u", clientId), "name", J.required(f, "name"), "title", J.s(f, "title"), "dept", dept, "role", "cv", "email", email, "status", "invited", "skills", strings(J.a(f, "skills")), "cf", J.obj("Mã cán bộ", "(chờ cấp)"), "color", 0, "last", "—", "phone", J.s(f, "phone"), "tenantId", tenant(u), "commune", tenant(u).equals("namdan") ? "nd" : tenant(u), "invitationDelivery", "manual");
+        list("users").add(invited);
+        JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"), "createdBy", J.s(u, "id"), "expires", epoch() + 48 * 3600, "used", false);
+        String token = invitationToken(invitation); J.o(state, "invitations").add(J.sha(token), invitation);
+        JsonObject result = invited.deepCopy(); result.add("activation", activationDetails(invitation, token)); return result;
+    }
+    private String invitationToken(JsonObject invitation) throws GeneralSecurityException {
+        JsonObject creator = null; for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "id").equals(J.s(invitation, "creatorSessionId"))) creator = raw.getAsJsonObject();
+        J.check(creator != null, 409, "INVITATION_EXPIRED", "Không thể lấy lại liên kết kích hoạt này.");
+        Mac hmac = Mac.getInstance("HmacSHA256"); hmac.init(new SecretKeySpec(J.s(creator, "csrf").getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(hmac.doFinal(("activation:" + J.s(invitation, "id") + ":" + J.s(creator, "id")).getBytes(StandardCharsets.UTF_8)));
+    }
+    private JsonObject activationDetails(JsonObject invitation, String token) { return J.obj("token", token, "expiresAt", Instant.ofEpochSecond(J.n(invitation, "expires")).toString(), "delivery", "manual"); }
+    private JsonObject liveInvitation(String uid) { for (JsonElement raw : J.o(state, "invitations").asMap().values()) { JsonObject invitation = raw.getAsJsonObject(); if (J.s(invitation, "uid").equals(uid) && !J.b(invitation, "used") && J.n(invitation, "expires") > epoch()) return invitation; } return null; }
+    private JsonObject getInvitation(JsonObject u, String id) throws GeneralSecurityException {
+        JsonObject target = tenantObject(u, "users", id); J.check(has(u, "regrant", J.s(target, "dept")), 403, "FORBIDDEN", "Bạn không có quyền lấy liên kết kích hoạt trong phòng này.");
+        JsonObject invitation = liveInvitation(id); J.check(J.s(target, "status").equals("invited") && invitation != null, 409, "INVITATION_EXPIRED", "Liên kết kích hoạt đã hết hạn hoặc tài khoản không còn chờ kích hoạt.");
+        JsonObject result = target.deepCopy(); result.add("activation", activationDetails(invitation, invitationToken(invitation))); return result;
+    }
+    private JsonElement replayResult(JsonObject session, String action, JsonElement receipt) throws GeneralSecurityException {
+        if (!Set.of("inviteUser", "getInvitation").contains(action) || !receipt.isJsonObject()) return receipt;
+        return getInvitation(me(session), J.s(receipt.getAsJsonObject(), "id"));
+    }
+    private JsonObject personalPrefs(JsonObject u) {
+        JsonObject preferences = J.o(J.o(state, "userPrefs"), J.s(u, "id"));
+        if (preferences.isEmpty()) { preferences = J.o(workspace(), "prefs").deepCopy(); J.o(state, "userPrefs").add(J.s(u, "id"), preferences); }
+        if (!preferences.has("taskReminders")) preferences.add("taskReminders", new JsonObject()); return preferences;
+    }
+    private JsonElement setTaskReminder(JsonObject u, String taskId, JsonObject input) {
+        JsonObject task = task(u, taskId); J.allow(input, "enabled", "startAt", "intervalMinutes");
+        J.check(input.has("enabled") && input.get("enabled").isJsonPrimitive() && input.getAsJsonPrimitive("enabled").isBoolean(), 400, "VALIDATION", "Cần chọn bật hoặc tắt nhắc việc.");
+        JsonObject rule;
+        if (!J.b(input, "enabled")) rule = J.obj("enabled", false);
+        else {
+            String start = J.required(input, "startAt"); LocalDateTime startTime = localMinute(start);
+            J.check(!J.s(task, "due").isBlank() && startTime.isBefore(date(J.s(task, "due"), true)), 400, "VALIDATION", "Giờ bắt đầu nhắc phải trước hạn công việc.");
+            J.check(input.has("intervalMinutes") && input.get("intervalMinutes").isJsonPrimitive() && input.getAsJsonPrimitive("intervalMinutes").isNumber() && input.get("intervalMinutes").getAsString().matches("[0-9]+"), 400, "VALIDATION", "Tần suất nhắc phải là số phút nguyên.");
+            long interval = J.n(input, "intervalMinutes"); J.check(interval >= 15 && interval <= 10080, 400, "VALIDATION", "Tần suất nhắc từ 15 đến 10080 phút.");
+            rule = J.obj("enabled", true, "startAt", start, "intervalMinutes", interval);
+        }
+        JsonObject reminders = J.o(personalPrefs(u), "taskReminders"); JsonElement previous = reminders.get(taskId);
+        if (previous == null || !previous.equals(rule)) J.o(J.o(state, "reminderCursors"), J.s(u, "id")).remove(taskId);
+        reminders.add(taskId, rule); return rule;
+    }
+    /** Called by the 60-second application timer and deterministic tests; no public tick endpoint. */
+    public synchronized int processReminders() throws IOException {
+        LocalDateTime current = businessNow(); JsonObject backup = state.deepCopy(); int emitted = 0;
+        try {
+            for (var entry : J.o(state, "userPrefs").entrySet()) {
+                JsonObject u = user(entry.getKey()); if (!active(u) || admin(u)) continue;
+                JsonObject reminders = J.o(entry.getValue().getAsJsonObject(), "taskReminders");
+                for (var ruleEntry : reminders.entrySet()) {
+                    JsonObject rule = ruleEntry.getValue().getAsJsonObject(); if (!J.b(rule, "enabled")) continue;
+                    JsonObject task = find("tasks", ruleEntry.getKey());
+                    if (task == null || !canSeeTask(u, task) || J.s(task, "st").equals("done") || J.s(task, "due").isBlank()) continue;
+                    LocalDateTime start = localMinute(J.s(rule, "startAt")), due = date(J.s(task, "due"), true); long interval = J.n(rule, "intervalMinutes");
+                    if (current.isBefore(start) || current.isAfter(due) || interval < 15 || interval > 10080) continue;
+                    long slot = Duration.between(start, current).toMinutes() / interval;
+                    JsonObject cursors = J.o(J.o(state, "reminderCursors"), J.s(u, "id"));
+                    if (cursors.has(ruleEntry.getKey()) && J.n(J.o(cursors, ruleEntry.getKey()), "lastSlot") >= slot) continue;
+                    if (!J.o(state, "reminderCursors").has(J.s(u, "id"))) J.o(state, "reminderCursors").add(J.s(u, "id"), cursors);
+                    cursors.add(ruleEntry.getKey(), J.obj("lastSlot", slot));
+                    list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", J.s(u, "id"), "type", "taskReminder", "title", "Nhắc công việc: " + J.s(task, "title"), "body", "Hạn công việc: " + J.s(task, "due") + ". Thông báo trong ứng dụng.", "at", current.withSecond(0).withNano(0).toString(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", "task", "id", J.s(task, "id")))); emitted++;
+                }
+            }
+            if (emitted > 0) { state.addProperty("version", version() + 1); save(); } return emitted;
+        } catch (IOException | RuntimeException err) { state = backup; throw err; }
+    }
+    private JsonElement reactivate(JsonObject u, String id) {
+        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo có quyền khôi phục tài khoản."); JsonObject target = tenantObject(u, "users", id);
+        J.check(J.s(target, "status").equals("suspended"), 409, "WORKFLOW_CONFLICT", "Chỉ khôi phục tài khoản đang tạm ngưng."); target.addProperty("status", "active"); return new JsonPrimitive(true);
+    }
+    private JsonElement revokeSession(JsonObject u, String id) {
+        JsonObject target = null; for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "id").equals(id)) target = raw.getAsJsonObject();
+        J.check(target != null && (J.s(target, "uid").equals(J.s(u, "id")) || leader(u) && user(J.s(target, "uid")) != null && tenant(user(J.s(target, "uid"))).equals(tenant(u))), 404, "NOT_FOUND", "Không tìm thấy phiên đăng nhập trong phạm vi của bạn."); target.addProperty("revoked", true); return new JsonPrimitive(true);
+    }
+    private JsonElement handover(JsonObject u, JsonObject f) {
+        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo được quyết định bàn giao.");
+        J.allow(f, "uid", "choices", "items", "reason"); String uid = J.required(f, "uid"); JsonObject outgoing = tenantObject(u, "users", uid);
+        J.check(active(outgoing) && !uid.equals(J.s(u, "id")), 403, "FORBIDDEN", "Không thể bàn giao tài khoản này.");
+        Map<String, String> choices = new LinkedHashMap<>(); JsonElement rawChoices = f.has("choices") ? f.get("choices") : f.get("items");
+        J.check(rawChoices != null && (rawChoices.isJsonObject() || rawChoices.isJsonArray()), 400, "VALIDATION", "Cần chọn người nhận cho từng phần việc.");
+        if (rawChoices.isJsonObject()) for (var entry : rawChoices.getAsJsonObject().entrySet()) { J.check(entry.getValue().isJsonPrimitive(), 400, "VALIDATION", "Người nhận bàn giao không hợp lệ."); choices.put(entry.getKey(), entry.getValue().getAsString()); }
+        else for (JsonElement raw : rawChoices.getAsJsonArray()) { JsonObject item = raw.getAsJsonObject(); String taskId = J.required(item, "taskId"), target = J.s(item, "to").isBlank() ? J.required(item, "choice") : J.s(item, "to"); J.check(!choices.containsKey(taskId), 400, "VALIDATION", "Bàn giao bị trùng công việc."); choices.put(taskId, target); }
+        List<JsonObject> open = new ArrayList<>();
+        for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if (!tenant(u).equals(J.s(t, "tenantId")) || Set.of("done", "draft").contains(J.s(t, "st"))) continue; if (J.s(t, "owner").equals(uid) || J.contains(J.a(t, "collab"), uid)) open.add(t); }
+        J.check(choices.size() == open.size(), 400, "VALIDATION", "Phải chọn đầy đủ người nhận cho mọi công việc đang mở.");
+        for (JsonObject t : open) {
+            String targetId = choices.get(J.s(t, "id")); J.check(targetId != null && !targetId.isBlank(), 400, "VALIDATION", "Chưa chọn người nhận cho mọi công việc."); JsonObject target = participant(u, targetId);
+            J.check(!targetId.equals(uid) && J.s(target, "dept").equals(J.s(t, "dept")), 400, "VALIDATION", "Người nhận phải khác người bàn giao và thuộc đúng phòng.");
+        }
+        JsonArray items = new JsonArray();
+        for (JsonObject t : open) {
+            String to = choices.get(J.s(t, "id")); boolean main = J.s(t, "owner").equals(uid);
+            if (main) t.addProperty("owner", to);
+            LinkedHashSet<String> collaborators = new LinkedHashSet<>(); for (String member : strings(J.a(t, "collab"))) { String replacement = member.equals(uid) ? to : member; if (!replacement.equals(J.s(t, "owner"))) collaborators.add(replacement); } t.add("collab", J.GSON.toJsonTree(collaborators));
+            JsonArray parts = new JsonArray(); Set<String> found = new HashSet<>(); for (JsonElement raw : J.a(t, "collabParts")) { JsonObject p = raw.getAsJsonObject(); if (J.s(p, "uid").equals(uid)) p.addProperty("uid", to); if (collaborators.contains(J.s(p, "uid")) && found.add(J.s(p, "uid"))) parts.add(p); } t.add("collabParts", parts);
+            history(t, u, "handover", "Bàn giao " + uid + " → " + to); items.add(J.obj("taskId", J.s(t, "id"), "kind", main ? "owner" : "collab", "choice", to)); notifyUsers(u, List.of(to), "assign", "Bạn nhận bàn giao: " + J.s(t, "title"), "task", J.s(t, "id"));
+        }
+        outgoing.addProperty("status", "suspended");
+        for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "uid").equals(uid)) raw.getAsJsonObject().addProperty("revoked", true);
+        JsonObject handover = J.obj("uid", uid, "reason", J.s(f, "reason"), "items", items, "status", "done", "approvedBy", J.s(u, "id"), "at", now(), "tenantId", tenant(u)); workspace().add("handover", handover); return new JsonPrimitive(true);
+    }
+    private boolean canSeeEvent(JsonObject u, JsonObject e) { return !admin(u) && tenant(u).equals(J.s(e, "tenantId")) && (J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")) || J.contains(J.a(e, "att"), J.s(u, "id"))); }
+    private JsonObject event(JsonObject u, String id) { JsonObject e = tenantObject(u, "events", id); J.check(canSeeEvent(u, e), 404, "NOT_FOUND", "Không tìm thấy lịch trong phạm vi của bạn."); return e; }
+    private void validateEvent(JsonObject u, JsonObject f) {
+        J.required(f, "title"); participant(u, J.required(f, "host"));
+        J.check(localMinute(J.required(f, "end")).isAfter(localMinute(J.required(f, "start"))), 400, "VALIDATION", "Giờ kết thúc phải sau giờ bắt đầu.");
+        J.check(f.has("att") && f.get("att").isJsonArray(), 400, "VALIDATION", "Cần danh sách người tham dự.");
+        for (String id : strings(J.a(f, "att"))) participant(u, id);
+        if (!J.s(f, "scope").isBlank()) J.check(Set.of("shared", "personal").contains(J.s(f, "scope")), 400, "VALIDATION", "Phạm vi sự kiện không hợp lệ.");
+        for (String id : strings(J.a(f, "docs"))) document(u, id);
+        if (f.has("files")) J.check(f.get("files").isJsonArray(), 400, "VALIDATION", "Tệp sự kiện phải là danh sách tệp đã lưu.");
+        if (f.has("requireRead")) J.check(f.get("requireRead").isJsonPrimitive() && f.getAsJsonPrimitive("requireRead").isBoolean(), 400, "VALIDATION", "Tùy chọn bắt buộc đọc phải là bật/tắt.");
+        J.check(!J.b(f, "requireRead") || !J.a(f, "files").isEmpty(), 400, "VALIDATION", "Cần tải và đính kèm tài liệu trước khi bật bắt buộc đọc.");
+    }
+    private JsonObject createEvent(JsonObject u, JsonObject f, String clientId) {
+        J.allow(f, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, f);
+        String host = J.s(f, "host"), hostDept = J.s(user(host), "dept");
+        J.check(host.equals(J.s(u, "id")) || has(u, "assign", hostDept), 403, "FORBIDDEN", "Không được tổ chức lịch thay người khác ngoài phạm vi phân công.");
+        for (String id : strings(J.a(f, "att"))) J.check(id.equals(J.s(u, "id")) || has(u, "assign", J.s(user(id), "dept")) || host.equals(J.s(u, "id")) && J.s(user(id), "dept").equals(J.s(u, "dept")), 403, "FORBIDDEN", "Người tham dự ngoài phạm vi tổ chức.");
+        List<String> attendees = strings(J.a(f, "att")); if (!attendees.contains(host)) attendees.add(host); JsonObject responses = new JsonObject(); for (String id : attendees) responses.addProperty(id, id.equals(host) ? "accepted" : "pending");
+        String eventId = newId("e", clientId); JsonArray files = fileMetadata(u, J.a(f, "files"), "event", eventId);
+        JsonObject e = J.obj("id", eventId, "title", J.required(f, "title"), "desc", J.s(f, "desc"), "host", host, "createdBy", J.s(u, "id"), "att", attendees, "start", J.s(f, "start"), "end", J.s(f, "end"), "place", J.s(f, "place"), "scope", J.s(f, "scope").isBlank() ? "shared" : J.s(f, "scope"), "status", "scheduled", "docs", J.a(f, "docs"), "remind", J.s(f, "remind").isBlank() ? "30 phút trước" : J.s(f, "remind"), "resp", responses, "history", new JsonArray(), "tenantId", tenant(u), "files", files, "requireRead", J.b(f, "requireRead"), "readBy", new JsonArray());
+        history(e, u, "create", "Tạo sự kiện"); list("events").add(e); notifyUsers(u, attendees, "invite", "Lời mời: " + J.s(e, "title"), "event", J.s(e, "id")); return e;
+    }
+    private JsonElement updateEvent(JsonObject u, String id, JsonObject patch, String reason) {
+        J.allow(patch, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); JsonObject e = event(u, id);
+        J.check(J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người tổ chức được sửa lịch.");
+        J.check(!J.s(e, "status").equals("cancelled"), 409, "WORKFLOW_CONFLICT", "Lịch đã hủy.");
+        JsonObject candidate = e.deepCopy(); for (var field : patch.entrySet()) candidate.add(field.getKey(), field.getValue()); validateEvent(u, candidate);
+        boolean timeChanged = !J.s(e, "start").equals(J.s(candidate, "start")) || !J.s(e, "end").equals(J.s(candidate, "end"));
+        if (timeChanged) J.check(!reason.trim().isBlank(), 400, "VALIDATION", "Cần lý do thay đổi giờ.");
+        for (String member : strings(J.a(candidate, "att"))) if (!J.contains(J.a(e, "att"), member)) J.check(has(u, "assign", J.s(user(member), "dept")) || J.s(user(member), "dept").equals(J.s(u, "dept")), 403, "FORBIDDEN", "Người tham dự mới nằm ngoài phạm vi.");
+        if (!J.s(candidate, "host").equals(J.s(e, "host"))) J.check(has(u, "assign", J.s(user(J.s(candidate, "host")), "dept")), 403, "FORBIDDEN", "Không được đổi người chủ trì ngoài phạm vi.");
+        if (patch.has("files")) candidate.add("files", fileMetadata(u, J.a(patch, "files"), "event", id));
+        boolean materialChanged = false;
+        for (String field : List.of("title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "files", "requireRead")) if (!Objects.equals(e.get(field), candidate.get(field))) materialChanged = true;
+        JsonArray previousAtt = J.a(e, "att").deepCopy();
+        for (var field : patch.entrySet()) e.add(field.getKey(), field.getValue().deepCopy());
+        if (patch.has("files")) e.add("files", candidate.get("files").deepCopy());
+        if (materialChanged) e.add("readBy", new JsonArray());
+        List<String> attendees = strings(J.a(e, "att")); if (!attendees.contains(J.s(e, "host"))) attendees.add(J.s(e, "host")); e.add("att", J.GSON.toJsonTree(attendees));
+        JsonObject responses = new JsonObject(); for (String member : attendees) responses.addProperty(member, member.equals(J.s(e, "host")) ? "accepted" : timeChanged || !J.contains(previousAtt, member) ? "pending" : J.s(J.o(e, "resp"), member)); e.add("resp", responses);
+        if (timeChanged) { e.addProperty("status", "changed"); if (!e.has("origStart")) e.addProperty("origStart", J.s(candidate, "start")); }
+        history(e, u, "edit", reason.isBlank() ? "Cập nhật lịch" : reason); notifyUsers(u, attendees, "invite", "Cập nhật lịch: " + J.s(e, "title"), "event", id); return new JsonPrimitive(true);
+    }
+    private JsonElement eventAction(JsonObject u, String action, String id, String value) {
+        JsonObject e = event(u, id); J.check(!J.s(e, "status").equals("cancelled"), 409, "WORKFLOW_CONFLICT", "Sự kiện đã hủy.");
+        if (action.equals("cancelEvent")) {
+            J.check(J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người tổ chức được hủy lịch."); J.check(!value.trim().isBlank(), 400, "VALIDATION", "Cần lý do hủy lịch."); e.addProperty("status", "cancelled"); notifyUsers(u, strings(J.a(e, "att")), "invite", "Đã hủy lịch: " + J.s(e, "title"), "event", id);
+        } else {
+            J.check(J.contains(J.a(e, "att"), J.s(u, "id")), 403, "FORBIDDEN", "Bạn không ở danh sách tham dự."); J.check(Set.of("accepted", "declined", "tentative", "maybe").contains(value), 400, "VALIDATION", "Phản hồi không hợp lệ."); J.o(e, "resp").addProperty(J.s(u, "id"), value);
+        }
+        history(e, u, action, value); return new JsonPrimitive(true);
+    }
+    private JsonElement eventRead(JsonObject u, String id) {
+        JsonObject e = event(u, id);
+        J.check(J.contains(J.a(e, "att"), J.s(u, "id")) || J.s(e, "host").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người tham dự hoặc chủ trì được xác nhận đã đọc.");
+        J.check(J.b(e, "requireRead") && !J.s(e, "status").equals("cancelled"), 409, "INVALID_TRANSITION", "Sự kiện không yêu cầu xác nhận đọc hoặc đã bị hủy.");
+        if (!J.contains(J.a(e, "readBy"), J.s(u, "id"))) { J.a(e, "readBy").add(J.s(u, "id")); history(e, u, "eventRead", "Xác nhận đã đọc tài liệu sự kiện"); }
+        return new JsonPrimitive(true);
+    }
+    private String eventSignature(JsonObject row) { return J.required(row, "title").toLowerCase(Locale.ROOT) + "\u001f" + localMinute(J.required(row, "start")) + "\u001f" + localMinute(J.required(row, "end")) + "\u001f" + J.required(row, "host"); }
+    private JsonElement importEvents(JsonObject u, JsonElement rawRows) {
+        J.check(rawRows.isJsonArray() && rawRows.getAsJsonArray().size() >= 1 && rawRows.getAsJsonArray().size() <= 200, 400, "VALIDATION", "Cần nhập từ 1 đến 200 sự kiện mỗi lần.");
+        Set<String> signatures = new HashSet<>(); for (JsonElement raw : list("events")) { JsonObject existing = raw.getAsJsonObject(); if (tenant(u).equals(J.s(existing, "tenantId"))) signatures.add(eventSignature(existing)); }
+        for (JsonElement raw : rawRows.getAsJsonArray()) {
+            J.check(raw.isJsonObject(), 400, "VALIDATION", "Mỗi dòng lịch phải là một đối tượng."); JsonObject row = raw.getAsJsonObject();
+            J.allow(row, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, row);
+            J.check(signatures.add(eventSignature(row)), 409, "DUPLICATE_EVENT", "Có sự kiện trùng tiêu đề, thời gian và chủ trì trong đơn vị hoặc trong lô nhập.");
+        }
+        JsonArray events = new JsonArray(); for (JsonElement raw : rawRows.getAsJsonArray()) events.add(createEvent(u, raw.getAsJsonObject(), ""));
+        return J.obj("events", events, "imported", events.size());
+    }
+    private String docDept(JsonObject d) {
+        if (!J.s(d, "dept").isBlank()) return J.s(d, "dept");
+        JsonObject recipient = user(J.s(d, "recipient")); if (recipient != null) return J.s(recipient, "dept");
+        for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if (J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"))) return J.s(t, "dept"); }
+        return J.s(d, "tenantId").equals("minhhoa") ? "mh_ld" : "vhxh";
+    }
+    private boolean canSeeDocument(JsonObject u, JsonObject d) {
+        if (admin(u) || !tenant(u).equals(J.s(d, "tenantId"))) return false;
+        if (J.s(d, "author").equals(J.s(u, "id")) || J.s(d, "recipient").equals(J.s(u, "id")) || has(u, "view", docDept(d))) return true;
+        for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if ((J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"))) && canSeeTask(u, t)) return true; }
+        for (JsonElement raw : list("events")) { JsonObject e = raw.getAsJsonObject(); if (J.contains(J.a(e, "docs"), J.s(d, "id")) && canSeeEvent(u, e)) return true; } return false;
+    }
+    private JsonObject document(JsonObject u, String id) { JsonObject d = tenantObject(u, "docs", id); J.check(canSeeDocument(u, d), 404, "NOT_FOUND", "Không tìm thấy văn bản trong phạm vi của bạn."); return d; }
+    private JsonElement markRead(JsonObject u, String action, JsonArray args) {
+        if (action.equals("markDocSeen")) { JsonObject d = document(u, argString(args, 0)); if (!J.contains(J.a(d, "seenBy"), J.s(u, "id"))) J.a(d, "seenBy").add(J.s(u, "id")); }
+        else if (action.equals("markAllRead")) { for (JsonElement raw : list("notifs")) if (tenant(u).equals(J.s(raw.getAsJsonObject(), "tenantId")) && J.s(raw.getAsJsonObject(), "to").equals(J.s(u, "id"))) raw.getAsJsonObject().addProperty("read", true); }
+        else { JsonObject n = tenantObject(u, "notifs", argString(args, 0)); J.check(J.s(n, "to").equals(J.s(u, "id")), 404, "NOT_FOUND", "Không tìm thấy thông báo của bạn."); n.addProperty("read", true); }
+        return new JsonPrimitive(true);
+    }
+    private static final Set<String> SUPPORT_SCOPES = Set.of("Báo cáo điều hành (chỉ xem)", "Cấu hình hiển thị báo cáo", "Cấu hình thông báo email");
+    private String tenantAlias(String commune) { return commune.equals("nd") || commune.equals("namdan") ? "namdan" : commune; }
+    private double hoursRequested(String value) {
+        try { String n = value.replace("giờ", "").trim().replace(',', '.'); double hours = Double.parseDouble(n); J.check(Double.isFinite(hours) && hours > 0 && hours <= 24, 400, "VALIDATION", "Thời lượng hỗ trợ phải từ trên 0 đến 24 giờ."); return hours; }
+        catch (NumberFormatException err) { throw new ApiError(400, "VALIDATION", "Thời lượng hỗ trợ không hợp lệ."); }
+    }
+    private JsonObject requestSupport(JsonObject u, JsonObject f, String clientId) {
+        J.check(admin(u), 403, "FORBIDDEN", "Chỉ tài khoản vận hành nền tảng được gửi yêu cầu hỗ trợ."); J.allow(f, "commune", "reason", "scopeReq", "durReq");
+        String commune = J.required(f, "commune"), target = tenantAlias(commune); JsonObject metadata = find("communes", target.equals("namdan") ? "nd" : target);
+        J.check(metadata != null, 404, "NOT_FOUND", "Không tìm thấy đơn vị.");
+        List<String> scopes = strings(J.a(f, "scopeReq")); J.check(!scopes.isEmpty() && SUPPORT_SCOPES.containsAll(scopes), 400, "UNSUPPORTED_SCOPE", "Phạm vi hỗ trợ không được triển khai.");
+        hoursRequested(J.required(f, "durReq"));
+        JsonObject sr = J.obj("id", newId("sr", clientId), "commune", commune.equals("namdan") ? "nd" : commune, "by", J.s(u, "name"), "requestedBy", J.s(u, "id"), "reason", J.required(f, "reason"), "scopeReq", scopes, "durReq", J.s(f, "durReq"), "status", "pending", "at", now(), "decidedBy", null, "decidedAt", null, "expiresAt", null, "scopeGranted", null, "log", new JsonArray(), "tenantId", target); list("support").add(sr); return sr;
+    }
+    private JsonElement decideSupport(JsonObject u, JsonArray args) {
+        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được quyết định quyền hỗ trợ."); JsonObject sr = tenantObject(u, "support", argString(args, 0));
+        J.check(!J.s(sr, "requestedBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Không được tự duyệt yêu cầu hỗ trợ.");
+        J.check(J.s(sr, "status").equals("pending"), 409, "WORKFLOW_CONFLICT", "Yêu cầu đã được quyết định."); String decision = argString(args, 1);
+        if (decision.equals("reject")) sr.addProperty("status", "rejected");
+        else {
+            J.check(Set.of("grant", "accept", "approve").contains(decision), 400, "VALIDATION", "Quyết định không hợp lệ.");
+            J.check(arg(args, 2).isJsonArray(), 400, "VALIDATION", "Phạm vi cấp phải là danh sách."); List<String> scopes = strings(args.get(2).getAsJsonArray());
+            J.check(!scopes.isEmpty() && SUPPORT_SCOPES.containsAll(scopes), 400, "UNSUPPORTED_SCOPE", "Phạm vi hỗ trợ không được triển khai.");
+            for (String scope : scopes) J.check(J.contains(J.a(sr, "scopeReq"), scope) && has(u, "view", null), 403, "FORBIDDEN", "Phạm vi cấp vượt yêu cầu hoặc thẩm quyền.");
+            double hours = arg(args, 3).getAsDouble(); J.check(Double.isFinite(hours) && hours > 0 && hours <= hoursRequested(J.s(sr, "durReq")), 400, "VALIDATION", "Thời lượng cấp vượt yêu cầu.");
+            List<String> departments = new ArrayList<>(); for (JsonElement raw : list("depts")) { JsonObject department = raw.getAsJsonObject(); if (tenant(u).equals(J.s(department, "tenantId")) && has(u, "view", J.s(department, "id"))) departments.add(J.s(department, "id")); }
+            sr.add("scopeDepts", J.GSON.toJsonTree(departments)); sr.addProperty("status", "granted"); sr.add("scopeGranted", J.GSON.toJsonTree(scopes)); sr.addProperty("expiresAt", businessNow().plusSeconds((long) (hours * 3600)).withNano(0).toString()); sr.addProperty("expiresEpoch", epoch() + (long) (hours * 3600));
+        }
+        sr.addProperty("decidedBy", J.s(u, "id")); sr.addProperty("decidedAt", now()); J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "text", "Quyết định: " + decision)); return new JsonPrimitive(true);
+    }
+    private JsonElement supportAccess(JsonObject u, String id, String scope) {
+        JsonObject sr = find("support", id);
+        J.check(admin(u) && sr != null && J.s(sr, "requestedBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Không có quyền truy cập hỗ trợ.");
+        J.check(SUPPORT_SCOPES.contains(scope) && J.s(sr, "status").equals("granted") && J.contains(J.a(sr, "scopeGranted"), scope) && !J.s(sr, "expiresAt").isBlank() && date(J.s(sr, "expiresAt"), false).isAfter(businessNow()) && (!sr.has("expiresEpoch") || J.n(sr, "expiresEpoch") > epoch()), 403, "FORBIDDEN", "Quyền hỗ trợ chưa cấp, hết hạn, bị thu hồi hoặc không đúng phạm vi.");
+        JsonObject grantor = user(J.s(sr, "decidedBy")); J.check(active(grantor) && leader(grantor) && tenant(grantor).equals(J.s(sr, "tenantId")), 403, "FORBIDDEN", "Thẩm quyền cấp hỗ trợ không còn hiệu lực.");
+        J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "scope", scope, "allowed", true, "text", "Đọc đúng phạm vi được cấp: " + scope));
+        String target = J.s(sr, "tenantId");
+        if (scope.equals("Báo cáo điều hành (chỉ xem)")) {
+            int total = 0, open = 0, review = 0, done = 0; for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if (!target.equals(J.s(t, "tenantId")) || J.s(t, "st").equals("draft") || !J.contains(J.a(sr, "scopeDepts"), J.s(t, "dept")) || !has(grantor, "view", J.s(t, "dept"))) continue; total++; if (J.s(t, "st").equals("done")) done++; else if (J.s(t, "st").equals("review")) review++; else open++; }
+            return J.obj("scope", scope, "readOnly", true, "report", J.obj("assigned", total, "open", open, "review", review, "approved", done));
+        }
+        JsonObject org = J.o(J.o(state, "orgSettings"), target);
+        return J.obj("scope", scope, "readOnly", true, "configuration", scope.equals("Cấu hình hiển thị báo cáo") ? J.obj("clock", now(), "workFrom", J.s(org, "workFrom"), "workTo", J.s(org, "workTo")) : J.obj("delivery", "not_configured", "mode", "local-prototype"));
+    }
+    private JsonElement revokeSupport(JsonObject u, String id) {
+        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được thu hồi hỗ trợ."); JsonObject sr = tenantObject(u, "support", id); sr.addProperty("status", "revoked"); J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "text", "Thu hồi quyền hỗ trợ")); return new JsonPrimitive(true);
+    }
+    private JsonElement saveProfile(JsonObject u, String id, JsonObject patch) {
+        JsonObject target = tenantObject(u, "users", id); J.check(id.equals(J.s(u, "id")), 403, "FORBIDDEN", "Bạn chỉ được sửa hồ sơ cá nhân.");
+        J.allow(patch, "name", "phone", "skills", "cf"); if (patch.has("name")) J.required(patch, "name");
+        if (patch.has("phone")) J.check(J.s(patch, "phone").length() <= 40, 400, "VALIDATION", "Số điện thoại quá dài.");
+        if (patch.has("skills")) { J.check(patch.get("skills").isJsonArray() && J.a(patch, "skills").size() <= 30, 400, "VALIDATION", "Danh sách chuyên môn không hợp lệ."); strings(J.a(patch, "skills")); }
+        if (patch.has("cf")) { J.check(patch.get("cf").isJsonObject() && J.o(patch, "cf").size() <= 30, 400, "VALIDATION", "Thông tin bổ sung không hợp lệ."); for (var field : J.o(patch, "cf").entrySet()) J.check(field.getValue().isJsonPrimitive() && field.getValue().getAsJsonPrimitive().isString() && field.getKey().length() <= 100 && field.getValue().getAsString().length() <= 1000, 400, "VALIDATION", "Thông tin bổ sung phải là văn bản ngắn."); }
+        for (var field : patch.entrySet()) target.add(field.getKey(), field.getValue().deepCopy()); return target;
+    }
+    private JsonElement setPref(JsonObject u, String group, String key, JsonElement value) {
+        JsonObject preferences = J.o(J.o(state, "userPrefs"), J.s(u, "id")); if (preferences.size() == 0) { preferences = J.o(workspace(), "prefs").deepCopy(); J.o(state, "userPrefs").add(J.s(u, "id"), preferences); }
+        J.check(preferences.has(group), 400, "VALIDATION", "Nhóm tùy chọn không được hỗ trợ.");
+        if (group.equals("types")) {
+            JsonObject type = null; for (JsonElement raw : J.a(preferences, "types")) if (J.s(raw.getAsJsonObject(), "key").equals(key)) type = raw.getAsJsonObject();
+            J.check(type != null && value.isJsonObject(), 400, "VALIDATION", "Loại thông báo không hợp lệ."); JsonObject patch = value.getAsJsonObject(); J.allow(patch, "app", "push", "email", "zalo");
+            for (var field : patch.entrySet()) { J.check(field.getValue().isJsonPrimitive() && field.getValue().getAsJsonPrimitive().isBoolean(), 400, "VALIDATION", "Cần giá trị bật/tắt."); J.check(!J.b(type, "locked") || field.getValue().getAsBoolean(), 400, "VALIDATION", "Thông báo bảo mật bắt buộc không được tắt."); type.add(field.getKey(), field.getValue()); }
+            return preferences;
+        }
+        JsonObject settings = J.o(preferences, group); J.check(settings.has(key), 400, "VALIDATION", "Trường tùy chọn không được hỗ trợ."); JsonElement old = settings.get(key);
+        J.check(value != null && value.isJsonPrimitive() && old.isJsonPrimitive(), 400, "VALIDATION", "Giá trị tùy chọn không hợp lệ.");
+        JsonPrimitive oldValue = old.getAsJsonPrimitive(), newValue = value.getAsJsonPrimitive(); J.check(oldValue.isBoolean() == newValue.isBoolean() && oldValue.isString() == newValue.isString() && oldValue.isNumber() == newValue.isNumber(), 400, "VALIDATION", "Sai kiểu tùy chọn.");
+        if (Set.of("from", "to", "at").contains(key) && newValue.isString()) { try { LocalTime.parse(newValue.getAsString()); } catch (Exception err) { throw new ApiError(400, "VALIDATION", "Giờ không hợp lệ."); } }
+        if (group.equals("display") && key.equals("density")) J.check(Set.of("comfortable", "compact").contains(value.getAsString()), 400, "VALIDATION", "Mật độ không hợp lệ.");
+        if (group.equals("display") && key.equals("pageSize")) J.check(Set.of(5, 10, 20, 25, 50, 100).contains(value.getAsInt()), 400, "VALIDATION", "Số dòng không hợp lệ.");
+        if (group.equals("push") || group.equals("zalo")) J.check(value.equals(old), 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình dịch vụ thông báo bên ngoài.");
+        settings.add(key, value.deepCopy()); return preferences;
+    }
+    private JsonElement saveOrgSettings(JsonObject u, JsonObject patch) {
+        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được lưu cấu hình tổ chức.");
+        J.allow(patch, "workFrom", "workTo", "lunch", "workDays", "holidays", "books", "dueDefault", "remindBefore", "escalateLate", "requireReturnReason", "allowSelfApprove", "ai", "integ");
+        J.check(!patch.has("allowSelfApprove") || !J.b(patch, "allowSelfApprove"), 400, "VALIDATION", "Không cho phép tự duyệt công việc.");
+        J.check(!patch.has("requireReturnReason") || J.b(patch, "requireReturnReason"), 400, "VALIDATION", "Trả lại kết quả bắt buộc có lý do.");
+        JsonObject current = J.o(J.o(state, "orgSettings"), tenant(u));
+        for (var field : patch.entrySet()) {
+            JsonElement old = current.get(field.getKey()), value = field.getValue(); J.check(old != null && !value.isJsonNull() && old.isJsonObject() == value.isJsonObject() && old.isJsonArray() == value.isJsonArray() && old.isJsonPrimitive() == value.isJsonPrimitive(), 400, "VALIDATION", "Sai kiểu cấu hình tổ chức.");
+            if (old.isJsonPrimitive()) J.check(old.getAsJsonPrimitive().isBoolean() == value.getAsJsonPrimitive().isBoolean() && old.getAsJsonPrimitive().isString() == value.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Sai kiểu cấu hình.");
+        }
+        for (String key : List.of("workFrom", "workTo")) if (patch.has(key)) { try { LocalTime.parse(J.s(patch, key)); } catch (Exception err) { throw new ApiError(400, "VALIDATION", "Giờ làm việc không hợp lệ."); } }
+        if (patch.has("ai")) { JsonObject ai = J.o(patch, "ai"); J.allow(ai, "read", "summary", "assign", "draft", "risk", "assistant", "weekly", "noClassified", "keep", "host"); J.check(!ai.has("noClassified") || J.b(ai, "noClassified"), 400, "VALIDATION", "Tài liệu mật không được gửi AI."); }
+        if (patch.has("integ")) { JsonObject integration = J.o(patch, "integ"); J.allow(integration, "ioffice", "sign", "zalo", "email", "sms"); for (var field : integration.entrySet()) J.check(Set.of("Mô phỏng", "Chưa kết nối").contains(field.getValue().getAsString()), 400, "VALIDATION", "Chưa cấu hình tích hợp thật."); }
+        if (patch.has("dueDefault")) { J.allow(J.o(patch, "dueDefault"), "urgent", "high", "med", "low"); for (JsonElement value : J.o(patch, "dueDefault").asMap().values()) J.check(value.getAsInt() > 0 && value.getAsInt() < 366, 400, "VALIDATION", "Số ngày mặc định không hợp lệ."); }
+        if (patch.has("books")) { J.check(J.a(patch, "books").size() == J.a(current, "books").size(), 400, "VALIDATION", "Cần giữ đủ sổ văn bản."); for (JsonElement raw : J.a(patch, "books")) { JsonObject b = raw.getAsJsonObject(); J.allow(b, "id", "name", "next", "pattern"); J.required(b, "name"); JsonObject old = null; for (JsonElement previous : J.a(current, "books")) if (J.s(previous.getAsJsonObject(), "id").equals(J.s(b, "id"))) old = previous.getAsJsonObject(); J.check(old != null && J.n(b, "next") >= J.n(old, "next"), 400, "VALIDATION", "Không được lùi số sổ văn bản."); } }
+        for (var field : patch.entrySet()) { if (field.getValue().isJsonObject()) { JsonObject destination = J.o(current, field.getKey()); for (var nested : field.getValue().getAsJsonObject().entrySet()) destination.add(nested.getKey(), nested.getValue().deepCopy()); } else current.add(field.getKey(), field.getValue().deepCopy()); }
+        return current;
+    }
+    private JsonElement commune(JsonObject u, String action, JsonArray args, String clientId) {
+        J.check(admin(u), 403, "FORBIDDEN", "Chỉ vận hành nền tảng được sửa thông tin dịch vụ đơn vị.");
+        JsonObject f = argObj(args, action.equals("createCommune") ? 0 : 1);
+        J.allow(f, "name", "province", "status", "short", "display", "code", "address", "abbr", "plan");
+        JsonObject commune;
+        if (action.equals("createCommune")) { commune = J.obj("id", newId("xa", clientId), "name", J.required(f, "name"), "status", "preparing", "accounts", 0, "leaders", 0, "since", "—", "storage", "0 GB", "backup", "—", "backupOk", null, "version", "0.1.0", "plan", "Mô phỏng; chưa khởi tạo tài khoản"); list("communes").add(commune); }
+        else { commune = find("communes", argString(args, 0)); J.check(commune != null, 404, "NOT_FOUND", "Không tìm thấy đơn vị."); }
+        if (f.has("status")) J.check(Set.of("active", "preparing", "paused").contains(J.s(f, "status")), 400, "VALIDATION", "Trạng thái dịch vụ không hợp lệ.");
+        for (var field : f.entrySet()) { J.check(field.getValue().isJsonPrimitive() && field.getValue().getAsJsonPrimitive().isString() && field.getValue().getAsString().length() <= 1000, 400, "VALIDATION", "Thông tin đơn vị phải là văn bản ngắn."); commune.add(field.getKey(), field.getValue()); } return commune;
+    }
+    private JsonObject registerIncoming(JsonObject user, JsonObject fields) {
+        J.allow(fields, "variant", "no", "title", "issuer", "issued", "due");
+        IncomingSample sample = IncomingSample.fromKey(J.s(fields, "variant"));
+        J.check(sample != null, 400, "VALIDATION", "Chọn một công văn mẫu.");
+        String serial = J.required(fields, "no"), issuer = J.required(fields, "issuer");
+        String issued = J.required(fields, "issued"), due = J.s(fields, "due");
+        String sourceId = J.sha(serial + "|" + issuer + "|" + issued).substring(0, 20);
+        JsonArray source = J.GSON.toJsonTree(List.of("cong-van-mau-" + sourceId + ".pdf", "pdf", "ioffice")).getAsJsonArray();
+        JsonObject prepared = importAction(user, "addImportFile", source, "").getAsJsonObject();
+        String importId = J.s(prepared, "id");
+        importAction(user, "runImport", J.GSON.toJsonTree(List.of(importId)).getAsJsonArray(), "");
+        JsonObject verified = J.obj("so", serial, "trichyeu", J.required(fields, "title"), "coquan", issuer,
+            "ngayIso", issued, "hanIso", due, "loai", "Công văn");
+        JsonObject result = importAction(user, "approveImport",
+            J.GSON.toJsonTree(List.of(new JsonPrimitive(importId), verified)).getAsJsonArray(), "").getAsJsonObject();
+        JsonObject document = find("docs", J.s(J.o(result, "doc"), "id"));
+        document.addProperty("source", "iOffice (mô phỏng)");
+        document.addProperty("summary", sample.getSummary());
+        document.add("suggestion", J.obj("sample", sample.getKey(), "title", sample.getTask(),
+            "result", sample.getResult(), "evidence", sample.getEvidence(), "due", due,
+            "needsReview", due.isBlank()));
+        return document;
+    }
+
+    private JsonElement importAction(JsonObject u, String action, JsonArray args, String clientId) {
+        J.check(has(u, "docImport", null), 403, "FORBIDDEN", "Bạn không có quyền nhập và kiểm tra văn bản.");
+        if (action.equals("addImportFile")) {
+            String name = argString(args, 0), kind = argString(args, 1), from = optionalString(args, 2);
+            J.check(Set.of("pdf", "word", "image").contains(kind), 400, "CLASSIFIED_OR_UNSUPPORTED", "Không hỗ trợ loại tệp này; tài liệu mật không được nhập hoặc gửi AI.");
+            validateName(name); J.check(from.isBlank() || Set.of("upload", "ioffice").contains(from), 400, "VALIDATION", "Nguồn nhập không hợp lệ.");
+            J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình AI/OCR/iOffice. Chỉ có bản mô phỏng cục bộ.");
+            String identity = J.sha(tenant(u) + ":" + (from.isBlank() ? "upload" : from) + ":" + name.toLowerCase(Locale.ROOT)); String duplicate = "";
+            for (JsonElement raw : list("imports")) { JsonObject old = raw.getAsJsonObject(); if (tenant(u).equals(J.s(old, "tenantId")) && identity.equals(J.s(old, "sourceIdentity")) && J.s(old, "status").equals("done")) duplicate = J.s(old, "docId"); }
+            JsonObject im = J.obj("id", newId("i", clientId), "file", name, "kind", kind, "size", "Mô phỏng — chưa tải byte tệp", "status", duplicate.isBlank() ? "queued" : "dup", "progress", 0, "by", J.s(u, "id"), "dept", J.s(u, "dept"), "at", now(), "from", from.isBlank() ? "upload" : from, "dupOf", duplicate.isBlank() ? null : duplicate, "lines", new JsonArray(), "head", new JsonObject(), "fields", new JsonObject(), "sugTasks", new JsonArray(), "sugEvents", new JsonArray(), "simulated", true, "stored", false, "sourceIdentity", identity, "tenantId", tenant(u), "integrationStatus", "not_configured"); list("imports").add(im); return im;
+        }
+        JsonObject im = tenantObject(u, "imports", argString(args, 0)); String dept = J.s(im, "dept").isBlank() ? "vhxh" : J.s(im, "dept");
+        J.check(has(u, "docImport", dept), 403, "FORBIDDEN", "Bản nhập nằm ngoài phạm vi văn thư của bạn.");
+        if (action.equals("runImport") || action.equals("retryImport")) {
+            J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình AI/OCR; không thể xử lý thật."); J.check(!Set.of("done", "dup").contains(J.s(im, "status")), 409, "WORKFLOW_CONFLICT", "Bản nhập đã được duyệt hoặc bị trùng.");
+            im.addProperty("simulated", true); im.addProperty("status", "ready"); im.addProperty("progress", 100); im.add("error", JsonNull.INSTANCE); im.addProperty("notice", "Mô phỏng cục bộ: không đọc tệp, không gọi AI/OCR. Cần nhập và kiểm tra thủ công trước khi duyệt."); return im;
+        }
+        J.check(J.s(im, "status").equals("ready") && J.s(im, "dupOf").isBlank(), 409, "IMPORT_CONFLICT", "Bản nhập chưa sẵn sàng, bị trùng hoặc đã được duyệt.");
+        JsonObject f = argObj(args, 1); J.allow(f, "so", "trichyeu", "coquan", "ngayIso", "hanIso", "loai", "recipient", "classification", "sugTasks", "sugEvents");
+        J.check(!f.has("classification") || Set.of("public", "normal", "Thường", "Không mật").contains(J.s(f, "classification")), 400, "CLASSIFIED_DOCUMENT", "Tài liệu mật không được nhập vào quy trình AI/OCR.");
+        String no = J.required(f, "so"), title = J.required(f, "trichyeu"), issuer = J.required(f, "coquan"), issued = J.required(f, "ngayIso"); date(issued, false); if (!J.s(f, "hanIso").isBlank()) date(J.s(f, "hanIso"), true);
+        if (!J.s(f, "recipient").isBlank()) { participant(u, J.s(f, "recipient")); J.check(has(u, "docImport", J.s(user(J.s(f, "recipient")), "dept")), 403, "FORBIDDEN", "Người nhận ngoài phạm vi văn thư được cấp."); }
+        String identity = J.sha(tenant(u) + ":" + no.trim().toLowerCase(Locale.ROOT) + ":" + issuer.trim().toLowerCase(Locale.ROOT) + ":" + issued);
+        for (JsonElement raw : list("docs")) { JsonObject doc = raw.getAsJsonObject(); if (tenant(u).equals(J.s(doc, "tenantId"))) J.check(!identity.equals(J.s(doc, "sourceIdentity")) && !(no.equalsIgnoreCase(J.s(doc, "no")) && issued.equals(J.s(doc, "date"))), 409, "DUPLICATE_IMPORT", "Văn bản nguồn đã được nhập."); }
+        JsonObject org = J.o(J.o(state, "orgSettings"), tenant(u)), book = null; for (JsonElement raw : J.a(org, "books")) if (J.s(raw.getAsJsonObject(), "id").equals("den")) book = raw.getAsJsonObject();
+        J.check(book != null, 409, "CONFIGURATION", "Chưa có sổ văn bản đến.");
+        JsonObject doc = J.obj("id", newId("d", clientId), "dir", "in", "inNo", J.n(book, "next"), "book", J.s(book, "name"), "seenBy", List.of(J.s(u, "id")), "no", no, "title", title, "issuer", issuer, "date", issued, "received", now(), "due", J.s(f, "hanIso").isBlank() ? null : J.s(f, "hanIso"), "type", J.s(f, "loai").isBlank() ? "Công văn" : J.s(f, "loai"), "urgency", "Thường", "source", "Nhập thủ công (mô phỏng)", "status", "Chờ xử lý", "importedAt", now(), "updatedAt", now(), "files", List.of(J.obj("name", J.s(im, "file"), "size", J.s(im, "size"), "kind", J.s(im, "kind"), "stored", false, "simulated", true)), "tasks", new JsonArray(), "events", new JsonArray(), "recipient", J.s(f, "recipient").isBlank() ? null : J.s(f, "recipient"), "dept", dept, "summary", "Bản nhập đã kiểm tra thủ công; không có kết quả AI/OCR thật.", "sourceIdentity", identity, "simulated", true, "tenantId", tenant(u));
+        list("docs").add(doc); book.addProperty("next", J.n(book, "next") + 1); JsonObject made = J.obj("tasks", new JsonArray(), "events", new JsonArray());
+        JsonArray suggestedTasks = f.has("sugTasks") ? J.a(f, "sugTasks") : J.a(im, "sugTasks");
+        for (JsonElement raw : suggestedTasks) { JsonObject suggestion = raw.getAsJsonObject(); if (!J.b(suggestion, "on")) continue; JsonObject taskFields = J.obj("title", J.s(suggestion, "title"), "owner", J.s(suggestion, "owner"), "due", J.s(suggestion, "due"), "collab", J.a(suggestion, "collab"), "pr", J.s(suggestion, "pr").isBlank() ? "med" : J.s(suggestion, "pr"), "doc", J.s(doc, "id")); JsonObject t = createTask(u, taskFields, ""); J.a(made, "tasks").add(J.s(t, "id")); }
+        JsonArray suggestedEvents = f.has("sugEvents") ? J.a(f, "sugEvents") : J.a(im, "sugEvents");
+        for (JsonElement raw : suggestedEvents) { JsonObject suggestion = raw.getAsJsonObject(); if (!J.b(suggestion, "on")) continue; JsonObject e = createEvent(u, J.obj("title", J.s(suggestion, "title"), "host", J.s(f, "recipient").isBlank() ? J.s(u, "id") : J.s(f, "recipient"), "att", List.of(J.s(u, "id")), "start", J.s(suggestion, "start"), "end", J.s(suggestion, "end"), "place", J.s(suggestion, "place"), "docs", List.of(J.s(doc, "id"))), ""); J.a(doc, "events").add(J.s(e, "id")); J.a(made, "events").add(J.s(e, "id")); }
+        im.addProperty("status", "done"); im.addProperty("docId", J.s(doc, "id")); im.add("made", made); return J.obj("doc", doc, "made", made);
+    }
+    private void validateName(String name) { J.check(!name.isBlank() && name.length() <= 200 && !name.contains("/") && !name.contains("\\") && !name.equals(".") && !name.equals("..") && name.chars().noneMatch(c -> c < 32 || c == 127), 400, "VALIDATION", "Tên tệp không hợp lệ."); }
+    private JsonObject saveOutgoing(JsonObject u, JsonObject f, String clientId) {
+        J.check(!admin(u) && !tenant(u).isBlank(), 403, "FORBIDDEN", "Tài khoản nền tảng không được soạn văn bản nghiệp vụ."); J.allow(f, "id", "title", "type", "date", "to", "summary", "content", "body", "urgency", "approver", "signer", "dept", "files", "tasks", "events");
+        if (!f.has("approver") && f.has("signer")) f.add("approver", f.get("signer"));
+        if (!f.has("signer") && f.has("approver")) f.add("signer", f.get("approver"));
+        JsonObject doc; boolean create = J.s(f, "id").isBlank(); String id = create ? newId("d", clientId) : J.s(f, "id");
+        if (create) doc = J.obj("id", id, "dir", "out", "author", J.s(u, "id"), "dept", J.s(u, "dept"), "no", "(chưa cấp số)", "issuer", "{ORG}", "status", "Dự thảo", "source", "Soạn thảo", "files", new JsonArray(), "tasks", new JsonArray(), "events", new JsonArray(), "seenBy", List.of(J.s(u, "id")), "history", new JsonArray(), "tenantId", tenant(u), "integrationStatus", "not_configured");
+        else { doc = document(u, id); J.check(J.s(doc, "dir").equals("out") && J.s(doc, "author").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người soạn được sửa dự thảo của mình."); J.check(J.s(doc, "status").equals("Dự thảo"), 409, "WORKFLOW_CONFLICT", "Chỉ sửa văn bản ở trạng thái dự thảo."); }
+        JsonObject candidate = doc.deepCopy(); for (var field : f.entrySet()) candidate.add(field.getKey(), field.getValue()); J.required(candidate, "title"); date(J.required(candidate, "date"), false);
+        if (!J.s(candidate, "dept").equals(J.s(u, "dept"))) J.check(has(u, "assign", J.s(candidate, "dept")), 403, "FORBIDDEN", "Không được soạn thay phòng ngoài phạm vi."); tenantObject(u, "depts", J.s(candidate, "dept"));
+        JsonObject reviewer = participant(u, J.required(candidate, "approver")); J.check(!J.s(reviewer, "id").equals(J.s(u, "id")) && has(reviewer, "approve", J.s(candidate, "dept")), 403, "FORBIDDEN", "Phải chọn người duyệt khác người soạn và có quyền trong phòng.");
+        for (String taskId : strings(J.a(candidate, "tasks"))) task(u, taskId); for (String eventId : strings(J.a(candidate, "events"))) event(u, eventId);
+        for (var field : f.entrySet()) if (!field.getKey().equals("files") && !field.getKey().equals("id")) doc.add(field.getKey(), field.getValue().deepCopy());
+        if (f.has("files")) doc.add("files", fileMetadata(u, J.a(f, "files"), "document", id));
+        doc.addProperty("draftBy", J.s(doc, "author"));
+        if (!doc.has("type")) doc.addProperty("type", "Công văn"); if (!doc.has("summary")) doc.addProperty("summary", ""); doc.addProperty("updatedAt", now()); if (create) list("docs").add(doc); history(doc, u, "draft", "Lưu bản dự thảo"); return doc;
+    }
+    private JsonElement transitionOutgoing(JsonObject u, String id, String transition, String reason) {
+        JsonObject d = document(u, id); J.check(J.s(d, "dir").equals("out"), 400, "VALIDATION", "Đây không phải văn bản đi.");
+        String status = J.s(d, "status"); boolean author = J.s(d, "author").equals(J.s(u, "id")), reviewer = !author && (J.s(d, "approver").equals(J.s(u, "id")) || delegates(u, J.s(d, "approver"), "approve", docDept(d))) && has(u, "approve", docDept(d));
+        switch (transition) {
+            case "submit" -> { J.check(author, 403, "FORBIDDEN", "Chỉ người soạn được trình văn bản."); J.check(status.equals("Dự thảo"), 409, "WORKFLOW_CONFLICT", "Văn bản không ở trạng thái dự thảo."); d.addProperty("status", "Chờ trình duyệt"); }
+            case "approve" -> { J.check(reviewer, 403, "FORBIDDEN", "Chỉ người duyệt có thẩm quyền được phê duyệt; người soạn không tự duyệt."); J.check(status.equals("Chờ trình duyệt"), 409, "WORKFLOW_CONFLICT", "Văn bản chưa chờ duyệt."); d.addProperty("status", "Đã duyệt nội dung"); }
+            case "return" -> { J.check(reviewer, 403, "FORBIDDEN", "Không có quyền trả lại văn bản."); J.check(status.equals("Chờ trình duyệt") && !reason.isBlank(), 400, "VALIDATION", "Cần văn bản chờ duyệt và lý do trả lại."); d.addProperty("status", "Dự thảo"); }
+            case "sign", "issue" -> { J.check(reviewer || has(u, "docImport", docDept(d)), 403, "FORBIDDEN", "Không có quyền thực hiện ký hoặc ban hành."); throw new ApiError(501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình ký số hoặc ban hành thật. Thao tác mô phỏng phải được chọn rõ ràng."); }
+            case "sign-simulated" -> { J.check(reviewer, 403, "FORBIDDEN", "Không có thẩm quyền duyệt ký."); J.check(demo && status.equals("Đã duyệt nội dung"), 409, "WORKFLOW_CONFLICT", "Cần bật mô phỏng và văn bản đã duyệt nội dung."); d.addProperty("status", "Đã ký số (mô phỏng)"); d.add("signature", J.obj("simulated", true, "qualified", false, "by", J.s(u, "id"), "at", now())); d.addProperty("simulated", true); }
+            case "issue-simulated" -> { J.check(reviewer || has(u, "docImport", docDept(d)), 403, "FORBIDDEN", "Không có quyền ban hành mô phỏng."); J.check(demo && status.equals("Đã ký số (mô phỏng)"), 409, "WORKFLOW_CONFLICT", "Cần bản ký mô phỏng trước khi ban hành mô phỏng."); JsonObject book = null; for (JsonElement raw : J.a(J.o(J.o(state, "orgSettings"), tenant(u)), "books")) if (J.s(raw.getAsJsonObject(), "id").equals("di")) book = raw.getAsJsonObject(); J.check(book != null, 409, "CONFIGURATION", "Chưa có sổ văn bản đi."); d.addProperty("no", J.n(book, "next") + "/MP-UBND"); book.addProperty("next", J.n(book, "next") + 1); d.addProperty("status", "Đã ban hành (mô phỏng)"); d.addProperty("simulated", true); d.addProperty("issuedAt", now()); }
+            default -> throw new ApiError(400, "UNKNOWN_TRANSITION", "Chuyển bước văn bản không được hỗ trợ.");
+        }
+        d.addProperty("updatedAt", now()); history(d, u, transition, reason); return d;
+    }
+    private void fileContext(JsonObject u, String type, String id, boolean write) {
+        if (type.equals("task")) {
+            JsonObject t = task(u, id);
+            if (write) { mutable(t); J.check(involved(u, t) || has(u, "edit", J.s(t, "dept")), 403, "FORBIDDEN", "Không được tải tệp vào công việc này."); }
+        } else if (type.equals("document")) {
+            JsonObject d = document(u, id);
+            if (write) J.check(J.s(d, "dir").equals("out") ? J.s(d, "author").equals(J.s(u, "id")) && J.s(d, "status").equals("Dự thảo") : has(u, "docImport", docDept(d)), 403, "FORBIDDEN", "Không được tải tệp vào văn bản này.");
+        } else if (type.equals("event")) {
+            JsonObject e = event(u, id);
+            if (write) J.check(!J.s(e, "status").equals("cancelled") && (J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id"))), 403, "FORBIDDEN", "Chỉ người tổ chức hoặc chủ trì được tải tài liệu sự kiện.");
+        } else throw new ApiError(400, "VALIDATION", "Ngữ cảnh tệp phải là task, document hoặc event.");
+    }
+    private String mime(byte[] bytes, String name) {
+        String extension = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
+        String start = new String(Arrays.copyOf(bytes, Math.min(bytes.length, 12)), StandardCharsets.ISO_8859_1);
+        if (extension.equals("pdf") && start.startsWith("%PDF-")) return "application/pdf";
+        if (extension.equals("png") && bytes.length >= 8 && HexFormat.of().formatHex(Arrays.copyOf(bytes, 8)).equals("89504e470d0a1a0a")) return "image/png";
+        if (Set.of("jpg", "jpeg").contains(extension) && bytes.length >= 3 && (bytes[0] & 255) == 255 && (bytes[1] & 255) == 216 && (bytes[2] & 255) == 255) return "image/jpeg";
+        if (extension.equals("gif") && (start.startsWith("GIF89a") || start.startsWith("GIF87a"))) return "image/gif";
+        if (extension.equals("webp") && start.startsWith("RIFF") && start.endsWith("WEBP")) return "image/webp";
+        if (start.startsWith("PK\u0003\u0004")) return switch (extension) { case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; case "pptx" -> "application/vnd.openxmlformats-officedocument.presentationml.presentation"; default -> throw new ApiError(400, "UNSUPPORTED_FILE", "Định dạng tệp không được hỗ trợ."); };
+        if (bytes.length >= 8 && HexFormat.of().formatHex(Arrays.copyOf(bytes, 8)).equals("d0cf11e0a1b11ae1") && Set.of("doc", "xls", "ppt").contains(extension)) return extension.equals("doc") ? "application/msword" : extension.equals("xls") ? "application/vnd.ms-excel" : "application/vnd.ms-powerpoint";
+        if (Set.of("txt", "csv").contains(extension)) {
+            try { StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)); for (byte b : bytes) J.check(b == 9 || b == 10 || b == 13 || (b & 255) >= 32, 400, "UNSUPPORTED_FILE", "Tệp văn bản có dữ liệu nhị phân."); return extension.equals("txt") ? "text/plain; charset=utf-8" : "text/csv; charset=utf-8"; }
+            catch (java.nio.charset.CharacterCodingException err) { throw new ApiError(400, "UNSUPPORTED_FILE", "Văn bản phải dùng UTF-8."); }
+        }
+        throw new ApiError(400, "UNSUPPORTED_FILE", "Định dạng hoặc nội dung tệp không hợp lệ.");
+    }
+    public synchronized JsonObject upload(JsonObject session, JsonObject input) throws Exception {
+        return storeFile(session, input, false);
+    }
+
+    public synchronized void attachTaskFile(JsonObject session, JsonObject input) throws Exception {
+        storeFile(session, input, true);
+    }
+
+    private JsonObject storeFile(JsonObject session, JsonObject input, boolean attach) throws Exception {
+        ensureSession(session); J.allow(input, "contextType", "contextId", "name", "contentBase64", "classification", "expectedVersion"); JsonObject u = me(session);
+        String type = J.required(input, "contextType"), contextId = J.required(input, "contextId"), name = J.required(input, "name");
+        fileContext(u, type, contextId, true); validateName(name);
+        J.check(!input.has("classification") || Set.of("public", "normal", "Thường", "Không mật").contains(J.s(input, "classification")), 400, "CLASSIFIED_DOCUMENT", "Không tải tài liệu mật vào bản mẫu này.");
+        if (input.has("expectedVersion")) J.check(J.n(input, "expectedVersion") == version(), 409, "VERSION_CONFLICT", "Dữ liệu đã thay đổi; hãy tải lại.");
+        String encoded = J.s(input, "contentBase64"); J.check(!encoded.isBlank(), 400, "VALIDATION", "Cần nội dung tệp Base64."); J.check(encoded.length() <= 7_000_000, 413, "UPLOAD_TOO_LARGE", "Tệp vượt giới hạn 5 MiB.");
+        byte[] bytes; try { bytes = Base64.getDecoder().decode(encoded); } catch (IllegalArgumentException err) { throw new ApiError(400, "VALIDATION", "Dữ liệu tệp không phải Base64 hợp lệ."); }
+        J.check(bytes.length > 0 && bytes.length <= 5 * 1024 * 1024, bytes.length == 0 ? 400 : 413, "UPLOAD_TOO_LARGE", "Tệp phải có nội dung và không vượt 5 MiB.");
+        String mime = mime(bytes, name), id = "f_" + UUID.randomUUID(); Path folder = directory.resolve("files"), file = folder.resolve(id + ".blob"), temporary = folder.resolve(id + ".tmp"); Files.createDirectories(folder);
+        JsonObject backup = state.deepCopy();
+        try {
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) { ByteBuffer buffer = ByteBuffer.wrap(bytes); while (buffer.hasRemaining()) channel.write(buffer); channel.force(true); }
+            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE);
+            String kind = mime.equals("application/pdf") ? "pdf" : mime.startsWith("image/") ? "image" : mime.contains("sheet") || mime.contains("excel") ? "xls" : "doc";
+            JsonObject record = J.obj("id", id, "name", name, "size", bytes.length + " B", "bytes", bytes.length, "kind", kind, "mime", mime, "contextType", type, "contextId", contextId, "tenantId", tenant(u), "by", J.s(u, "id"), "at", now());
+            J.a(state, "fileRecords").add(record);
+            if (attach) {
+                JsonObject task = task(u, contextId);
+                J.a(task, "files").add(publicFile(record));
+                history(task, u, "file", "Đính kèm " + name);
+            }
+            state.addProperty("version", version() + 1); audit(u, "upload", id, tenant(u)); save();
+            return J.obj("ok", true, "result", publicFile(record), "workspace", filtered(session), "version", version());
+        } catch (Exception err) { state = backup; Files.deleteIfExists(temporary); Files.deleteIfExists(file); throw err; }
+    }
+    public record Download(JsonObject metadata, byte[] bytes) {}
+    public synchronized Download download(JsonObject session, String id) throws IOException {
+        ensureSession(session); JsonObject u = me(session), record = null;
+        J.check(id.matches("f_[a-f0-9-]{36}"), 404, "NOT_FOUND", "Không tìm thấy tệp.");
+        for (JsonElement raw : J.a(state, "fileRecords")) if (J.s(raw.getAsJsonObject(), "id").equals(id)) record = raw.getAsJsonObject();
+        J.check(record != null && !tenant(u).isBlank() && tenant(u).equals(J.s(record, "tenantId")), 404, "NOT_FOUND", "Không tìm thấy tệp trong phạm vi của bạn.");
+        fileContext(u, J.s(record, "contextType"), J.s(record, "contextId"), false);
+        Path file = directory.resolve("files").resolve(id + ".blob"); J.check(Files.isRegularFile(file), 404, "NOT_FOUND", "Tệp chưa có dữ liệu lưu trữ."); return new Download(publicFile(record), Files.readAllBytes(file));
+    }
+    @Override public synchronized void close() throws IOException { repository.close(); }
+}

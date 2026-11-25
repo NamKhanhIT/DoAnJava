@@ -1,0 +1,113 @@
+package vn.ubnd.doan.config;
+
+import com.google.gson.JsonObject;
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
+import jakarta.servlet.annotation.WebListener;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import vn.ubnd.doan.service.J;
+import vn.ubnd.doan.service.WorkspaceService;
+
+@WebListener
+public final class DemoApplication implements ServletContextListener {
+    private WorkspaceService service;
+    private ScheduledExecutorService scheduler;
+
+    public static WorkspaceService service(ServletContext context) {
+        return (WorkspaceService) context.getAttribute(WorkspaceService.class.getName());
+    }
+
+    @Override
+    public void contextInitialized(ServletContextEvent event) {
+        ServletContext context = event.getServletContext();
+        try {
+            String profile = System.getenv().getOrDefault("UBND_DEMO_PROFILE", "local");
+            Map<String, String> accounts = switch (profile) {
+                case "local" -> Map.of();
+                case "vps" -> teamAccounts();
+                default -> throw new IllegalArgumentException("UBND_DEMO_PROFILE phải là local hoặc vps.");
+            };
+            String data = System.getenv("UBND_DATA_DIR");
+            if (profile.equals("vps") && (data == null || data.isBlank())) {
+                throw new IllegalArgumentException("Cần cấu hình UBND_DATA_DIR khi chạy trên VPS.");
+            }
+            Path catalinaBase = Path.of(System.getProperty("catalina.base")).toAbsolutePath().normalize();
+            Path directory = data == null || data.isBlank()
+                ? catalinaBase.resolve("data") : Path.of(data).toAbsolutePath().normalize();
+            if (directory.startsWith(catalinaBase.resolve("webapps"))) {
+                throw new IllegalArgumentException("Kho dữ liệu phải nằm ngoài webapps.");
+            }
+            try (InputStream stream = getClass().getResourceAsStream("/demo/seed.json")) {
+                if (stream == null) throw new IOException("Thiếu dữ liệu mẫu trong WAR.");
+                service = WorkspaceService.browserDemo(directory,
+                    new String(stream.readAllBytes(), StandardCharsets.UTF_8), Clock.systemUTC(), accounts);
+            }
+            context.setAttribute(WorkspaceService.class.getName(), service);
+            scheduler = Executors.newSingleThreadScheduledExecutor(job -> {
+                Thread thread = new Thread(job, "doan-reminder");
+                thread.setDaemon(true);
+                return thread;
+            });
+            scheduler.scheduleAtFixedRate(() -> {
+                try {
+                    service.processReminders();
+                } catch (Exception failure) {
+                    context.log("Không thể cập nhật nhắc việc.", failure);
+                }
+            }, 0, 30, TimeUnit.SECONDS);
+        } catch (Exception failure) {
+            close(context);
+            throw new IllegalStateException("Không khởi tạo được dữ liệu demo.", failure);
+        }
+    }
+
+    private static Map<String, String> teamAccounts() throws IOException {
+        String configured = System.getenv("UBND_TEAM_ACCOUNTS");
+        if (configured == null || configured.isBlank()) {
+            throw new IllegalArgumentException("Cần đường dẫn UBND_TEAM_ACCOUNTS tới tệp tài khoản thử.");
+        }
+        Path path = Path.of(configured);
+        if (!path.isAbsolute() || Files.size(path) > 65_536) {
+            throw new IllegalArgumentException("Tệp tài khoản thử cần đường dẫn tuyệt đối và tối đa 64 KiB.");
+        }
+        JsonObject credentials = J.GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), JsonObject.class);
+        Map<String, String> accounts = new LinkedHashMap<>();
+        if (credentials != null) {
+            for (var entry : credentials.entrySet()) {
+                if (!entry.getValue().isJsonPrimitive() || !entry.getValue().getAsJsonPrimitive().isString()) {
+                    throw new IllegalArgumentException("Mỗi mã tài khoản cần một mật khẩu dạng văn bản.");
+                }
+                accounts.put(entry.getKey(), entry.getValue().getAsString());
+            }
+        }
+        if (accounts.isEmpty()) throw new IllegalArgumentException("Chưa có tài khoản thử đã cấp.");
+        return accounts;
+    }
+
+    @Override
+    public void contextDestroyed(ServletContextEvent event) {
+        close(event.getServletContext());
+    }
+
+    private void close(ServletContext context) {
+        if (scheduler != null) scheduler.shutdownNow();
+        if (service != null) {
+            try {
+                service.close();
+            } catch (IOException failure) {
+                context.log("Không đóng được kho dữ liệu.", failure);
+            }
+        }
+    }
+}

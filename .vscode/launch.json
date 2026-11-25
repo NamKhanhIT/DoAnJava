@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Java demo (Tomcat)",
+            "type": "java",
+            "request": "attach",
+            "hostName": "127.0.0.1",
+            "port": 8000,
+            "preLaunchTask": "Doan: Chạy Tomcat debug",
+            "timeout": 60000
+        }
+    ]
+}
