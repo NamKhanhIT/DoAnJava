@@ -10,10 +10,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F3F5F7">
     <title><c:out value="${empty pageTitle ? 'Văn phòng thông minh' : pageTitle}"/> · Văn phòng thông minh UBND xã</title>
-    <link rel="preload" href="<c:url value='/assets/fonts/literata-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="<c:url value='/assets/fonts/literata-latin.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112602'/>">
-    <script src="<c:url value='/assets/app.js?v=2026112602'/>" defer></script>
+    <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026112801'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026112801'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112801'/>">
+    <script src="<c:url value='/assets/app.js?v=2026112801'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>

@@ -1,0 +1,7 @@
+Các phông trong thư mục này dùng theo SIL Open Font License, phiên bản 1.1 (https://openfontlicense.org).
+
+- Merriweather: Copyright The Merriweather Project Authors (https://github.com/SorkinType/Merriweather).
+- Source Sans 3: Copyright Adobe (http://www.adobe.com/), với tên dành riêng "Source".
+- Charis SIL: Copyright SIL International (https://software.sil.org/charis/), với tên dành riêng "Charis" và "SIL".
+
+Tải từ Google Fonts ngày 28/11/2026, chỉ giữ các bộ ký tự latin, latin-ext và vietnamese.
