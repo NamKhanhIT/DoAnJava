@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiêu chuẩn Trợ lý</title>
+<meta name="description" content="Quy tắc và mẫu giao diện dùng chung cho Trợ lý trong mọi phân hệ: nhãn, nguồn, bản nháp, trạng thái và việc trợ lý làm ở từng nơi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+.mini-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--r-1); background: transparent; color: var(--muc-2); cursor: pointer; }
+.mini-btn:hover { background: var(--lam-mist); color: var(--lam); }
+.mini-btn:active { transform: translateY(1px); }
+.mini-btn:disabled { opacity: .55; cursor: not-allowed; }
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--ly); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 72ch; }
+.sec-t { margin: 32px 0 4px; font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--muc); }
+.sec-p { margin: 0 0 16px; color: var(--muc-2); max-width: 80ch; }
+.rules { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.rules > div { padding: 16px; border-radius: var(--r-2); background: var(--men); box-shadow: inset 0 2px 0 var(--ly); }
+.rules b { display: block; margin-bottom: 4px; font-family: var(--serif); font-weight: 700; font-size: 15.5px; color: var(--ly); }
+.rules p { margin: 0; color: var(--muc-2); font-size: 14.5px; }
+.three { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.box { padding: 16px 20px 20px; border-radius: var(--r-2); background: var(--men); }
+.box h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row + .row { margin-top: 12px; }
+.lbl-s { color: var(--muc-2); font-size: 13.5px; min-width: 96px; }
+.state { padding: 16px; border-radius: var(--r-1); background: var(--su); text-align: left; }
+.state + .state { margin-top: 12px; }
+.state b { display: block; margin-bottom: 4px; }
+.state p { margin: 0; max-width: none; font-size: 14.5px; text-align: left; }
+.state .sk { margin-top: 8px; background: var(--ly-mist); }
+.map td:first-child { font-weight: 600; white-space: nowrap; }
+.map td:last-child { color: var(--muc-2); }
+.say { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-radius: var(--r-2); overflow: hidden; background: var(--men); }
+.say div { padding: 16px 20px; }
+.say div + div { border-left: 1px solid var(--rule); }
+.say b { display: block; font-size: 14px; margin-bottom: 8px; }
+.say .bad b { color: var(--sat); }
+.say .good b { color: var(--xong); }
+.say p { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Tiêu chuẩn Trợ lý</h1>
+  <p>Trợ lý có mặt ở mọi phân hệ để đọc, tóm tắt, soạn nháp và gợi ý. Trợ lý không quyết thay ai: cán bộ xem lại, sửa, rồi mới dùng, và chịu trách nhiệm như với văn bản tự soạn.</p>
+
+  <h2 class="sec-t">Năm điều trợ lý luôn giữ</h2>
+  <div class="rules">
+    <div><b>Chỉ là bản nháp</b><p>Không tự gửi, tự giao hay tự duyệt. Mọi thay đổi chờ người dùng bấm.</p></div>
+    <div><b>Có nguồn</b><p>Mỗi ý trỏ về văn bản, việc hoặc lịch gốc, kèm số trang. Không có nguồn thì không nói.</p></div>
+    <div><b>Đúng phạm vi</b><p>Chỉ đọc những gì người hỏi được xem. Bộ phận phần mềm không đọc được nội dung của xã.</p></div>
+    <div><b>Nói chỗ chưa chắc</b><p>Số liệu, ngày tháng, tên người đọc từ bản chụp mờ được đánh dấu Cần kiểm tra.</p></div>
+    <div><b>Có nhật ký</b><p>Ghi ai dùng, lúc nào, cho việc gì, và bản nháp được dùng nguyên hay đã sửa.</p></div>
+  </div>
+
+  <h2 class="sec-t">Mẫu giao diện</h2>
+  <p class="sec-p">Màu đồng chỉ dành cho phần trợ lý soạn hoặc gợi ý, để cán bộ luôn phân biệt được đâu là nội dung do người viết.</p>
+  <div class="three">
+    <section class="box" aria-labelledby="c1">
+      <h3 id="c1">Nhãn và nguồn</h3>
+      <div class="row"><span class="lbl-s">Nhãn</span><span class="ly-tag">Trợ lý soạn</span><span class="ly-tag">Trợ lý gợi ý</span><span class="ly-tag">2 gợi ý</span></div>
+      <div class="row"><span class="lbl-s">Chỗ chưa chắc</span><span class="check">Cần kiểm tra</span></div>
+      <div class="row"><span class="lbl-s">Nguồn</span><a class="src" href="#">Văn bản 0300, trang 4</a><a class="src" href="#">CV-2610-017</a><a class="src" href="#">Lịch 15:00 hôm nay</a></div>
+      <div class="row"><span class="lbl-s">Nút</span><button class="btn btn-sm btn-ly solid" type="button">Dùng bản này</button><button class="btn btn-sm btn-ly" type="button">Sửa rồi dùng</button><button class="btn btn-sm btn-quiet" type="button">Bỏ qua</button></div>
+      <div class="row"><span class="lbl-s">Mở trợ lý</span><button class="btn btn-sm btn-ly" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi trợ lý</button></div>
+    </section>
+    <section class="box" aria-labelledby="c2">
+      <h3 id="c2">Đoạn trợ lý soạn</h3>
+      <div class="draft">
+        <p>Xã gửi kế hoạch tổ chức Tết Nguyên đán Đinh Mùi 2027 về Sở trước ngày 10/11/2026, báo cáo kết quả trước <span class="check">25/02/2027</span>.</p>
+        <div class="srcs"><a class="src" href="#">Văn bản 0300, trang 4</a></div>
+      </div>
+      <div class="fb" style="margin-top: 12px">Tóm tắt có đúng không?<button class="btn btn-quiet" type="button">Đúng</button><button class="btn btn-quiet" type="button">Chưa đúng</button></div>
+    </section>
+    <section class="box" aria-labelledby="c3">
+      <h3 id="c3">Trạng thái</h3>
+      <div class="state"><b>Đang đọc văn bản</b><p>Đang đọc 4 trang của văn bản số 0300.</p><span class="sk w80"></span><span class="sk w60" style="margin-top: 8px"></span></div>
+      <div class="state"><b>Chưa đủ dữ liệu</b><p>Bản chụp mờ, trợ lý chỉ đọc được 2 trong 4 trang. Tải lại bản rõ hơn để tóm tắt đủ.</p></div>
+      <div class="state"><b>Đang tắt</b><p>Xã chưa bật trợ lý cho văn bản mật. Hỏi quản trị của xã nếu cần.</p></div>
+    </section>
+  </div>
+
+  <h2 class="sec-t">Trợ lý làm gì ở từng phân hệ</h2>
+  <p class="sec-p">Nút Hỏi trợ lý trên thanh trên mở ngăn bên phải, biết sẵn chị đang xem trang nào. Ngoài ra mỗi phân hệ có chỗ gợi ý riêng như dưới đây.</p>
+  <section class="panel" aria-label="Trợ lý ở từng phân hệ">
+    <table class="tb map">
+      <thead><tr><th>Phân hệ</th><th>Trợ lý làm</th><th>Ai quyết</th></tr></thead>
+      <tbody>
+        <tr><td>Tổng quan</td><td>Bản tin hôm nay lúc 07:00: văn bản mới, việc đến hạn, lịch trong ngày, việc cần quyết.</td><td>Người xem</td></tr>
+        <tr><td>Văn bản đến</td><td>Tóm tắt, rút hạn và việc phải làm, gợi ý phòng và người xử lý, tạo việc nháp từ văn bản.</td><td>Văn thư, lãnh đạo phân công</td></tr>
+        <tr><td>Văn bản đi</td><td>Soạn dự thảo theo mẫu, soát thể thức theo Nghị định 30/2020/NĐ-CP, đối chiếu với văn bản cần trả lời.</td><td>Người soạn, người ký</td></tr>
+        <tr><td>Công việc</td><td>Gợi ý người làm theo số việc đang có và việc cùng loại đã làm, chia đầu việc, báo việc sắp trễ.</td><td>Người giao việc</td></tr>
+        <tr><td>Chờ duyệt</td><td>Tóm tắt bản nộp, chỉ ra chỗ đã sửa so với lần trước, đối chiếu với yêu cầu khi giao.</td><td>Người duyệt</td></tr>
+        <tr><td>Lịch công tác</td><td>Báo trùng giờ, gợi ý giờ trống, gom tài liệu cần đọc trước cuộc họp.</td><td>Người mời họp</td></tr>
+        <tr><td>Báo cáo</td><td>Tổng hợp tuần, tháng từ việc và văn bản, soạn khung báo cáo kèm nguồn từng con số.</td><td>Người ký báo cáo</td></tr>
+        <tr><td>Cán bộ và phòng ban</td><td>Cho xem tải việc từng người trước khi giao.</td><td>Lãnh đạo phòng</td></tr>
+        <tr><td>Tìm kiếm</td><td>Hỏi bằng câu thường, ví dụ: văn bản nào của Sở Y tế còn hạn trong tuần này?</td><td>Người hỏi</td></tr>
+        <tr><td>Thông báo</td><td>Gộp nhiều tin của cùng một việc thành một dòng.</td><td>Người nhận</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <h2 class="sec-t">Viết thế nào</h2>
+  <div class="say">
+    <div class="bad"><b>Tránh</b><p>AI đã phân tích thông minh và đưa ra phương án tối ưu nhất.</p><p>Hệ thống đề xuất: Hoàng Minh Đức (độ phù hợp 92%).</p></div>
+    <div class="good"><b>Nên viết</b><p>Gợi ý Hoàng Minh Đức: đang có 3 việc, không việc nào trễ, tháng này đã làm 2 việc về thiết chế văn hóa.</p><p>Chưa đọc được trang 3. Tải lại bản rõ hơn để tóm tắt đủ.</p></div>
+  </div>
+</main>
+</body>
+</html>

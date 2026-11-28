@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hệ thống quản lý công vụ: bộ giao diện mẫu</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="assets/css/bf.css">
+<style>
+.sheet { max-width: 1200px; margin: 0 auto; padding: 40px 40px 64px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-size: 30px; color: var(--lam); }
+.sheet > p { margin: 8px 0 32px; color: var(--muc-2); max-width: 72ch; }
+.row-sec { margin-bottom: 28px; }
+.row-sec h2 { margin: 0 0 12px; font-family: var(--serif); font-size: 19px; color: var(--muc); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.grid a { display: block; height: 100%; padding: 16px; border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule); color: var(--muc); text-decoration: none; }
+.grid a:hover { box-shadow: 0 0 0 2px var(--lam); }
+.grid b { display: block; font-weight: 600; }
+.grid code { display: block; margin-top: 4px; color: var(--muc-2); font-size: 13px; }
+</style>
+</head>
+<body>
+<main class="sheet">
+<h1>Hệ thống quản lý công vụ: bộ giao diện mẫu</h1>
+<p>40 màn, xếp theo các hàng trên canvas. Mỗi màn là một file HTML tĩnh dùng chung CSS trong assets/css. Số liệu lấy từ dữ liệu mẫu ngày 29/10/2026.</p>
+<section class="row-sec"><h2>Tổng quan, menu trái và cách sắp xếp trang</h2><ul class="grid"><li><a href="pages/bf-board.html"><b>Tổng quan (mọi phân hệ)</b><code>bf-board.html</code></a></li><li><a href="pages/bf-board-edit.html"><b>Sắp xếp trang Tổng quan: kéo, ẩn, hiện lại</b><code>bf-board-edit.html</code></a></li><li><a href="pages/bf-nav.html"><b>Menu trái chia nhóm: mở rộng và thu gọn</b><code>bf-nav.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Tiêu chuẩn chung cho toàn hệ thống</h2><ul class="grid"><li><a href="pages/std-list.html"><b>Tiêu chuẩn danh sách: tìm, lọc, sắp xếp, phân trang</b><code>std-list.html</code></a></li><li><a href="pages/std-popup.html"><b>Tiêu chuẩn thông báo bật lên</b><code>std-popup.html</code></a></li><li><a href="pages/std-ai.html"><b>Tiêu chuẩn Trợ lý: nhãn, nguồn, bản nháp, việc ở từng phân hệ</b><code>std-ai.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Trợ lý ở mọi phân hệ</h2><ul class="grid"><li><a href="pages/bf-ai-brief.html"><b>Bản tin hôm nay: mỗi mục một dòng</b><code>bf-ai-brief.html</code></a></li><li><a href="pages/bf-ai-ask.html"><b>Hỏi trợ lý: trang riêng</b><code>bf-ai-ask.html</code></a></li><li><a href="pages/bf-ai-doc.html"><b>Văn bản đến: trợ lý tóm tắt, rút việc, gợi ý người xử lý</b><code>bf-ai-doc.html</code></a></li><li><a href="pages/bf-ai-assign.html"><b>Giao việc: trợ lý điền phiếu và gợi ý người làm</b><code>bf-ai-assign.html</code></a></li><li><a href="pages/bf-ai-digest.html"><b>Tổng hợp tuần: nhiệm vụ và văn bản</b><code>bf-ai-digest.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Các phân hệ, cùng khung menu trái</h2><ul class="grid"><li><a href="pages/bf-tasks.html"><b>Công việc theo phạm vi của từng người</b><code>bf-tasks.html</code></a></li><li><a href="pages/bf-notifs.html"><b>Thông báo (theo tiêu chuẩn danh sách)</b><code>bf-notifs.html</code></a></li><li><a href="pages/bf-task.html"><b>Chi tiết và duyệt</b><code>bf-task.html</code></a></li><li><a href="pages/bf-docs.html"><b>Văn bản đến</b><code>bf-docs.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Kho văn bản và iOffice: kéo về, trợ lý đọc, kiểm tra rồi mới vào kho</h2><ul class="grid"><li><a href="pages/bf-ext.html"><b>Extension kéo văn bản từ iOffice</b><code>bf-ext.html</code></a></li><li><a href="pages/bf-docs-inbox.html"><b>Hàng chờ Mới kéo về và nạp file</b><code>bf-docs-inbox.html</code></a></li><li><a href="pages/bf-docs-upload.html"><b>Phiếu đưa vào kho do trợ lý điền</b><code>bf-docs-upload.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Văn bản đi: soạn từ kết quả việc và mẫu, duyệt nội dung, ký số trên iOffice</h2><ul class="grid"><li><a href="pages/bf-out-list.html"><b>Văn bản đi theo chặng và sổ văn bản đi</b><code>bf-out-list.html</code></a></li><li><a href="pages/bf-out-start.html"><b>Soạn mới: chọn mẫu, lấy từ kết quả</b><code>bf-out-start.html</code></a></li><li><a href="pages/bf-out-compose.html"><b>Soạn văn bản đi: thể thức khóa, đoạn có nguồn</b><code>bf-out-compose.html</code></a></li><li><a href="pages/bf-out-review.html"><b>Duyệt nội dung: chỉ đọc phần mới</b><code>bf-out-review.html</code></a></li><li><a href="pages/bf-out-ioffice.html"><b>Đẩy sang iOffice và kéo bản phát hành về</b><code>bf-out-ioffice.html</code></a></li><li><a href="pages/bf-out-templates.html"><b>Mẫu văn bản của xã</b><code>bf-out-templates.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Phân quyền và cán bộ</h2><ul class="grid"><li><a href="pages/bf-perm.html"><b>Phân quyền: trưởng phòng chia quyền cho chuyên viên</b><code>bf-perm.html</code></a></li><li><a href="pages/bf-invite.html"><b>Mời cán bộ vào phòng</b><code>bf-invite.html</code></a></li><li><a href="pages/bf-staff.html"><b>Danh bạ và lịch cán bộ: người xem thường</b><code>bf-staff.html</code></a></li><li><a href="pages/bf-staff-lead.html"><b>Danh bạ và lịch cán bộ: người quản lý phòng</b><code>bf-staff-lead.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Lịch công tác</h2><ul class="grid"><li><a href="pages/bf-cal.html"><b>Lịch công tác tuần, chọn ngày xem</b><code>bf-cal.html</code></a></li><li><a href="pages/bf-cal-show.html"><b>Trang Hiển thị lịch riêng</b><code>bf-cal-show.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Cài đặt cá nhân</h2><ul class="grid"><li><a href="pages/bf-settings.html"><b>Hồ sơ</b><code>bf-settings.html</code></a></li><li><a href="pages/bf-set-security.html"><b>Đăng nhập và bảo mật</b><code>bf-set-security.html</code></a></li><li><a href="pages/bf-set-notify.html"><b>Thông báo: trong hệ thống, email, Zalo OA, điện thoại</b><code>bf-set-notify.html</code></a></li><li><a href="pages/bf-set-display.html"><b>Hiển thị: kiểu chữ, cỡ chữ</b><code>bf-set-display.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Đăng nhập và kích hoạt</h2><ul class="grid"><li><a href="pages/bf-login.html"><b>Đăng nhập lần đầu</b><code>bf-login.html</code></a></li><li><a href="pages/bf-login-back.html"><b>Đăng nhập khi quay lại: Chào mừng quay trở lại</b><code>bf-login-back.html</code></a></li><li><a href="pages/bf-expired.html"><b>Liên kết kích hoạt quá 24 giờ</b><code>bf-expired.html</code></a></li><li><a href="pages/bf-login-err.html"><b>Đăng nhập khi nhập sai email</b><code>bf-login-err.html</code></a></li></ul></section>
+<section class="row-sec"><h2>Khu quản trị: phân vùng theo xã, phường</h2><ul class="grid"><li><a href="pages/ad-units.html"><b>Tất cả xã</b><code>ad-units.html</code></a></li><li><a href="pages/ad-accounts.html"><b>Tài khoản cán bộ của một xã: chỉ phần kỹ thuật</b><code>ad-accounts.html</code></a></li></ul></section>
+</main>
+</body>
+</html>

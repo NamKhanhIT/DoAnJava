@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị nền tảng: các phân vùng xã, phường</title>
+<meta name="description" content="Khu quản trị của bộ phận phần mềm: mỗi xã, phường là một phân vùng có cơ sở dữ liệu riêng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{ADMINCSS}}
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0 20px 20px; list-style: none; counter-reset: s; gap: 16px; }
+.steps li { counter-increment: s; padding: 16px; border-radius: var(--r-1); background: var(--lam-mist); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--lam); color: var(--on-lam); font-weight: 700; margin-bottom: 8px; }
+.steps b { display: block; }
+.steps span { color: var(--muc-2); font-size: 14px; }
+.wrap { display: flex; flex-direction: column; gap: 16px; }
+.wrap .head { margin-bottom: 0; }
+.guard { margin: 0; padding: 12px 20px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 14px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<div class="ad">
+  <nav class="rail" aria-label="Khu quản trị">
+    <div class="rail-top"><b>Hệ thống quản lý công vụ</b><span>Quản trị nền tảng</span></div>
+    <ul><li><a href="#" aria-current="page"><b>Tất cả phân vùng</b><small>3 đơn vị</small></a></li></ul>
+    <h2>Phân vùng xã, phường</h2>
+    <ul>
+      <li><a href="#"><b>UBND xã Nam Đàn</b><small>Nghệ An, 8 tài khoản</small><span class="st st-on">Hoạt động</span></a></li>
+      <li><a href="#"><b>Xã thử nghiệm A</b><small>Nghệ An, chưa có tài khoản</small><span class="st st-prep">Chuẩn bị</span></a></li>
+      <li><a href="#"><b>Xã thử nghiệm B</b><small>Nghệ An, 4 tài khoản</small><span class="st st-off">Tạm dừng</span></a></li>
+    </ul>
+    <div class="new"><a class="btn btn-sm" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tạo phân vùng mới</a></div>
+    <h2>Nền tảng</h2>
+    <ul>
+      <li><a href="#"><b>Yêu cầu hỗ trợ</b><small>1 đang chờ xã đồng ý</small></a></li>
+      <li><a href="#"><b>Sao lưu</b><small>Lần gần nhất 29/10 06:00</small></a></li>
+      <li><a href="#"><b>Nhật ký</b></a></li>
+      <li><a href="#"><b>Tài khoản quản trị</b><small>Quản trị, kỹ sư hỗ trợ</small></a></li>
+    </ul>
+    <p class="rail-foot"><b>Quản trị viên nền tảng</b>Vai trò: quản trị nền tảng</p>
+  </nav>
+  <div class="main">
+    {{SEN}}
+    <main class="page wrap">
+      <div class="head"><div><h1>Tất cả phân vùng</h1><p>Dữ liệu mỗi xã để riêng. Ở đây chỉ xem tài khoản và tình trạng hệ thống, không xem được công việc hay văn bản của xã.</p></div></div>
+      <section class="panel g-vb" aria-label="Danh sách phân vùng">
+        <table class="tb">
+          <thead><tr><th>Đơn vị</th><th>Trạng thái</th><th>Tài khoản cán bộ</th><th>Kho dữ liệu</th><th>Dung lượng</th><th>Sao lưu gần nhất</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>
+            <tr><td><a class="t" href="#">UBND xã Nam Đàn</a><span class="m">Nghệ An, dùng từ 01/09/2026, mã nd</span></td><td><span class="chip c-xong">Hoạt động</span></td><td class="num">8 đang dùng<br><span class="m">1 chờ kích hoạt</span></td><td><span class="db">data/xa/nd.json</span></td><td class="num">1,8 GB</td><td class="num">29/10 06:00</td><td><a class="btn btn-quiet btn-sm" href="#">Mở</a></td></tr>
+            <tr><td><a class="t" href="#">Xã thử nghiệm A</a><span class="m">Nghệ An, dữ liệu mô phỏng, mã tn1</span></td><td><span class="chip c-viec">Chuẩn bị</span></td><td class="num">0</td><td><span class="db">data/xa/tn1.json</span></td><td class="num">0 GB</td><td class="num">Chưa có</td><td><a class="btn btn-quiet btn-sm" href="#">Mở</a></td></tr>
+            <tr><td><a class="t" href="#">Xã thử nghiệm B</a><span class="m">Nghệ An, dùng từ 10/10/2026, mã tn2</span></td><td><span class="chip c-off">Tạm dừng</span></td><td class="num">4 đang dùng</td><td><span class="db">data/xa/tn2.json</span></td><td class="num">0,3 GB</td><td class="num">25/10 12:00</td><td><a class="btn btn-quiet btn-sm" href="#">Mở</a></td></tr>
+          </tbody>
+        </table>
+        <p class="guard">Muốn xem công việc, văn bản của một xã, phải được lãnh đạo xã đồng ý và chỉ xem trong thời gian cho phép.</p>
+      </section>
+      <section class="panel" aria-labelledby="new-title">
+        <div class="panel-head"><h2 id="new-title">Tạo phân vùng mới</h2><p>Bốn bước, sau đó xã dùng được ngay</p></div>
+        <ol class="steps">
+          <li><b>Thông tin đơn vị</b><span>Tên xã hoặc phường, tỉnh, và mã viết tắt</span></li>
+          <li><b>Tạo kho dữ liệu riêng</b><span>Lấy sẵn giờ làm việc, sổ văn bản theo mẫu</span></li>
+          <li><b>Phòng ban</b><span>Dùng phòng ban có sẵn hoặc thêm mới</span></li>
+          <li><b>Tài khoản cán bộ</b><span>Tạo tài khoản cho từng người, hệ thống gửi email kích hoạt dùng trong 24 giờ</span></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

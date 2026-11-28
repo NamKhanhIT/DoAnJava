@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt cá nhân: Đăng nhập và bảo mật</title>
+<meta name="description" content="Đổi mật khẩu, xem các máy đang đăng nhập và đăng xuất từ xa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+:root { --charis: "Charis SIL", Cambria, Georgia, serif; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sec { padding: 0 24px 20px; }
+.sec > p { margin: 0 0 12px; color: var(--muc-2); max-width: 70ch; }
+.save { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); }
+.save p { margin: 0 auto 0 0; color: var(--muc-2); font-size: 14px; }
+.form2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.form2 .inp { width: 100%; }
+.form2 .inp[disabled] { background: var(--su); color: var(--muc-2); }
+.tog { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.tog input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--rule); position: relative; cursor: pointer; transition: background .15s; }
+.tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--men); transition: transform .15s; }
+.tog input:checked { background: var(--lam); }
+.tog input:checked::after { transform: translateX(16px); }
+.tog input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
+
+.pw { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px; }
+.pw .inp { width: 100%; }
+.rules { margin: 12px 0 0; padding-left: 20px; color: var(--muc-2); font-size: 14px; }
+.dev { width: 100%; border-collapse: collapse; }
+.dev th { text-align: left; font-size: 13.5px; font-weight: 600; color: var(--muc-2); padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.dev td { padding: 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.dev th:first-child, .dev td:first-child { padding-left: 24px; }
+.dev th:last-child, .dev td:last-child { padding-right: 24px; text-align: right; }
+.dev .d { display: flex; align-items: center; gap: 12px; }
+.dev .d .ic { color: var(--muc-2); }
+.dev b { display: block; font-weight: 600; }
+.dev small { display: block; color: var(--muc-2); font-size: 13.5px; }
+.this { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 4px; background: var(--xong-soft); color: var(--xong); font-size: 12.5px; font-weight: 600; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:none}}
+<main class="page">
+  <div class="head"><div><h1>Cài đặt cá nhân</h1><p>Trần Thị Mai Lan, Phó Chủ tịch. Thay đổi ở đây chỉ áp dụng cho tài khoản của chị.</p></div></div>
+  <div class="layout">
+    {{SETNAV:bao-mat}}
+    <div class="stack">
+      <section class="panel" aria-labelledby="pw-t">
+        <div class="panel-head"><h2 id="pw-t">Đổi mật khẩu</h2><p>Lần đổi gần nhất 01/10/2026</p></div>
+        <div class="sec">
+          <div class="pw">
+            <div class="field"><label for="pw0">Mật khẩu đang dùng</label><input class="inp" id="pw0" type="password" autocomplete="current-password"></div>
+            <div class="field"><label for="pw1">Mật khẩu mới</label><input class="inp" id="pw1" type="password" autocomplete="new-password"></div>
+            <div class="field"><label for="pw2">Nhập lại mật khẩu mới</label><input class="inp" id="pw2" type="password" autocomplete="new-password"></div>
+          </div>
+          <ul class="rules"><li>Ít nhất 12 ký tự, nên là một câu dễ nhớ.</li><li>Đổi xong, các máy khác phải đăng nhập lại.</li></ul>
+        </div>
+        <div class="save"><button class="btn btn-primary" type="button">Đổi mật khẩu</button></div>
+      </section>
+      <section class="panel" aria-labelledby="dv-t">
+        <div class="panel-head"><h2 id="dv-t">Máy đang đăng nhập</h2><p>3 máy</p></div>
+        <table class="dev">
+          <thead><tr><th>Máy</th><th>Lần dùng gần nhất</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg><span><b>Chrome trên Windows 11<span class="this">Máy này</span></b><small>Vinh, Nghệ An</small></span></span></td><td>Hôm nay 08:12</td><td></td></tr>
+            <tr><td><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span><b>Safari trên iPhone</b><small>Vinh, Nghệ An; đang nhận thông báo</small></span></span></td><td>Thứ Tư 28/10, 19:40</td><td><button class="btn btn-quiet btn-sm" type="button">Đăng xuất</button></td></tr>
+            <tr><td><span class="d"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg><span><b>Edge trên Windows 10</b><small>Nam Đàn, Nghệ An</small></span></span></td><td>Thứ Năm 22/10, 10:05</td><td><button class="btn btn-quiet btn-sm" type="button">Đăng xuất</button></td></tr>
+          </tbody>
+        </table>
+        <div class="save"><p>Thấy máy lạ? Đăng xuất rồi đổi mật khẩu ngay.</p><button class="btn btn-sat" type="button">Đăng xuất khỏi mọi máy khác</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

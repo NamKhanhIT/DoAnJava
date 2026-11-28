@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liên kết kích hoạt đã hết hạn</title>
+<meta name="description" content="Thông báo khi liên kết kích hoạt tài khoản quá 24 giờ và cách xin cấp lại.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.xbar { background: var(--lam-900); color: var(--on-lam); padding: 0 32px; height: 56px; display: flex; align-items: center; }
+.xbar b { font-family: var(--serif); font-weight: 700; font-size: 18px; }
+.card { margin: 64px auto; width: 100%; max-width: 560px; padding: 32px 36px; }
+.card h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; color: var(--lam); }
+.card p { margin: 0 0 12px; max-width: 60ch; }
+.card dl { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 8px 12px; margin: 16px 0 20px; padding: 16px; border-radius: var(--r-1); background: var(--lam-mist); font-size: 15px; }
+.card dt { color: var(--muc-2); }
+.card dd { margin: 0; font-weight: 600; }
+.card .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.card .small { margin-top: 16px; color: var(--muc-2); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="xbar"><b>Hệ thống quản lý công vụ</b></div>
+  {{SEN}}
+  <main class="panel card g-sat" aria-labelledby="ex-title">
+    <h1 id="ex-title">Liên kết kích hoạt đã hết hạn</h1>
+    <p>Liên kết chỉ dùng được trong 24 giờ. Anh, chị cần xin một liên kết mới để kích hoạt tài khoản.</p>
+    <dl>
+      <dt>Tài khoản</dt><dd>thu.ndt@namdan.example</dd>
+      <dt>Gửi lúc</dt><dd>27/10/2026 09:12</dd>
+      <dt>Hết hạn lúc</dt><dd>28/10/2026 09:12</dd>
+    </dl>
+    <div class="row"><button class="btn btn-primary" type="button">Xin liên kết mới</button><a class="btn btn-quiet" href="#">Về trang đăng nhập</a></div>
+    <p class="small">Bộ phận phần mềm sẽ gửi liên kết mới về email công vụ của anh, chị.</p>
+  </main>
+</div>
+</body>
+</html>

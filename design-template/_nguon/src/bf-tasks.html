@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công việc, UBND xã Nam Đàn</title>
+<meta name="description" content="Công việc theo phạm vi của từng người: việc tôi giao, chờ tôi duyệt, việc của tôi, việc của phòng ban được phân công theo dõi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+.scope-line { display: flex; align-items: center; gap: 8px; margin: -12px 0 16px; color: var(--muc-2); font-size: 14.5px; }
+.scope-line svg.ic { color: var(--lam-2); }
+.scope-line a { color: var(--lam); font-weight: 600; }
+.views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 16px; border-radius: var(--r-2); background: var(--men); overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
+.views a { display: flex; flex-direction: column; gap: 2px; padding: 12px 20px 12px; text-decoration: none; color: var(--muc-2); }
+.views a + a { box-shadow: -1px 0 0 var(--rule); }
+.views a:hover { background: var(--lam-mist); }
+.views a[aria-current="page"] { background: var(--lam-mist); color: var(--lam); box-shadow: inset 0 -3px 0 var(--lam); }
+.views b { font-size: 15.5px; font-weight: 600; color: var(--muc); }
+.views a[aria-current="page"] b { color: var(--lam); }
+.views span { font-size: 13.5px; }
+.views .n { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--lam); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.views .n.hot { color: var(--viec); }
+.views .n.zero { color: var(--muc-2); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; align-items: start; }
+.rail { display: flex; flex-direction: column; gap: 16px; }
+.grp-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 20px 8px; border-top: 1px solid var(--rule); background: var(--lam-mist); font-size: 14.5px; font-weight: 600; color: var(--muc); }
+.grp-h .n { color: var(--muc-2); font-weight: 500; }
+.grp-h .mk { width: 10px; height: 10px; border-radius: 2px; }
+.mk.duyet { background: var(--viec-dot); } .mk.tre { background: var(--sat); } .mk.tuan { background: var(--lam-2); } .mk.sau { background: var(--on-lam-2); } .mk.xong { background: var(--xong); }
+.grp-h .tl { margin-left: auto; font-size: 14px; }
+.tk { list-style: none; margin: 0; padding: 0; }
+.tk li { display: grid; grid-template-columns: minmax(0, 1fr) 112px 144px 64px; grid-template-areas: "t due st act" "w due st act"; gap: 4px 16px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--rule); }
+.tk li > div:first-child { grid-area: t; }
+.tk .who { grid-area: w; }
+.tk .due { grid-area: due; }
+.tk .chip, .tk .prog { grid-area: st; justify-self: start; }
+.tk .act { grid-area: act; }
+.tk li:first-child { border-top: 0; }
+.tk .t { font-weight: 600; text-decoration: none; display: block; }
+.tk .t:hover { text-decoration: underline; }
+.tk .meta { color: var(--muc-2); font-size: 13.5px; }
+.tk .meta .urgent { color: var(--sat); font-weight: 600; }
+.tk .meta .high { color: var(--viec); font-weight: 600; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 14.5px; min-width: 0; }
+.who .av { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lam-soft); color: var(--lam-900); font-size: 12px; font-weight: 700; }
+.who small { color: var(--muc-2); font-size: 13px; }
+.who small::before { content: ", "; }
+.due { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.due small { display: block; font-size: 13px; color: var(--muc-2); }
+.due.late small { color: var(--sat); font-weight: 600; }
+.prog { display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 13px; color: var(--muc-2); }
+.prog .bar { width: 100%; }
+.act { justify-self: end; }
+.done-row { padding: 12px 20px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 14.5px; }
+.load { list-style: none; margin: 0; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.load li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14.5px; }
+.load .lbar { grid-column: 1 / -1; display: flex; gap: 2px; height: 8px; }
+.load .lbar i { flex: 1; max-width: 40px; border-radius: 2px; background: var(--lam-2); }
+.load .lbar i.late { background: var(--sat); }
+.load .n { color: var(--muc-2); font-variant-numeric: tabular-nums; }
+.load .n b { color: var(--sat); font-weight: 600; }
+.panel .note { margin: 0 20px; padding: 12px 0 16px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 13.5px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:cong-viec}}
+<main class="page">
+  <div class="head">
+    <div><h1>Công việc</h1><p>Chị đang theo dõi 8 việc chưa xong đã giao, 3 kết quả chờ chị duyệt.</p></div>
+    <div class="actions"><a class="btn btn-quiet" href="#"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg>Xem dạng cột</a><a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a></div>
+  </div>
+  <p class="scope-line"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Chị xem được việc của Phòng Văn hóa và Xã hội theo phân công phụ trách lĩnh vực, đến 31/12/2026. <a href="#">Xem phân công</a></p>
+
+  <nav class="views" aria-label="Phạm vi công việc">
+    <a href="#" aria-current="page"><b>Việc tôi giao</b><span class="n">8</span><span>2 chờ duyệt, 1 quá hạn</span></a>
+    <a href="#"><b>Chờ tôi duyệt</b><span class="n hot">3</span><span>Sớm nhất hết hạn 11:00 mai</span></a>
+    <a href="#"><b>Việc của tôi</b><span class="n zero">0</span><span>Chị không trực tiếp làm việc nào</span></a>
+    <a href="#"><b>Việc của phòng ban</b><span class="n">12</span><span>Phòng Văn hóa và Xã hội</span></a>
+  </nav>
+
+  <div class="layout">
+    <section class="panel g-viec" aria-label="Việc tôi giao">
+      <div class="lt" role="search">
+        <label class="lt-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm trong việc tôi giao</span><input class="inp" type="search" name="q" placeholder="Tìm theo tên việc, mã, người làm"></label>
+        <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Người làm<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+        <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Ưu tiên<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+        <div class="right"><span class="count">Nhóm theo hạn</span></div>
+      </div>
+
+      <h2 class="grp-h"><span class="mk duyet" role="img" aria-label="Nhóm chờ duyệt"></span>Chờ chị duyệt<span class="n">2</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Dự thảo thông báo lịch tiếp công dân tháng 11</a><span class="meta">CV-2610-022, từ văn bản đi đang soạn</span></div><div class="who"><span class="av" aria-hidden="true">TT</span><span>Ngô Thị Thanh Tâm<small>Nộp lần 1</small></span></div><div class="due">30/10 11:00<small>Còn 1 ngày</small></div><span class="chip c-viec">Chờ duyệt</span><a class="btn btn-sm act" href="#">Duyệt</a></li>
+        <li><div><a class="t" href="#">Báo cáo kết quả phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” quý III</a><span class="meta">CV-2610-018, <span class="high">ưu tiên cao</span></span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà<small>Nộp lần 2</small></span></div><div class="due">31/10 17:00<small>Còn 2 ngày</small></div><span class="chip c-viec">Chờ duyệt, lần 2</span><a class="btn btn-sm act" href="#">Duyệt</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk tre" role="img" aria-label="Nhóm quá hạn"></span>Quá hạn<span class="n">1</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Rà soát danh sách thử (đã ẩn danh) hộ thuộc diện chính sách</a><span class="meta">CV-2610-019, <span class="urgent">khẩn</span>, phối hợp Hoàng Minh Đức</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh</span></div><div class="due late">27/10 17:00<small>Quá hạn 2 ngày</small></div><div class="prog"><span class="bar"><i style="width:33%"></i></span>Đang làm, 1/3 đầu việc</div><a class="btn btn-sm btn-quiet act" href="#">Nhắc</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk tuan" role="img" aria-label="Nhóm đến hạn tuần này"></span>Đến hạn tuần này<span class="n">2</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Tổng hợp báo cáo an sinh xã hội tháng 10/2026</a><span class="meta">CV-2610-021, <span class="high">ưu tiên cao</span>, theo văn bản số 0287</span></div><div class="who"><span class="av" aria-hidden="true">MĐ</span><span>Hoàng Minh Đức<small>Cùng Ngọc Anh</small></span></div><div class="due">30/10 17:00<small>Còn 1 ngày</small></div><div class="prog"><span class="bar"><i style="width:50%"></i></span>Đang làm, 2/4 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Chuẩn bị tài liệu họp giao ban tháng 11</a><span class="meta">CV-2610-024, kèm giấy mời đang soạn</span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà<small>Cùng Đức, Tâm</small></span></div><div class="due">31/10 11:00<small>Còn 2 ngày</small></div><div class="prog"><span class="bar"><i style="width:33%"></i></span>Đang làm, 1/3 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk sau" role="img" aria-label="Nhóm sau tuần này"></span>Tuần sau trở đi<span class="n">3</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Cập nhật số liệu giáo dục, y tế vào báo cáo kinh tế, xã hội</a><span class="meta">CV-2610-028, phối hợp Phòng Kinh tế</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh</span></div><div class="due">05/11 17:00<small>Thứ Năm tuần sau</small></div><div class="prog"><span class="bar"><i style="width:0%"></i></span>Đang làm, 0/3 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Chuẩn bị nội dung Ngày hội Đại đoàn kết toàn dân tộc</a><span class="meta">CV-2610-026, theo văn bản số 0312</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh<small>Cùng Đức, Thu Hà</small></span></div><div class="due">07/11 17:00<small>Thứ Bảy tuần sau</small></div><span class="chip c-off">Chưa bắt đầu</span><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Kiểm tra an toàn thực phẩm dịp lễ, Tết</a><span class="meta">CV-2610-029, ưu tiên thấp</span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà</span></div><div class="due">12/11 17:00<small>Hai tuần nữa</small></div><span class="chip c-off">Chưa bắt đầu</span><a class="tl act" href="#">Mở</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk xong" role="img" aria-label="Nhóm đã xong"></span>Đã xong trong tuần<span class="n">1</span><button class="tl" type="button" aria-expanded="false">Hiện</button></h2>
+      <nav class="pager" aria-label="Phân trang"><span>Hiện 8 việc đang mở, 1 việc đã xong</span><div class="pages"><button class="pg wide" type="button" disabled>Trang trước</button><span class="pg" aria-current="page">1</span><button class="pg wide" type="button" disabled>Trang sau</button></div></nav>
+    </section>
+
+    <aside class="rail">
+      <section class="ly-card" aria-labelledby="ly-t">
+        <div class="ly-head"><h2 id="ly-t">Trợ lý để ý</h2><span class="ly-tag">2 gợi ý</span></div>
+        <ul class="ly-list">
+          <li>
+            <p><b>Đặng Thị Ngọc Anh</b> đang làm chính 3 việc, có 1 việc quá hạn 2 ngày. Việc Ngày hội Đại đoàn kết hạn 07/11 chưa bắt đầu.</p>
+            <p class="why">Gợi ý: chuyển người làm chính việc Ngày hội sang Ngô Thị Thanh Tâm, đang có 2 việc, không việc nào trễ.</p>
+            <div class="srcs"><a class="src" href="#">CV-2610-019</a><a class="src" href="#">CV-2610-026</a><a class="src" href="#">Việc của Thanh Tâm</a></div>
+            <div class="ly-act"><a class="btn btn-sm btn-ly" href="#">Đổi người làm</a><button class="btn btn-sm btn-quiet" type="button">Bỏ qua</button></div>
+          </li>
+          <li>
+            <p>Dự thảo <b>thông báo lịch tiếp công dân</b> hết hạn duyệt lúc 11:00 mai. Bản nộp đã xong cả 3 đầu việc.</p>
+            <div class="srcs"><a class="src" href="#">CV-2610-022</a></div>
+            <div class="ly-act"><a class="btn btn-sm btn-ly" href="#">Xem tóm tắt bản nộp</a></div>
+          </li>
+        </ul>
+        <p class="ly-foot">Trợ lý chỉ gợi ý, không tự đổi gì. Dựa trên 14 việc của phòng mà chị được xem.</p>
+      </section>
+
+      <section class="panel g-vb" aria-labelledby="ld-t">
+        <div class="panel-head"><h2 id="ld-t">Ai đang làm bao nhiêu việc</h2><a class="more" href="#">Cả phòng</a></div>
+        <ul class="load">
+          <li><span>Phạm Thị Thu Hà</span><span class="n">4 việc, <b>1 trễ</b></span><span class="lbar" role="img" aria-label="4 việc, 1 trễ"><i class="late"></i><i></i><i></i><i></i></span></li>
+          <li><span>Hoàng Minh Đức</span><span class="n">3 việc</span><span class="lbar" role="img" aria-label="3 việc"><i></i><i></i><i></i></span></li>
+          <li><span>Đặng Thị Ngọc Anh</span><span class="n">3 việc, <b>1 trễ</b></span><span class="lbar" role="img" aria-label="3 việc, 1 trễ"><i class="late"></i><i></i><i></i></span></li>
+          <li><span>Ngô Thị Thanh Tâm</span><span class="n">2 việc</span><span class="lbar" role="img" aria-label="2 việc"><i></i><i></i></span></li>
+        </ul>
+        <p class="note">Tính việc làm chính đang mở của Phòng Văn hóa và Xã hội, gồm cả việc trưởng phòng giao.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

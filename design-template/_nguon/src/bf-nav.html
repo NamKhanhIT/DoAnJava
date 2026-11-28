@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu trái: mở rộng và thu gọn</title>
+<meta name="description" content="Menu trái chia nhóm thả xuống như Kho văn bản, Công việc; khi thu gọn chỉ còn biểu tượng và bấm vào nhóm sẽ mở bảng nổi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{BOARDCSS}}
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 72ch; }
+.demo { display: grid; grid-template-columns: 248px 400px minmax(0, 1fr); gap: 32px; align-items: start; }
+.cap { margin: 0 0 8px; font-weight: 600; }
+.cap span { display: block; color: var(--muc-2); font-weight: 400; font-size: 14px; }
+.frame { position: relative; height: 840px; border-radius: var(--r-2); overflow: visible; box-shadow: 0 0 0 1px var(--rule); background: var(--su); }
+.frame .menu { height: 100%; border-radius: var(--r-2); }
+.frame.mini { display: grid; grid-template-columns: 72px minmax(0, 1fr); }
+.frame.mini .menu { border-radius: var(--r-2) 0 0 var(--r-2); }
+.frame.mini .ghost { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.ghost span { display: block; height: 12px; border-radius: 6px; background: var(--rule); }
+.ghost .h { width: 50%; height: 20px; }
+.ghost .b { height: 120px; border-radius: var(--r-2); background: var(--men); }
+.notes { display: flex; flex-direction: column; gap: 12px; }
+.note { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 16px 20px; border-radius: var(--r-2); background: var(--men); }
+.note .ico { width: 40px; height: 40px; border-radius: var(--r-1); display: grid; place-items: center; background: var(--lam-mist); color: var(--lam); }
+.note b { display: block; margin-bottom: 2px; font-weight: 600; }
+.note p { margin: 0; color: var(--muc-2); font-size: 14.5px; }
+.map { margin-top: 8px; }
+.map td:first-child { font-weight: 600; white-space: nowrap; }
+.map td:last-child { color: var(--muc-2); }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Menu trái: mở rộng và thu gọn</h1>
+  <p>Các mục cùng loại gom vào một nhóm. Bấm tên nhóm để mở hoặc đóng danh sách bên dưới. Nhóm đang đóng vẫn hiện tổng số việc cần xem.</p>
+  <div class="demo">
+    <div>
+      <p class="cap">Mở rộng<span>Đang xem Văn bản đến</span></p>
+      <div class="frame">{{MENU:full:cur=vb-den:open=viec}}</div>
+    </div>
+    <div>
+      <p class="cap">Thu gọn<span>Bấm biểu tượng Kho văn bản, bảng nổi mở ra</span></p>
+      <div class="frame mini shell-mini"><div class="mini">{{MENU:mini:cur=vb-den:fly=vb}}</div><div class="ghost" aria-hidden="true"><span class="h"></span><span></span><span class="b"></span><span class="b"></span></div></div>
+    </div>
+    <div class="notes">
+      <div class="note"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></span><div><b>Mở, đóng nhóm</b><p>Bấm tên nhóm hoặc mũi tên bên phải. Nhóm chứa trang đang xem luôn mở. Phần mềm nhớ nhóm nào chị để mở.</p></div></div>
+      <div class="note"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></span><div><b>Thu gọn menu</b><p>Nút ở cuối menu. Menu chỉ còn cột biểu tượng để trang rộng thêm 176px, hợp với màn hình nhỏ hoặc khi xem bảng dài.</p></div></div>
+      <div class="note"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></span><div><b>Khi đã thu gọn</b><p>Rê chuột vào biểu tượng để thấy tên. Bấm biểu tượng nhóm thì bảng nổi hiện các mục con. Số màu cam trên biểu tượng là việc cần chị xử lý.</p></div></div>
+      <section class="panel map" aria-label="Các nhóm trong menu">
+        <table class="tb">
+          <thead><tr><th>Nhóm</th><th>Gồm</th></tr></thead>
+          <tbody>
+            <tr><td>Trợ lý</td><td>Bản tin hôm nay, Hỏi trợ lý, Tổng hợp tuần</td></tr>
+            <tr><td>Công việc</td><td>Việc tôi giao, Chờ tôi duyệt, Việc của tôi, Việc của phòng ban</td></tr>
+            <tr><td>Kho văn bản</td><td>Văn bản đến, Mới kéo về, Văn bản đi, Sổ và hồ sơ</td></tr>
+            <tr><td>Điều hành</td><td>Báo cáo điều hành, Phân quyền, Danh bạ và lịch cán bộ</td></tr>
+            <tr><td>Mục đơn</td><td>Tổng quan, Lịch công tác, Thông báo, Cài đặt</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

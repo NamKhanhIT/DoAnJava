@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phân vùng UBND xã Nam Đàn: tài khoản cán bộ</title>
+<meta name="description" content="Bộ phận phần mềm chỉ lo phần kỹ thuật của tài khoản cán bộ: gửi lại liên kết đặt mật khẩu, khóa, khôi phục quyền quản lý tài khoản khi xã đề nghị.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{ADMINCSS}}
+.ph { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 8px; }
+.ph h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 26px; color: var(--lam); }
+.ph p { margin: 4px 0 0; color: var(--muc-2); }
+.ph .right { margin-left: auto; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.role { font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.drawer { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 12px; }
+.drawer h2 { margin: 0; font-family: var(--serif); font-size: 18px; color: var(--lam); }
+.drawer > p { margin: -4px 0 4px; color: var(--muc-2); font-size: 14.5px; }
+select.inp { appearance: auto; }
+.kv { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.kv li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.kv li:first-child { border-top: 0; }
+.kv span { color: var(--muc-2); }
+.rec { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
+.rec h2 { margin: 0; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.rec p { margin: 0; color: var(--muc-2); font-size: 14.5px; }
+.rec ol { margin: 4px 0; padding-left: 20px; font-size: 14.5px; }
+.rec ol li + li { margin-top: 4px; }
+.rec .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.mgr { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 4px; background: var(--lam-mist); color: var(--lam); font-size: 12.5px; font-weight: 600; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; }
+.chk input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--lam); }
+.drawer .row { display: flex; gap: 8px; margin-top: 4px; }
+.search { flex: 1; max-width: 320px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<div class="ad">
+  <nav class="rail" aria-label="Khu quản trị">
+    <div class="rail-top"><b>Hệ thống quản lý công vụ</b><span>Quản trị nền tảng</span></div>
+    <ul><li><a href="#"><b>Tất cả phân vùng</b><small>3 đơn vị</small></a></li></ul>
+    <h2>Phân vùng xã, phường</h2>
+    <ul>
+      <li><a href="#" aria-current="page"><b>UBND xã Nam Đàn</b><small>Nghệ An, 9 tài khoản</small><span class="st st-on">Hoạt động</span></a></li>
+      <li><a href="#"><b>Xã thử nghiệm A</b><small>Nghệ An, chưa có tài khoản</small><span class="st st-prep">Chuẩn bị</span></a></li>
+      <li><a href="#"><b>Xã thử nghiệm B</b><small>Nghệ An, 4 tài khoản</small><span class="st st-off">Tạm dừng</span></a></li>
+    </ul>
+    <div class="new"><a class="btn btn-sm" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tạo phân vùng mới</a></div>
+    <h2>Nền tảng</h2>
+    <ul>
+      <li><a href="#"><b>Yêu cầu hỗ trợ</b><small>1 đang chờ xã đồng ý</small></a></li>
+      <li><a href="#"><b>Sao lưu</b><small>Lần gần nhất 29/10 06:00</small></a></li>
+      <li><a href="#"><b>Nhật ký</b></a></li>
+      <li><a href="#"><b>Tài khoản quản trị</b><small>Quản trị, kỹ sư hỗ trợ</small></a></li>
+    </ul>
+    <p class="rail-foot"><b>Quản trị viên nền tảng</b>Vai trò: quản trị nền tảng</p>
+  </nav>
+  <div class="main">
+    {{SEN}}
+    <main class="page">
+      <div class="ph">
+        <div><p class="crumbs"><a href="#">Tất cả phân vùng</a>, mã nd, dữ liệu ở data/xa/nd.json</p><h1>UBND xã Nam Đàn</h1><p>Nghệ An, hoạt động từ 01/09/2026, bản thí điểm 0.9</p></div>
+        <div class="right"><button class="btn btn-sat btn-sm" type="button">Tạm dừng xã này</button></div>
+      </div>
+      <nav class="ptabs" aria-label="Mục của phân vùng"><a href="#">Tình trạng</a><a href="#" aria-current="page">Tài khoản cán bộ<span class="n">9</span></a><a href="#">Phòng ban<span class="n">3</span></a><a href="#">Sao lưu</a><a href="#">Hỗ trợ<span class="n">1</span></a><a href="#">Nhật ký kỹ thuật</a></nav>
+      <div class="layout">
+        <section class="panel g-vb" aria-label="Tài khoản cán bộ của xã">
+          <div class="filters">
+            <label class="search"><span class="sr-only">Tìm tài khoản</span><input class="inp" type="search" name="q" placeholder="Tìm theo tên, email"></label>
+            <span class="seg" role="group" aria-label="Trạng thái"><a href="#" aria-current="true">Tất cả 9</a><a href="#">Đang dùng 8</a><a href="#">Chờ kích hoạt 1</a><a href="#">Đã khóa 0</a></span>
+          </div>
+          <table class="tb">
+            <thead><tr><th>Cán bộ</th><th>Phòng ban, chức vụ</th><th>Đăng nhập gần nhất</th><th>Trạng thái</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+            <tbody>
+              <tr class="sel"><td><span class="t">Nguyễn Đức Thu</span><span class="m">thu.ndt@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Chuyên viên</span></td><td class="num">Chưa đăng nhập</td><td><span class="chip c-sat">Liên kết hết hạn</span><br><span class="m">Gửi 27/10 09:12</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Nguyễn Văn Hòa</span><span class="m">hoa.nv@namdan.example</span></td><td>Lãnh đạo<br><span class="role">Chủ tịch</span><br><span class="mgr">Quản lý tài khoản</span></td><td class="num">29/10 07:55</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Trần Thị Mai Lan</span><span class="m">lan.ttm@namdan.example</span></td><td>Lãnh đạo<br><span class="role">Phó Chủ tịch</span><br><span class="mgr">Quản lý tài khoản</span></td><td class="num">29/10 08:12</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Lê Quang Huy</span><span class="m">huy.lq@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Trưởng phòng</span></td><td class="num">29/10 07:40</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Phạm Thị Thu Hà</span><span class="m">ha.ptt@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Phó Trưởng phòng</span></td><td class="num">29/10 07:51</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Hoàng Minh Đức</span><span class="m">duc.hm@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Chuyên viên</span></td><td class="num">29/10 08:03</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Đặng Thị Ngọc Anh</span><span class="m">anh.dtn@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Chuyên viên</span></td><td class="num">28/10 16:45</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Ngô Thị Thanh Tâm</span><span class="m">tam.ntt@namdan.example</span></td><td>Văn hóa và Xã hội<br><span class="role">Chuyên viên, văn thư</span></td><td class="num">29/10 08:20</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+              <tr><td><span class="t">Vũ Đình Khang</span><span class="m">khang.vd@namdan.example</span></td><td>Kinh tế<br><span class="role">Trưởng phòng</span></td><td class="num">28/10 17:10</td><td><span class="chip c-xong">Đang dùng</span></td><td><button class="tl" type="button">Chi tiết</button></td></tr>
+            </tbody>
+          </table>
+        </section>
+        <div class="side">
+        <aside class="panel drawer g-vb" aria-labelledby="dt-title">
+          <h2 id="dt-title">Nguyễn Đức Thu</h2>
+          <p>Chuyên viên, Văn hóa và Xã hội. Lời mời gửi ngày 27/10.</p>
+          <ul class="kv">
+            <li><span>Email</span>thu.ndt@namdan.example</li>
+            <li><span>Liên kết đặt mật khẩu</span>Hết hạn 28/10 09:12</li>
+            <li><span>Đăng nhập</span>Chưa lần nào</li>
+          </ul>
+          <div class="row"><button class="btn btn-primary" type="button">Gửi lại liên kết đặt mật khẩu</button><button class="btn btn-sat btn-sm" type="button">Khóa</button></div>
+          <p>Liên kết mới dùng được trong 24 giờ. Quyền của người này do xã chia, bộ phận phần mềm không sửa.</p>
+        </aside>
+        <section class="panel rec" aria-labelledby="rc-title">
+          <h2 id="rc-title">Khôi phục quyền quản lý tài khoản</h2>
+          <p>Chỉ dùng khi xã không còn ai giữ quyền quản lý tài khoản. Xã này đang có 2 người: Nguyễn Văn Hòa, Trần Thị Mai Lan.</p>
+          <ol>
+            <li>Xã gửi Yêu cầu hỗ trợ, kèm văn bản đề nghị có chữ ký của Chủ tịch xã.</li>
+            <li>Bộ phận phần mềm trao quyền cho đúng người được nêu trong văn bản.</li>
+            <li>Việc trao quyền được ghi vào nhật ký và báo cho cả xã.</li>
+          </ol>
+          <button class="btn btn-quiet" type="button" disabled>Chưa có yêu cầu khôi phục</button>
+        </section>
+      </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

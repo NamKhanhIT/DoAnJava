@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mới kéo về, Kho văn bản, UBND xã Nam Đàn</title>
+<meta name="description" content="Hàng chờ văn bản vừa kéo từ iOffice hoặc nạp tay: trợ lý đọc và kiểm tra, người dùng xác nhận rồi mới đưa vào kho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.tabs2 { display: flex; gap: 0; padding: 0 20px; border-bottom: 1px solid var(--rule); }
+.tabs2 a { padding: 12px 16px; text-decoration: none; font-weight: 600; color: var(--muc-2); box-shadow: inset 0 -3px 0 transparent; }
+.tabs2 a[aria-current="page"] { color: var(--lam); box-shadow: inset 0 -3px 0 var(--lam); }
+.tabs2 .n { margin-left: 4px; padding: 0 8px; border-radius: 10px; background: var(--viec-dot); color: var(--lam-900); font-size: 12.5px; }
+.drop { display: flex; align-items: center; gap: 16px; margin: 16px 20px; padding: 16px 20px; border: 2px dashed var(--lam-soft); border-radius: var(--r-2); background: var(--lam-mist); }
+.drop .ic { width: 28px; height: 28px; color: var(--lam); flex: none; }
+.drop p { margin: 0; flex: 1; }
+.drop small { display: block; color: var(--muc-2); font-size: 13.5px; }
+.q { list-style: none; margin: 0; padding: 0 20px 8px; }
+.q > li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 200px 172px; gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--rule); }
+.q > li:first-child { border-top: 0; }
+.src2 { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 4px; background: var(--su); color: var(--muc-2); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.src2.io { background: var(--lam-mist); color: var(--lam); }
+.q .t { display: block; font-weight: 600; color: var(--muc); text-decoration: none; }
+.q .t:hover { color: var(--lam); text-decoration: underline; }
+.q .m { display: block; color: var(--muc-2); font-size: 14px; }
+.q .sum { display: block; margin-top: 4px; color: var(--ly); font-size: 14px; }
+.st2 { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.st2 .ok { color: var(--xong); font-weight: 600; }
+.st2 .warn2 { color: var(--viec); font-weight: 600; }
+.st2 .dup { color: var(--lam); font-weight: 600; }
+.st2 .m { font-size: 13.5px; }
+.st2 .ly-tag { align-self: flex-start; }
+.prog { display: block; height: 6px; border-radius: 3px; background: var(--ly-mist); overflow: hidden; margin-top: 4px; width: 120px; }
+.prog i { display: block; height: 100%; width: 50%; background: var(--ly); }
+.act2 { display: flex; justify-content: flex-end; }
+.foot2 { margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 14px; }
+.facts { list-style: none; margin: 0; padding: 0 20px 12px; font-size: 14.5px; }
+.facts li { padding: 8px 0; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 12px; }
+.facts li:first-child { border-top: 0; }
+.facts span { color: var(--muc-2); }
+.steps2 { margin: 0; padding: 0 20px 16px 40px; font-size: 14.5px; }
+.steps2 li + li { margin-top: 8px; }
+.side3 { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rail-btn { margin: 0 20px 20px; width: calc(100% - 40px); justify-content: center; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:vb-moi}}
+<main class="page">
+  <div class="head">
+    <div><h1>Mới kéo về</h1><p>Văn bản chị vừa kéo từ iOffice hoặc nạp tay. Trợ lý đọc trước, chị kiểm tra rồi mới đưa vào kho của xã.</p></div>
+    <div class="actions"><button class="btn btn-quiet" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Nạp file</button></div>
+  </div>
+  <div class="layout">
+    <section class="panel g-vb" aria-label="Hàng chờ Mới kéo về">
+      <nav class="tabs2" aria-label="Kho văn bản"><a href="#">Văn bản đến</a><a href="#" aria-current="page">Mới kéo về<span class="n">4</span></a><a href="#">Văn bản đi</a></nav>
+      <div class="drop"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><p>Kéo thả file vào đây<small>PDF, Word hoặc ảnh chụp văn bản giấy. Trợ lý đọc số, ký hiệu, cơ quan, ngày và hạn.</small></p><button class="btn btn-quiet btn-sm" type="button">Chọn file</button></div>
+      <ul class="q">
+        <li>
+          <span class="src2 io">iOffice</span>
+          <span><a class="t" href="#">Hướng dẫn tổ chức Tết Nguyên đán năm 2027</a><span class="m">Số 0300, Sở Văn hóa, Thể thao và Du lịch, kéo lúc 08:02</span></span>
+          <span class="st2"><span class="dup">Trùng số đến 1046</span><span class="m">Có trong iOffice của 3 người: Nguyễn Văn Hòa, chị, Lê Quang Huy</span></span>
+          <span class="act2"><button class="btn btn-sm btn-quiet" type="button">Gắn vào văn bản đã có</button></span>
+        </li>
+        <li>
+          <span class="src2 io">iOffice</span>
+          <span><a class="t" href="#">Kiểm tra công tác quản lý di tích năm 2026</a><span class="m">Số 0472, Sở Văn hóa, Thể thao và Du lịch, hạn 15/11</span><span class="sum">Sở kiểm tra di tích cấp tỉnh trên địa bàn, xã báo cáo hiện trạng trước 15/11.</span></span>
+          <span class="st2"><span class="ly-tag">Trợ lý đã tóm tắt</span><span class="ok">Đủ 5 bước kiểm tra</span></span>
+          <span class="act2"><button class="btn btn-sm btn-primary" type="button">Đưa vào kho</button></span>
+        </li>
+        <li>
+          <span class="src2 io">iOffice</span>
+          <span><a class="t" href="#">Triển khai Tháng hành động vì người cao tuổi</a><span class="m">Số 1985, UBND tỉnh, bản scan 3 trang</span><span class="sum">Xã tổ chức thăm hỏi người cao tuổi, báo cáo kết quả về tỉnh.</span></span>
+          <span class="st2"><span class="ly-tag">Trợ lý đã điền phiếu</span><span class="warn2">2 ô Cần kiểm tra</span><span class="m">Ngày ban hành, hạn trả lời</span></span>
+          <span class="act2"><a class="btn btn-sm btn-quiet" href="#">Mở phiếu</a></span>
+        </li>
+        <li>
+          <span class="src2">Nạp tay</span>
+          <span><a class="t" href="#">anh-chup-giay-moi-hoi-phu-nu.jpg</a><span class="m">Ảnh chụp 1 trang, chị nạp lúc 08:10</span></span>
+          <span class="st2"><span class="ly-tag">Đang đọc</span><span class="prog" role="progressbar" aria-label="Trợ lý đang đọc" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><i></i></span><span class="m">Khoảng 20 giây nữa</span></span>
+          <span class="act2"><button class="btn btn-sm btn-quiet" type="button" disabled>Chờ trợ lý</button></span>
+        </li>
+      </ul>
+      <p class="foot2">1 văn bản mật trong iOffice đã được bỏ qua, không kéo về hệ thống.</p>
+    </section>
+    <aside class="side3">
+      <section class="panel" aria-labelledby="k-t">
+        <div class="panel-head"><h2 id="k-t">Trước khi vào kho</h2></div>
+        <ol class="steps2">
+          <li>Đủ số, ký hiệu, cơ quan ban hành, ngày, trích yếu.</li>
+          <li>Mọi ô Cần kiểm tra đã được xác nhận hoặc sửa.</li>
+          <li>File đủ trang, đọc được.</li>
+          <li>Không trùng văn bản đã có trong kho.</li>
+          <li>Không phải văn bản mật.</li>
+        </ol>
+      </section>
+      <section class="panel" aria-labelledby="i-t">
+        <div class="panel-head"><h2 id="i-t">Kéo từ iOffice</h2></div>
+        <ul class="facts"><li><span>Lần kéo gần nhất</span>08:02 hôm nay</li><li><span>Từ</span>Chrome, máy này</li><li><span>Số đến tiếp theo</span>1047</li></ul>
+        <a class="btn btn-quiet rail-btn" href="#"><svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>Cách cài extension</a>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

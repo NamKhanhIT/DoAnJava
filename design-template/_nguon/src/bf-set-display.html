@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt cá nhân: Hiển thị</title>
+<meta name="description" content="Chọn kiểu chữ và cỡ chữ cho nội dung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+:root { --charis: "Charis SIL", Cambria, Georgia, serif; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sec { padding: 0 24px 20px; }
+.sec > p { margin: 0 0 12px; color: var(--muc-2); max-width: 70ch; }
+.save { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); }
+.save p { margin: 0 auto 0 0; color: var(--muc-2); font-size: 14px; }
+.form2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.form2 .inp { width: 100%; }
+.form2 .inp[disabled] { background: var(--su); color: var(--muc-2); }
+.tog { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.tog input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--rule); position: relative; cursor: pointer; transition: background .15s; }
+.tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--men); transition: transform .15s; }
+.tog input:checked { background: var(--lam); }
+.tog input:checked::after { transform: translateX(16px); }
+.tog input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
+
+.fonts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border: 0; margin: 0; padding: 0; }
+.fonts legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
+.opt { position: relative; display: block; padding: 16px; border-radius: var(--r-2); background: var(--men); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.opt:hover { box-shadow: inset 0 0 0 1px var(--lam-2); }
+.opt input { position: absolute; top: 16px; right: 16px; width: 18px; height: 18px; accent-color: var(--lam); }
+.opt:has(input:checked) { box-shadow: inset 0 0 0 2px var(--lam); background: var(--lam-mist); }
+.opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.opt b { display: block; font-family: var(--sans); font-size: 15px; }
+.opt small { display: block; color: var(--muc-2); font-family: var(--sans); font-size: 13.5px; margin-bottom: 12px; }
+.opt .pv { display: block; font-size: 17px; line-height: 1.55; color: var(--muc); }
+.opt .pv strong { display: block; font-size: 19px; margin-bottom: 4px; }
+.f-sans .pv { font-family: var(--sans); }
+.f-charis .pv { font-family: var(--charis); }
+.f-merri .pv { font-family: var(--serif); font-size: 16px; }
+.sizes { display: flex; align-items: center; gap: 12px; }
+.sizes .lb { font-weight: 600; }
+.sizes .seg a { padding: 8px 16px; }
+.sizes .s1 { font-size: 15px; } .sizes .s2 { font-size: 17px; } .sizes .s3 { font-size: 19px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:none}}
+<main class="page">
+  <div class="head"><div><h1>Cài đặt cá nhân</h1><p>Trần Thị Mai Lan, Phó Chủ tịch. Thay đổi ở đây chỉ áp dụng cho tài khoản của chị.</p></div></div>
+  <div class="layout">
+    {{SETNAV:hien-thi}}
+    <div class="stack">
+      <section class="panel" aria-labelledby="ft-t">
+        <div class="panel-head"><h2 id="ft-t">Kiểu chữ</h2></div>
+        <div class="sec">
+          <p>Chọn kiểu chữ cho nội dung việc, văn bản và lịch. Nút bấm và menu giữ nguyên.</p>
+          <fieldset class="fonts">
+            <legend class="sr-only">Kiểu chữ</legend>
+            <label class="opt f-sans"><input type="radio" name="font" value="source-sans"><b>Mặc định</b><small>Chữ không chân, gọn</small><span class="pv"><strong>Báo cáo an sinh xã hội</strong>Tổng hợp số liệu trên địa bàn xã theo mẫu của Sở.</span></label>
+            <label class="opt f-charis"><input type="radio" name="font" value="charis-sil" checked><b>Charis SIL</b><small>Chữ có chân, giống văn bản in</small><span class="pv"><strong>Báo cáo an sinh xã hội</strong>Tổng hợp số liệu trên địa bàn xã theo mẫu của Sở.</span></label>
+            <label class="opt f-merri"><input type="radio" name="font" value="merriweather"><b>Merriweather</b><small>Chữ có chân, nét dày, rõ trên màn hình</small><span class="pv"><strong>Báo cáo an sinh xã hội</strong>Tổng hợp số liệu trên địa bàn xã theo mẫu của Sở.</span></label>
+          </fieldset>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="sz-t">
+        <div class="panel-head"><h2 id="sz-t">Cỡ chữ</h2></div>
+        <div class="sec">
+          <p>Cỡ chữ lớn hơn giúp đọc lâu đỡ mỏi mắt. Áp dụng cho mọi trang trên máy và điện thoại của chị.</p>
+          <div class="sizes"><span class="seg" role="group" aria-label="Cỡ chữ"><a href="#" class="s1">Vừa</a><a href="#" class="s2" aria-current="true">Lớn</a><a href="#" class="s3">Rất lớn</a></span></div>
+        </div>
+        <div class="save"><button class="btn btn-quiet" type="button">Về mặc định</button><button class="btn btn-primary" type="button">Lưu</button></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

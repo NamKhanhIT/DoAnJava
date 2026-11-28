@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng A, Sơn mài: Tổng quan của lãnh đạo xã</title>
+<meta name="description" content="Bản phác hướng giao diện A cho màn Tổng quan: thanh bên sơn mài, dải giờ trong ngày trên nền mặt trống.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+/* Hallmark · shape: app screen · direction: custom (Sơn mài, do người dùng chọn hướng) · signature: dải giờ hôm nay trên nền mặt trống đồng · genre: editorial */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, sơn son thếp vàng có thể nặng nề; giữ sơn mài ở thanh bên và dải đầu, phần làm việc để nền sáng */
+:root {
+  --lac-900: #23110F;
+  --lac-800: #351612;
+  --lac-700: #4C1E19;
+  --gold: #D2AE5C;
+  --gold-dim: #9C7E3E;
+  --on-lac: #F4E9DF;
+  --on-lac-2: #CDB8A8;
+  --son: #A32A1E;
+  --son-hover: #8A2218;
+  --paper: #F3EFEC;
+  --surface: #FDFCFB;
+  --ink: #241B19;
+  --ink-2: #5F5350;
+  --rule: #E3D9D4;
+  --late: #A8231B;
+  --late-bg: #FBE7E4;
+  --wait: #7A5200;
+  --wait-bg: #FCEFD2;
+  --doc: #2D5A7B;
+  --doc-bg: #E3EEF5;
+  --clash: #E1B348;
+  --focus: #1F6FEB;
+  --font: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --r-1: 6px;
+  --r-2: 10px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--paper); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 100vh; }
+
+/* Thanh bên sơn mài */
+.side { background: var(--lac-900); color: var(--on-lac); display: flex; flex-direction: column; padding: 24px 16px 16px; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 8px; padding: 0 8px; text-decoration: none; }
+.brand .drum { width: 32px; height: 32px; color: var(--gold); stroke-width: 1.6; }
+.brand b { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.tenant { border-top: 1px solid var(--lac-700); border-bottom: 1px solid var(--lac-700); padding: 16px 8px; }
+.tenant p { margin: 0; }
+.tenant .t-name { font-weight: 600; font-size: 16px; }
+.tenant .t-sub { color: var(--on-lac-2); font-size: 13px; }
+.nav { display: flex; flex-direction: column; gap: 16px; }
+.nav h2 { margin: 0 0 4px; padding: 0 8px; font-size: 13px; font-weight: 500; color: var(--gold-dim); }
+.nav ul { list-style: none; margin: 0; padding: 0; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 8px 8px; border-radius: var(--r-1); text-decoration: none; color: var(--on-lac-2); font-size: 14.5px; }
+.nav a:hover { background: var(--lac-800); color: var(--on-lac); }
+.nav a[aria-current="page"] { background: var(--lac-700); color: var(--on-lac); box-shadow: inset 3px 0 0 var(--gold); }
+.nav .count { margin-left: auto; font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--gold); }
+.me { margin-top: auto; display: flex; gap: 8px; align-items: center; padding: 12px 8px 0; border-top: 1px solid var(--lac-700); }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--lac-900); font-weight: 700; font-size: 13px; }
+.me p { margin: 0; font-size: 13px; color: var(--on-lac-2); }
+.me b { display: block; color: var(--on-lac); font-weight: 600; font-size: 14px; }
+
+/* Dải đầu: ngày, trục giờ */
+.band { position: relative; overflow: hidden; background: var(--lac-800); color: var(--on-lac); padding: 24px 36px 24px; }
+.band > .drum { position: absolute; width: 620px; height: 620px; right: -170px; top: -250px; color: var(--gold); opacity: .26; }
+.drum { fill: none; stroke: currentColor; stroke-width: .55; }
+.drum .d-fill { fill: currentColor; stroke: none; }
+.band-top { position: relative; display: flex; align-items: center; gap: 12px; }
+.search { display: flex; align-items: center; gap: 8px; width: 380px; height: 38px; padding: 0 12px; border-radius: var(--r-1); background: var(--lac-700); color: var(--on-lac-2); border: 1px solid var(--lac-700); }
+.search input { all: unset; flex: 1; color: var(--on-lac); font-size: 14px; }
+.search input::placeholder { color: var(--on-lac-2); }
+.icon-btn { margin-left: auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: var(--r-1); border: 1px solid var(--lac-700); background: transparent; color: var(--on-lac); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: var(--r-1); border: 0; font: 600 14px var(--font); cursor: pointer; text-decoration: none; }
+.btn-primary { background: var(--son); color: var(--on-lac); }
+.btn-primary:hover { background: var(--son-hover); }
+.day { position: relative; margin-top: 24px; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.day h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.15; overflow-wrap: break-word; min-width: 0; }
+.day p { margin: 0; color: var(--on-lac-2); font-size: 15px; }
+.day p b { color: var(--gold); font-weight: 600; }
+
+.timeline { position: relative; margin-top: 24px; max-width: 1040px; }
+.hours { display: grid; grid-template-columns: repeat(19, minmax(0, 1fr)); font-size: 12px; color: var(--on-lac-2); font-variant-numeric: tabular-nums; }
+.hours span { border-left: 1px solid var(--lac-700); padding-left: 4px; height: 118px; }
+.hours span.half { color: transparent; border-left-style: dotted; }
+.lane { position: absolute; left: 0; right: 0; height: 26px; }
+.lane1 { top: 26px; } .lane2 { top: 56px; } .lane3 { top: 86px; }
+.ev { position: absolute; top: 0; display: flex; align-items: center; gap: 8px; height: 26px; text-decoration: none; color: var(--on-lac); font-size: 13px; white-space: nowrap; }
+.ev .blk { flex: none; height: 26px; border-radius: 4px; background: var(--gold-dim); }
+.ev.mine .blk { background: transparent; border: 1.5px dashed var(--gold-dim); }
+.ev.clash .blk { background: var(--clash); }
+.ev.end { flex-direction: row-reverse; }
+.ev b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ev:hover span:last-child { text-decoration: underline; }
+.now { position: absolute; top: 20px; bottom: 0; width: 2px; background: var(--gold); }
+.now::before { content: "08:15"; position: absolute; top: -20px; left: -18px; padding: 0 4px; font-size: 11.5px; font-weight: 700; color: var(--lac-900); background: var(--gold); border-radius: 3px; }
+.clash-note { position: relative; margin-top: 8px; display: flex; gap: 8px; align-items: center; font-size: 13.5px; color: var(--on-lac); }
+.clash-note .ic { color: var(--clash); }
+.clash-note a { color: var(--gold); font-weight: 600; }
+
+/* Vùng làm việc */
+.work { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px; padding: 24px 36px 36px; max-width: 1240px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); }
+.panel-head { display: flex; align-items: baseline; gap: 8px; padding: 16px 20px 8px; }
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.panel-head p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.panel-head a { margin-left: auto; font-size: 13.5px; font-weight: 600; color: var(--son); text-decoration: none; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-weight: 500; font-size: 13px; color: var(--ink-2); padding: 8px 12px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { padding: 12px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th:first-child, td:first-child { padding-left: 20px; }
+th:last-child, td:last-child { padding-right: 20px; text-align: right; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.tag-late { background: var(--late-bg); color: var(--late); }
+.tag-wait { background: var(--wait-bg); color: var(--wait); }
+.t-title { font-weight: 600; color: var(--ink); text-decoration: none; display: block; }
+.t-meta { color: var(--ink-2); font-size: 13px; }
+.due { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.due.late { color: var(--late); font-weight: 600; }
+.link-btn { font: 600 13.5px var(--font); color: var(--son); background: none; border: 1px solid var(--rule); border-radius: var(--r-1); height: 32px; padding: 0 12px; cursor: pointer; white-space: nowrap; }
+.link-btn:hover { border-color: var(--son); }
+.stack { display: flex; flex-direction: column; gap: 24px; }
+.docs { list-style: none; margin: 0; padding: 0 20px 8px; }
+.docs li { padding: 12px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+.docs .no { font-size: 12.5px; color: var(--doc); font-weight: 600; font-variant-numeric: tabular-nums; }
+.docs .ttl { grid-column: 1; font-weight: 600; font-size: 14px; }
+.docs .from { grid-column: 1; font-size: 13px; color: var(--ink-2); }
+.docs .due { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 13px; }
+.load { list-style: none; margin: 0; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+.load li { display: grid; grid-template-columns: 150px minmax(0, 1fr) 24px; align-items: center; gap: 8px; font-size: 14px; }
+.bar { height: 10px; border-radius: 5px; background: var(--paper); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--lac-700); border-radius: 5px; }
+.bar i.w1 { width: 25%; } .bar i.w2 { width: 50%; } .bar i.w3 { width: 75%; } .bar i.w4 { width: 100%; }
+.load b { font-variant-numeric: tabular-nums; text-align: right; }
+h1, h2 { text-wrap: balance; }
+.btn:active, .link-btn:active, .icon-btn:active, .act:active { transform: translateY(1px); }
+.btn:disabled, .link-btn:disabled, .icon-btn:disabled, .act:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="#" aria-label="Nhịp, về trang Tổng quan">{{DRUM_SMALL}}<b>Nhịp</b></a>
+    <div class="tenant">
+      <p class="t-name">UBND xã Nam Đàn</p>
+      <p class="t-sub">Nghệ An, dữ liệu mẫu</p>
+    </div>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <div>
+        <h2>Chính</h2>
+        <ul>
+          <li><a href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Tổng quan</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-tasks"/></svg>Công việc</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Chờ tôi duyệt<span class="count">3</span></a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Văn bản</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Lịch công tác</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Điều hành</h2>
+        <ul>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Báo cáo</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Cán bộ và phòng ban</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Ủy quyền</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Cá nhân</h2>
+        <ul>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Thông báo</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi nhanh</a></li>
+          <li><a href="#"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Cài đặt</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="me">
+      <span class="avatar" aria-hidden="true">ML</span>
+      <p><b>Trần Thị Mai Lan</b>Phó Chủ tịch UBND xã</p>
+    </div>
+  </aside>
+
+  <main>
+    <section class="band" aria-labelledby="day-title">
+      {{DRUM}}
+      <div class="band-top">
+        <label class="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm kiếm</span><input type="search" name="q" placeholder="Tìm việc, văn bản, lịch, cán bộ"></label>
+        <button class="icon-btn" type="button" aria-label="Thông báo"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button>
+        <a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a>
+      </div>
+      <div class="day">
+        <h1 id="day-title">Thứ Năm, 29 tháng 10</h1>
+        <p>Ngày 20 tháng Chín năm Bính Ngọ. Chị có <b>3 lịch</b> và <b>3 kết quả chờ duyệt</b>.</p>
+      </div>
+      <div class="timeline" aria-label="Lịch hôm nay theo giờ">
+        <div class="hours" aria-hidden="true">
+          <span>7:30</span><span class="half">8</span><span>8:30</span><span class="half">9</span><span>9:30</span><span class="half">10</span><span>10:30</span><span class="half">11</span><span>11:30</span><span class="half">12</span><span>12:30</span><span class="half">13</span><span>13:30</span><span class="half">14</span><span>14:30</span><span class="half">15</span><span>15:30</span><span class="half">16</span><span>16:30</span>
+        </div>
+        <span class="now" style="left: 7.89%"></span>
+        <div class="lane lane1"><a class="ev mine" href="#" style="left: 31.58%"><span class="blk" style="width: 55px"></span><span><b>10:30-11:00</b> Nghe báo cáo tiến độ Ngày hội, lịch cá nhân</span></a></div>
+        <div class="lane lane2"><a class="ev clash end" href="#" style="right: 15.79%"><span class="blk" style="width: 164px"></span><span><b>14:00-15:30</b> Họp giao ban lãnh đạo tuần 44</span></a></div>
+        <div class="lane lane3"><a class="ev clash end" href="#" style="right: 10.53%"><span class="blk" style="width: 109px"></span><span><b>15:00-16:00</b> Làm việc với đoàn của Sở</span></a></div>
+      </div>
+      <p class="clash-note"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>15:00 đến 15:30 trùng hai cuộc. <a href="#">Xem và báo vắng một cuộc</a></p>
+    </section>
+
+    <div class="work">
+      <section class="panel" aria-labelledby="todo-title">
+        <div class="panel-head">
+          <h2 id="todo-title">Cần chị xử lý</h2>
+          <p>3 chờ duyệt, 2 quá hạn</p>
+          <a href="#">Tất cả công việc</a>
+        </div>
+        <table>
+          <thead><tr><th>Tình trạng</th><th>Công việc</th><th>Hạn</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tag-wait">Chờ duyệt</span></td><td><a class="t-title" href="#">Báo cáo kết quả phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” quý III</a><span class="t-meta">Phạm Thị Thu Hà, nộp lần 2 lúc 07:50</span></td><td class="due">31/10 17:00</td><td><button class="link-btn" type="button">Xem và duyệt</button></td></tr>
+            <tr><td><span class="tag tag-wait">Chờ duyệt</span></td><td><a class="t-title" href="#">Dự thảo thông báo lịch tiếp công dân tháng 11</a><span class="t-meta">Ngô Thị Thanh Tâm, nộp hôm qua 16:20</span></td><td class="due">30/10 11:00</td><td><button class="link-btn" type="button">Xem và duyệt</button></td></tr>
+            <tr><td><span class="tag tag-wait">Chờ duyệt</span></td><td><a class="t-title" href="#">Thống kê di tích xuống cấp trên địa bàn</a><span class="t-meta">Hoàng Minh Đức</span></td><td class="due">30/10 17:00</td><td><button class="link-btn" type="button">Xem và duyệt</button></td></tr>
+            <tr><td><span class="tag tag-late">Quá hạn 2 ngày</span></td><td><a class="t-title" href="#">Rà soát danh sách thử (đã ẩn danh) hộ thuộc diện chính sách</a><span class="t-meta">Đặng Thị Ngọc Anh, xong 33%</span></td><td class="due late">27/10 17:00</td><td><button class="link-btn" type="button">Nhắc việc</button></td></tr>
+            <tr><td><span class="tag tag-late">Quá hạn 1 ngày</span></td><td><a class="t-title" href="#">Lập danh sách trẻ em có hoàn cảnh đặc biệt nhận quà Tết</a><span class="t-meta">Phạm Thị Thu Hà, chưa bắt đầu</span></td><td class="due late">28/10 17:00</td><td><button class="link-btn" type="button">Nhắc việc</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="stack">
+        <section class="panel" aria-labelledby="doc-title">
+          <div class="panel-head"><h2 id="doc-title">Văn bản đến có hạn</h2><a href="#">Sổ văn bản đến</a></div>
+          <ul class="docs">
+            <li><span class="no">Số 0460</span><span class="ttl">Giấy mời dự Hội nghị tổng kết công tác văn hóa cơ sở</span><span class="from">Sở Văn hóa, Thể thao và Du lịch</span><span class="due">04/11</span></li>
+            <li><span class="no">Số 0312</span><span class="ttl">Kế hoạch tổ chức Ngày hội Đại đoàn kết toàn dân tộc</span><span class="from">UBND tỉnh</span><span class="due">07/11</span></li>
+            <li><span class="no">Số 0451</span><span class="ttl">V/v tổ chức các hoạt động chào mừng Ngày Nhà giáo Việt Nam 20/11</span><span class="from">Sở Văn hóa, Thể thao và Du lịch</span><span class="due">10/11</span></li>
+          </ul>
+        </section>
+        <section class="panel" aria-labelledby="load-title">
+          <div class="panel-head"><h2 id="load-title">Việc đang mở theo cán bộ</h2><p>13 việc</p></div>
+          <ul class="load">
+            <li><span>Phạm Thị Thu Hà</span><span class="bar"><i class="w4"></i></span><b>4</b></li>
+            <li><span>Hoàng Minh Đức</span><span class="bar"><i class="w3"></i></span><b>3</b></li>
+            <li><span>Đặng Thị Ngọc Anh</span><span class="bar"><i class="w3"></i></span><b>3</b></li>
+            <li><span>Ngô Thị Thanh Tâm</span><span class="bar"><i class="w2"></i></span><b>2</b></li>
+            <li><span>Vũ Đình Khang</span><span class="bar"><i class="w1"></i></span><b>1</b></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

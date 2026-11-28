@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soạn văn bản đi: chọn mẫu và lấy từ kết quả</title>
+<meta name="description" content="Bước đầu của văn bản đi: chọn mẫu chung hoặc mẫu của xã, chọn một hay nhiều kết quả việc đã duyệt, hoặc soạn tự do.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+{{INC:out.css}}
+.two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tabs3 { display: flex; gap: 0; padding: 0 20px; border-bottom: 1px solid var(--rule); }
+.tabs3 a { padding: 12px 16px; text-decoration: none; font-weight: 600; color: var(--muc-2); box-shadow: inset 0 -3px 0 transparent; }
+.tabs3 a[aria-current="page"] { color: var(--lam); box-shadow: inset 0 -3px 0 var(--lam); }
+.tabs3 .n { margin-left: 4px; color: var(--muc-2); font-weight: 500; }
+.tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 20px 20px; }
+.tpl { position: relative; display: block; padding: 16px; border-radius: var(--r-1); background: var(--men); box-shadow: inset 0 0 0 1px var(--rule); cursor: pointer; }
+.tpl:hover { box-shadow: inset 0 0 0 1px var(--lam-2); }
+.tpl input { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; accent-color: var(--lam); }
+.tpl:has(input:checked) { background: var(--lam-mist); box-shadow: inset 0 0 0 2px var(--lam); }
+.tpl b { display: block; font-weight: 600; padding-right: 28px; }
+.tpl span { display: block; color: var(--muc-2); font-size: 13.5px; }
+.tpl .sym { display: inline-block; margin-top: 8px; padding: 0 8px; border-radius: 4px; background: var(--su); color: var(--muc); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hint2 { margin: 0; padding: 12px 20px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 14px; }
+.res { list-style: none; margin: 0; padding: 4px 20px 8px; }
+.res li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.res li:first-child { border-top: 0; }
+.res input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ly); }
+.res b { display: block; font-weight: 600; }
+.res .m { display: block; color: var(--muc-2); font-size: 14px; }
+.res .files { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.res .files span { padding: 0 8px; border-radius: 4px; background: var(--su); font-size: 12.5px; color: var(--muc); }
+.res li.on { margin: 0 -12px; padding: 16px 12px; border-radius: var(--r-1); background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); }
+.free2 { display: flex; align-items: center; gap: 12px; margin: 0 20px 16px; padding: 12px 16px; border-radius: var(--r-1); background: var(--su); font-size: 14.5px; }
+.free2 p { margin: 0; flex: 1; }
+.go3 { display: flex; align-items: center; gap: 16px; margin-top: 16px; padding: 16px 20px; border-radius: var(--r-2); background: var(--men); }
+.go3 p { margin: 0; flex: 1; }
+.go3 p b { font-weight: 600; }
+.go3 .ly-tag { margin-right: 8px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:vb-di:who=ha}}
+<main class="page">
+  <div class="head">
+    <div><p class="crumbs"><a href="#">Văn bản đi</a>, soạn mới</p><h1>Soạn văn bản đi</h1><p>Chọn một mẫu, rồi chọn kết quả việc đã duyệt để trợ lý ghép vào bản nháp. Không chọn kết quả thì soạn tự do.</p></div>
+  </div>
+  <div class="two">
+    <section class="panel" aria-labelledby="m-t">
+      <div class="panel-head"><h2 id="m-t">1. Chọn mẫu</h2></div>
+      <nav class="tabs3" aria-label="Nguồn mẫu"><a href="#">Mẫu chung<span class="n">8</span></a><a href="#" aria-current="page">Mẫu của xã<span class="n">3</span></a></nav>
+      <div class="tpls" role="radiogroup" aria-label="Mẫu của xã">
+        <label class="tpl"><input type="radio" name="tpl" checked><b>Tờ trình công nhận danh hiệu văn hóa</b><span>Dựa trên mẫu Tờ trình chung. Có sẵn phần căn cứ tiêu chí và hồ sơ kèm theo.</span><span class="sym">…/TTr-UBND</span></label>
+        <label class="tpl"><input type="radio" name="tpl"><b>Giấy mời họp giao ban</b><span>Thời gian, địa điểm, thành phần lấy từ lịch họp.</span><span class="sym"><abbr title="Số và ký hiệu văn bản">…/GM-UBND</abbr></span></label>
+        <label class="tpl"><input type="radio" name="tpl"><b>Báo cáo tháng phòng Văn hóa và Xã hội</b><span>Mục kết quả, tồn tại, nhiệm vụ tháng tới.</span><span class="sym"><abbr title="Số và ký hiệu văn bản">…/BC-UBND</abbr></span></label>
+      </div>
+      <p class="hint2">Mẫu chung theo Nghị định 30/2020: công văn, quyết định, kế hoạch, báo cáo, thông báo, giấy mời, tờ trình, biên bản. Mẫu của xã do văn thư quản lý.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="r-t">
+      <div class="panel-head"><h2 id="r-t">2. Lấy từ kết quả</h2><p>Kết quả đã duyệt của phòng</p></div>
+      <ul class="res">
+        <li class="on"><input type="checkbox" checked aria-label="Chọn kết quả CV-2610-012"><span><b>Hoàn thiện hồ sơ đề nghị công nhận nhà văn hóa đạt chuẩn</b><span class="m">CV-2610-012, chị làm, Trần Thị Mai Lan duyệt 27/10</span><span class="files"><span>Ho_so_NVH_xom3.pdf</span><span>Bien_ban_tham_dinh.docx</span></span></span></li>
+        <li><input type="checkbox" aria-label="Chọn kết quả CV-2610-010"><span><b>Báo cáo tình hình thực hiện chính sách người có công</b><span class="m">CV-2610-010, Đặng Thị Ngọc Anh làm, Lê Quang Huy duyệt 26/10</span><span class="files"><span>BC_nguoi_co_cong.docx</span></span></span></li>
+      </ul>
+      <div class="free2"><p>Không cần dữ liệu từ việc nào?</p><a class="btn btn-sm btn-quiet" href="#">Soạn tự do</a></div>
+    </section>
+  </div>
+  <div class="go3"><p><span class="ly-tag">Trợ lý sẽ soạn</span><b>Tờ trình, từ 1 kết quả.</b> Việc này liên quan văn bản đến 0307 về rà soát thiết chế văn hóa, bản nháp sẽ ghi phần phúc đáp.</p><a class="btn btn-quiet" href="#">Hủy</a><button class="btn btn-primary" type="button">Bắt đầu soạn</button></div>
+</main>
+</body>
+</html>

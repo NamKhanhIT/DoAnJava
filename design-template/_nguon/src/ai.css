@@ -1,0 +1,51 @@
+/* Tiêu chuẩn Trợ lý: mọi thứ trợ lý soạn hoặc gợi ý đều mang màu đồng, có nhãn, có nguồn, và chờ người quyết. */
+.ly-tag { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 4px; background: var(--ly-soft); color: var(--ly); font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: inset 0 0 0 1px var(--ly-line); }
+.ly-tag svg.ic { width: 14px; height: 14px; }
+.ly-card { background: var(--men); border-radius: var(--r-2); box-shadow: inset 0 2px 0 var(--ly); min-width: 0; }
+.ly-head { display: flex; align-items: center; gap: 8px; padding: 16px 20px 8px; }
+.ly-head h2, .ly-head h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 17px; color: var(--ly); }
+.ly-head .ly-tag, .ly-head .more { margin-left: auto; }
+.ly-head .more { font-size: 14px; font-weight: 600; color: var(--lam); }
+.ly-list { list-style: none; margin: 0; padding: 0 20px; }
+.ly-list > li { padding: 12px 0; border-top: 1px solid var(--rule); }
+.ly-list > li:first-child { border-top: 0; }
+.ly-list p { margin: 0 0 4px; }
+.ly-list .why { color: var(--muc-2); font-size: 14px; }
+.ly-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.ly-foot { margin: 4px 20px 0; padding: 12px 0 16px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 13.5px; }
+.btn-ly { border-color: var(--ly); color: var(--ly); }
+.btn-ly:hover { background: var(--ly-soft); }
+.btn-ly.solid { background: var(--ly); color: var(--men); }
+.btn-ly.solid:hover { background: var(--muc); border-color: var(--muc); }
+
+/* Nguồn: mỗi ý đều trỏ về văn bản, việc hoặc lịch gốc */
+.src { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: var(--su); color: var(--muc-2); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; vertical-align: baseline; }
+.src:hover { background: var(--lam-soft); color: var(--lam); }
+.srcs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+/* Đoạn trợ lý soạn: nền đồng nhạt, chữ "Cần kiểm tra" đánh dấu chỗ trợ lý chưa chắc */
+.draft { border-radius: var(--r-1); background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); padding: 12px 16px; }
+.draft p, .draft ul { margin: 0 0 8px; }
+.draft ul { padding-left: 20px; }
+.draft li + li { margin-top: 4px; }
+.check { background: var(--viec-soft); color: var(--viec); border-radius: 3px; padding: 0 4px; font-weight: 600; }
+.fb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muc-2); font-size: 14px; }
+.fb .btn { height: 32px; font-size: 14px; }
+
+/* Ngăn kéo trợ lý mở từ nút Hỏi trợ lý, hiểu ngữ cảnh trang đang xem */
+.ly-drawer { display: flex; flex-direction: column; width: 440px; background: var(--men); box-shadow: -1px 0 0 var(--rule); }
+.ly-drawer .dh { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 12px 24px; border-bottom: 1px solid var(--rule); }
+.ly-drawer .dh h2 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--ly); }
+.ly-drawer .dh p { margin: 2px 0 0; color: var(--muc-2); font-size: 14px; }
+.ly-drawer .dh .mini-btn { margin-left: auto; }
+.ly-drawer .db { flex: 1; padding: 16px 24px; display: flex; flex-direction: column; gap: 16px; }
+.ly-drawer .df { padding: 12px 24px 16px; border-top: 1px solid var(--rule); }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.quick button { height: 32px; padding: 0 12px; white-space: nowrap; border: 1px solid var(--ly-line); border-radius: 16px; background: var(--men); color: var(--ly); font: 600 14px var(--sans); cursor: pointer; }
+.quick button:hover { background: var(--ly-soft); }
+.quick button:active { transform: translateY(1px); }
+.quick button:disabled { opacity: .55; cursor: not-allowed; }
+.quick button[aria-pressed="true"] { background: var(--ly); border-color: var(--ly); color: var(--men); }
+.askbox { display: flex; gap: 8px; }
+.askbox .inp { flex: 1; }
+.scope { margin: 8px 0 0; color: var(--muc-2); font-size: 13px; }

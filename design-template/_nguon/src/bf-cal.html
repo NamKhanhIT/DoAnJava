@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch công tác tuần 44, UBND xã Nam Đàn</title>
+<meta name="description" content="Lịch công tác theo tuần: lịch họp, hạn công việc, chỗ trùng giờ và chi tiết cuộc họp đang chọn.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.bar2 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--rule); }
+.bar2 h2 { margin: 0; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.bar2 .right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.bar2 .seg a { white-space: nowrap; }
+.bar2 h2 { white-space: nowrap; }
+.wk { display: grid; grid-template-columns: 56px repeat(7, minmax(0, 1fr)); }
+.dh { padding: 8px 8px 4px; border-left: 1px solid var(--rule); font-size: 13.5px; color: var(--muc-2); }
+.dh b { display: block; font-family: var(--serif); font-size: 20px; color: var(--muc); font-variant-numeric: tabular-nums; }
+.dh.today { background: var(--viec-soft); }
+.dh.today b { color: var(--viec); }
+.dh.we { background: var(--lam-mist); }
+.dues { padding: 4px; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule); min-height: 64px; display: flex; flex-direction: column; gap: 4px; }
+.dues.today { background: var(--viec-soft); }
+.dues.we { background: var(--lam-mist); }
+.due { font-size: 12.5px; line-height: 1.3; padding: 2px 8px; border-radius: 4px; background: var(--men); box-shadow: inset 3px 0 0 var(--viec-dot); }
+.due.late { box-shadow: inset 3px 0 0 var(--sat); color: var(--sat); font-weight: 600; }
+.due.done { box-shadow: inset 3px 0 0 var(--xong); color: var(--muc-2); }
+.corner { font-size: 12px; color: var(--muc-2); padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--rule); }
+.hours { display: grid; grid-template-rows: repeat(20, 34px); }
+.hours span { font-size: 12px; color: var(--muc-2); text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; transform: translateY(-8px); }
+.col { display: grid; grid-template-rows: repeat(20, 34px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-left: 1px solid var(--rule); background-image: linear-gradient(var(--rule) 1px, transparent 1px); background-size: 100% 68px; position: relative; }
+.col.today { background-color: var(--viec-soft); }
+.col.we { background-color: var(--lam-mist); }
+.ev { grid-column: 1 / -1; margin: 1px 4px; padding: 4px 8px; border-radius: var(--r-1); background: var(--lich-soft); box-shadow: inset 3px 0 0 var(--lich-dot); font-size: 13px; line-height: 1.3; text-decoration: none; overflow: hidden; min-width: 0; }
+.ev b { display: block; font-weight: 600; }
+.ev span { color: var(--muc-2); }
+.ev.l1 { grid-column: 1; margin-right: 2px; } .ev.l2 { grid-column: 2; margin-left: 2px; }
+.ev.clash { background: var(--sat-soft); box-shadow: inset 3px 0 0 var(--sat); }
+.ev.mine { background: var(--men); box-shadow: inset 0 0 0 1px var(--lich-dot), inset 3px 0 0 var(--lich-dot); }
+.ev.sel { outline: 2px solid var(--lam); }
+.nowline { grid-column: 1 / -1; grid-row: 3; align-self: center; height: 2px; background: var(--lam-2); position: relative; }
+.side { display: flex; flex-direction: column; gap: 16px; }
+.detail { padding: 20px 24px; }
+.detail .k { margin: 0; font-size: 14px; color: var(--muc-2); }
+.detail h2 { margin: 4px 0 12px; font-family: var(--serif); font-size: 18px; line-height: 1.4; }
+.detail dl { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 12px; margin: 0 0 16px; font-size: 14.5px; }
+.detail dt { color: var(--muc-2); }
+.detail dd { margin: 0; }
+.warn { margin: 0 0 16px; padding: 12px; border-radius: var(--r-1); background: var(--sat-soft); color: var(--sat); font-size: 14.5px; }
+.detail .row { display: flex; gap: 8px; }
+.legend { padding: 16px 24px; font-size: 14px; color: var(--muc-2); display: grid; gap: 8px; }
+.legend span { display: flex; gap: 8px; align-items: center; }
+.legend i { width: 16px; height: 12px; border-radius: 3px; }
+.legend .a { background: var(--lich-soft); box-shadow: inset 3px 0 0 var(--lich-dot); }
+.legend .b { background: var(--men); box-shadow: inset 0 0 0 1px var(--lich-dot); }
+.legend .c { background: var(--sat-soft); box-shadow: inset 3px 0 0 var(--sat); }
+.legend .d { background: var(--men); box-shadow: inset 3px 0 0 var(--viec-dot), inset 0 0 0 1px var(--rule); }
+.pick { padding: 16px 20px 20px; }
+.pick h2 { margin: 0 0 8px; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.mhead { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.mhead b { flex: 1; font-weight: 600; }
+.mhead .icon-btn { width: 32px; height: 32px; }
+.mon { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.mon th { padding: 4px 0; font-size: 12.5px; font-weight: 600; color: var(--muc-2); }
+.mon td { padding: 2px 0; }
+.mon a { position: relative; display: grid; place-items: center; width: 36px; height: 32px; margin: 0 auto; border-radius: var(--r-1); color: var(--muc); text-decoration: none; font-size: 14px; }
+.mon a:hover { background: var(--lam-mist); }
+.mon a.out { color: var(--muc-2); opacity: .6; }
+.mon tr.wk44 td { background: var(--lam-mist); }
+.mon tr.wk44 td:first-child { border-radius: var(--r-1) 0 0 var(--r-1); }
+.mon tr.wk44 td:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; }
+.mon a[aria-current="date"] { background: var(--lam); color: var(--on-lam); font-weight: 700; }
+.mon a.has::after { content: ""; position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%; background: var(--lich-dot); }
+.mon a[aria-current="date"].has::after { background: var(--on-lam); }
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.range .inp { width: 100%; padding-right: 36px; font-variant-numeric: tabular-nums; }
+.dt { position: relative; display: block; }
+.dt .ic { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muc-2); pointer-events: none; }
+.presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.presets button { height: 32px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 16px; background: var(--men); color: var(--muc); font: 600 14px var(--sans); cursor: pointer; }
+.presets button:hover { background: var(--lam-mist); }
+.presets button[aria-pressed="true"] { background: var(--lam); border-color: var(--lam); color: var(--on-lam); }
+.pick .go { margin-top: 12px; width: 100%; justify-content: center; }
+.show { gap: 8px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:lich}}
+<main class="page">
+  <div class="head">
+    <div><h1>Lịch công tác</h1><p>Tuần này, từ 26/10 đến 01/11.</p></div>
+    <div class="actions"><a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm lịch họp</a></div>
+  </div>
+  <div class="layout">
+    <section class="panel g-lich" aria-label="Lịch tuần">
+      <div class="bar2">
+        <button class="icon-btn" type="button" aria-label="Tuần trước"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="icon-btn" type="button" aria-label="Tuần sau"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+        <h2>26/10 đến 01/11</h2>
+        <div class="right">
+          <span class="seg" role="group" aria-label="Phạm vi"><a href="#" aria-current="true">Của tôi</a><a href="#">Lịch chung</a></span>
+          <span class="seg" role="group" aria-label="Kiểu xem"><a href="#">Ngày</a><a href="#" aria-current="true">Tuần</a><a href="#">Tháng</a><a href="#">Danh sách</a></span>
+          <a class="btn btn-sm btn-quiet show" href="#" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Hiển thị</a>
+        </div>
+      </div>
+      <div class="wk">
+        <div class="corner"></div>
+        <div class="dh">Thứ Hai<b>26</b></div><div class="dh">Thứ Ba<b>27</b></div><div class="dh">Thứ Tư<b>28</b></div><div class="dh today">Hôm nay<b>29</b></div><div class="dh">Thứ Sáu<b>30</b></div><div class="dh we">Thứ Bảy<b>31</b></div><div class="dh we">Chủ Nhật<b>01</b></div>
+        <div class="corner">Hạn việc</div>
+        <div class="dues"></div>
+        <div class="dues"><span class="due late">17:00 Rà soát hộ chính sách</span><span class="due done">Báo cáo người có công, xong</span></div>
+        <div class="dues"><span class="due late">17:00 Danh sách trẻ em nhận quà</span><span class="due done">Hồ sơ nhà văn hóa, xong</span></div>
+        <div class="dues today"></div>
+        <div class="dues"><span class="due">11:00 Thông báo tiếp công dân</span><span class="due">17:00 Báo cáo an sinh xã hội</span><span class="due">17:00 Thống kê di tích</span></div>
+        <div class="dues we"><span class="due">11:00 Tài liệu họp giao ban</span><span class="due">17:00 Báo cáo phong trào quý III</span></div>
+        <div class="dues we"></div>
+        <div class="hours" aria-hidden="true"><span>7:00</span><span></span><span>8:00</span><span></span><span>9:00</span><span></span><span>10:00</span><span></span><span>11:00</span><span></span><span>12:00</span><span></span><span>13:00</span><span></span><span>14:00</span><span></span><span>15:00</span><span></span><span>16:00</span><span></span></div>
+        <div class="col"></div>
+        <div class="col"></div>
+        <div class="col"></div>
+        <div class="col today">
+          <span class="nowline" aria-label="Bây giờ, 08:15"></span>
+          <a class="ev mine" href="#" style="grid-row: 8 / 9">10:30 Nghe báo cáo Ngày hội</a>
+          <a class="ev clash l1 sel" href="#" style="grid-row: 15 / 18"><b>14:00 Họp giao ban lãnh đạo tuần 44</b><span>Phòng họp tầng 2</span></a>
+          <a class="ev clash l2" href="#" style="grid-row: 17 / 19"><b>15:00 Làm việc với đoàn của Sở</b><span>Phòng tiếp khách</span></a>
+        </div>
+        <div class="col"><a class="ev" href="#" style="grid-row: 4 / 7"><b>8:30 Làm việc với Hội Liên hiệp Phụ nữ</b><span>Phòng họp tầng 2</span></a></div>
+        <div class="col we"></div>
+        <div class="col we"></div>
+      </div>
+    </section>
+    <div class="side">
+      <section class="panel pick" aria-labelledby="pk-t">
+        <h2 id="pk-t">Chọn ngày xem</h2>
+        <div class="mhead"><button class="icon-btn" type="button" aria-label="Tháng trước"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><b>Tháng 10, 2026</b><button class="icon-btn" type="button" aria-label="Tháng sau"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+        <table class="mon"><thead><tr><th scope="col" abbr="Thứ Hai">T2</th><th scope="col" abbr="Thứ Ba">T3</th><th scope="col" abbr="Thứ Tư">T4</th><th scope="col" abbr="Thứ Năm">T5</th><th scope="col" abbr="Thứ Sáu">T6</th><th scope="col" abbr="Thứ Bảy">T7</th><th scope="col" abbr="Chủ Nhật">CN</th></tr></thead><tbody><tr><td><a href="#" class="out">28</a></td><td><a href="#" class="out">29</a></td><td><a href="#" class="out">30</a></td><td><a href="#">1</a></td><td><a href="#">2</a></td><td><a href="#">3</a></td><td><a href="#">4</a></td></tr><tr><td><a href="#">5</a></td><td><a href="#">6</a></td><td><a href="#">7</a></td><td><a href="#">8</a></td><td><a href="#">9</a></td><td><a href="#">10</a></td><td><a href="#">11</a></td></tr><tr><td><a href="#">12</a></td><td><a href="#">13</a></td><td><a href="#">14</a></td><td><a href="#">15</a></td><td><a href="#">16</a></td><td><a href="#">17</a></td><td><a href="#">18</a></td></tr><tr><td><a href="#">19</a></td><td><a href="#">20</a></td><td><a href="#">21</a></td><td><a href="#">22</a></td><td><a href="#">23</a></td><td><a href="#">24</a></td><td><a href="#">25</a></td></tr><tr class="wk44"><td><a href="#">26</a></td><td><a href="#">27</a></td><td><a href="#">28</a></td><td><a href="#" class="has" aria-current="date" aria-label="Hôm nay, 29 tháng 10">29</a></td><td><a href="#" class="has">30</a></td><td><a href="#" class="has">31</a></td><td><a href="#" class="out">1</a></td></tr></tbody></table>
+        <div class="range">
+          <div class="field"><label for="d-from">Từ ngày</label><span class="dt"><input class="inp" id="d-from" name="from" type="text" inputmode="numeric" placeholder="ngày/tháng/năm" value="26/10/2026"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span></div>
+          <div class="field"><label for="d-to">Đến ngày</label><span class="dt"><input class="inp" id="d-to" name="to" type="text" inputmode="numeric" placeholder="ngày/tháng/năm" value="01/11/2026"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span></div>
+        </div>
+        <div class="presets" role="group" aria-label="Chọn nhanh"><button type="button">Hôm nay</button><button type="button" aria-pressed="true">Tuần này</button><button type="button">Tuần sau</button><button type="button">Tháng này</button></div>
+        <button class="btn btn-primary go" type="button">Xem khoảng này</button>
+      </section>
+      <section class="panel detail g-lich" aria-labelledby="ev-title">
+        <p class="k">Thứ Năm 29/10, 14:00 đến 15:30</p>
+        <h2 id="ev-title">Họp giao ban lãnh đạo UBND tuần 44</h2>
+        <dl>
+          <dt>Địa điểm</dt><dd>Phòng họp tầng 2</dd>
+          <dt>Chủ trì</dt><dd>Nguyễn Văn Hòa, Chủ tịch</dd>
+          <dt>Người dự</dt><dd>Trần Thị Mai Lan, Lê Quang Huy, Vũ Đình Khang</dd>
+          <dt>Nội dung</dt><dd>Nghe các phòng báo cáo tình hình và triển khai công việc tuần.</dd>
+        </dl>
+        <p class="warn">Trùng 15:00 đến 15:30 với buổi làm việc với đoàn của Sở.</p>
+        <div class="row"><button class="btn btn-primary btn-sm" type="button">Tham gia</button><button class="btn btn-quiet btn-sm" type="button">Từ chối</button><button class="btn btn-quiet btn-sm" type="button">Cử người đi thay</button></div>
+      </section>
+      <section class="panel legend" aria-label="Chú thích">
+        <span><i class="a"></i>Lịch họp chung</span>
+        <span><i class="b"></i>Lịch cá nhân, chỉ chị thấy</span>
+        <span><i class="c"></i>Trùng giờ với lịch khác</span>
+        <span><i class="d"></i>Hạn công việc</span>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giao việc từ văn bản số 0300, UBND xã Nam Đàn</title>
+<meta name="description" content="Phiếu giao việc trợ lý điền sẵn từ văn bản đến, kèm gợi ý người làm chính có lý do và số việc đang có của từng người.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.formp { padding: 8px 24px 24px; }
+.formp .field { margin-top: 16px; }
+.lb-row { display: flex; align-items: center; gap: 8px; }
+.lb-row .ly-tag { height: 20px; font-size: 12px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.three { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.inp.ai { background: var(--ly-soft); border-color: var(--ly-line); }
+textarea.inp { min-height: 88px; }
+.picked { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px; border: 1px solid var(--ly-line); border-radius: var(--r-1); background: var(--ly-soft); }
+.pp { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 4px; border-radius: 16px; background: var(--men); box-shadow: 0 0 0 1px var(--rule); font-size: 14.5px; font-weight: 600; }
+.pp .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--lam-soft); color: var(--lam-900); font-size: 11px; font-weight: 700; }
+.pp button { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--muc-2); cursor: pointer; }
+.pp button:hover { background: var(--su); }
+.pp button svg.ic { width: 14px; height: 14px; }
+.steps { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.steps li { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; align-items: center; padding: 8px 12px; border-radius: var(--r-1); background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); }
+.steps span { color: var(--muc-2); font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+.linked { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-1); background: var(--lam-mist); }
+.linked b { display: block; font-weight: 600; }
+.linked span { color: var(--muc-2); font-size: 14px; }
+.linked .tl { margin-left: auto; }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.foot p { margin: 0; color: var(--muc-2); font-size: 14px; }
+.foot .btn-primary { margin-left: auto; }
+.cand { list-style: none; margin: 0; padding: 0 20px; }
+.cand li { padding: 16px 0; border-top: 1px solid var(--rule); }
+.cand li:first-child { border-top: 0; }
+.cand .ctop { display: flex; align-items: center; gap: 12px; }
+.cand .av { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lam-soft); color: var(--lam-900); font-size: 13px; font-weight: 700; }
+.cand .nm b { display: block; font-weight: 600; }
+.cand .nm span { color: var(--muc-2); font-size: 13.5px; }
+.cand .ctop .btn, .cand .ctop .on { margin-left: auto; }
+.cand .on { display: inline-flex; align-items: center; gap: 4px; color: var(--ly); font-weight: 600; font-size: 14px; }
+.cand .on svg.ic { width: 16px; height: 16px; }
+.cand .lbar { display: flex; gap: 2px; height: 8px; margin: 12px 0 8px 48px; }
+.cand .lbar i { width: 32px; border-radius: 2px; background: var(--lam-2); }
+.cand .lbar i.late { background: var(--sat); }
+.cand .lbar i.new { background: var(--ly); }
+.cand ul { margin: 0 0 0 48px; padding-left: 16px; color: var(--muc-2); font-size: 14px; }
+.cand ul li { padding: 2px 0; border: 0; }
+.cand .warn { color: var(--sat); }
+.cand li.pick { margin: 0 -12px; padding: 16px 12px; border-radius: var(--r-1); background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); }
+.cand li.pick + li { border-top: 0; }
+.legend { display: flex; gap: 16px; padding: 0 20px 12px; color: var(--muc-2); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend i { width: 12px; height: 8px; border-radius: 2px; background: var(--lam-2); }
+.legend i.late { background: var(--sat); } .legend i.new { background: var(--ly); }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:giao-viec}}
+<main class="page">
+  <p class="crumbs"><a href="#">Văn bản đến</a> / <a href="#">Số 0300</a></p>
+  <div class="head">
+    <div><h1>Giao việc từ văn bản</h1><p>Trợ lý đã điền sẵn các ô màu đồng từ văn bản số 0300. Chị sửa ô nào cũng được.</p></div>
+  </div>
+  <div class="layout">
+    <section class="panel g-viec formp" aria-label="Phiếu giao việc">
+      <div class="field"><div class="lb-row"><label for="f-t">Tên việc</label><span class="ly-tag">Trợ lý điền</span></div><input class="inp ai" id="f-t" name="title" value="Lập kế hoạch tổ chức Tết Nguyên đán 2027 của xã"></div>
+      <div class="field"><div class="lb-row"><label for="f-r">Kết quả cần nộp</label><span class="ly-tag">Trợ lý điền</span></div><textarea class="inp ai" id="f-r" name="result">Dự thảo kế hoạch của UBND xã theo hướng dẫn số 0300: hoạt động mừng Xuân, thăm hỏi gia đình chính sách và hộ nghèo, kinh phí dự kiến, phân công các xóm.</textarea></div>
+      <div class="three">
+        <div class="field"><div class="lb-row"><label for="f-d">Hạn nộp</label><span class="ly-tag">Trợ lý điền</span></div><input class="inp ai" id="f-d" name="due" value="05/11/2026 17:00"><span class="hint">Trước hạn Sở 5 ngày để chị duyệt</span></div>
+        <div class="field"><label for="f-p">Ưu tiên</label><select class="inp" id="f-p" name="pr"><option>Cao</option><option>Trung bình</option><option>Thấp</option></select><span class="hint"></span></div>
+        <div class="field"><label for="f-a">Người duyệt</label><input class="inp" id="f-a" name="approver" value="Trần Thị Mai Lan"><span class="hint"></span></div>
+      </div>
+      <div class="two">
+        <div class="field"><span class="lb">Người làm chính</span><div class="picked"><span class="pp"><span class="av" aria-hidden="true">MĐ</span>Hoàng Minh Đức<button type="button" aria-label="Bỏ chọn Hoàng Minh Đức"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span></div><span class="hint">Theo gợi ý bên phải</span></div>
+        <div class="field"><span class="lb">Phối hợp</span><div class="picked"><span class="pp"><span class="av" aria-hidden="true">TH</span>Phạm Thị Thu Hà<button type="button" aria-label="Bỏ chọn Phạm Thị Thu Hà"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span></div><span class="hint">Đang làm danh sách quà Tết, CV-2610-017</span></div>
+      </div>
+      <div class="field"><div class="lb-row"><span class="lb">Đầu việc</span><span class="ly-tag">Trợ lý chia</span></div>
+        <ol class="steps">
+          <li>Rà nội dung hướng dẫn, lập khung kế hoạch<span>đến 31/10</span></li>
+          <li>Lấy ý kiến các xóm về hoạt động mừng Xuân<span>đến 03/11</span></li>
+          <li>Ghép danh sách thăm hỏi từ việc CV-2610-017<span>đến 04/11</span></li>
+          <li>Hoàn thiện dự thảo, nộp chị duyệt<span>đến 05/11</span></li>
+        </ol>
+      </div>
+      <div class="field"><span class="lb">Văn bản kèm</span><div class="linked"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span><b>Số 0300, Hướng dẫn tổ chức Tết Nguyên đán năm 2027</b><span>Sở Văn hóa, Thể thao và Du lịch, hạn 10/11</span></span><a class="tl" href="#">Mở</a></div></div>
+      <div class="foot"><p>Người làm chỉ nhận việc khi chị bấm Giao việc.</p><button class="btn btn-quiet" type="button">Lưu nháp</button><button class="btn btn-primary" type="button">Giao việc</button></div>
+    </section>
+
+    <aside class="ly-card" aria-labelledby="g-t">
+      <div class="ly-head"><h2 id="g-t">Gợi ý người làm chính</h2><span class="ly-tag">Trợ lý gợi ý</span></div>
+      <div class="legend"><span><i></i>Đang làm</span><span><i class="late"></i>Đang trễ</span><span><i class="new"></i>Việc này</span></div>
+      <ul class="cand">
+        <li class="pick">
+          <div class="ctop"><span class="av" aria-hidden="true">MĐ</span><span class="nm"><b>Hoàng Minh Đức</b><span>Chuyên viên, 3 việc, không trễ</span></span><span class="on"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Đã chọn</span></div>
+          <span class="lbar" role="img" aria-label="3 việc đang làm, thêm việc này"><i></i><i></i><i></i><i class="new"></i></span>
+          <ul><li>Tháng này đã làm 2 việc về văn hóa cơ sở: thống kê di tích, rà soát nhà văn hóa.</li><li>Lịch đến 05/11 chỉ có buổi tập huấn chiều 03/11.</li></ul>
+        </li>
+        <li>
+          <div class="ctop"><span class="av" aria-hidden="true">TT</span><span class="nm"><b>Ngô Thị Thanh Tâm</b><span>Chuyên viên, 2 việc, không trễ</span></span><button class="btn btn-sm btn-quiet" type="button">Chọn</button></div>
+          <span class="lbar" role="img" aria-label="2 việc đang làm"><i></i><i></i></span>
+          <ul><li>Ít việc nhất phòng. Đã làm giấy mời hội nghị văn hóa, chưa làm kế hoạch.</li></ul>
+        </li>
+        <li>
+          <div class="ctop"><span class="av" aria-hidden="true">TH</span><span class="nm"><b>Phạm Thị Thu Hà</b><span>Phó Trưởng phòng, 4 việc, 1 trễ</span></span><button class="btn btn-sm btn-quiet" type="button">Chọn</button></div>
+          <span class="lbar" role="img" aria-label="4 việc, 1 đang trễ"><i class="late"></i><i></i><i></i><i></i></span>
+          <ul><li>Hợp nội dung nhất vì đang làm danh sách quà Tết, nên để phối hợp.</li><li class="warn">Việc danh sách quà Tết đã quá hạn 1 ngày.</li></ul>
+        </li>
+        <li>
+          <div class="ctop"><span class="av" aria-hidden="true">NA</span><span class="nm"><b>Đặng Thị Ngọc Anh</b><span>Chuyên viên, 3 việc, 1 trễ</span></span><button class="btn btn-sm btn-quiet" type="button">Chọn</button></div>
+          <span class="lbar" role="img" aria-label="3 việc, 1 đang trễ"><i class="late"></i><i></i><i></i></span>
+          <ul><li class="warn">Có việc khẩn quá hạn 2 ngày, chưa nên giao thêm.</li></ul>
+        </li>
+      </ul>
+      <p class="ly-foot">Trợ lý xếp theo số việc đang làm, việc đang trễ, việc cùng loại trong 3 tháng và lịch đến hạn. Chị chọn được bất kỳ ai trong phòng.</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

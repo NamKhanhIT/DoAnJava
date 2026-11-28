@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khu quản trị nền tảng: các đơn vị đang dùng</title>
+<meta name="description" content="Bản phác khu quản trị của công ty phần mềm: danh sách xã, phường, mỗi đơn vị một cơ sở dữ liệu riêng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+/* Hallmark · shape: app screen · direction: custom (bảng điều độ nền tối cho khu của công ty) · signature: sổ đơn vị, mỗi dòng một cơ sở dữ liệu riêng có khóa quyền xem · genre: modern-minimal */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, nền tối dễ thành bảng điều khiển chung chung; giữ đường dẫn tệp dữ liệu và trạng thái quyền xem ở mọi dòng để chỉ ra đây là khu cấp đơn vị */
+:root {
+  --bg: #10181F;
+  --panel: #17222B;
+  --panel-2: #1D2A35;
+  --line: #2A3A47;
+  --text: #DCE5EC;
+  --text-2: #94A6B5;
+  --steel: #7DB3E3;
+  --steel-ink: #0B1824;
+  --ok: #5CC08F;
+  --ok-bg: #153427;
+  --warn: #E8B04B;
+  --warn-bg: #3A2D12;
+  --off: #A2B0BC;
+  --off-bg: #26323C;
+  --stop: #F2877D;
+  --focus: #FFD166;
+  --font: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
+  --r-1: 6px;
+  --r-2: 10px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; font-family: var(--font); font-size: 14.5px; line-height: 1.5; color: var(--text); background: var(--bg); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+svg.ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.drum { fill: none; stroke: currentColor; }
+.drum .d-fill { fill: currentColor; stroke: none; }
+
+.top { border-bottom: 1px solid var(--line); background: var(--panel); }
+.top-in { max-width: 1400px; margin: 0 auto; height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.brand .drum { width: 26px; height: 26px; color: var(--steel); stroke-width: 1.7; }
+.brand b { font-size: 18px; font-weight: 700; }
+.zone { font-size: 13px; font-weight: 600; color: var(--steel-ink); background: var(--steel); padding: 2px 8px; border-radius: 4px; }
+.tabs { display: flex; gap: 2px; margin-left: 12px; }
+.tabs a { height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 12px; text-decoration: none; color: var(--text-2); font-weight: 500; box-shadow: inset 0 -2px 0 transparent; }
+.tabs a:hover { color: var(--text); }
+.tabs a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--steel); }
+.tabs .n { font-size: 12px; font-weight: 700; color: var(--steel-ink); background: var(--warn); border-radius: 9px; padding: 0 8px; }
+.me { margin-left: auto; color: var(--text-2); font-size: 13.5px; }
+.me b { color: var(--text); font-weight: 600; }
+
+.page { max-width: 1400px; margin: 0 auto; padding: 24px 24px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; }
+.head { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 16px; }
+.head h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: break-word; min-width: 0; }
+.head p { margin: 2px 0 0; color: var(--text-2); }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: var(--r-1); font: 600 14px var(--font); cursor: pointer; text-decoration: none; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); }
+.btn-primary { margin-left: auto; background: var(--steel); border-color: var(--steel); color: var(--steel-ink); }
+.btn-stop { color: var(--stop); }
+
+.panel { color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-2); }
+.filters { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.filters a { padding: 4px 12px; border-radius: 5px; text-decoration: none; color: var(--text-2); font-size: 13.5px; }
+.filters a[aria-current="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 13px; color: var(--text-2); padding: 8px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+tr.sel td { background: var(--panel-2); }
+tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--steel); }
+.u-name { font-weight: 600; display: block; text-decoration: none; }
+.u-sub { color: var(--text-2); font-size: 13px; }
+.db { font-family: var(--mono); font-size: 13px; color: var(--steel); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.st-ok { background: var(--ok-bg); color: var(--ok); }
+.st-prep { background: var(--warn-bg); color: var(--warn); }
+.st-off { background: var(--off-bg); color: var(--off); }
+.lock { display: inline-flex; gap: 8px; align-items: center; color: var(--text-2); font-size: 13px; white-space: nowrap; }
+
+.detail { display: flex; flex-direction: column; }
+.detail h2 { margin: 0; padding: 16px 16px 4px; font-size: 17px; font-weight: 700; }
+.detail .sub { margin: 0; padding: 0 16px 12px; color: var(--text-2); font-size: 13.5px; }
+dl { margin: 0; padding: 4px 16px 8px; display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 8px 12px; font-size: 13.5px; }
+dt { color: var(--text-2); }
+dd { margin: 0; }
+.guard { margin: 8px 16px 16px; padding: 12px 16px; border-radius: var(--r-1); background: var(--panel-2); border: 1px solid var(--line); font-size: 13.5px; }
+.guard b { display: block; margin-bottom: 2px; }
+.guard p { margin: 0; color: var(--text-2); }
+.req { margin: 0 16px 16px; padding: 12px 16px; border-radius: var(--r-1); border: 1px solid var(--warn); font-size: 13.5px; }
+.req b { color: var(--warn); }
+.req p { margin: 4px 0 0; color: var(--text-2); }
+.backups { padding: 4px 16px 16px; }
+.backups h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.ticks { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.ticks i { height: 22px; border-radius: 3px; background: var(--ok); }
+.ticks i.w { background: var(--warn); }
+.backups p { margin: 8px 0 0; color: var(--text-2); font-size: 13px; }
+.actions { margin-top: auto; padding: 16px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
+
+.steps { grid-column: 1 / -1; display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); align-items: stretch; }
+.steps .lead { padding: 16px 16px; border-right: 1px solid var(--line); max-width: 260px; }
+.steps .lead h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.steps .lead p { margin: 4px 0 0; color: var(--text-2); font-size: 13.5px; }
+.steps ol { display: contents; list-style: none; }
+.steps li { padding: 16px 16px; border-right: 1px solid var(--line); counter-increment: step; }
+.steps li:last-child { border-right: 0; }
+.steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--steel); color: var(--steel); font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.steps li b { display: block; font-weight: 600; }
+.steps li span { color: var(--text-2); font-size: 13.5px; }
+.steps li code { font-family: var(--mono); font-size: 12.5px; color: var(--steel); }
+h1, h2 { text-wrap: balance; }
+.btn:active, .link-btn:active, .icon-btn:active, .act:active { transform: translateY(1px); }
+.btn:disabled, .link-btn:disabled, .icon-btn:disabled, .act:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" aria-label="Nhịp, khu quản trị nền tảng">{{DRUM_SMALL}}<b>Nhịp</b></a>
+    <span class="zone">Quản trị nền tảng</span>
+    <nav class="tabs" aria-label="Khu quản trị">
+      <a href="#" aria-current="page">Đơn vị</a>
+      <a href="#">Hỗ trợ <span class="n">1</span></a>
+      <a href="#">Sao lưu</a>
+      <a href="#">Nhật ký</a>
+      <a href="#">Tài khoản nền tảng</a>
+      <a href="#">Hệ thống</a>
+    </nav>
+    <p class="me">Đăng nhập: <b>Quản trị viên nền tảng</b></p>
+  </div>
+</header>
+
+<main class="page">
+  <div class="head">
+    <div>
+      <h1>Đơn vị đang dùng</h1>
+      <p>3 đơn vị. Mỗi đơn vị có cơ sở dữ liệu riêng; khu này chỉ thấy số liệu vận hành.</p>
+    </div>
+    <a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Cấp đơn vị mới</a>
+  </div>
+
+  <section class="panel" aria-label="Danh sách đơn vị">
+    <div class="filters">
+      <a href="#" aria-current="true">Tất cả 3</a>
+      <a href="#">Đang hoạt động 1</a>
+      <a href="#">Đang chuẩn bị 1</a>
+      <a href="#">Tạm dừng 1</a>
+    </div>
+    <table>
+      <thead><tr><th>Đơn vị</th><th>Trạng thái</th><th>Tài khoản</th><th>Cơ sở dữ liệu</th><th>Dung lượng</th><th>Sao lưu gần nhất</th><th>Xem dữ liệu nghiệp vụ</th></tr></thead>
+      <tbody>
+        <tr class="sel"><td><a class="u-name" href="#">UBND xã Nam Đàn</a><span class="u-sub">Nghệ An, từ 01/09/2026</span></td><td><span class="st st-ok">Đang hoạt động</span></td><td class="num">8</td><td><span class="db">data/xa/nd.json</span></td><td class="num">1,8 GB</td><td class="num">29/10 06:00</td><td><span class="lock"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Chờ xã cấp quyền</span></td></tr>
+        <tr><td><a class="u-name" href="#">Xã thử nghiệm A</a><span class="u-sub">Nghệ An, dữ liệu mô phỏng</span></td><td><span class="st st-prep">Đang chuẩn bị</span></td><td class="num">0</td><td><span class="db">data/xa/tn1.json</span></td><td class="num">0 GB</td><td class="num">Chưa có</td><td><span class="lock">Không</span></td></tr>
+        <tr><td><a class="u-name" href="#">Xã thử nghiệm B</a><span class="u-sub">Nghệ An, từ 10/10/2026</span></td><td><span class="st st-off">Tạm dừng</span></td><td class="num">4</td><td><span class="db">data/xa/tn2.json</span></td><td class="num">0,3 GB</td><td class="num">25/10 12:00</td><td><span class="lock">Không</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <aside class="panel detail" aria-labelledby="unit-title">
+    <h2 id="unit-title">UBND xã Nam Đàn</h2>
+    <p class="sub">Mã đơn vị nd, bản thí điểm 0.9</p>
+    <dl>
+      <dt>Cơ sở dữ liệu</dt><dd><span class="db">data/xa/nd.json</span></dd>
+      <dt>Chủ tài khoản</dt><dd>Nguyễn Văn Hòa, Chủ tịch</dd>
+      <dt>Đăng nhập</dt><dd>Mật khẩu và mã OTP qua email</dd>
+      <dt>Lãnh đạo có quyền</dt><dd>2 người</dd>
+    </dl>
+    <div class="guard">
+      <b>Không xem được công việc, văn bản của xã</b>
+      <p>Chỉ xem khi lãnh đạo xã cấp quyền hỗ trợ, có phạm vi và thời hạn.</p>
+    </div>
+    <div class="req">
+      <b>Yêu cầu hỗ trợ đang chờ xã duyệt</b>
+      <p>Báo cáo điều hành (chỉ xem), cấu hình hiển thị báo cáo, trong 2 giờ. Gửi 28/10 14:20.</p>
+    </div>
+    <div class="backups">
+      <h3>10 lần sao lưu gần nhất</h3>
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p>28/10 12:00 hoàn tất chậm 6 phút, không mất dữ liệu.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="#">Xem nhật ký</a>
+      <button class="btn btn-stop" type="button">Tạm dừng dịch vụ</button>
+    </div>
+  </aside>
+
+  <section class="panel steps" aria-labelledby="new-title">
+    <div class="lead"><h2 id="new-title">Cấp đơn vị mới</h2><p>Bốn bước, kết thúc bằng liên kết kích hoạt cho Chủ tịch xã.</p></div>
+    <ol>
+      <li><b>Thông tin đơn vị</b><span>Tên, cấp xã hoặc phường, tỉnh, mã đơn vị</span></li>
+      <li><b>Tạo cơ sở dữ liệu riêng</b><span>Sinh <code>data/xa/&lt;mã&gt;.json</code> từ mẫu phòng ban, sổ văn bản</span></li>
+      <li><b>Tài khoản Chủ tịch đầu tiên</b><span>Họ tên, email công vụ; quyền chủ tài khoản</span></li>
+      <li><b>Gửi liên kết kích hoạt</b><span>Hết hạn sau 48 giờ; Chủ tịch tự đặt mật khẩu</span></li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
