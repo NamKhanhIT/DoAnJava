@@ -23,6 +23,7 @@ import vn.ubnd.doan.model.People;
 import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.IncomingSample;
 import vn.ubnd.doan.model.Reports;
+import vn.ubnd.doan.model.Nav;
 import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.ApiError;
@@ -81,6 +82,10 @@ public final class WorkspaceServlet extends HttpServlet {
             request.setAttribute("unread", Views.rows(J.a(workspace, "notifs")).stream()
                 .filter(item -> !J.b(item, "read")).count());
             request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
+            String navCurrent = Nav.current(request.getServletPath(), Web.text(request, "pham-vi"), Web.text(request, "huong"));
+            request.setAttribute("navCurrent", navCurrent);
+            request.setAttribute("menu", Nav.build(workspace, account, navCurrent, service.may(session, "docImport", null), time));
+            request.setAttribute("tenant", Views.tenant(workspace, account));
             boolean admin = J.s(account, "role").equals("admin");
             request.setAttribute("isAdmin", admin);
             request.setAttribute("isLeader", !admin && List.of("ct", "pct").contains(J.s(account, "role"))

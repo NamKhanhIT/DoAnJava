@@ -74,6 +74,41 @@ public final class Nav {
         return new Menu(groups, foot);
     }
 
+    /** Mục menu đang xem, suy ra từ đường dẫn và tham số {@code pham-vi}, {@code huong}; chuỗi rỗng khi không thuộc mục nào. */
+    public static String current(String path, String scope, String direction) {
+        String p = path == null ? "" : path;
+        String s = scope == null ? "" : scope;
+        if (p.isEmpty() || p.equals("/")) return "bang";
+        if (p.equals("/cong-viec/giao")) return "viec-giao";
+        if (p.startsWith("/cong-viec")) {
+            return switch (s) {
+                case "assigned" -> "viec-giao";
+                case "mine" -> "viec-toi";
+                case "review" -> "duyet";
+                default -> "viec-phong";
+            };
+        }
+        if (p.equals("/van-ban/tiep-nhan")) return "vb-tiep";
+        if (p.equals("/van-ban/soan")) return "vb-di";
+        if (p.startsWith("/van-ban")) return "out".equals(direction) ? "vb-di" : "vb-den";
+        if (p.startsWith("/lich")) return "lich";
+        if (p.startsWith("/bao-cao")) return "bao-cao";
+        return switch (p) {
+            case "/cho-duyet" -> "duyet";
+            case "/thong-bao" -> "thong-bao";
+            case "/can-bo" -> "can-bo";
+            case "/ban-giao" -> "ban-giao";
+            case "/uy-quyen" -> "uy-quyen";
+            case "/cai-dat" -> "cai-dat";
+            case "/huong-dan" -> "huong-dan";
+            case "/tro-ly" -> "ai-ask";
+            case "/quan-tri" -> "qt-xa";
+            case "/quan-tri/ho-tro" -> "qt-hotro";
+            case "/quan-tri/nhat-ky" -> "qt-nhatky";
+            default -> "";
+        };
+    }
+
     private static Item item(String key, String label, String href, String icon, long count, boolean hot) {
         return new Item(key, label, href, icon, count, hot);
     }

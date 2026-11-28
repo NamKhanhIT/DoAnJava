@@ -104,4 +104,23 @@ class NavTest {
         assertTrue(work.hot());
         assertEquals("/", group(menu, "bang").href());
     }
+
+    @Test
+    void currentKeyFromPath() {
+        assertEquals("bang", Nav.current("", "", ""));
+        assertEquals("viec-giao", Nav.current("/cong-viec", "assigned", ""));
+        assertEquals("viec-toi", Nav.current("/cong-viec", "mine", ""));
+        assertEquals("duyet", Nav.current("/cong-viec", "review", ""));
+        assertEquals("viec-phong", Nav.current("/cong-viec", "", ""));
+        assertEquals("viec-giao", Nav.current("/cong-viec/giao", "", ""));
+        assertEquals("duyet", Nav.current("/cho-duyet", "", ""));
+        assertEquals("vb-di", Nav.current("/van-ban", "", "out"));
+        assertEquals("vb-den", Nav.current("/van-ban/chi-tiet", "", ""));
+        assertEquals("vb-tiep", Nav.current("/van-ban/tiep-nhan", "", ""));
+        assertEquals("vb-di", Nav.current("/van-ban/soan", "", ""));
+        assertEquals("lich", Nav.current("/lich/chi-tiet", "", ""));
+        assertEquals("ai-ask", Nav.current("/tro-ly", "", ""));
+        assertEquals("qt-hotro", Nav.current("/quan-tri/ho-tro", "", ""));
+        assertEquals("", Nav.current("/ho-so", "", ""));
+    }
 }

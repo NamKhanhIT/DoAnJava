@@ -12,8 +12,8 @@
       eye.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
       return;
     }
-    if (event.target.closest('[data-toggle-sidebar]')) shell?.classList.toggle('sb-open');
-    else if (event.target.closest('[data-close-sidebar]')) shell?.classList.remove('sb-open');
+    if (event.target.closest('[data-toggle-sidebar]')) shell?.classList.toggle('nav-open');
+    else if (event.target.closest('[data-close-sidebar]')) shell?.classList.remove('nav-open');
   });
 
   // Phím "/" đưa con trỏ vào ô tìm kiếm; Esc đóng điều hướng trên màn hẹp.
@@ -23,7 +23,7 @@
       const box = document.querySelector('[data-hotkey="/"]');
       if (box) { event.preventDefault(); box.focus(); }
     }
-    if (event.key === 'Escape') shell?.classList.remove('sb-open');
+    if (event.key === 'Escape') { shell?.classList.remove('nav-open'); closeFlyouts(); }
   });
 
   // Hỏi lại trước thao tác khó hoàn tác.
@@ -49,4 +49,41 @@
   document.querySelectorAll('[data-autosubmit] select').forEach((select) => {
     select.addEventListener('change', () => select.form.requestSubmit());
   });
+  // Menu chia nhóm (Đợt 0). Nhóm là <details> nên vẫn mở được khi tắt JavaScript.
+  // Nhớ menu thu gọn và các nhóm đang mở trên máy này; khi thu gọn, nhóm mở thành bảng nổi.
+  const store = {
+    get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+    set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* chế độ riêng tư */ } },
+  };
+  const groups = [...document.querySelectorAll('.menu .grp')];
+  const fold = document.querySelector('[data-fold]');
+  function closeFlyouts(except) {
+    if (!shell?.classList.contains('mini')) return;
+    groups.forEach((g) => { const d = g.querySelector('details'); if (d && d !== except) d.open = false; });
+  }
+  function setMini(mini) {
+    shell?.classList.toggle('mini', mini);
+    if (fold) {
+      fold.setAttribute('aria-expanded', String(!mini));
+      fold.querySelector('.lbl').textContent = mini ? 'Mở rộng menu' : 'Thu gọn menu';
+      fold.querySelector('use')?.setAttribute('href', mini ? '#i-right' : '#i-left');
+    }
+    if (mini) closeFlyouts();
+  }
+  if (shell && groups.length) {
+    const opened = new Set(store.get('menuOpen', []));
+    groups.forEach((g) => {
+      const d = g.querySelector('details');
+      if (opened.has(g.dataset.group)) d.open = true;
+      d.addEventListener('toggle', () => {
+        if (shell.classList.contains('mini')) { if (d.open) closeFlyouts(d); return; }
+        const keys = new Set(store.get('menuOpen', []));
+        if (d.open) keys.add(g.dataset.group); else keys.delete(g.dataset.group);
+        store.set('menuOpen', [...keys]);
+      });
+    });
+    setMini(store.get('menuMini', false) === true);
+    fold?.addEventListener('click', () => { const mini = !shell.classList.contains('mini'); store.set('menuMini', mini); setMini(mini); });
+    document.addEventListener('click', (event) => { if (!event.target.closest('.menu .grp')) closeFlyouts(); });
+  }
 })();
