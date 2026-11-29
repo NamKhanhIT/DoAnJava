@@ -25,6 +25,16 @@ Script build và chạy toàn bộ kiểm thử, tải WAR cùng tệp tài kho�
 
 Muốn cài lên VPS khác: thêm khóa công khai vào `~/.ssh/authorized_keys` của root, trỏ bản ghi A của tên miền về VPS, rồi chạy `.\scripts\Deploy-Doan.ps1 -HostName <IP> -Domain <tên miền>`.
 
+## Nạp lại dữ liệu mẫu
+
+Mỗi đợt làm nghiệp vụ mới, dữ liệu trên VPS được làm lại từ đầu để các màn mới có đủ số liệu:
+
+```powershell
+.\scripts\Deploy-Doan.ps1 -ResetData
+```
+
+Script dừng dịch vụ, đổi tên `/var/lib/doan/data/state.json` thành `state.<ngày giờ>.bak.json` trong cùng thư mục, rồi khởi động lại để ứng dụng nạp dữ liệu mẫu mới. Tài khoản nhóm vẫn lấy từ `team-accounts.json`. Báo trước cho nhóm rằng dữ liệu thử sẽ về như mẫu. Muốn quay lại dữ liệu cũ: dừng dịch vụ, đổi tên file sao lưu về `state.json`, rồi khởi động lại.
+
 ## Tài khoản nhóm
 
 Bản VPS dùng `UBND_DEMO_PROFILE=vps`: không có OTP mô phỏng, không hiện mật khẩu mẫu, chỉ nhận HTTPS. Mỗi người dùng mẫu có một mật khẩu riêng (12–256 ký tự, không trùng nhau).

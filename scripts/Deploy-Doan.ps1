@@ -5,10 +5,12 @@ param(
     [string]$User = 'root',
     [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\doan_vps_ed25519'),
     [string]$Accounts,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    # Sao lưu state.json trên VPS rồi nạp lại dữ liệu mẫu (mỗi đợt làm lại từ đầu).
+    [switch]$ResetData
 )
 # Build WAR, đẩy WAR + tệp tài khoản nhóm lên VPS rồi chạy deploy/install-vps.sh.
-# Chạy lại để cập nhật bản mới; dữ liệu trong /var/lib/doan/data được giữ nguyên.
+# Chạy lại để cập nhật bản mới; dữ liệu trong /var/lib/doan/data được giữ nguyên, trừ khi có -ResetData.
 
 $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).ProviderPath
@@ -34,11 +36,12 @@ try {
     & ssh @ssh $target 'rm -rf /tmp/doan-upload && mkdir -m 700 /tmp/doan-upload'
     & scp @ssh 'target\doan.war' 'deploy\install-vps.sh' $Accounts "${target}:/tmp/doan-upload/"
     if ($LASTEXITCODE -ne 0) { throw 'Không tải được tệp lên VPS.' }
+    $reset = if ($ResetData) { '1' } else { '0' }
     $accountsName = Split-Path -Leaf $Accounts
     if ($accountsName -ne 'team-accounts.json') {
         & ssh @ssh $target "mv /tmp/doan-upload/$accountsName /tmp/doan-upload/team-accounts.json"
     }
-    & ssh @ssh $target "sed -i 's/\r$//' /tmp/doan-upload/install-vps.sh && DOMAIN=$Domain bash /tmp/doan-upload/install-vps.sh /tmp/doan-upload; rc=`$?; rm -rf /tmp/doan-upload; exit `$rc"
+    & ssh @ssh $target "sed -i 's/\r$//' /tmp/doan-upload/install-vps.sh && DOMAIN=$Domain RESET_DATA=$reset bash /tmp/doan-upload/install-vps.sh /tmp/doan-upload; rc=`$?; rm -rf /tmp/doan-upload; exit `$rc"
     if ($LASTEXITCODE -ne 0) { throw 'Cài đặt trên VPS thất bại. Xem log phía trên.' }
     "Đã triển khai: https://$Domain"
 } finally {

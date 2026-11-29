@@ -129,6 +129,13 @@ UNIT
 
 systemctl daemon-reload
 systemctl stop doan 2>/dev/null || true
+# RESET_DATA=1: sao lưu dữ liệu đang chạy rồi để ứng dụng nạp lại dữ liệu mẫu khi khởi động (Đợt 0 trở đi).
+if [ "${RESET_DATA:-0}" = "1" ] && [ -f "${DATA}/state.json" ]; then
+  backup="${DATA}/state.$(date +%Y%m%d-%H%M%S).bak.json"
+  mv "${DATA}/state.json" "${backup}"
+  rm -f "${DATA}/store.lock"
+  log "Đã sao lưu dữ liệu cũ: ${backup}; sẽ nạp lại dữ liệu mẫu"
+fi
 rm -rf "${BASE}/webapps/ROOT" "${BASE}/work/Catalina"
 cp "/opt/doan/releases/doan-${stamp}.war" "${BASE}/webapps/ROOT.war"
 chown -R doan:doan /opt/doan "${DATA}"
