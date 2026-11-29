@@ -63,6 +63,8 @@ public final class AuthServlet extends HttpServlet {
                 return;
             }
             String step = Web.text(request, "step");
+            if (step.equals("login")) browser.setAttribute("rememberChoice", request.getParameter("remember"));
+            String rememberChoice = (String) browser.getAttribute("rememberChoice");
             JsonObject result;
             if (step.equals("verify") && !service.isShared()) {
                 result = service.verify(J.obj("challengeId", browser.getAttribute("challenge"),
@@ -89,7 +91,8 @@ public final class AuthServlet extends HttpServlet {
             browser.invalidate();
             Web.setSessionCookie(request, response, J.s(result, "cookie"), Math.toIntExact(J.n(result, "maxAge")));
             JsonObject user = J.o(J.o(result, "result"), "user");
-            Returning.remember(request, response, J.s(user, "name"), J.s(user, "email"));
+            if (Returning.keepsReturning(rememberChoice)) Returning.remember(request, response, J.s(user, "name"), J.s(user, "email"));
+            else Returning.clear(request, response);
             Web.redirect(request, response, "/");
         } catch (ApiError failure) {
             response.setStatus(failure.status());

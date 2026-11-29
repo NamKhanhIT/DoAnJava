@@ -11,11 +11,11 @@
     <meta name="theme-color" content="#12245A">
     <title><c:out value="${empty pageTitle ? 'Đăng nhập' : pageTitle}"/>, Hệ thống quản lý công vụ</title>
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026112801'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026112801'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112801'/>">
-    <c:if test="${empty menu}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026112801'/>"></c:if>
-    <script src="<c:url value='/assets/app.js?v=2026112801'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026112901'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026112901'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112901'/>">
+    <c:if test="${empty menu}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026112901'/>"></c:if>
+    <script src="<c:url value='/assets/app.js?v=2026112901'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>
@@ -67,7 +67,7 @@
     <div class="app-scrim" data-close-sidebar></div>
     <div class="app-main">
         <header class="topline">
-            <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-expanded="false" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
             <form class="find" role="search" method="get" action="<c:url value='/tim-kiem'/>">
                 <label class="sr-only" for="global-q">Tìm trong phần mềm</label>
                 <input id="global-q" name="q" type="search" placeholder="Tìm văn bản, công việc, lịch, cán bộ" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
@@ -77,7 +77,8 @@
                 <a class="icon-btn" href="<c:url value='/thong-bao'/>" aria-label="Thông báo, ${unread} chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
                     <c:if test="${unread gt 0}"><span class="c"><c:out value="${unread}"/></span></c:if></a>
                 <span class="me"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></span>
-                <a class="avatar" href="<c:url value='/ho-so'/>" aria-label="Hồ sơ và cài đặt"><c:out value="${ui:initials(account.name)}"/></a>
+                <c:choose><c:when test="${isAdmin}"><span class="avatar" aria-hidden="true"><c:out value="${ui:initials(account.name)}"/></span></c:when>
+                <c:otherwise><a class="avatar" href="<c:url value='/ho-so'/>" aria-label="Hồ sơ cá nhân"><c:out value="${ui:initials(account.name)}"/></a></c:otherwise></c:choose>
             </div>
         </header>
         <%@ include file="sen.jspf" %>

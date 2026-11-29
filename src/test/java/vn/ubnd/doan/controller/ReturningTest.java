@@ -36,4 +36,12 @@ class ReturningTest {
     void vietnamTime() {
         assertEquals("28/10/2026 09:12", Returning.vnTime(java.time.Instant.parse("2026-10-28T02:12:00Z").getEpochSecond()));
     }
+
+    @Test
+    void rememberOnlyWhenTicked() {
+        // Máy dùng chung ở UBND: chỉ nhớ người đã vào khi họ tự tích "Ghi nhớ đăng nhập 14 ngày".
+        assertTrue(Returning.keepsReturning("true"));
+        assertFalse(Returning.keepsReturning(null));
+        assertFalse(Returning.keepsReturning(""));
+    }
 }

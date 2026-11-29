@@ -26,6 +26,11 @@ final class Returning {
         return email != null && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+");
     }
 
+    /** Chỉ nhớ người đã vào khi họ tích "Ghi nhớ đăng nhập 14 ngày" (máy ở UBND thường dùng chung). */
+    static boolean keepsReturning(String rememberParam) {
+        return "true".equals(rememberParam);
+    }
+
     static String encode(String name, String email) {
         return Base64.getUrlEncoder().withoutPadding().encodeToString((name + "\n" + email).getBytes(StandardCharsets.UTF_8));
     }

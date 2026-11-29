@@ -120,8 +120,8 @@
 .app-scrim { display: none; }
 @media (max-width: 767px) {
   .app, .app.mini { grid-template-columns: minmax(0, 1fr); }
-  .menu { position: fixed; z-index: 30; left: 0; top: 0; width: 280px; transform: translateX(-100%); transition: transform .2s; }
-  .app.nav-open .menu { transform: none; }
+  .menu { position: fixed; z-index: 30; left: 0; top: 0; width: 280px; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
+  .app.nav-open .menu { transform: none; visibility: visible; }
   .app.nav-open .app-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(18, 36, 90, .35); }
   .topline { padding: 0 12px; }
   .topline .drawer-btn { display: grid; }

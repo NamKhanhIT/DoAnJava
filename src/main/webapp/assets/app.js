@@ -1,6 +1,11 @@
 // Tăng cường nhỏ cho JSP; mọi thao tác vẫn chạy được khi tắt JavaScript.
 (() => {
   const shell = document.getElementById('shell');
+  // Ngăn kéo menu trên điện thoại: đồng bộ aria-expanded của nút mở.
+  function setDrawer(open) {
+    shell?.classList.toggle('nav-open', open);
+    document.querySelector('[data-toggle-sidebar]')?.setAttribute('aria-expanded', String(open));
+  }
   document.addEventListener('click', (event) => {
     const eye = event.target.closest('[data-toggle-password]');
     if (eye) {
@@ -12,8 +17,8 @@
       eye.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
       return;
     }
-    if (event.target.closest('[data-toggle-sidebar]')) shell?.classList.toggle('nav-open');
-    else if (event.target.closest('[data-close-sidebar]')) shell?.classList.remove('nav-open');
+    if (event.target.closest('[data-toggle-sidebar]')) setDrawer(!shell?.classList.contains('nav-open'));
+    else if (event.target.closest('[data-close-sidebar]')) setDrawer(false);
   });
 
   // Phím "/" đưa con trỏ vào ô tìm kiếm; Esc đóng điều hướng trên màn hẹp.
@@ -23,7 +28,7 @@
       const box = document.querySelector('[data-hotkey="/"]');
       if (box) { event.preventDefault(); box.focus(); }
     }
-    if (event.key === 'Escape') { shell?.classList.remove('nav-open'); closeFlyouts(); }
+    if (event.key === 'Escape') { setDrawer(false); closeFlyouts(); }
   });
 
   // Hỏi lại trước thao tác khó hoàn tác.
@@ -82,7 +87,8 @@
         store.set('menuOpen', [...keys]);
       });
     });
-    setMini(store.get('menuMini', false) === true);
+    // Thu gọn chỉ áp dụng trên màn rộng; trên điện thoại menu là ngăn kéo đầy đủ.
+    setMini(store.get('menuMini', false) === true && window.matchMedia('(min-width: 768px)').matches);
     fold?.addEventListener('click', () => { const mini = !shell.classList.contains('mini'); store.set('menuMini', mini); setMini(mini); });
     document.addEventListener('click', (event) => { if (!event.target.closest('.menu .grp')) closeFlyouts(); });
   }

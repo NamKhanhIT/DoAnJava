@@ -35,7 +35,7 @@
               <input class="inp" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus></div>
           </div>
           <button class="btn btn-primary go" type="submit">Xác nhận và vào hệ thống</button>
-          <p class="note"><a class="tl" href="<c:url value='/dang-nhap'/>">Đổi tài khoản</a></p>
+          <p class="note"><a class="tl" href="<c:url value='/dang-nhap?khac=1'/>">Đổi tài khoản</a></p>
         </c:when>
         <c:otherwise>
           <input type="hidden" name="step" value="login">
@@ -62,7 +62,7 @@
               <div class="pw"><input class="inp" id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
                 <button class="tl" type="button" data-toggle-password="password" aria-pressed="false" aria-label="Hiện mật khẩu">Hiện</button></div></div>
           </div>
-          <div class="row"><label><input type="checkbox" name="remember" value="true"<c:if test="${not empty returning}"> checked</c:if>>Ghi nhớ trên máy này</label>
+          <div class="row"><label><input type="checkbox" name="remember" value="true">Ghi nhớ đăng nhập 14 ngày trên máy này</label>
             <a class="tl" href="#ho-tro">Quên mật khẩu</a></div>
           <button class="btn btn-primary go" type="submit">Đăng nhập</button>
           <c:if test="${not shared}"><p class="otp">Sau đó, hệ thống hỏi mã 6 số để xác nhận.</p></c:if>
