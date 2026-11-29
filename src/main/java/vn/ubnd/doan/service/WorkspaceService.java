@@ -266,11 +266,31 @@ public final class WorkspaceService implements AutoCloseable {
         save();
         JsonObject result = sessionResult(session); result.addProperty("cookie", token); result.addProperty("maxAge", duration); return result;
     }
+    /** Liên kết kích hoạt dùng được 24 giờ kể từ lúc gửi. */
+    static final long INVITATION_SECONDS = 24 * 3600;
+
+    /**
+     * Tình trạng một liên kết kích hoạt để chọn màn hiện ra: {@code valid}, {@code expired} (kèm email, giờ gửi, giờ hết hạn),
+     * {@code used} hoặc {@code invalid}. Không tiết lộ gì khi liên kết không có thật hoặc đã dùng.
+     */
+    public synchronized JsonObject invitationStatus(String token) {
+        JsonObject invitation = token == null || token.isBlank() ? new JsonObject() : J.o(J.o(state, "invitations"), J.sha(token));
+        JsonObject target = invitation.has("uid") ? user(J.s(invitation, "uid")) : null;
+        if (target == null) return J.obj("state", "invalid");
+        if (J.b(invitation, "used") || !J.s(target, "status").equals("invited")) return J.obj("state", "used");
+        long expires = J.n(invitation, "expires");
+        long sent = invitation.has("created") ? J.n(invitation, "created") : expires - INVITATION_SECONDS;
+        if (expires > epoch()) return J.obj("state", "valid");
+        return J.obj("state", "expired", "email", J.s(target, "email"), "sentEpoch", sent, "expiresEpoch", expires);
+    }
+
     public synchronized JsonObject activate(JsonObject input) throws Exception {
         J.allow(input, "token", "password"); String token = J.required(input, "token"), password = J.required(input, "password");
         J.check(password.length() >= 10 && password.length() <= 256 && password.chars().anyMatch(Character::isUpperCase) && password.chars().anyMatch(Character::isLowerCase) && password.chars().anyMatch(Character::isDigit), 400, "VALIDATION", "Mật khẩu cần ít nhất 10 ký tự, có chữ hoa, chữ thường và chữ số.");
         JsonObject invitation = J.o(J.o(state, "invitations"), J.sha(token)); JsonObject target = user(J.s(invitation, "uid"));
-        J.check(invitation.has("uid") && !J.b(invitation, "used") && J.n(invitation, "expires") > epoch() && target != null && J.s(target, "status").equals("invited"), 400, "INVALID_ACTIVATION", "Liên kết kích hoạt không hợp lệ, đã dùng hoặc đã hết hạn.");
+        boolean pending = invitation.has("uid") && !J.b(invitation, "used") && target != null && J.s(target, "status").equals("invited");
+        J.check(!pending || J.n(invitation, "expires") > epoch(), 410, "ACTIVATION_EXPIRED", "Liên kết kích hoạt đã quá 24 giờ.");
+        J.check(pending, 400, "INVALID_ACTIVATION", "Liên kết kích hoạt không hợp lệ, đã dùng hoặc đã hết hạn.");
         JsonObject backup = state.deepCopy();
         try {
             String salt = J.token(); J.o(state, "credentials").add(J.s(target, "id"), J.obj("salt", salt, "hash", passwordHash(password, salt), "iterations", 210000));
@@ -656,7 +676,7 @@ public final class WorkspaceService implements AutoCloseable {
         for (JsonElement raw : list("users")) J.check(!J.s(raw.getAsJsonObject(), "email").equalsIgnoreCase(email), 409, "ACCOUNT_CONFLICT", "Địa chỉ email đã được sử dụng.");
         JsonObject invited = J.obj("id", newId("u", clientId), "name", J.required(f, "name"), "title", J.s(f, "title"), "dept", dept, "role", "cv", "email", email, "status", "invited", "skills", strings(J.a(f, "skills")), "cf", J.obj("Mã cán bộ", "(chờ cấp)"), "color", 0, "last", "—", "phone", J.s(f, "phone"), "tenantId", tenant(u), "commune", tenant(u).equals("namdan") ? "nd" : tenant(u), "invitationDelivery", "manual");
         list("users").add(invited);
-        JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"), "createdBy", J.s(u, "id"), "expires", epoch() + 48 * 3600, "used", false);
+        JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"), "createdBy", J.s(u, "id"), "created", epoch(), "expires", epoch() + INVITATION_SECONDS, "used", false);
         String token = invitationToken(invitation); J.o(state, "invitations").add(J.sha(token), invitation);
         JsonObject result = invited.deepCopy(); result.add("activation", activationDetails(invitation, token)); return result;
     }

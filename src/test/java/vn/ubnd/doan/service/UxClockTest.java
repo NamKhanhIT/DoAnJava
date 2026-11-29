@@ -78,17 +78,17 @@ public class UxClockTest {
             JsonObject creator = login(e, "lan.ttm@namdan.example");
             JsonObject invited = command(e, creator, "inviteUser", J.obj("name", "Người hết hạn", "email", "clock.expired@namdan.example", "dept", "vhxh")).getAsJsonObject();
             expiredToken = J.s(J.o(invited, "activation"), "token");
-            expiryClock.advance(48 * 3600);
-            rejected(400, () -> e.activate(J.obj("token", expiredToken, "password", "StrongPassword123")), "invitation expires at exactly 48 real UTC hours");
+            expiryClock.advance(24 * 3600);
+            rejected(410, () -> e.activate(J.obj("token", expiredToken, "password", "StrongPassword123")), "invitation expires at exactly 24 real UTC hours");
             creator = login(e, "lan.ttm@namdan.example");
             JsonObject currentCreator = creator; rejected(409, () -> command(e, currentCreator, "getInvitation", J.s(invited, "id")), "expired manual activation cannot be redelivered");
             validToken = J.s(J.o(command(e, creator, "inviteUser", J.obj("name", "Người kích hoạt", "email", "clock.active@namdan.example", "dept", "vhxh")).getAsJsonObject(), "activation"), "token");
         }
         // UTC 18:45 means 01:45 next day in VN, despite a Los Angeles host timezone.
-        expiryClock.current = Instant.parse("2026-10-31T18:45:00Z");
+        expiryClock.current = Instant.parse("2026-10-30T18:45:00Z");
         try (WorkspaceService e = new WorkspaceService(invitationData, Path.of("src/main/resources/demo/seed.json"), false, expiryClock)) { e.activate(J.obj("token", validToken, "password", "StrongPassword123")); }
         JsonObject persisted = J.GSON.fromJson(Files.readString(invitationData.resolve("state.json")), JsonObject.class); JsonArray logs = J.a(J.o(persisted, "workspace"), "logs");
-        require(J.s(logs.get(logs.size() - 1).getAsJsonObject(), "at").equals("2026-11-01T01:45"), "actual business timestamps use VN timezone across date rollover");
-        System.out.println("PASS: reminder start/repeat/dedupe/no-backfill/deadline edits/completion/visibility/inactivity/restart; 48h invitation expiry; actual VN timezone across date rollover.");
+        require(J.s(logs.get(logs.size() - 1).getAsJsonObject(), "at").equals("2026-10-31T01:45"), "actual business timestamps use VN timezone across date rollover");
+        System.out.println("PASS: reminder start/repeat/dedupe/no-backfill/deadline edits/completion/visibility/inactivity/restart; 24h invitation expiry; actual VN timezone across date rollover.");
     }
 }

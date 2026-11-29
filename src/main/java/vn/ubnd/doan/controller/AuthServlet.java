@@ -17,8 +17,15 @@ public final class AuthServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         if (request.getServletPath().equals("/kich-hoat")) {
-            showActivation(request, response, null, false);
+            JsonObject status = Web.service(request).invitationStatus(Web.text(request, "token"));
+            if (J.s(status, "state").equals("expired")) { showExpired(request, response, status); return; }
+            showActivation(request, response, J.s(status, "state").equals("valid") ? null
+                : "Liên kết kích hoạt không hợp lệ hoặc đã được dùng.", false);
             return;
+        }
+        if (Web.text(request, "khac").equals("1")) {
+            Returning.clear(request, response);
+            request.setAttribute("forgetReturning", true);
         }
         if (!request.getServletPath().equals("/dang-nhap")) {
             response.sendError(405);
@@ -50,7 +57,8 @@ public final class AuthServlet extends HttpServlet {
                     showActivation(request, response, null, true);
                 } catch (ApiError failure) {
                     response.setStatus(failure.status());
-                    showActivation(request, response, failure.getMessage(), false);
+                    if (failure.code().equals("ACTIVATION_EXPIRED")) showExpired(request, response, service.invitationStatus(Web.text(request, "token")));
+                    else showActivation(request, response, failure.getMessage(), false);
                 }
                 return;
             }
@@ -61,6 +69,13 @@ public final class AuthServlet extends HttpServlet {
                     "code", Web.text(request, "code")));
             } else {
                 J.check(step.equals("login"), 400, "VALIDATION", "Bước đăng nhập không hợp lệ.");
+                if (!Returning.emailLooksValid(Web.text(request, "email"))) {
+                    response.setStatus(400);
+                    request.setAttribute("emailInvalid", true);
+                    request.setAttribute("emailValue", Web.text(request, "email"));
+                    showLogin(request, response, null);
+                    return;
+                }
                 result = service.login(J.obj("email", Web.text(request, "email"),
                     "password", request.getParameter("password"), "remember", request.getParameter("remember") != null));
             }
@@ -73,6 +88,8 @@ public final class AuthServlet extends HttpServlet {
             }
             browser.invalidate();
             Web.setSessionCookie(request, response, J.s(result, "cookie"), Math.toIntExact(J.n(result, "maxAge")));
+            JsonObject user = J.o(J.o(result, "result"), "user");
+            Returning.remember(request, response, J.s(user, "name"), J.s(user, "email"));
             Web.redirect(request, response, "/");
         } catch (ApiError failure) {
             response.setStatus(failure.status());
@@ -105,6 +122,17 @@ public final class AuthServlet extends HttpServlet {
             && Web.text(request, "step").equals("verify") && session.getAttribute("challenge") != null));
         request.setAttribute("shared", Web.service(request).isShared());
         request.setAttribute("errorMessage", error);
+        request.setAttribute("returning", request.getAttribute("forgetReturning") == null ? Returning.read(request) : null);
         Web.view(request, response, "login");
+    }
+
+    /** Màn "Liên kết kích hoạt đã hết hạn" (design-template/pages/bf-expired.html). */
+    private void showExpired(HttpServletRequest request, HttpServletResponse response, JsonObject status)
+            throws ServletException, IOException {
+        request.setAttribute("expired", true);
+        request.setAttribute("expiredEmail", J.s(status, "email"));
+        request.setAttribute("sentAt", Returning.vnTime(J.n(status, "sentEpoch")));
+        request.setAttribute("expiresAt", Returning.vnTime(J.n(status, "expiresEpoch")));
+        Web.view(request, response, "activate");
     }
 }
