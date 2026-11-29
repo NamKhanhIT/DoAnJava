@@ -82,14 +82,14 @@ public final class WorkspaceServlet extends HttpServlet {
             request.setAttribute("unread", Views.rows(J.a(workspace, "notifs")).stream()
                 .filter(item -> !J.b(item, "read")).count());
             request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
+            boolean admin = J.s(account, "role").equals("admin");
+            boolean leader = !admin && List.of("ct", "pct").contains(J.s(account, "role")) && service.may(session, "regrant", null);
+            request.setAttribute("isAdmin", admin);
+            request.setAttribute("isLeader", leader);
             String navCurrent = Nav.current(request.getServletPath(), Web.text(request, "pham-vi"), Web.text(request, "huong"));
             request.setAttribute("navCurrent", navCurrent);
-            request.setAttribute("menu", Nav.build(workspace, account, navCurrent, service.may(session, "docImport", null), time));
+            request.setAttribute("menu", Nav.build(workspace, account, navCurrent, service.may(session, "docImport", null), leader, time));
             request.setAttribute("tenant", Views.tenant(workspace, account));
-            boolean admin = J.s(account, "role").equals("admin");
-            request.setAttribute("isAdmin", admin);
-            request.setAttribute("isLeader", !admin && List.of("ct", "pct").contains(J.s(account, "role"))
-                && service.may(session, "regrant", null));
             request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
             render(request, response, service, session, workspace, uid, time, people, tasks);
         } catch (ApiError failure) {

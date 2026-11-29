@@ -126,5 +126,6 @@
   .topline { padding: 0 12px; }
   .topline .drawer-btn { display: grid; }
   .topline .me, .topline .ask span { display: none; }
+  .menu .fold { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .menu, .menu .gbtn .chev { transition: none; } }

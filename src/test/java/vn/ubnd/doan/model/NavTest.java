@@ -63,7 +63,7 @@ class NavTest {
     @Test
     void navCountsForLeader() throws Exception {
         View v = view("lan.ttm@namdan.example");
-        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "bang", true, v.now());
+        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "bang", true, true, v.now());
         List<JsonObject> tasks = Views.rows(J.a(v.workspace(), "tasks"));
         long assigned = tasks.stream().filter(t -> J.s(t, "assigner").equals("u2")
             && Set.of("todo", "doing", "review").contains(J.s(t, "st"))).count();
@@ -78,17 +78,20 @@ class NavTest {
         assertEquals(review, item(work, "duyet").count());
         assertTrue(item(work, "duyet").hot());
         assertEquals(unreadDocs, item(group(menu, "vb"), "vb-den").count());
+        item(group(menu, "dh"), "ban-giao");
         assertEquals(unreadNotifs, menu.foot().stream().filter(i -> i.key().equals("thong-bao")).findFirst().orElseThrow().count());
     }
 
     @Test
     void navHidesItemsByRole() throws Exception {
         View officer = view("duc.hm@namdan.example");
-        Nav.Menu menu = Nav.build(officer.workspace(), officer.account(), "bang", false, officer.now());
+        Nav.Menu menu = Nav.build(officer.workspace(), officer.account(), "bang", false, false, officer.now());
         assertFalse(group(menu, "vb").items().stream().anyMatch(i -> i.key().equals("vb-tiep")));
+        // Bàn giao chỉ dành cho lãnh đạo xã (trang trả 403 với người khác), nên không hiện trong menu.
+        assertFalse(group(menu, "dh").items().stream().anyMatch(i -> i.key().equals("ban-giao")));
 
         View admin = view("bao.tq@dev.example");
-        Nav.Menu adminMenu = Nav.build(admin.workspace(), admin.account(), "qt-xa", false, admin.now());
+        Nav.Menu adminMenu = Nav.build(admin.workspace(), admin.account(), "qt-xa", false, false, admin.now());
         assertEquals(List.of("qt"), adminMenu.groups().stream().map(Nav.Group::key).toList());
         assertTrue(adminMenu.foot().isEmpty());
     }
@@ -96,7 +99,7 @@ class NavTest {
     @Test
     void navOpensCurrentGroup() throws Exception {
         View v = view("lan.ttm@namdan.example");
-        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "vb-di", true, v.now());
+        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "vb-di", true, true, v.now());
         assertTrue(group(menu, "vb").open());
         Nav.Group work = group(menu, "viec");
         assertFalse(work.open());

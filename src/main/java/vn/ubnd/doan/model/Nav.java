@@ -27,7 +27,9 @@ public final class Nav {
 
     private Nav() {}
 
-    public static Menu build(JsonObject workspace, JsonObject account, String current, boolean canImport, LocalDateTime now) {
+    /** {@code canImport}: được tiếp nhận văn bản; {@code isLeader}: lãnh đạo xã, được vào Bàn giao. */
+    public static Menu build(JsonObject workspace, JsonObject account, String current, boolean canImport, boolean isLeader,
+            LocalDateTime now) {
         String uid = J.s(account, "id");
         if (J.s(account, "role").equals("admin")) {
             return new Menu(List.of(group("qt", "Quản trị nền tảng", "i-shield", current, List.of(
@@ -51,6 +53,12 @@ public final class Nav {
         if (canImport) docItems.add(item("vb-tiep", "Tiếp nhận văn bản", "/van-ban/tiep-nhan", "i-upload", 0, false));
         docItems.add(item("vb-di", "Văn bản đi", "/van-ban?huong=out", "i-send", docsOut, docsOut > 0));
 
+        List<Item> manage = new ArrayList<>(List.of(
+            item("bao-cao", "Báo cáo điều hành", "/bao-cao", "i-chart", 0, false),
+            item("can-bo", "Danh bạ và lịch cán bộ", "/can-bo", "i-users", 0, false),
+            item("uy-quyen", "Ủy quyền", "/uy-quyen", "i-key", 0, false)));
+        if (isLeader) manage.add(item("ban-giao", "Bàn giao", "/ban-giao", "i-return", 0, false));
+
         List<Group> groups = List.of(
             single("bang", "Tổng quan", "i-home", "/"),
             group("ly", "Trợ lý", "i-chat", current, List.of(
@@ -62,11 +70,7 @@ public final class Nav {
                 item("viec-phong", "Việc của phòng ban", "/cong-viec?pham-vi=all", "i-users", 0, false))),
             group("vb", "Kho văn bản", "i-inbox", current, docItems),
             single("lich", "Lịch công tác", "i-cal", "/lich"),
-            group("dh", "Điều hành", "i-chart", current, List.of(
-                item("bao-cao", "Báo cáo điều hành", "/bao-cao", "i-chart", 0, false),
-                item("can-bo", "Danh bạ và lịch cán bộ", "/can-bo", "i-users", 0, false),
-                item("uy-quyen", "Ủy quyền", "/uy-quyen", "i-key", 0, false),
-                item("ban-giao", "Bàn giao", "/ban-giao", "i-return", 0, false))));
+            group("dh", "Điều hành", "i-chart", current, manage));
         List<Item> foot = List.of(
             item("thong-bao", "Thông báo", "/thong-bao", "i-bell", unread, false),
             item("cai-dat", "Cài đặt", "/cai-dat", "i-gear", 0, false),
