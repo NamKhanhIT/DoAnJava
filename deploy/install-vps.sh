@@ -1,10 +1,4 @@
-#!/usr/bin/env bash
-# Cài hoặc cập nhật bản Doan trên VPS Ubuntu: Temurin JDK, Tomcat 11 (loopback), Nginx + Let's Encrypt.
-# Chạy bằng root. Có thể chạy lại nhiều lần; lần sau chỉ thay WAR, tài khoản và cấu hình.
-#
-#   DOMAIN=phanmemcongvu.com bash install-vps.sh /tmp/doan-upload
-#
-# Thư mục upload cần có doan.war và team-accounts.json.
+
 set -euo pipefail
 
 DOMAIN="${DOMAIN:?Cần DOMAIN, ví dụ phanmemcongvu.com}"
@@ -129,7 +123,6 @@ UNIT
 
 systemctl daemon-reload
 systemctl stop doan 2>/dev/null || true
-# RESET_DATA=1: sao lưu dữ liệu đang chạy rồi để ứng dụng nạp lại dữ liệu mẫu khi khởi động (Đợt 0 trở đi).
 if [ "${RESET_DATA:-0}" = "1" ] && [ -f "${DATA}/state.json" ]; then
   backup="${DATA}/state.$(date +%Y%m%d-%H%M%S).bak.json"
   mv "${DATA}/state.json" "${backup}"
@@ -161,7 +154,6 @@ SSL_EXTRA=""
 [ -f /etc/letsencrypt/options-ssl-nginx.conf ] && SSL_EXTRA="include /etc/letsencrypt/options-ssl-nginx.conf;"
 [ -f /etc/letsencrypt/ssl-dhparams.pem ] && SSL_EXTRA="${SSL_EXTRA} ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;"
 cat > /etc/nginx/sites-available/doan.conf <<NGINX
-# Bản demo Java Doan. Sau học phần, đổi proxy_pass sang bản .NET.
 server {
     listen 80;
     listen [::]:80;

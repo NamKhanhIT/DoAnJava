@@ -9,13 +9,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#12245A">
-    <title><c:out value="${empty pageTitle ? 'Đăng nhập' : pageTitle}"/>, Hệ thống quản lý công vụ</title>
+    <c:set var="resolvedTitle" value="${empty pageTitle ? 'Giới thiệu' : pageTitle}"/>
+    <c:set var="metaDesc" value="${empty pageDescription ? 'Phần mềm Quản lý công vụ do Nguyễn Nam Khánh phát triển, định hướng triển khai quản lý văn bản, công việc và lịch công tác cho các đơn vị cấp xã.' : pageDescription}"/>
+    <meta name="description" content="<c:out value='${metaDesc}'/>">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="vi_VN">
+    <meta property="og:title" content="<c:out value='${resolvedTitle}'/> · Phần mềm Quản lý công vụ">
+    <meta property="og:description" content="<c:out value='${metaDesc}'/>">
+    <title><c:out value="${resolvedTitle}"/> · Phần mềm Quản lý công vụ</title>
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026112901'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026112901'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026112901'/>">
-    <c:if test="${empty menu}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026112901'/>"></c:if>
-    <script src="<c:url value='/assets/app.js?v=2026112901'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026120703'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026120703'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026120703'/>">
+    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026120703'/>"></c:if>
+    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026120703'/>"></c:if>
+    <script src="<c:url value='/assets/app.js?v=2026120703'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>
@@ -24,7 +32,6 @@
 <div class="app" id="shell">
     <nav class="menu" id="menu" aria-label="Phân hệ">
         <a class="unit" href="<c:url value='/'/>">
-            <img src="<c:url value='/assets/img/quoc-huy-160.png'/>" alt="" width="36" height="36">
             <span><b><c:out value="${tenant.name}"/></b><small><c:out value="${tenant.province}"/></small></span>
         </a>
         <ul class="nav">

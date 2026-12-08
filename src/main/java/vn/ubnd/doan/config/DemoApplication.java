@@ -16,6 +16,10 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import vn.ubnd.doan.dal.DBContext;
+import vn.ubnd.doan.dal.JsonFileStore;
+import vn.ubnd.doan.dal.SqlServerStore;
+import vn.ubnd.doan.dal.StateStore;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
@@ -50,8 +54,11 @@ public final class DemoApplication implements ServletContextListener {
             }
             try (InputStream stream = getClass().getResourceAsStream("/demo/seed.json")) {
                 if (stream == null) throw new IOException("Thiếu dữ liệu mẫu trong WAR.");
-                service = WorkspaceService.browserDemo(directory,
-                    new String(stream.readAllBytes(), StandardCharsets.UTF_8), Clock.systemUTC(), accounts);
+                String seed = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+                StateStore store = DBContext.isSqlServerEnabled(System.getenv())
+                    ? new SqlServerStore(directory, DBContext.fromEnvironment(System.getenv()))
+                    : new JsonFileStore(directory);
+                service = WorkspaceService.withStore(store, seed, Clock.systemUTC(), accounts);
             }
             context.setAttribute(WorkspaceService.class.getName(), service);
             scheduler = Executors.newSingleThreadScheduledExecutor(job -> {

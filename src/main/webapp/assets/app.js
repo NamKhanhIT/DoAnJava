@@ -92,4 +92,218 @@
     fold?.addEventListener('click', () => { const mini = !shell.classList.contains('mini'); store.set('menuMini', mini); setMini(mini); });
     document.addEventListener('click', (event) => { if (!event.target.closest('.menu .grp')) closeFlyouts(); });
   }
+
+  // Nền trống đồng xoay: tự tạm dừng khi ẩn tab hoặc cuộn ra khỏi màn hình, và cho phép tự dừng/chạy lại (WCAG 2.2.2).
+  const drum = document.querySelector('.drum-img');
+  if (drum) {
+    let userPaused = store.get('drumPaused', false) === true;
+    let inView = true;
+    const motionButtons = [...document.querySelectorAll('[data-toggle-motion]')];
+    const applyDrumMotion = () => {
+      document.documentElement.classList.toggle('motion-paused', userPaused || document.hidden || !inView);
+      motionButtons.forEach((btn) => {
+        btn.textContent = userPaused ? 'Chạy lại nền xoay' : 'Tạm dừng nền xoay';
+      });
+    };
+    applyDrumMotion();
+    document.addEventListener('visibilitychange', applyDrumMotion);
+    if ('IntersectionObserver' in window) {
+      const hero = drum.closest('section') || drum;
+      new IntersectionObserver((entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        applyDrumMotion();
+      }, { threshold: 0 }).observe(hero);
+    }
+    motionButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        store.set('drumPaused', userPaused);
+        applyDrumMotion();
+      });
+    });
+  }
+
+  // Xác thực sau tương tác cho biểu mẫu đăng nhập và kích hoạt: đồng bộ aria-invalid, aria-describedby và fallback :user-invalid.
+  const validatedForms = [...document.querySelectorAll('form[data-validate-after]')];
+  if (validatedForms.length) {
+    const nativeUserInvalid = CSS.supports('selector(:user-invalid)');
+    const dirtyState = new WeakMap();
+    const flagged = new WeakSet();
+    const announced = new WeakSet();
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'sr-only';
+    document.body.append(announcer);
+    let announceTimer;
+    let announcedField;
+
+    const linkError = (el, shown) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const announceError = (el) => {
+      const error = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+      if (!error) return;
+      const label = el.labels?.[0] ? `${el.labels[0].textContent.trim()}: ` : '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announcedField = el;
+      announceTimer = setTimeout(() => {
+        announcer.textContent = label + error.textContent.replace(/\s+/g, ' ').trim();
+      }, 500);
+    };
+
+    const checkPasswordMatch = (form) => {
+      const pw1 = form.querySelector('#pw1');
+      const pw2 = form.querySelector('#pw2');
+      if (!pw1 || !pw2) return;
+      if (pw2.value && pw2.value !== pw1.value) pw2.setCustomValidity('Hai mật khẩu chưa trùng nhau.');
+      else pw2.setCustomValidity('');
+    };
+
+    const syncField = (el, announce = false, forceInvalid = null) => {
+      if (!el?.matches?.('input, select, textarea')) return;
+      const invalid = forceInvalid !== null ? forceInvalid : (nativeUserInvalid ? el.matches(':user-invalid') : el.classList.contains('user-invalid-fallback'));
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+        el.setAttribute('aria-invalid', 'false');
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = '';
+        }
+      }
+    };
+
+    validatedForms.forEach((form) => {
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.getAttribute('aria-invalid') !== 'true') el.setAttribute('aria-invalid', 'false');
+      });
+
+      const updateFallback = (el, announce) => {
+        const isInvalid = !el.validity.valid;
+        el.classList.toggle('user-invalid-fallback', isInvalid);
+        syncField(el, announce, isInvalid);
+      };
+
+      const syncServerError = (el) => {
+        const error = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+        if (!error?.hasAttribute('data-server-err')) return;
+        const ok = el.validity.valid;
+        error.hidden = ok;
+        if (ok) {
+          flagged.add(el);
+          syncField(el, false, false);
+        }
+      };
+
+      const syncPartner = (target) => {
+        if (target?.id !== 'pw1') return;
+        const pw2 = form.querySelector('#pw2');
+        if (!pw2 || (!pw2.value && pw2.getAttribute('aria-invalid') !== 'true')) return;
+        if (nativeUserInvalid) syncField(pw2, false);
+        else if (dirtyState.get(pw2)?.blurred) updateFallback(pw2, false);
+      };
+
+      form.addEventListener('blur', (e) => {
+        checkPasswordMatch(form);
+        syncPartner(e.target);
+        if (nativeUserInvalid) {
+          syncField(e.target, true);
+          return;
+        }
+        if (!e.target.checkValidity) return;
+        const st = dirtyState.get(e.target) || { interacted: false, blurred: false };
+        st.blurred = true;
+        dirtyState.set(e.target, st);
+        if (st.interacted) updateFallback(e.target, true);
+      }, true);
+
+      form.addEventListener('input', (e) => {
+        checkPasswordMatch(form);
+        syncServerError(e.target);
+        syncPartner(e.target);
+        if (nativeUserInvalid) {
+          if (e.target.hasAttribute('aria-invalid')) syncField(e.target);
+          return;
+        }
+        if (!e.target.checkValidity) return;
+        const st = dirtyState.get(e.target) || { interacted: false, blurred: false };
+        st.interacted = true;
+        dirtyState.set(e.target, st);
+        if (st.blurred) updateFallback(e.target, false);
+      });
+
+      form.addEventListener('invalid', (e) => {
+        announced.add(e.target);
+        if (nativeUserInvalid) {
+          syncField(e.target, false);
+        } else {
+          dirtyState.set(e.target, { interacted: true, blurred: true });
+          updateFallback(e.target, false);
+        }
+      }, true);
+
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          form.querySelectorAll('input, select, textarea').forEach((el) => {
+            dirtyState.delete(el);
+            el.classList.remove('user-invalid-fallback');
+            syncField(el, false, false);
+          });
+        });
+      });
+    });
+  }
+
+  // Mục lục tự sáng theo cuộn ở trang Chính sách và Minh bạch: ưu tiên scroll-target-group, có fallback IntersectionObserver.
+  document.querySelectorAll('nav[data-scrollspy]').forEach((toc) => {
+    const links = [...toc.querySelectorAll('a[href^="#"]')];
+    if (!links.length) return;
+    if (CSS.supports('scroll-target-group: auto')) {
+      const syncAriaCurrent = () => {
+        const current = toc.querySelector('a:target-current');
+        links.forEach((link) => link.setAttribute('aria-current', link === current ? 'true' : 'false'));
+      };
+      syncAriaCurrent();
+      document.addEventListener('scrollend', syncAriaCurrent);
+      window.addEventListener('hashchange', syncAriaCurrent);
+      return;
+    }
+    const targets = links
+      .map((link) => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)) }))
+      .filter((item) => item.el);
+    if (!targets.length) return;
+    const setActive = (activeLink) => {
+      links.forEach((link) => {
+        const active = link === activeLink;
+        link.classList.toggle('target-current', active);
+        link.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+    };
+    setActive(targets[0].link);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const hit = targets.find((t) => t.el === entry.target);
+          if (hit) setActive(hit.link);
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+    targets.forEach((item) => observer.observe(item.el));
+  });
 })();

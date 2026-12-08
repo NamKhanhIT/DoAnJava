@@ -6,7 +6,6 @@ param(
     [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\doan_vps_ed25519'),
     [string]$Accounts,
     [switch]$NoBuild,
-    # Sao lưu state.json trên VPS rồi nạp lại dữ liệu mẫu (mỗi đợt làm lại từ đầu).
     [switch]$ResetData
 )
 # Build WAR, đẩy WAR + tệp tài khoản nhóm lên VPS rồi chạy deploy/install-vps.sh.
@@ -29,7 +28,7 @@ try {
         & $maven -B -ntp "-Dmaven.repo.local=$(Join-Path $projectDir '.tools\maven-repository')" clean verify
         if ($LASTEXITCODE -ne 0) { throw 'Build hoặc kiểm thử thất bại; chưa đẩy lên VPS.' }
     }
-    # Windows PowerShell 5.1 biến stderr của ssh/scp thành lỗi khi chuyển hướng; dùng mã thoát để xét lỗi.
+
     $ErrorActionPreference = 'Continue'
     $target = "$User@$HostName"
     $ssh = @('-i', $KeyFile, '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new')

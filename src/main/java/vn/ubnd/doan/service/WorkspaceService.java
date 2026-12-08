@@ -1,6 +1,7 @@
 package vn.ubnd.doan.service;
 
-import vn.ubnd.doan.repository.SnapshotRepository;
+import vn.ubnd.doan.dal.JsonFileStore;
+import vn.ubnd.doan.dal.StateStore;
 import vn.ubnd.doan.model.IncomingSample;
 import com.google.gson.*;
 import java.io.*;
@@ -21,7 +22,7 @@ public final class WorkspaceService implements AutoCloseable {
     final boolean demo;
     final Clock clock;
     final Path directory;
-    private final SnapshotRepository repository;
+    private final StateStore store;
     private final boolean realBusinessClock;
     private final boolean shared;
     private JsonObject state;
@@ -31,18 +32,24 @@ public final class WorkspaceService implements AutoCloseable {
     static final List<String> PERMS = List.of("view", "edit", "assign", "changeDue", "changeAssignee", "approve", "export", "regrant", "docImport");
 
     WorkspaceService(Path directory, Path seedPath, boolean demo, Clock clock) throws Exception {
-        this(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
+        this(new JsonFileStore(directory), () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
     }
 
     public static WorkspaceService browserDemo(Path directory, Path seedPath, Clock clock,
             Map<String, String> teamPasswords) throws Exception {
-        return new WorkspaceService(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8),
+        return new WorkspaceService(new JsonFileStore(directory), () -> Files.readString(seedPath, StandardCharsets.UTF_8),
             true, clock, true, teamPasswords);
     }
 
     public static WorkspaceService browserDemo(Path directory, String bundledSeed, Clock clock,
             Map<String, String> teamPasswords) throws Exception {
-        return new WorkspaceService(directory, () -> bundledSeed, true, clock, true, teamPasswords);
+        return withStore(new JsonFileStore(directory), bundledSeed, clock, teamPasswords);
+    }
+
+    /** Khởi tạo WorkspaceService với bất kỳ adapter StateStore nào (JSON, SQL Server hoặc in-memory cho test). */
+    public static WorkspaceService withStore(StateStore store, String bundledSeed, Clock clock,
+            Map<String, String> teamPasswords) throws Exception {
+        return new WorkspaceService(store, () -> bundledSeed, true, clock, true, teamPasswords);
     }
 
     @FunctionalInterface
@@ -50,17 +57,17 @@ public final class WorkspaceService implements AutoCloseable {
         String read() throws IOException;
     }
 
-    private WorkspaceService(Path directory, SeedReader seedReader, boolean demo, Clock clock,
+    private WorkspaceService(StateStore store, SeedReader seedReader, boolean demo, Clock clock,
             boolean realBusinessClock, Map<String, String> teamPasswords) throws Exception {
         this.demo = demo;
         this.clock = clock;
         this.boot = clock.instant();
         this.realBusinessClock = realBusinessClock;
         shared = !teamPasswords.isEmpty();
-        repository = new SnapshotRepository(directory);
-        this.directory = repository.directory();
+        this.store = store;
+        this.directory = store.directory();
         try {
-            String snapshot = repository.load();
+            String snapshot = store.load();
             if (snapshot == null) {
                 JsonObject seed = J.GSON.fromJson(seedReader.read(), JsonObject.class);
                 if (realBusinessClock) {
@@ -93,7 +100,7 @@ public final class WorkspaceService implements AutoCloseable {
             }
             if (migrated) save();
         } catch (Exception err) {
-            repository.close();
+            store.close();
             throw err;
         }
     }
@@ -194,7 +201,7 @@ public final class WorkspaceService implements AutoCloseable {
         finally { spec.clearPassword(); }
     }
     private void save() throws IOException {
-        repository.save(J.GSON.toJson(state));
+        store.save(J.GSON.toJson(state));
     }
     private JsonObject workspace() { return J.o(state, "workspace"); }
     private JsonArray list(String name) { return J.a(workspace(), name); }
@@ -1129,5 +1136,5 @@ public final class WorkspaceService implements AutoCloseable {
         fileContext(u, J.s(record, "contextType"), J.s(record, "contextId"), false);
         Path file = directory.resolve("files").resolve(id + ".blob"); J.check(Files.isRegularFile(file), 404, "NOT_FOUND", "Tệp chưa có dữ liệu lưu trữ."); return new Download(publicFile(record), Files.readAllBytes(file));
     }
-    @Override public synchronized void close() throws IOException { repository.close(); }
+    @Override public synchronized void close() throws IOException { store.close(); }
 }

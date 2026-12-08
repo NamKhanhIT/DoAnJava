@@ -44,8 +44,7 @@
 
 /* Menu trái */
 .menu { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--lam-900); color: var(--on-lam); display: flex; flex-direction: column; padding: 16px 12px 12px; gap: 4px; font-family: var(--sans); }
-.menu .unit { display: flex; align-items: center; gap: 12px; padding: 0 8px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--lam); color: var(--on-lam); text-decoration: none; }
-.menu .unit img { width: 36px; height: 36px; flex: none; }
+.menu .unit { display: flex; align-items: center; padding: 2px 10px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--lam); color: var(--on-lam); text-decoration: none; }
 .menu .unit b { display: block; font-family: var(--serif); font-weight: 700; font-size: 16px; line-height: 1.25; }
 .menu .unit small { display: block; color: var(--on-lam-2); font-size: 13px; }
 .menu ul { list-style: none; margin: 0; padding: 0; }
@@ -77,7 +76,7 @@
 
 /* Menu thu gọn: chỉ còn biểu tượng; bấm nhóm thì mở bảng nổi bên phải */
 .mini .menu { padding: 16px 8px 12px; align-items: center; overflow: visible; }
-.mini .menu .unit { padding: 0 0 12px; }
+.mini .menu .unit { display: none; }
 .mini .menu .unit span, .mini .menu .lbl, .mini .menu .chev { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .mini .menu .nav { align-items: center; }
 .mini .menu .top-a, .mini .menu .gbtn, .mini .menu .fold, .mini .menu .out { position: relative; justify-content: center; width: 48px; padding: 12px; }

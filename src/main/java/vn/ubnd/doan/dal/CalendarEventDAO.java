@@ -1,0 +1,86 @@
+package vn.ubnd.doan.dal;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import vn.ubnd.doan.model.CalendarEvent;
+
+/** DAO CRUD bảng dbo.calendar_events trên SQL Server. */
+public final class CalendarEventDAO {
+    private static final String COLUMNS =
+        "event_id, tenant_id, tieu_de, mo_ta, dia_diem, host_id, bat_dau, ket_thuc, trang_thai, pham_vi";
+
+    private final DBContext db;
+
+    public CalendarEventDAO(DBContext db) {
+        this.db = db;
+    }
+
+    public List<CalendarEvent> getAllEvents() throws SQLException {
+        List<CalendarEvent> list = new ArrayList<>();
+        String sql = "SELECT " + COLUMNS + " FROM dbo.calendar_events ORDER BY bat_dau, event_id";
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(map(rs));
+        }
+        return list;
+    }
+
+    public CalendarEvent getEventById(String id) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM dbo.calendar_events WHERE event_id = ?";
+        try (Connection conn = db.openConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setNString(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? map(rs) : null;
+            }
+        }
+    }
+
+    void replaceAll(Connection conn, List<CalendarEvent> events) throws SQLException {
+        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.calendar_events")) {
+            clear.executeUpdate();
+        }
+        String sql = "INSERT INTO dbo.calendar_events (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (CalendarEvent e : events) {
+                ps.setNString(1, e.getId());
+                ps.setNString(2, e.getTenantId());
+                ps.setNString(3, e.getTitle());
+                ps.setNString(4, trim(e.getDescription(), 2000));
+                ps.setNString(5, e.getPlace());
+                ps.setNString(6, e.getHostId());
+                ps.setNString(7, e.getStartTime());
+                ps.setNString(8, e.getEndTime());
+                ps.setNString(9, e.getStatus());
+                ps.setNString(10, e.getScope());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+
+    private static CalendarEvent map(ResultSet rs) throws SQLException {
+        return new CalendarEvent(
+            rs.getString("event_id"),
+            rs.getString("tenant_id"),
+            rs.getString("tieu_de"),
+            rs.getString("mo_ta"),
+            rs.getString("dia_diem"),
+            rs.getString("host_id"),
+            rs.getString("bat_dau"),
+            rs.getString("ket_thuc"),
+            rs.getString("trang_thai"),
+            rs.getString("pham_vi")
+        );
+    }
+
+    private static String trim(String value, int max) {
+        if (value == null) return "";
+        return value.length() <= max ? value : value.substring(0, max);
+    }
+}

@@ -1,0 +1,27 @@
+<%-- Chân trang công khai: nêu rõ đơn vị phát triển Nguyễn Nam Khánh, tính độc lập và thông tin liên hệ. --%>
+<footer class="pub-foot">
+  <div class="pub-in pub-foot-in">
+    <div class="pub-foot-brand">
+      <b>Phần mềm Quản lý công vụ</b>
+      <p>Phần mềm quản lý công việc nội bộ do Nguyễn Nam Khánh phát triển độc lập, định hướng triển khai hỗ trợ các đơn vị cấp xã trong tương lai. Trang web phanmemcongvu.com không thuộc và không phải cổng dịch vụ công của cơ quan nhà nước.</p>
+    </div>
+    <div class="pub-foot-cols">
+      <div class="pub-foot-col">
+        <h3>Điều hướng</h3>
+        <ul>
+          <li><a href="<c:url value='/'/>">Trang giới thiệu</a></li>
+          <li><a href="<c:url value='/chinh-sach'/>">Chính sách và Minh bạch</a></li>
+          <li><a href="<c:url value='/dang-nhap'/>">Đăng nhập tài khoản đã cấp</a></li>
+        </ul>
+      </div>
+      <div class="pub-foot-col">
+        <h3>Liên hệ</h3>
+        <ul>
+          <li>Nguyễn Nam Khánh</li>
+          <li><a href="https://zalo.me/0369769365">Zalo 0369 769 365</a></li>
+          <li><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
