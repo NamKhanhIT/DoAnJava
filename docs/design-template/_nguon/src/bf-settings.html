@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt cá nhân: Hồ sơ</title>
+<meta name="description" content="Hồ sơ cá nhân: ảnh, số điện thoại, chữ ký dùng trong phần mềm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+:root { --charis: "Charis SIL", Cambria, Georgia, serif; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sec { padding: 0 24px 20px; }
+.sec > p { margin: 0 0 12px; color: var(--muc-2); max-width: 70ch; }
+.save { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); }
+.save p { margin: 0 auto 0 0; color: var(--muc-2); font-size: 14px; }
+.form2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.form2 .inp { width: 100%; }
+.form2 .inp[disabled] { background: var(--su); color: var(--muc-2); }
+.tog { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.tog input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--rule); position: relative; cursor: pointer; transition: background .15s; }
+.tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--men); transition: transform .15s; }
+.tog input:checked { background: var(--lam); }
+.tog input:checked::after { transform: translateX(16px); }
+.tog input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
+
+.me2 { display: flex; align-items: center; gap: 20px; padding: 4px 24px 20px; }
+.me2 .big { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: var(--lam); color: var(--on-lam); font: 700 28px var(--serif); }
+.me2 p { margin: 4px 0 0; color: var(--muc-2); font-size: 14px; }
+.sig { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: center; }
+.sig .pad { height: 120px; border-radius: var(--r-1); border: 1.5px dashed var(--rule); background: var(--men); display: grid; place-items: center; }
+.sig .pad svg { width: 200px; height: 64px; color: var(--lam-900); }
+.sig p { margin: 0 0 12px; color: var(--muc-2); max-width: 56ch; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:none}}
+<main class="page">
+  <div class="head"><div><h1>Cài đặt cá nhân</h1><p>Trần Thị Mai Lan, Phó Chủ tịch. Thay đổi ở đây chỉ áp dụng cho tài khoản của chị.</p></div></div>
+  <div class="layout">
+    {{SETNAV:ho-so}}
+    <div class="stack">
+      <section class="panel" aria-labelledby="pf-t">
+        <div class="panel-head"><h2 id="pf-t">Hồ sơ</h2></div>
+        <div class="me2"><span class="big" aria-hidden="true">ML</span><div><button class="btn btn-quiet btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Đổi ảnh</button><p>Ảnh vuông, tối đa 2 MB. Ảnh hiện cạnh tên chị ở danh bạ và trong việc.</p></div></div>
+        <div class="sec">
+          <div class="form2">
+            <div class="field"><label for="p-name">Họ và tên</label><input class="inp" id="p-name" value="Trần Thị Mai Lan" disabled><span class="hint">Do người quản lý tài khoản của xã sửa.</span></div>
+            <div class="field"><label for="p-title">Chức vụ</label><input class="inp" id="p-title" value="Phó Chủ tịch UBND xã" disabled><span class="hint">Do người quản lý tài khoản của xã sửa.</span></div>
+            <div class="field"><label for="p-mail">Email công vụ</label><input class="inp" id="p-mail" value="lan.ttm@namdan.example" disabled><span class="hint">Dùng để đăng nhập, không tự đổi được.</span></div>
+            <div class="field"><label for="p-phone">Số điện thoại</label><input class="inp" id="p-phone" name="phone" type="tel" value="0912 000 202" autocomplete="tel"><span class="hint">Hiện trong danh bạ cho cán bộ trong xã.</span></div>
+          </div>
+        </div>
+        <div class="save"><button class="btn btn-quiet" type="button">Bỏ thay đổi</button><button class="btn btn-primary" type="button">Lưu hồ sơ</button></div>
+      </section>
+      <section class="panel" aria-labelledby="sg-t">
+        <div class="panel-head"><h2 id="sg-t">Chữ ký</h2></div>
+        <div class="sec sig">
+          <div class="pad"><svg viewBox="0 0 200 64" aria-label="Chữ ký mẫu của Trần Thị Mai Lan" role="img"><path d="M8 44c14-20 26-30 32-26s-10 30-2 28 18-30 26-28-6 24 2 22 14-14 22-16 4 12 12 10 20-18 30-16 0 10 8 8 22-6 40-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+          <div><p>Chữ ký này dùng khi chị ký nháy trên bản nháp văn bản và phiếu duyệt trong phần mềm. Không thay cho chữ ký số khi phát hành văn bản.</p><button class="btn btn-quiet btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Tải chữ ký khác</button></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

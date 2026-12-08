@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiêu chuẩn danh sách: tìm, lọc, sắp xếp, phân trang</title>
+<meta name="description" content="Mẫu danh sách dùng chung cho toàn hệ thống: thanh tìm và lọc, bộ lọc đang dùng, chọn nhiều, phân trang và các trạng thái.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 70ch; }
+.sec-t { margin: 32px 0 12px; font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--muc); }
+.demo { position: relative; }
+.demo .pop { position: absolute; left: 456px; top: 60px; z-index: 3; }
+.no { font-family: var(--serif); color: var(--lam); font-variant-numeric: tabular-nums; }
+.late { color: var(--err); font-weight: 600; }
+.three { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.three .panel h3.cap, .rules h3.cap { margin: 0; padding: 16px 20px 0; font-size: 15px; font-weight: 600; color: var(--muc); }
+.three .panel p.cap { margin: 4px 20px 12px; color: var(--muc-2); font-size: 14px; }
+.rules { padding: 4px 0 8px; }
+.rules dl { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px 24px; margin: 0; padding: 12px 20px 16px; }
+.rules dt { font-weight: 600; }
+.rules dd { margin: 0; color: var(--muc-2); max-width: 80ch; }
+.rules code { font-size: 14px; color: var(--lam); background: var(--lam-mist); padding: 0 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Tiêu chuẩn danh sách</h1>
+  <p>Một mẫu duy nhất cho mọi danh sách: văn bản, công việc, thông báo, cán bộ, tài khoản. Ví dụ dưới đây là sổ văn bản đến, trang 2.</p>
+
+  <h2 class="sec-t">Danh sách đầy đủ, đang mở bộ lọc và chọn 2 dòng</h2>
+  <section class="panel demo" aria-label="Ví dụ danh sách văn bản đến">
+    <div class="lt" role="search">
+      <label class="lt-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm văn bản</span><input class="inp" type="search" name="q" placeholder="Tìm theo tên, số, nơi gửi"></label>
+      <button class="fbtn" type="button" aria-expanded="true" aria-haspopup="true">Tình trạng<svg class="ic" aria-hidden="true"><use href="#i-chev-up"/></svg></button>
+      <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Nơi gửi<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+      <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Loại văn bản<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+      <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Ngày đến<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+      <div class="right"><span class="count">44 văn bản</span><a class="btn btn-quiet btn-sm" href="#"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Xuất Excel</a></div>
+    </div>
+    <div class="pop" role="dialog" aria-label="Lọc theo tình trạng">
+      <p class="pop-h">Tình trạng</p>
+      <ul>
+        <li><label><input type="checkbox" checked>Chờ xử lý<span class="n">10</span></label></li>
+        <li><label><input type="checkbox">Đang xử lý<span class="n">7</span></label></li>
+        <li><label><input type="checkbox">Đã giao việc<span class="n">12</span></label></li>
+        <li><label><input type="checkbox">Đã xử lý xong<span class="n">7</span></label></li>
+        <li><label><input type="checkbox">Để biết<span class="n">8</span></label></li>
+      </ul>
+      <div class="pop-f"><button class="btn btn-quiet btn-sm" type="button">Bỏ chọn</button><button class="btn btn-primary btn-sm" type="button">Áp dụng</button></div>
+    </div>
+    <div class="bulk" role="region" aria-label="Thao tác với dòng đã chọn"><b>Đã chọn 2 văn bản</b><button class="btn btn-sm" type="button">Giao việc</button><button class="btn btn-sm" type="button">Chuyển người xử lý</button><button class="tl" type="button">Bỏ chọn</button></div>
+    <table class="tb">
+      <thead><tr><th class="ckc"><input class="ck" type="checkbox" aria-label="Chọn cả trang"></th><th>Số đến</th><th>Văn bản</th><th aria-sort="descending"><button class="sortable" type="button">Ngày đến<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button></th><th><button class="sortable" type="button">Hạn<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th><th>Tình trạng</th></tr></thead>
+      <tbody>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1036"></td><td class="no">1036</td><td><a class="t" href="#">Tổng hợp nhu cầu đào tạo, bồi dưỡng cán bộ năm 2027</a><span class="m">Sở Nội vụ</span></td><td class="num">19/10</td><td class="num">01/11</td><td><span class="chip c-vb">Đang xử lý</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1035"></td><td class="no">1035</td><td><a class="t" href="#">Đề nghị báo cáo số liệu an sinh xã hội quý IV năm 2026</a><span class="m">Sở Lao động, Thương binh và Xã hội, hỏa tốc</span></td><td class="num">19/10</td><td class="num">Không có</td><td><span class="chip c-xong">Đã giao việc</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1034"></td><td class="no">1034</td><td><a class="t" href="#">Quyết định phân bổ kinh phí hỗ trợ</a><span class="m">Sở Tài chính, hỏa tốc</span></td><td class="num">18/10</td><td class="num">Không có</td><td><span class="chip c-off">Để biết</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1033"></td><td class="no">1033</td><td><a class="t" href="#">Triển khai tháng hành động vì người cao tuổi</a><span class="m">Sở Lao động, Thương binh và Xã hội</span></td><td class="num">16/10</td><td class="num">28/10</td><td><span class="chip c-xong">Đã giao việc</span></td></tr>
+        <tr class="sel"><td class="ckc"><input class="ck" type="checkbox" checked aria-label="Chọn 1032"></td><td class="no">1032</td><td><a class="t" href="#">Giấy mời tập huấn phần mềm quản lý văn bản</a><span class="m">Sở Nội vụ</span></td><td class="num">15/10</td><td class="num late">27/10, đã quá</td><td><span class="chip c-viec">Chờ xử lý</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1031"></td><td class="no">1031</td><td><a class="t" href="#">Kiểm tra công tác phòng cháy, chữa cháy cuối năm</a><span class="m">Công an tỉnh</span></td><td class="num">14/10</td><td class="num">26/10</td><td><span class="chip c-xong">Đã xử lý xong</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1030"></td><td class="no">1030</td><td><a class="t" href="#">Rà soát hộ nghèo, hộ cận nghèo năm 2026</a><span class="m">Sở Lao động, Thương binh và Xã hội</span></td><td class="num">12/10</td><td class="num late">24/10, đã quá</td><td><span class="chip c-vb">Đang xử lý</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1029"></td><td class="no">1029</td><td><a class="t" href="#">Hướng dẫn tổng kết công tác gia đình năm 2026</a><span class="m">Sở Văn hóa, Thể thao và Du lịch, khẩn</span></td><td class="num">11/10</td><td class="num">Không có</td><td><span class="chip c-off">Để biết</span></td></tr>
+        <tr><td class="ckc"><input class="ck" type="checkbox" aria-label="Chọn 1028"></td><td class="no">1028</td><td><a class="t" href="#">Báo cáo kết quả tuyển sinh năm học 2026-2027</a><span class="m">Sở Giáo dục và Đào tạo</span></td><td class="num">10/10</td><td class="num">22/10</td><td><span class="chip c-xong">Đã giao việc</span></td></tr>
+        <tr class="sel"><td class="ckc"><input class="ck" type="checkbox" checked aria-label="Chọn 1027"></td><td class="no">1027</td><td><a class="t" href="#">Kế hoạch tuyển quân năm 2027</a><span class="m">Ban Chỉ huy Quân sự</span></td><td class="num">08/10</td><td class="num late">20/10, đã quá</td><td><span class="chip c-viec">Chờ xử lý</span></td></tr>
+      </tbody>
+    </table>
+    <nav class="pager" aria-label="Phân trang">
+      <span>Hiện 11 đến 20 trong 44</span>
+      <label class="size">Mỗi trang<select name="per"><option>10 dòng</option><option>20 dòng</option><option>50 dòng</option></select></label>
+      <div class="pages">
+        <a class="pg wide" href="#" rel="prev">Trang trước</a>
+        <a class="pg" href="#">1</a><a class="pg" href="#" aria-current="page">2</a><a class="pg" href="#">3</a><a class="pg" href="#">4</a><a class="pg" href="#">5</a>
+        <a class="pg wide" href="#" rel="next">Trang sau</a>
+      </div>
+    </nav>
+  </section>
+
+  <h2 class="sec-t">Các trạng thái của danh sách</h2>
+  <div class="three">
+    <section class="panel" aria-label="Bộ lọc đang dùng">
+      <h3 class="cap">Đang lọc</h3><p class="cap">Mỗi bộ lọc là một nhãn, bấm dấu nhân để bỏ.</p>
+      <div class="active-f"><span>6 văn bản</span><span class="tok">Tình trạng: Chờ xử lý<button type="button" aria-label="Bỏ lọc tình trạng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span><span class="tok">Hạn: đã quá<button type="button" aria-label="Bỏ lọc hạn"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span><button class="tl" type="button">Xóa tất cả</button></div>
+    </section>
+    <section class="panel" aria-label="Đang tải">
+      <h3 class="cap">Đang tải</h3><p class="cap">Khung xám giữ chỗ đúng hình dòng sắp hiện.</p>
+      <div class="sk-row" aria-hidden="true"><span class="sk w60"></span><div><span class="sk tall w80"></span><span class="sk w40"></span></div><span class="sk"></span><span class="sk"></span></div>
+      <div class="sk-row" aria-hidden="true"><span class="sk w60"></span><div><span class="sk tall w60"></span><span class="sk w20"></span></div><span class="sk"></span><span class="sk"></span></div>
+      <p class="sr-only" role="status">Đang tải danh sách</p>
+    </section>
+    <section class="panel" aria-label="Không có kết quả">
+      <h3 class="cap">Không có kết quả</h3>
+      <div class="state"><h3>Không có văn bản khớp bộ lọc</h3><p>Thử bỏ bớt bộ lọc hoặc tìm bằng từ khác.</p><div class="row"><button class="btn btn-quiet btn-sm" type="button">Xóa bộ lọc</button></div></div>
+    </section>
+    <section class="panel" aria-label="Danh sách trống">
+      <h3 class="cap">Chưa có gì</h3>
+      <div class="state"><h3>Chưa có văn bản đến nào</h3><p>Văn bản đến sẽ hiện ở đây sau khi văn thư nhận và vào sổ.</p><div class="row"><button class="btn btn-primary btn-sm" type="button">Nhận văn bản mới</button></div></div>
+    </section>
+    <section class="panel" aria-label="Lỗi tải">
+      <h3 class="cap">Lỗi tải</h3>
+      <div class="state"><h3>Chưa tải được danh sách</h3><p>Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại.</p><div class="row"><button class="btn btn-quiet btn-sm" type="button">Thử lại</button></div></div>
+    </section>
+    <section class="panel" aria-label="Một trang">
+      <h3 class="cap">Chỉ có một trang</h3><p class="cap">Nút chuyển trang mờ đi, vẫn giữ chỗ để bố cục không nhảy.</p>
+      <nav class="pager" aria-label="Phân trang mẫu"><span>Hiện 1 đến 7 trong 7</span><div class="pages"><button class="pg wide" type="button" disabled>Trang trước</button><span class="pg" aria-current="page">1</span><button class="pg wide" type="button" disabled>Trang sau</button></div></nav>
+    </section>
+  </div>
+
+  <h2 class="sec-t">Quy tắc dùng chung</h2>
+  <section class="panel rules" aria-label="Quy tắc">
+    <dl>
+      <dt>Tìm kiếm</dt><dd>Luôn ở đầu bên trái. Tìm sau khi ngừng gõ một chút; phím Esc xóa ô tìm.</dd>
+      <dt>Bộ lọc</dt><dd>Mỗi bộ lọc một nút, mở ra danh sách lựa chọn kèm số lượng. Bộ lọc đang dùng hiện thành nhãn ngay dưới thanh công cụ.</dd>
+      <dt>Địa chỉ trang</dt><dd>Tìm, lọc, sắp xếp và số trang nằm trên địa chỉ, ví dụ <code>?tinh-trang=cho-xu-ly&amp;trang=2</code>, để gửi đường dẫn cho người khác vẫn thấy đúng danh sách.</dd>
+      <dt>Sắp xếp</dt><dd>Bấm đầu cột để đổi chiều. Cột đang sắp xếp có màu lam.</dd>
+      <dt>Chọn nhiều</dt><dd>Khi chọn từ một dòng trở lên, thanh thao tác màu lam hiện ngay trên bảng, nêu số dòng đã chọn.</dd>
+      <dt>Phân trang</dt><dd>10, 20 hoặc 50 dòng một trang; hệ thống nhớ lựa chọn của từng người. Luôn ghi rõ đang xem từ dòng nào đến dòng nào.</dd>
+      <dt>Kích thước</dt><dd>Nút và ô nhập cao 40px, cách nhau 8px. Dòng bảng cách lề trái 20px.</dd>
+      <dt>Trên điện thoại</dt><dd>Bảng chuyển thành từng thẻ; các nút lọc gom vào một nút Lọc mở từ dưới lên.</dd>
+    </dl>
+  </section>
+</main>
+</body>
+</html>

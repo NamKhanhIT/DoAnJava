@@ -1,6 +1,5 @@
 package vn.ubnd.doan.model;
 
-/** Two training documents with explicit or unresolved deadlines. */
 public enum IncomingSample {
     DATED("dated", "01/CV-MAU", "Tổng hợp số liệu phục vụ họp giao ban",
         "Đề nghị UBND xã tổng hợp số liệu thực hiện công việc theo biểu mẫu, gửi báo cáo trước hạn ghi ở cuối công văn.",

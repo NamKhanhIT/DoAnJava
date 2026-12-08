@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import vn.ubnd.doan.service.J;
 
 /**
  * Chuyển dữ liệu JSON của workspace thành giá trị cho JSP và định dạng ngày giờ Việt Nam.
@@ -125,5 +126,15 @@ public final class Views {
         else if (minutes < 48 * 60) amount = (minutes / 60) + " giờ";
         else amount = (minutes / (60 * 24)) + " ngày";
         return late ? "Trễ " + amount : "Còn " + amount;
+    }
+
+    /** Tên đơn vị hiện trên menu: xã của người đăng nhập (dữ liệu đã lọc chỉ còn xã đó), hoặc khu quản trị. */
+    public static Map<String, String> tenant(JsonObject workspace, JsonObject account) {
+        if (J.s(account, "role").equals("admin")) return Map.of("name", "Phần mềm Quản lý công vụ", "province", "Quản trị nền tảng");
+        List<JsonObject> communes = rows(J.a(workspace, "communes"));
+        if (communes.isEmpty()) return Map.of("name", "Phần mềm Quản lý công vụ", "province", "");
+        JsonObject commune = communes.get(0);
+        String name = J.s(commune, "display").isBlank() ? J.s(commune, "name") : J.s(commune, "display");
+        return Map.of("name", name, "province", J.s(commune, "province"));
     }
 }

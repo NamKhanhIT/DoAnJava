@@ -3,7 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
          version="6.1">
-    <display-name>Văn phòng thông minh UBND cấp xã</display-name>
+    <display-name>Phần mềm Quản lý công vụ</display-name>
     <session-config>
         <session-timeout>15</session-timeout>
         <cookie-config>
@@ -18,6 +18,15 @@
             <page-encoding>UTF-8</page-encoding>
         </jsp-property-group>
     </jsp-config>
+    <!-- Trang lỗi của ứng dụng thay trang mặc định của Tomcat (không lộ phiên bản máy chủ). -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error.jsp</location>
+    </error-page>
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 </web-app>

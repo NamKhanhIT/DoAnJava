@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Văn bản đi: đẩy sang iOffice và kéo bản phát hành về</title>
+<meta name="description" content="Extension điền sẵn phiếu văn bản đi trên iOffice kèm mã nhận diện; sau khi ký số và cấp số, bản phát hành được kéo về sổ văn bản đi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:ai.css}}
+{{INC:out.css}}
+body { background: var(--su); }
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 72ch; }
+.tl3 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.cap { margin: 0 0 8px; font-weight: 600; }
+.cap span { display: block; color: var(--muc-2); font-weight: 400; font-size: 14px; }
+.win { position: relative; height: 600px; border-radius: var(--r-2); overflow: hidden; background: var(--men); box-shadow: 0 0 0 1px var(--rule); }
+.bar3 { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px 0 16px; background: var(--rule); }
+.bar3 .url { flex: 1; height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; background: var(--men); font-size: 14px; color: var(--muc-2); }
+.ext-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-1); background: var(--lam); color: var(--on-lam); box-shadow: 0 0 0 3px var(--lam-soft); }
+.form-io { padding: 20px 24px; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px 16px; align-items: center; font-size: 14px; width: 56%; }
+.form-io span { color: var(--muc-2); }
+.form-io i { display: block; height: 30px; border-radius: 4px; background: var(--su); box-shadow: inset 0 0 0 1px var(--rule); font-style: normal; padding: 4px 12px; color: var(--muc); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.form-io i.fill { background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); }
+.pop { position: absolute; top: 56px; right: 12px; width: 340px; border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule), 0 16px 40px color-mix(in srgb, var(--muc) 22%, transparent); }
+.pop-h { padding: 16px 20px 12px; border-bottom: 1px solid var(--rule); }
+.pop-h small { display: block; color: var(--muc-2); font-size: 13px; }
+.pop-h h2 { margin: 2px 0 0; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.pop ul { list-style: none; margin: 0; padding: 8px 20px; font-size: 14px; }
+.pop li { display: flex; gap: 8px; padding: 4px 0; }
+.pop li .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--xong); }
+.code { display: inline-block; padding: 0 8px; border-radius: 4px; background: var(--lam-mist); color: var(--lam); font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.pop-f { padding: 12px 20px 16px; border-top: 1px solid var(--rule); }
+.pop-f .btn { width: 100%; justify-content: center; }
+.pop-f p { margin: 8px 0 0; color: var(--muc-2); font-size: 13px; }
+.col3 { display: flex; flex-direction: column; gap: 16px; }
+.card3 { border-radius: var(--r-2); background: var(--men); padding: 16px 20px 20px; box-shadow: 0 0 0 1px var(--rule); }
+.card3 h2 { margin: 8px 0 4px; font-family: var(--serif); font-size: 18px; color: var(--muc); }
+.card3 p { margin: 0 0 8px; font-size: 14.5px; }
+.card3 .m { color: var(--muc-2); font-size: 14px; }
+.card3 .no2 { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--lam); }
+.diff { margin: 8px 0 12px; padding: 12px 16px; }
+.diff ul { margin: 4px 0 0; padding-left: 20px; font-size: 14px; }
+.diff del { color: var(--sat); }
+.diff ins { color: var(--xong); text-decoration: none; font-weight: 600; }
+.links { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+.links li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.links li .ic { color: var(--xong); flex: none; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Văn bản đi: đẩy sang iOffice và kéo về</h1>
+  <p>Phạm Thị Thu Hà đẩy tờ trình đã duyệt nội dung sang iOffice. Ký số và cấp số làm trên iOffice; extension nhận ra bản phát hành qua mã ngắn rồi đưa về sổ văn bản đi.</p>
+  <div class="tl3">
+    <div>
+      <p class="cap">1. Điền sẵn phiếu trên iOffice<span>Thu Hà mở trang Tạo văn bản đi của iOffice, bấm biểu tượng extension</span></p>
+      <div class="win">
+        <div class="bar3"><span class="url">Trang iOffice của cơ quan, Tạo văn bản đi</span><span class="ext-ic" aria-label="Hệ thống quản lý công vụ"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></span></div>
+        <div class="form-io" aria-hidden="true">
+          <span>Trích yếu</span><i class="fill">Tờ trình đề nghị công nhận Nhà văn hóa xóm 3 đạt chuẩn năm 2026</i>
+          <span>Loại văn bản</span><i class="fill">Tờ trình</i>
+          <span>Nơi nhận</span><i class="fill">Sở Văn hóa, Thể thao và Du lịch</i>
+          <span>Người ký</span><i class="fill">Trần Thị Mai Lan</i>
+          <span>Tệp</span><i class="fill">To_trinh_NVH_xom3.docx</i>
+          <span>Ghi chú</span><i class="fill">HTQLCV 7K2M</i>
+          <span>Độ khẩn</span><i>Thường</i>
+        </div>
+        <section class="pop" role="dialog" aria-labelledby="p-t">
+          <div class="pop-h"><small>Hệ thống quản lý công vụ, Phạm Thị Thu Hà</small><h2 id="p-t">1 văn bản chờ đẩy sang iOffice</h2></div>
+          <ul>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Tờ trình Nhà văn hóa xóm 3, đã duyệt nội dung 09:02</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Điền 6 ô và đính kèm file .docx</li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Mã nhận diện <span class="code">7K2M</span> ghi vào ô Ghi chú</li>
+          </ul>
+          <div class="pop-f"><button class="btn btn-primary" type="button">Điền vào phiếu iOffice</button><p>Extension không tự gửi. Chị kiểm tra phiếu rồi bấm Gửi trên iOffice.</p></div>
+        </section>
+      </div>
+    </div>
+    <div class="col3">
+      <p class="cap">2 và 3. Trong hệ thống<span>Văn bản tự đổi chặng, không ai phải cập nhật tay</span></p>
+      <section class="card3" aria-labelledby="c2-t">
+        <span class="stage st-sign">Chờ ký trên iOffice</span>
+        <h2 id="c2-t">Đã đẩy sang iOffice</h2>
+        <p class="m">Thu Hà gửi lúc 09:10, mã 7K2M. Đang chờ Trần Thị Mai Lan ký số, văn thư cấp số và phát hành trên iOffice.</p>
+      </section>
+      <section class="card3" aria-labelledby="c3-t">
+        <span class="stage st-done">Đã phát hành</span>
+        <h2 id="c3-t">Đã vào sổ văn bản đi</h2>
+        <p><span class="no2">215/TTr-UBND</span></p>
+        <p class="m">Trần Thị Mai Lan ký số 15:40, văn thư phát hành 15:46. Kéo về lúc 15:52 từ extension của Ngô Thị Thanh Tâm, khớp mã 7K2M.</p>
+        <div class="draft diff"><b>Trợ lý: Khác bản duyệt ở 2 chỗ</b><ul><li><del>xem xét, công nhận</del> <ins>thẩm định, công nhận</ins></li><li>Thêm câu: “đề nghị Sở bố trí thẩm định trong tháng 11/2026”</li></ul></div>
+        <p class="m">Bản phát hành là bản chuẩn trong sổ. Ghi chú này chỉ để Thu Hà biết.</p>
+        <ul class="links">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Văn bản đến 0307: Đã trả lời bằng văn bản số 215</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Việc CV-2610-012: Đã ra văn bản số 215</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

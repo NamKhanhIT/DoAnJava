@@ -46,18 +46,28 @@ public final class SessionFilter implements Filter {
             return;
         }
         String path = request.getServletPath();
-        if (path.startsWith("/assets/")) {
-            chain.doFilter(request, response);
-            return;
-        }
-        response.setHeader("Cache-Control", "no-store");
-        if (path.equals("/dang-nhap") || path.equals("/kich-hoat") || path.equals("/api/health")) {
+        if (PublicRoutes.isStaticAsset(path)) {
             chain.doFilter(request, response);
             return;
         }
         boolean reading = request.getMethod().equals("GET") || request.getMethod().equals("HEAD");
+        if (PublicRoutes.isPublicContent(path)) {
+            response.setHeader("Cache-Control", PublicRoutes.cacheControl(path, false, reading));
+            chain.doFilter(request, response);
+            return;
+        }
+        if (PublicRoutes.isAuthOrHealth(path)) {
+            response.setHeader("Cache-Control", PublicRoutes.cacheControl(path, false, reading));
+            chain.doFilter(request, response);
+            return;
+        }
+        boolean root = PublicRoutes.isRoot(path);
+        if (root) {
+            response.setHeader("Vary", "Cookie");
+        }
         try {
             JsonObject session = service.authenticateToken(Web.cookie(request, Web.AUTH_COOKIE));
+            response.setHeader("Cache-Control", PublicRoutes.cacheControl(path, true));
             if (!reading) {
                 J.check(J.constant(J.s(session, "csrf"), request.getParameter("csrf")), 403,
                     "CSRF_INVALID", "Phiên xác thực thao tác không hợp lệ.");
@@ -65,12 +75,20 @@ public final class SessionFilter implements Filter {
             request.setAttribute(Web.SESSION_ATTRIBUTE, session);
         } catch (ApiError failure) {
             if (reading && failure.status() == 401) {
-                Web.redirect(request, response, "/dang-nhap");
+                if (root) {
+                    response.setHeader("Cache-Control", PublicRoutes.cacheControl(path, false));
+                    request.getRequestDispatcher("/gioi-thieu").forward(request, response);
+                } else {
+                    response.setHeader("Cache-Control", "no-store");
+                    Web.redirect(request, response, "/dang-nhap");
+                }
             } else {
+                response.setHeader("Cache-Control", "no-store");
                 Web.error(request, response, failure);
             }
             return;
         } catch (IllegalStateException oversized) {
+            response.setHeader("Cache-Control", "no-store");
             Web.error(request, response, 413, "Tệp vượt giới hạn tải lên.");
             return;
         }

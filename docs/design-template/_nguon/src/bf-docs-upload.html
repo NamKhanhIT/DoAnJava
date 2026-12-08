@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu đưa văn bản vào kho, UBND xã Nam Đàn</title>
+<meta name="description" content="Phiếu văn bản do trợ lý điền sẵn từ bản scan; ô chưa chắc được tô màu, nút Đưa vào kho chỉ bấm được khi qua đủ các bước kiểm tra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+.split2 { display: grid; grid-template-columns: minmax(0, 1fr) 520px; gap: 16px; align-items: start; }
+.viewer { padding-bottom: 16px; }
+.viewer .pgs2 { display: flex; align-items: center; gap: 12px; padding: 0 20px 12px; color: var(--muc-2); font-size: 14px; }
+.viewer .pgs2 .tl { margin-left: auto; }
+.sheet2 { margin: 0 20px; padding: 32px 40px; min-height: 620px; border-radius: var(--r-1); background: var(--men); box-shadow: 0 0 0 1px var(--rule); filter: contrast(.92); }
+.sheet2 .hd { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: center; font-size: 13.5px; }
+.sheet2 .hd b { display: block; font-weight: 700; }
+.sheet2 .blur { color: var(--muc-2); filter: blur(.6px); }
+.sheet2 .ttl { margin: 28px 0 4px; text-align: center; font-family: var(--serif); font-size: 16px; font-weight: 700; }
+.sheet2 .sub { margin: 0 0 20px; text-align: center; font-size: 14px; color: var(--muc-2); }
+.sheet2 p { font-family: var(--serif); font-size: 14.5px; line-height: 1.8; margin: 0 0 8px; max-width: 64ch; }
+.sheet2 mark { background: var(--viec-soft); color: inherit; border-radius: 2px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--viec-dot); }
+.form3 { padding-bottom: 4px; }
+.form3 .ly-head { padding-bottom: 12px; }
+.grid2f { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 0 20px; }
+.grid2f .wide { grid-column: 1 / -1; }
+.inp.ai { background: var(--ly-soft); border-color: var(--ly-line); }
+.inp.need { background: var(--viec-soft); border-color: var(--viec-dot); box-shadow: inset 3px 0 0 var(--viec-dot); }
+textarea.inp { height: auto; min-height: 72px; padding: 8px 12px; resize: vertical; line-height: 1.5; }
+.lb-row { display: flex; align-items: center; gap: 8px; }
+.lb-row .check { font-size: 12.5px; }
+.why2 { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--viec); }
+.why2 .btn { height: 28px; padding: 0 12px; font-size: 13.5px; }
+.cklist { list-style: none; margin: 16px 20px 0; padding: 12px 16px; border-radius: var(--r-1); background: var(--su); }
+.cklist li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-size: 14.5px; }
+.cklist .ic { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.cklist .y .ic { color: var(--xong); }
+.cklist .n2 .ic { color: var(--viec); }
+.cklist .n2 { font-weight: 600; }
+.cklist small { display: block; font-weight: 400; color: var(--muc-2); font-size: 13.5px; }
+.go2 { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 16px 20px; border-top: 1px solid var(--rule); }
+.go2 p { margin: 0; flex: 1; font-size: 14px; color: var(--muc-2); }
+.go2 p b { color: var(--muc); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:vb-moi}}
+<main class="page">
+  <div class="head">
+    <div><p class="crumbs"><a href="#">Mới kéo về</a>, văn bản 3 trong 4</p><h1>Triển khai Tháng hành động vì người cao tuổi</h1><p>Kéo từ iOffice lúc 08:02, bản scan 3 trang.</p></div>
+    <div class="actions"><button class="btn btn-quiet" type="button">Bỏ khỏi hàng chờ</button></div>
+  </div>
+  <div class="split2">
+    <section class="panel viewer" aria-labelledby="v-t">
+      <div class="panel-head"><h2 id="v-t">Bản scan</h2></div>
+      <div class="pgs2"><span>Trang 1 trong 3</span><a class="tl" href="#">Mở file gốc</a></div>
+      <div class="sheet2" aria-label="Trang 1 của bản scan">
+        <div class="hd"><span><b>Ủy ban nhân dân tỉnh Nghệ An</b>Số: 1985/UBND-VX</span><span><b>Cộng hòa xã hội chủ nghĩa Việt Nam</b>Độc lập, Tự do, Hạnh phúc<br><span class="blur"><mark>Nghệ An, ngày 2? tháng 10 năm 2026</mark></span></span></div>
+        <p class="ttl">Về việc triển khai Tháng hành động vì người cao tuổi Việt Nam năm 2026</p>
+        <p class="sub">Kính gửi: UBND các xã, phường</p>
+        <p>Thực hiện chương trình hành động vì người cao tuổi, UBND tỉnh đề nghị các địa phương tổ chức thăm hỏi, tặng quà người cao tuổi có hoàn cảnh khó khăn, kiểm tra việc thực hiện chính sách trợ cấp xã hội.</p>
+        <p>Các địa phương lựa chọn hình thức phù hợp, bảo đảm tiết kiệm, đúng đối tượng; lồng ghép với các hoạt động văn hóa, thể thao tại cơ sở.</p>
+        <p>Báo cáo kết quả gửi về Sở Y tế <mark>trước ngày 1? tháng 11</mark> để tổng hợp, báo cáo UBND tỉnh.</p>
+      </div>
+    </section>
+
+    <section class="ly-card form3" aria-labelledby="f-t">
+      <div class="ly-head"><h2 id="f-t">Phiếu văn bản</h2><span class="ly-tag">Trợ lý điền</span></div>
+      <div class="grid2f">
+        <div class="field"><label for="f-no">Số</label><input class="inp ai" id="f-no" value="1985"></div>
+        <div class="field"><label for="f-sym">Ký hiệu</label><input class="inp ai" id="f-sym" value="UBND-VX"></div>
+        <div class="field wide"><label for="f-org">Cơ quan ban hành</label><input class="inp ai" id="f-org" value="UBND tỉnh Nghệ An"></div>
+        <div class="field"><div class="lb-row"><label for="f-date">Ngày ban hành</label><span class="check">Cần kiểm tra</span></div><input class="inp need" id="f-date" value="27/10/2026" aria-describedby="w-date"><span class="why2" id="w-date">Chữ số thứ hai bị mờ<button class="btn btn-quiet" type="button">Đúng rồi</button></span></div>
+        <div class="field"><div class="lb-row"><label for="f-due">Hạn trả lời</label><span class="check">Cần kiểm tra</span></div><input class="inp need" id="f-due" value="10/11/2026" aria-describedby="w-due"><span class="why2" id="w-due">Bản scan ghi "1?" tháng 11<button class="btn btn-quiet" type="button">Đúng rồi</button></span></div>
+        <div class="field wide"><label for="f-sum">Trích yếu</label><textarea class="inp ai" id="f-sum">Về việc triển khai Tháng hành động vì người cao tuổi Việt Nam năm 2026</textarea></div>
+        <div class="field"><label for="f-sec">Độ mật</label><input class="inp ai" id="f-sec" value="Thường"></div>
+        <div class="field"><label for="f-urg">Độ khẩn</label><input class="inp ai" id="f-urg" value="Thường"></div>
+      </div>
+      <ul class="cklist" aria-label="Kiểm tra trước khi vào kho">
+        <li class="y"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Đủ số, ký hiệu, cơ quan ban hành, ngày, trích yếu</li>
+        <li class="n2"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Còn 2 ô Cần kiểm tra<small>So với bản scan bên trái, bấm Đúng rồi hoặc sửa lại ô đó.</small></span></li>
+        <li class="y"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>File đủ 3 trang, đọc được</li>
+        <li class="y"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Không trùng văn bản đã có trong kho</li>
+        <li class="y"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg>Không phải văn bản mật</li>
+      </ul>
+      <div class="go2"><p>Số đến sẽ cấp: <b>1047</b>. Ghi nhật ký chị là người đưa vào.</p><button class="btn btn-primary" type="button" disabled>Đưa vào kho</button></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

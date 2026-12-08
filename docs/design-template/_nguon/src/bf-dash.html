@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng quan điều hành, UBND xã Nam Đàn</title>
+<meta name="description" content="Màn Tổng quan dạng dashboard của lãnh đạo xã: chỉ số, dòng việc ba ngày, việc cần quyết, tải việc theo cán bộ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.metric { padding: 16px 20px; text-decoration: none; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 16px; }
+.metric b { font-family: var(--serif); font-weight: 900; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--lam); }
+.metric span { font-weight: 600; line-height: 1.35; }
+.metric small { grid-column: 2; color: var(--muc-2); font-size: 13.5px; }
+.metric.g-sat b { color: var(--sat); }
+.metric:hover { background: var(--lam-mist); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.s8 { grid-column: span 8; } .s4 { grid-column: span 4; }
+
+/* Dòng việc ba ngày */
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px 12px; }
+.day { padding: 4px 12px 8px; min-width: 0; }
+.day + .day { border-left: 1px solid var(--rule); }
+.day h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--muc); }
+.day h3 small { font-family: var(--sans); font-weight: 500; color: var(--muc-2); margin-left: 4px; }
+.flow { list-style: none; margin: 0; padding: 0; position: relative; }
+.flow::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--lam-soft); }
+.flow li { position: relative; padding: 4px 0 12px 28px; }
+.flow .pin { position: absolute; left: 0; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--men); border: 3px solid var(--lam); }
+.flow .ev .pin { background: var(--lich-dot); border-color: var(--lich-dot); }
+.flow .due .pin { border-radius: 3px; border-color: var(--viec-dot); }
+.flow .now .pin { background: var(--lam-2); border-color: var(--lam-2); box-shadow: 0 0 0 4px var(--lam-soft); }
+.flow .clash .pin { background: var(--sat); border-color: var(--sat); }
+.flow time { font-family: var(--serif); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.flow b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.flow .m { display: block; color: var(--muc-2); font-size: 13.5px; }
+.flow .chip { margin-top: 4px; }
+
+/* Cần chị quyết */
+.decide { background: var(--lam); color: var(--on-lam); padding: 20px 24px 12px; }
+.decide h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.decide > p { margin: 4px 0 4px; color: var(--on-lam-2); }
+.decide h3 { margin: 12px 0 0; font-size: 14px; font-weight: 600; color: var(--on-lam-2); }
+.dl { list-style: none; margin: 0; padding: 0; }
+.dl li { padding: 12px 0; border-top: 1px solid var(--lam-2); }
+.dl .t { display: block; font-weight: 600; text-decoration: none; }
+.dl .m { font-size: 14px; color: var(--on-lam-2); }
+.dl .tl { color: var(--on-lam); margin-top: 4px; }
+.dl .late .m { color: var(--sat-soft); }
+
+/* Tải việc */
+.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; }
+.matrix th, .matrix td { border-top: 1px solid var(--rule); text-align: center; padding: 0; height: 48px; }
+.matrix thead th { height: 44px; border-top: 0; font-weight: 600; color: var(--muc-2); font-size: 12.5px; line-height: 1.25; }
+.matrix thead th b { display: block; color: var(--muc); font-size: 14px; font-variant-numeric: tabular-nums; }
+.matrix .who { width: 200px; text-align: left; padding-left: 20px; }
+.matrix td.who b { display: block; font-size: 14.5px; font-weight: 600; }
+.matrix td.who span { color: var(--muc-2); font-size: 12.5px; }
+.matrix .we { background: var(--lam-mist); width: 40px; }
+.matrix .now { background: var(--viec-soft); }
+.matrix thead .now b { color: var(--viec); }
+.matrix .later { width: 76px; color: var(--muc-2); font-size: 12.5px; }
+.mk { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin: 0 2px; vertical-align: middle; }
+.k-late { background: var(--sat); }
+.k-doing { background: var(--lam-2); }
+.k-review { background: var(--men); box-shadow: inset 0 0 0 3px var(--viec-dot); }
+.k-todo { background: var(--men); box-shadow: inset 0 0 0 2px var(--muc-2); }
+.legend { margin-left: auto; display: flex; gap: 12px; font-size: 13px; color: var(--muc-2); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+.docs { list-style: none; margin: 0; padding: 0 20px 12px; }
+.docs li { padding: 12px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; }
+.docs .t { font-weight: 600; }
+.docs .m { grid-column: 1; color: var(--muc-2); font-size: 14px; }
+.docs .chip { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:tong-quan}}
+<main class="page">
+  <div class="head">
+    <div>
+      <h1>Tổng quan điều hành</h1>
+      <p>Thứ Năm 29/10/2026, ngày 20 tháng Chín năm Bính Ngọ. Phạm vi: Lãnh đạo, Văn hóa và Xã hội, Kinh tế.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-quiet" href="#"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Xuất báo cáo tuần</a>
+      <a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a>
+    </div>
+  </div>
+
+  <div class="metrics" role="list">
+    <a class="panel metric g-viec" href="#" role="listitem"><b>13</b><span>Việc đang mở</span><small>Văn hóa và Xã hội 12, Kinh tế 1</small></a>
+    <a class="panel metric g-sat" href="#" role="listitem"><b>2</b><span>Việc quá hạn</span><small>Cần nhắc hoặc gia hạn</small></a>
+    <a class="panel metric g-viec" href="#" role="listitem"><b>3</b><span>Kết quả chờ chị duyệt</span><small>Sớm nhất hạn 30/10 11:00</small></a>
+    <a class="panel metric g-lich" href="#" role="listitem"><b>3</b><span>Lịch hôm nay</span><small>1 chỗ trùng 15:00-15:30</small></a>
+  </div>
+
+  <div class="grid">
+    <section class="panel s8" aria-labelledby="flow-title">
+      <div class="panel-head"><h2 id="flow-title">Dòng việc ba ngày</h2><p>Lịch họp và hạn công việc theo giờ</p><a class="more" href="#">Mở lịch tuần</a></div>
+      <div class="days">
+        <div class="day">
+          <h3>Hôm nay <small>Thứ Năm</small></h3>
+          <ol class="flow">
+            <li class="now"><span class="pin"></span><time>08:15</time><b>Bây giờ</b><span class="m">Lịch tiếp theo lúc 10:30</span></li>
+            <li class="ev"><span class="pin"></span><time>10:30</time><b>Nghe báo cáo tiến độ Ngày hội</b><span class="m">Phòng làm việc, đến 11:00</span></li>
+            <li class="ev clash"><span class="pin"></span><time>14:00</time><b>Họp giao ban lãnh đạo tuần 44</b><span class="m">Phòng họp tầng 2, đến 15:30</span><span class="chip c-sat">Trùng giờ</span></li>
+            <li class="ev clash"><span class="pin"></span><time>15:00</time><b>Làm việc với đoàn của Sở</b><span class="m">Phòng tiếp khách, đến 16:00</span><span class="chip c-sat">Trùng giờ</span></li>
+          </ol>
+        </div>
+        <div class="day">
+          <h3>Ngày mai <small>Thứ Sáu 30/10</small></h3>
+          <ol class="flow">
+            <li class="ev"><span class="pin"></span><time>08:30</time><b>Làm việc với Hội Liên hiệp Phụ nữ</b><span class="m">Phòng họp tầng 2, đến 10:00</span></li>
+            <li class="due"><span class="pin"></span><time>11:00</time><b>Hạn duyệt thông báo tiếp công dân</b><span class="m">Ngô Thị Thanh Tâm đã nộp</span><span class="chip c-viec">Chờ duyệt</span></li>
+            <li class="due"><span class="pin"></span><time>17:00</time><b>Hạn báo cáo an sinh xã hội tháng 10</b><span class="m">Hoàng Minh Đức, xong 50%</span></li>
+            <li class="due"><span class="pin"></span><time>17:00</time><b>Hạn duyệt thống kê di tích</b><span class="m">Hoàng Minh Đức đã nộp</span><span class="chip c-viec">Chờ duyệt</span></li>
+          </ol>
+        </div>
+        <div class="day">
+          <h3>Thứ Bảy <small>31/10</small></h3>
+          <ol class="flow">
+            <li class="due"><span class="pin"></span><time>11:00</time><b>Hạn tài liệu họp giao ban tháng 11</b><span class="m">Phạm Thị Thu Hà, xong 33%</span></li>
+            <li class="ev"><span class="pin"></span><time>14:00</time><b>Kiểm tra nhà văn hóa các xóm</b><span class="m">Các xóm 1, 2, 3, đến 17:00</span></li>
+            <li class="due"><span class="pin"></span><time>17:00</time><b>Hạn duyệt báo cáo phong trào quý III</b><span class="m">Phạm Thị Thu Hà, nộp lần 2</span><span class="chip c-viec">Chờ duyệt</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel decide s4" aria-labelledby="dc-title">
+      <h2 id="dc-title">Cần chị quyết</h2>
+      <p>3 kết quả chờ duyệt, 2 việc quá hạn</p>
+      <h3>Chờ duyệt</h3>
+      <ul class="dl">
+        <li><a class="t" href="#">Báo cáo phong trào quý III</a><span class="m">Phạm Thị Thu Hà, nộp lần 2 lúc 07:50</span><br><button class="tl" type="button">Xem và duyệt</button></li>
+        <li><a class="t" href="#">Dự thảo thông báo tiếp công dân</a><span class="m">Ngô Thị Thanh Tâm, hạn 30/10 11:00</span><br><button class="tl" type="button">Xem và duyệt</button></li>
+        <li><a class="t" href="#">Thống kê di tích xuống cấp</a><span class="m">Hoàng Minh Đức, hạn 30/10 17:00</span><br><button class="tl" type="button">Xem và duyệt</button></li>
+      </ul>
+      <h3>Quá hạn</h3>
+      <ul class="dl">
+        <li class="late"><a class="t" href="#">Rà soát hộ thuộc diện chính sách</a><span class="m">Đặng Thị Ngọc Anh, quá 2 ngày, xong 33%</span><br><button class="tl" type="button">Nhắc việc</button></li>
+        <li class="late"><a class="t" href="#">Danh sách trẻ em nhận quà Tết</a><span class="m">Phạm Thị Thu Hà, quá 1 ngày, chưa bắt đầu</span><br><button class="tl" type="button">Nhắc việc</button></li>
+      </ul>
+    </section>
+
+    <section class="panel s8" aria-labelledby="mx-title">
+      <div class="panel-head">
+        <h2 id="mx-title">Tải việc theo cán bộ</h2><p>Mỗi ô là một việc, đặt vào ngày đến hạn</p>
+        <div class="legend" aria-hidden="true"><span><i class="mk k-late"></i>Quá hạn</span><span><i class="mk k-doing"></i>Đang làm</span><span><i class="mk k-review"></i>Chờ duyệt</span><span><i class="mk k-todo"></i>Chưa làm</span></div>
+      </div>
+      <table class="matrix">
+        <thead><tr><th class="who" scope="col">Cán bộ</th><th scope="col">T2<b>26</b></th><th scope="col">T3<b>27</b></th><th scope="col">T4<b>28</b></th><th scope="col" class="now">Nay<b>29</b></th><th scope="col">T6<b>30</b></th><th scope="col" class="we">T7<b>31</b></th><th scope="col" class="we">CN<b>1</b></th><th scope="col">T2<b>2</b></th><th scope="col">T3<b>3</b></th><th scope="col">T4<b>4</b></th><th scope="col">T5<b>5</b></th><th scope="col">T6<b>6</b></th><th scope="col" class="later">Sau 6/11</th></tr></thead>
+        <tbody>
+          <tr><td class="who"><b>Phạm Thị Thu Hà</b><span>Phó Trưởng phòng, 4 việc</span></td><td></td><td></td><td><i class="mk k-late" role="img" aria-label="Quá hạn: danh sách trẻ em nhận quà Tết"></i></td><td class="now"></td><td></td><td class="we"><i class="mk k-doing" role="img" aria-label="Đang làm: tài liệu họp giao ban"></i><i class="mk k-review" role="img" aria-label="Chờ duyệt: báo cáo phong trào quý III"></i></td><td class="we"></td><td></td><td></td><td></td><td></td><td></td><td class="later">1 việc</td></tr>
+          <tr><td class="who"><b>Hoàng Minh Đức</b><span>Chuyên viên, 3 việc</span></td><td></td><td></td><td></td><td class="now"></td><td><i class="mk k-doing" role="img" aria-label="Đang làm: báo cáo an sinh xã hội"></i><i class="mk k-review" role="img" aria-label="Chờ duyệt: thống kê di tích"></i></td><td class="we"></td><td class="we"></td><td><i class="mk k-doing" role="img" aria-label="Đang làm: rà soát nhà văn hóa xóm"></i></td><td></td><td></td><td></td><td></td><td class="later"></td></tr>
+          <tr><td class="who"><b>Đặng Thị Ngọc Anh</b><span>Chuyên viên, 3 việc</span></td><td></td><td><i class="mk k-late" role="img" aria-label="Quá hạn: rà soát hộ chính sách"></i></td><td></td><td class="now"></td><td></td><td class="we"></td><td class="we"></td><td></td><td></td><td></td><td><i class="mk k-doing" role="img" aria-label="Đang làm: số liệu giáo dục, y tế"></i></td><td></td><td class="later">1 việc</td></tr>
+          <tr><td class="who"><b>Ngô Thị Thanh Tâm</b><span>Văn thư, 2 việc</span></td><td></td><td></td><td></td><td class="now"></td><td><i class="mk k-review" role="img" aria-label="Chờ duyệt: thông báo tiếp công dân"></i></td><td class="we"></td><td class="we"></td><td><i class="mk k-doing" role="img" aria-label="Đang làm: giấy mời hội nghị tổng kết"></i></td><td></td><td></td><td></td><td></td><td class="later"></td></tr>
+          <tr><td class="who"><b>Vũ Đình Khang</b><span>Trưởng phòng Kinh tế, 1 việc</span></td><td></td><td></td><td></td><td class="now"></td><td></td><td class="we"></td><td class="we"></td><td></td><td></td><td></td><td></td><td><i class="mk k-doing" role="img" aria-label="Đang làm: kế hoạch vốn đầu tư công 2027"></i></td><td class="later"></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel g-vb s4" aria-labelledby="doc-title">
+      <div class="panel-head"><h2 id="doc-title">Văn bản đến có hạn</h2><a class="more" href="#">Sổ đến</a></div>
+      <ul class="docs">
+        <li><span class="t">Giấy mời Hội nghị tổng kết công tác văn hóa cơ sở</span><span class="m">Số đến 1044, Sở Văn hóa, Thể thao và Du lịch</span><span class="chip c-vb">04/11</span></li>
+        <li><span class="t">Báo cáo tình hình chương trình nông thôn mới</span><span class="m">Số đến 1041, Sở Nông nghiệp và Môi trường, khẩn</span><span class="chip c-sat">05/11</span></li>
+        <li><span class="t">Kế hoạch Ngày hội Đại đoàn kết toàn dân tộc</span><span class="m">Số đến 1038, UBND tỉnh</span><span class="chip c-vb">07/11</span></li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

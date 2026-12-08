@@ -1,0 +1,53 @@
+
+
+/* Dòng việc ba ngày */
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 8px 12px; }
+.day { padding: 4px 12px 8px; min-width: 0; }
+.day + .day { border-left: 1px solid var(--rule); }
+.day h3 { margin: 0 0 8px; font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--muc); }
+.day h3 small { font-family: var(--sans); font-weight: 500; color: var(--muc-2); margin-left: 4px; }
+.flow { list-style: none; margin: 0; padding: 0; position: relative; }
+.flow::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--lam-soft); }
+.flow li { position: relative; padding: 4px 0 12px 28px; }
+.flow .pin { position: absolute; left: 0; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--men); border: 2px solid var(--lam); }
+.flow .ev .pin { background: var(--lich-dot); border-color: var(--lich-dot); }
+.flow .due .pin { border-radius: 3px; border-color: var(--viec-dot); }
+.flow .now .pin { background: var(--lam-2); border-color: var(--lam-2); box-shadow: 0 0 0 4px var(--lam-soft); }
+.flow .clash .pin { background: var(--sat); border-color: var(--sat); }
+.flow time { font-family: var(--serif); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
+.flow b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.flow .m { display: block; color: var(--muc-2); font-size: 13.5px; }
+.flow .chip { margin-top: 4px; }
+
+/* Cần chị quyết */
+.decide { background: var(--lam-mist); color: var(--muc); padding: 20px 24px 12px; }
+.decide h2 { margin: 0; font-family: var(--serif); font-size: 20px; font-weight: 700; }
+.decide > p { margin: 4px 0 4px; color: var(--muc-2); }
+.decide h3 { margin: 12px 0 0; font-size: 14px; font-weight: 500; color: var(--muc-2); }
+.dl { list-style: none; margin: 0; padding: 0; }
+.dl li { padding: 12px 0; border-top: 1px solid var(--lam-soft); }
+.dl .t { display: block; font-weight: 600; text-decoration: none; }
+.dl .m { font-size: 14px; color: var(--muc-2); }
+.dl .tl { color: var(--lam); margin-top: 4px; }
+.dl .late .m { color: var(--sat); }
+
+/* Tải việc */
+.matrix { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13.5px; }
+.matrix th, .matrix td { border-top: 1px solid var(--rule); text-align: center; padding: 0; height: 48px; }
+.matrix thead th { height: 44px; border-top: 0; font-weight: 600; color: var(--muc-2); font-size: 12.5px; line-height: 1.25; }
+.matrix thead th b { display: block; color: var(--muc); font-size: 14px; font-variant-numeric: tabular-nums; }
+.matrix .who { width: 200px; text-align: left; padding-left: 20px; }
+.matrix td.who b { display: block; font-size: 14.5px; font-weight: 600; }
+.matrix td.who span { color: var(--muc-2); font-size: 12.5px; }
+.matrix .we { background: var(--lam-mist); width: 40px; }
+.matrix .now { background: var(--viec-soft); }
+.matrix thead .now b { color: var(--viec); }
+.matrix .later { width: 76px; color: var(--muc-2); font-size: 12.5px; }
+.mk { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin: 0 2px; vertical-align: middle; }
+.k-late { background: var(--sat); }
+.k-doing { background: var(--lam-2); }
+.k-review { background: var(--men); box-shadow: inset 0 0 0 2px var(--viec-dot); }
+.k-todo { background: var(--men); box-shadow: inset 0 0 0 2px var(--muc-2); }
+.legend { margin-left: auto; display: flex; gap: 12px; font-size: 13px; color: var(--muc-2); }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+

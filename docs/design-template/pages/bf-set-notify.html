@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt cá nhân: Thông báo</title>
+<meta name="description" content="Chọn kênh nhận thông báo: trong hệ thống, email, Zalo OA, điện thoại; giờ yên lặng và email tóm tắt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/bf.css">
+<style>
+
+:root { --charis: "Charis SIL", Cambria, Georgia, serif; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sec { padding: 0 24px 20px; }
+.sec > p { margin: 0 0 12px; color: var(--muc-2); max-width: 70ch; }
+.save { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--rule); }
+.save p { margin: 0 auto 0 0; color: var(--muc-2); font-size: 14px; }
+.form2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.form2 .inp { width: 100%; }
+.form2 .inp[disabled] { background: var(--su); color: var(--muc-2); }
+.tog { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; }
+.tog input { appearance: none; width: 40px; height: 24px; margin: 0; border-radius: 12px; background: var(--rule); position: relative; cursor: pointer; transition: background .15s; }
+.tog input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--men); transition: transform .15s; }
+.tog input:checked { background: var(--lam); }
+.tog input:checked::after { transform: translateX(16px); }
+.tog input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tog input, .tog input::after { transition: none; } }
+
+.chans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 24px 20px; }
+.chan { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: var(--r-1); background: var(--su); }
+.chan .h { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.chan .h .ic { color: var(--lam); }
+.chan small { color: var(--muc-2); font-size: 13.5px; }
+.chan .ok { color: var(--xong); font-weight: 600; font-size: 13.5px; }
+.chan .no { color: var(--viec); font-weight: 600; font-size: 13.5px; }
+.chan .btn { margin-top: 8px; align-self: flex-start; height: auto; min-height: 32px; padding: 4px 12px; white-space: normal; text-align: left; }
+.prefs { width: 100%; border-collapse: collapse; }
+.prefs th { text-align: center; font-size: 13.5px; font-weight: 600; color: var(--muc-2); padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+.prefs th:first-child { text-align: left; }
+.prefs td { padding: 12px; border-bottom: 1px solid var(--rule); text-align: center; }
+.prefs td:first-child { text-align: left; }
+.prefs th:first-child, .prefs td:first-child { padding-left: 24px; }
+.prefs td small { display: block; color: var(--muc-2); font-size: 13.5px; }
+.prefs input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--lam); }
+.prefs .na { color: var(--muc-2); font-size: 13.5px; }
+.prefs th .zl { margin-top: 4px; height: 28px; padding: 0 12px; font-size: 13px; }
+.how { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 24px 16px; }
+.how div { padding: 16px; border-radius: var(--r-1); box-shadow: inset 0 0 0 1px var(--rule); }
+.how h3 { margin: 0 0 8px; font-size: 15.5px; font-weight: 600; }
+.how ol { margin: 0; padding-left: 20px; font-size: 14.5px; }
+.how li + li { margin-top: 4px; }
+.how p { margin: 8px 0 0; font-size: 13.5px; color: var(--viec); font-weight: 600; }
+.devs { list-style: none; margin: 0; padding: 0 24px 8px; }
+.devs li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.devs li span { flex: 1; }
+.devs small { display: block; color: var(--muc-2); font-size: 13.5px; }
+.rows2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 20px 24px; }
+.rows2 p { margin: 8px 0 0; color: var(--muc-2); font-size: 14px; }
+.hours2 { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.hours2 .inp { width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+<link rel="stylesheet" href="../assets/css/board.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="6" width="3" height="11" rx=".5"/><rect x="16" y="13" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 4.65a3.5 3.5 0 0 1 0 6.7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4L14.8 7.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-ok-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 0 0 5.6 7M5 15.5A7.5 7.5 0 0 0 18.4 17M19 4v4.5h-4.5M5 20v-4.5h4.5"/></symbol></svg>
+<div class="shell"><nav class="menu" aria-label="Phân hệ"><a class="unit" href="#" aria-label="UBND xã Nam Đàn, về trang Tổng quan"><img src="../assets/img/quoc-huy.png" alt="" width="36" height="36"><span><b>UBND xã Nam Đàn</b><small>Nghệ An, dữ liệu mẫu</small></span></a><ul class="nav"><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Tổng quan</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-ly"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="lbl">Trợ lý</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-viec"><svg class="ic" aria-hidden="true"><use href="#i-tasks"/></svg><span class="lbl">Công việc</span><span class="c hot" aria-label="11 mục">11</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-vb"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Kho văn bản</span><span class="c" aria-label="16 mục">16</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Lịch công tác</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-dh"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">Điều hành</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li></ul><ul class="nav mfoot"><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Thông báo</span><span class="c" aria-label="5 mục">5</span></a></li><li><a class="top-a" href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl">Cài đặt</span></a></li></ul><button class="fold" type="button" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg><span class="lbl">Thu gọn menu</span></button></nav><div class="main"><header class="topline"><label class="find"><span class="sr-only">Tìm trong phần mềm</span><input class="inp" type="search" name="q" placeholder="Tìm văn bản, công việc, lịch, cán bộ"></label><div class="tools"><button class="ask" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi trợ lý</button><button class="icon-btn" type="button" aria-label="Thông báo, 5 chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button><span class="me"><b>Trần Thị Mai Lan</b>Phó Chủ tịch</span><a class="avatar" href="#" aria-label="Hồ sơ và cài đặt">ML</a></div></header><svg class="sen" aria-hidden="true" focusable="false" width="100%" height="26"><defs><pattern id="sen26" width="28" height="26" patternUnits="userSpaceOnUse"><path d="M2 23C6 12 9 6 14 4C19 6 22 12 26 23Z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M14 8V21M9 21C10 16 12 12 14 10C16 12 18 16 19 21" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="8" r="1.4" fill="currentColor"/><circle cx="28" cy="8" r="1.4" fill="currentColor"/></pattern></defs><rect y="1" width="100%" height="1" fill="currentColor"/><rect y="24" width="100%" height="1" fill="currentColor"/><rect y="2" width="100%" height="22" fill="url(#sen26)"/></svg>
+<main class="page">
+  <div class="head"><div><h1>Cài đặt cá nhân</h1><p>Trần Thị Mai Lan, Phó Chủ tịch. Thay đổi ở đây chỉ áp dụng cho tài khoản của chị.</p></div></div>
+  <div class="layout">
+    <nav class="setnav" aria-label="Mục cài đặt"><a href="#">Hồ sơ</a><a href="#">Đăng nhập và bảo mật</a><a href="#" aria-current="page">Thông báo</a><a href="#">Hiển thị</a></nav>
+    <div class="stack">
+      <section class="panel" aria-labelledby="ch-t">
+        <div class="panel-head"><h2 id="ch-t">Kênh nhận</h2></div>
+        <div class="chans">
+          <div class="chan"><span class="h"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Trong hệ thống</span><small>Chuông trên thanh trên cùng.</small><span class="ok">Luôn bật</span></div>
+          <div class="chan"><span class="h"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Email</span><small>lan.ttm@namdan.example</small><span class="ok">Đã xác minh</span></div>
+          <div class="chan"><span class="h"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Zalo OA</span><small>Quan tâm trang Zalo OA của Hệ thống quản lý công vụ rồi liên kết.</small><span class="no">Chưa liên kết</span><button class="btn btn-primary btn-sm" type="button">Liên kết Zalo</button></div>
+          <div class="chan"><span class="h"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Điện thoại</span><small>Thông báo đẩy khi web đã thêm ra màn hình chính.</small><span class="ok">Đã bật trên 1 máy</span><button class="btn btn-quiet btn-sm" type="button">Bật thông báo trên máy này</button></div>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="pr-t">
+        <div class="panel-head"><h2 id="pr-t">Báo khi nào, qua kênh nào</h2></div>
+        <table class="prefs">
+          <thead><tr><th>Báo khi</th><th>Trong hệ thống</th><th>Email</th><th>Zalo OA<br><button class="btn btn-primary btn-sm zl" type="button">Liên kết Zalo</button></th><th>Điện thoại</th></tr></thead>
+          <tbody><tr><td>Được giao việc<small>hoặc được mời phối hợp</small></td><td><input type="checkbox" checked disabled aria-label="Được giao việc, Trong hệ thống, luôn bật"></td><td><input type="checkbox" checked aria-label="Được giao việc, Email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" checked aria-label="Được giao việc, Điện thoại"></td></tr><tr><td>Sắp đến hạn<small>trước hạn 1 ngày và khi quá hạn</small></td><td><input type="checkbox" checked disabled aria-label="Sắp đến hạn, Trong hệ thống, luôn bật"></td><td><input type="checkbox" aria-label="Sắp đến hạn, Email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" checked aria-label="Sắp đến hạn, Điện thoại"></td></tr><tr><td>Văn bản mới<small>văn bản đến chị được xem</small></td><td><input type="checkbox" checked disabled aria-label="Văn bản mới, Trong hệ thống, luôn bật"></td><td><input type="checkbox" checked aria-label="Văn bản mới, Email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" aria-label="Văn bản mới, Điện thoại"></td></tr><tr><td>Lời mời họp<small>mời, đổi giờ, hủy lịch</small></td><td><input type="checkbox" checked disabled aria-label="Lời mời họp, Trong hệ thống, luôn bật"></td><td><input type="checkbox" aria-label="Lời mời họp, Email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" checked aria-label="Lời mời họp, Điện thoại"></td></tr><tr><td>Kết quả được duyệt<small>hoặc bị trả lại</small></td><td><input type="checkbox" checked disabled aria-label="Kết quả được duyệt, Trong hệ thống, luôn bật"></td><td><input type="checkbox" checked aria-label="Kết quả được duyệt, Email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" aria-label="Kết quả được duyệt, Điện thoại"></td></tr><tr><td>Bảo mật tài khoản<small>đăng nhập lạ, đổi mật khẩu; luôn bật</small></td><td><input type="checkbox" checked disabled aria-label="Bảo mật, trong hệ thống"></td><td><input type="checkbox" checked disabled aria-label="Bảo mật, email"></td><td><span class="na">Chưa liên kết</span></td><td><input type="checkbox" checked disabled aria-label="Bảo mật, điện thoại"></td></tr></tbody>
+        </table>
+        <div class="rows2">
+          <div><label class="tog"><input type="checkbox" checked>Giờ yên lặng</label><div class="hours2"><input class="inp" value="21:00" aria-label="Từ giờ"><span>đến</span><input class="inp" value="06:30" aria-label="Đến giờ"></div><p>Không báo qua Zalo và điện thoại trong giờ này, trừ việc quá hạn và bảo mật.</p></div>
+          <div><label class="tog"><input type="checkbox" checked>Email tóm tắt lúc 7:30</label><p>Mỗi sáng gửi Bản tin hôm nay qua email: việc cần quyết, lịch, văn bản mới.</p></div>
+        </div>
+        <div class="save"><button class="btn btn-quiet" type="button">Bỏ thay đổi</button><button class="btn btn-primary" type="button">Lưu</button></div>
+      </section>
+      <section class="panel" aria-labelledby="ph-t">
+        <div class="panel-head"><h2 id="ph-t">Nhận thông báo trên điện thoại</h2></div>
+        <div class="how">
+          <div><h3>iPhone</h3><ol><li>Mở phần mềm bằng Safari.</li><li>Bấm Chia sẻ, chọn Thêm vào MH chính.</li><li>Mở từ biểu tượng ngoài màn hình chính, bấm Bật thông báo trên máy này.</li></ol><p>Cần iOS 16.4 trở lên.</p></div>
+          <div><h3>Android</h3><ol><li>Mở phần mềm bằng Chrome.</li><li>Bấm menu ba chấm, chọn Thêm vào màn hình chính.</li><li>Mở từ biểu tượng mới, bấm Bật thông báo trên máy này.</li></ol></div>
+        </div>
+        <ul class="devs"><li><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>iPhone của chị<small>Bật từ 27/10/2026</small></span><button class="btn btn-quiet btn-sm" type="button">Gỡ máy này</button></li></ul>
+      </section>
+    </div>
+  </div>
+</main></div></div>
+</body>
+</html>

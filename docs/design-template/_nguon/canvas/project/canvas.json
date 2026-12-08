@@ -1,0 +1,1544 @@
+{
+ "v": 3,
+ "title": "Hệ thống quản lý công vụ",
+ "launch": {
+  "view": "canvas",
+  "page": "bf"
+ },
+ "pages": [
+  {
+   "id": "bf",
+   "name": "Bộ giao diện B+F"
+  },
+  {
+   "id": "huong",
+   "name": "Hướng giao diện mới"
+  },
+  {
+   "id": "jsp",
+   "name": "Bản chạy thật (Java/JSP)"
+  },
+  {
+   "id": "proto",
+   "name": "Prototype"
+  },
+  {
+   "id": "ubnd",
+   "name": "Màn hình nghiệp vụ"
+  },
+  {
+   "id": "admin",
+   "name": "Khu quản trị nền tảng"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile"
+  },
+  {
+   "id": "comp",
+   "name": "Thành phần và hộp thoại"
+  },
+  {
+   "id": "handoff",
+   "name": "Bàn giao"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "proto",
+   "title": "Prototype bấm được (desktop)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Login.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "page": "proto",
+   "title": "Đăng nhập (trống đồng xoay)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Dashboard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2636,
+   "page": "ubnd",
+   "title": "Tổng quan lãnh đạo",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Tasks.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Công việc",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TaskDetail.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 2018,
+   "page": "ubnd",
+   "title": "Chi tiết và duyệt kết quả",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Approvals.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Chờ tôi duyệt",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Documents.dc.html": {
+   "x": 0,
+   "y": 2756,
+   "w": 1440,
+   "h": 1573,
+   "page": "ubnd",
+   "title": "Văn bản đến / đi (bảng, phân trang)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DocDetail.dc.html": {
+   "x": 1520,
+   "y": 2756,
+   "w": 1440,
+   "h": 1693,
+   "page": "ubnd",
+   "title": "Chi tiết văn bản + AI",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DocImport.dc.html": {
+   "x": 3040,
+   "y": 2756,
+   "w": 1440,
+   "h": 2688,
+   "page": "ubnd",
+   "title": "Kiểm tra bản nháp AI",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Compose.dc.html": {
+   "x": 4560,
+   "y": 2756,
+   "w": 1440,
+   "h": 1242,
+   "page": "ubnd",
+   "title": "Soạn văn bản đi + AI",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Calendar.dc.html": {
+   "x": 0,
+   "y": 5564,
+   "w": 1440,
+   "h": 1346,
+   "page": "ubnd",
+   "title": "Lịch công tác (ngày, tuần, tháng, danh sách)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Notifications.dc.html": {
+   "x": 1520,
+   "y": 5564,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Thông báo",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Assistant.dc.html": {
+   "x": 3040,
+   "y": 5564,
+   "w": 1440,
+   "h": 1251,
+   "page": "ubnd",
+   "title": "Trợ lý AI",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Reports.dc.html": {
+   "x": 4560,
+   "y": 5564,
+   "w": 1440,
+   "h": 1514,
+   "page": "ubnd",
+   "title": "Báo cáo điều hành",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Staff.dc.html": {
+   "x": 0,
+   "y": 7198,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Cán bộ và phòng ban",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Handover.dc.html": {
+   "x": 1520,
+   "y": 7198,
+   "w": 1440,
+   "h": 2271,
+   "page": "ubnd",
+   "title": "Bàn giao khi tạm ngưng",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Access.dc.html": {
+   "x": 3040,
+   "y": 7198,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Tài khoản và ủy quyền",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Profile.dc.html": {
+   "x": 4560,
+   "y": 7198,
+   "w": 1440,
+   "h": 1283,
+   "page": "ubnd",
+   "title": "Hồ sơ cá nhân",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 9589,
+   "w": 1440,
+   "h": 2028,
+   "page": "ubnd",
+   "title": "Cấu hình và tùy chọn",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Guide.dc.html": {
+   "x": 1520,
+   "y": 9589,
+   "w": 1440,
+   "h": 1630,
+   "page": "ubnd",
+   "title": "Hướng dẫn sử dụng",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Denied.dc.html": {
+   "x": 3040,
+   "y": 9589,
+   "w": 1440,
+   "h": 1187,
+   "page": "ubnd",
+   "title": "Không có quyền",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminCommunes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1187,
+   "page": "admin",
+   "title": "Các xã · cấp tài khoản",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminSupport.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1187,
+   "page": "admin",
+   "title": "Yêu cầu hỗ trợ",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminOps.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1619,
+   "page": "admin",
+   "title": "Vận hành và sao lưu",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminLogs.dc.html": {
+   "x": 0,
+   "y": 1739,
+   "w": 1440,
+   "h": 1187,
+   "page": "admin",
+   "title": "Nhật ký hệ thống",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AdminSettings.dc.html": {
+   "x": 1520,
+   "y": 1739,
+   "w": 1440,
+   "h": 1488,
+   "page": "admin",
+   "title": "Cấu hình nền tảng",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "TaskForm.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 700,
+   "h": 640,
+   "page": "comp",
+   "title": "Hộp giao việc",
+   "is_interactive": true
+  },
+  "SubmitResult.dc.html": {
+   "x": 780,
+   "y": 0,
+   "w": 700,
+   "h": 620,
+   "page": "comp",
+   "title": "Nộp kết quả",
+   "is_interactive": true
+  },
+  "ReviewDialog.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 760,
+   "h": 720,
+   "page": "comp",
+   "title": "Duyệt / trả lại",
+   "is_interactive": true
+  },
+  "EventForm.dc.html": {
+   "x": 2400,
+   "y": 0,
+   "w": 700,
+   "h": 640,
+   "page": "comp",
+   "title": "Tạo sự kiện",
+   "is_interactive": true
+  },
+  "IofficeExt.dc.html": {
+   "x": 3180,
+   "y": 0,
+   "w": 460,
+   "h": 760,
+   "page": "comp",
+   "title": "Tiện ích iOffice (mô phỏng)",
+   "is_interactive": true
+  },
+  "Overlays.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 900,
+   "h": 560,
+   "page": "comp",
+   "title": "Hộp xác nhận, toast, phiên hết hạn",
+   "is_interactive": true
+  },
+  "Pager.dc.html": {
+   "x": 980,
+   "y": 880,
+   "w": 1100,
+   "h": 160,
+   "page": "comp",
+   "title": "Phân trang dùng chung",
+   "is_interactive": true
+  },
+  "Shell.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 1440,
+   "h": 1187,
+   "page": "comp",
+   "title": "Khung ứng dụng (sidebar nhóm màu, chuông)",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Sprite.dc.html": {
+   "x": 1520,
+   "y": 1560,
+   "w": 1100,
+   "h": 1159,
+   "page": "comp",
+   "title": "Bộ biểu tượng Lucide"
+  },
+  "M_Login.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Đăng nhập",
+   "is_interactive": true
+  },
+  "M_Dashboard.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Tổng quan",
+   "is_interactive": true
+  },
+  "M_Tasks.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Công việc",
+   "is_interactive": true
+  },
+  "M_Kanban.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Kanban",
+   "is_interactive": true
+  },
+  "M_Task.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Chi tiết & duyệt",
+   "is_interactive": true
+  },
+  "M_Approvals.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Chờ duyệt",
+   "is_interactive": true
+  },
+  "M_Docs.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Văn bản đến",
+   "is_interactive": true
+  },
+  "M_Import.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Bản nháp AI",
+   "is_interactive": true
+  },
+  "M_Calendar.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Lịch",
+   "is_interactive": true
+  },
+  "M_Notifs.dc.html": {
+   "x": 940,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Thông báo",
+   "is_interactive": true
+  },
+  "M_Assistant.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Trợ lý AI",
+   "is_interactive": true
+  },
+  "M_Settings.dc.html": {
+   "x": 1880,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Cài đặt thông báo",
+   "is_interactive": true
+  },
+  "M_Profile.dc.html": {
+   "x": 2350,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "page": "mobile",
+   "title": "Hồ sơ cá nhân",
+   "is_interactive": true
+  },
+  "Handoff_Map.dc.html": {
+   "x": -1520,
+   "y": 0,
+   "w": 1440,
+   "h": 3510,
+   "page": "handoff",
+   "title": "Bản đồ màn hình & luồng",
+   "expand": "fill"
+  },
+  "Handoff_Tokens.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2511,
+   "page": "handoff",
+   "title": "Token thiết kế",
+   "expand": "fill"
+  },
+  "Handoff_Components.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 3040,
+   "page": "handoff",
+   "title": "Thành phần, dữ liệu, quyền",
+   "expand": "fill"
+  },
+  "Handoff_Assumptions.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 2133,
+   "page": "handoff",
+   "title": "Giả định mở & phần mô phỏng",
+   "expand": "fill"
+  },
+  "J_Login.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Đăng nhập (trống đồng xoay)"
+  },
+  "J_Dashboard.dc.html": {
+   "x": 1520,
+   "y": 260,
+   "w": 1440,
+   "h": 1325,
+   "page": "jsp",
+   "title": "Tổng quan"
+  },
+  "J_Search.dc.html": {
+   "x": 3040,
+   "y": 260,
+   "w": 1440,
+   "h": 1603,
+   "page": "jsp",
+   "title": "Tìm kiếm chung"
+  },
+  "J_Tasks.dc.html": {
+   "x": 0,
+   "y": 2243,
+   "w": 1440,
+   "h": 1743,
+   "page": "jsp",
+   "title": "Danh sách công việc"
+  },
+  "J_Kanban.dc.html": {
+   "x": 1520,
+   "y": 2243,
+   "w": 1440,
+   "h": 1503,
+   "page": "jsp",
+   "title": "Bảng Kanban"
+  },
+  "J_TaskDetail.dc.html": {
+   "x": 3040,
+   "y": 2243,
+   "w": 1440,
+   "h": 1465,
+   "page": "jsp",
+   "title": "Chi tiết, nộp và duyệt"
+  },
+  "J_TaskForm.dc.html": {
+   "x": 4560,
+   "y": 2243,
+   "w": 1440,
+   "h": 1132,
+   "page": "jsp",
+   "title": "Giao công việc"
+  },
+  "J_Approvals.dc.html": {
+   "x": 6080,
+   "y": 2243,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Chờ tôi duyệt"
+  },
+  "J_Documents.dc.html": {
+   "x": 0,
+   "y": 4366,
+   "w": 1440,
+   "h": 4000,
+   "page": "jsp",
+   "title": "Văn bản đến, đi"
+  },
+  "J_DocDetail.dc.html": {
+   "x": 1520,
+   "y": 4366,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Chi tiết văn bản"
+  },
+  "J_Incoming.dc.html": {
+   "x": 3040,
+   "y": 4366,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Tiếp nhận văn bản (văn thư)"
+  },
+  "J_Outgoing.dc.html": {
+   "x": 4560,
+   "y": 4366,
+   "w": 1440,
+   "h": 989,
+   "page": "jsp",
+   "title": "Soạn văn bản đi"
+  },
+  "J_CalWeek.dc.html": {
+   "x": 0,
+   "y": 8746,
+   "w": 1440,
+   "h": 1972,
+   "page": "jsp",
+   "title": "Lịch: Tuần, có chi tiết bên cạnh"
+  },
+  "J_CalDay.dc.html": {
+   "x": 1520,
+   "y": 8746,
+   "w": 1440,
+   "h": 1817,
+   "page": "jsp",
+   "title": "Lịch: Ngày"
+  },
+  "J_CalMonth.dc.html": {
+   "x": 3040,
+   "y": 8746,
+   "w": 1440,
+   "h": 1846,
+   "page": "jsp",
+   "title": "Lịch: Tháng"
+  },
+  "J_CalList.dc.html": {
+   "x": 4560,
+   "y": 8746,
+   "w": 1440,
+   "h": 1870,
+   "page": "jsp",
+   "title": "Lịch: Danh sách"
+  },
+  "J_Report.dc.html": {
+   "x": 0,
+   "y": 11098,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Báo cáo và KPI"
+  },
+  "J_Staff.dc.html": {
+   "x": 1520,
+   "y": 11098,
+   "w": 1440,
+   "h": 1537,
+   "page": "jsp",
+   "title": "Cán bộ và phòng ban"
+  },
+  "J_Handover.dc.html": {
+   "x": 3040,
+   "y": 11098,
+   "w": 1440,
+   "h": 1327,
+   "page": "jsp",
+   "title": "Bàn giao khi tạm ngưng"
+  },
+  "J_Access.dc.html": {
+   "x": 4560,
+   "y": 11098,
+   "w": 1440,
+   "h": 1853,
+   "page": "jsp",
+   "title": "Tài khoản và ủy quyền"
+  },
+  "J_Notifs.dc.html": {
+   "x": 0,
+   "y": 13331,
+   "w": 1440,
+   "h": 1617,
+   "page": "jsp",
+   "title": "Thông báo"
+  },
+  "J_Assistant.dc.html": {
+   "x": 1520,
+   "y": 13331,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Trợ lý hỏi nhanh"
+  },
+  "J_Profile.dc.html": {
+   "x": 3040,
+   "y": 13331,
+   "w": 1440,
+   "h": 1360,
+   "page": "jsp",
+   "title": "Hồ sơ cá nhân"
+  },
+  "J_Settings.dc.html": {
+   "x": 4560,
+   "y": 13331,
+   "w": 1440,
+   "h": 1787,
+   "page": "jsp",
+   "title": "Cấu hình và tùy chọn"
+  },
+  "J_Guide.dc.html": {
+   "x": 6080,
+   "y": 13331,
+   "w": 1440,
+   "h": 973,
+   "page": "jsp",
+   "title": "Hướng dẫn sử dụng"
+  },
+  "J_AdminCommunes.dc.html": {
+   "x": 0,
+   "y": 15498,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Các xã"
+  },
+  "J_AdminSupport.dc.html": {
+   "x": 1520,
+   "y": 15498,
+   "w": 1440,
+   "h": 1019,
+   "page": "jsp",
+   "title": "Yêu cầu hỗ trợ"
+  },
+  "J_AdminLogs.dc.html": {
+   "x": 3040,
+   "y": 15498,
+   "w": 1440,
+   "h": 900,
+   "page": "jsp",
+   "title": "Nhật ký"
+  },
+  "J_M_Login.dc.html": {
+   "x": 0,
+   "y": 16897,
+   "w": 390,
+   "h": 883,
+   "page": "jsp",
+   "title": "Đăng nhập"
+  },
+  "J_M_Dashboard.dc.html": {
+   "x": 470,
+   "y": 16897,
+   "w": 390,
+   "h": 2517,
+   "page": "jsp",
+   "title": "Tổng quan"
+  },
+  "J_M_Tasks.dc.html": {
+   "x": 940,
+   "y": 16897,
+   "w": 390,
+   "h": 1766,
+   "page": "jsp",
+   "title": "Việc của tôi"
+  },
+  "J_M_Calendar.dc.html": {
+   "x": 1410,
+   "y": 16897,
+   "w": 390,
+   "h": 2655,
+   "page": "jsp",
+   "title": "Lịch ngày"
+  },
+  "J_M_Approvals.dc.html": {
+   "x": 1880,
+   "y": 16897,
+   "w": 390,
+   "h": 1111,
+   "page": "jsp",
+   "title": "Chờ duyệt"
+  },
+  "J_M_Assistant.dc.html": {
+   "x": 2350,
+   "y": 16897,
+   "w": 390,
+   "h": 1099,
+   "page": "jsp",
+   "title": "Trợ lý"
+  },
+  "V_a.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 1010,
+   "page": "huong",
+   "title": "A. Sơn mài: thanh bên sơn son, dải giờ trên mặt trống"
+  },
+  "V_b.dc.html": {
+   "x": 1520,
+   "y": 260,
+   "w": 1440,
+   "h": 1000,
+   "page": "huong",
+   "title": "B. Bàn điều hành: thanh trên xanh cổ vịt, bảng tải việc"
+  },
+  "V_c.dc.html": {
+   "x": 0,
+   "y": 1520,
+   "w": 1440,
+   "h": 1060,
+   "page": "huong",
+   "title": "C. Sổ trực ban: tờ lịch bloc, trang sổ lề đỏ, chữ to"
+  },
+  "V_admin.dc.html": {
+   "x": 1520,
+   "y": 1520,
+   "w": 1440,
+   "h": 900,
+   "page": "huong",
+   "title": "Khu quản trị nền tảng (dùng chung cho cả ba hướng)"
+  },
+  "V_d.dc.html": {
+   "x": 0,
+   "y": 3140,
+   "w": 1440,
+   "h": 1500,
+   "page": "huong",
+   "title": "D. Bút phê: sổ việc theo thể thức văn bản, ô bút phê"
+  },
+  "V_e.dc.html": {
+   "x": 1520,
+   "y": 3140,
+   "w": 1440,
+   "h": 1190,
+   "page": "huong",
+   "title": "E. Cổ động: mảng đỏ, vàng phẳng, chữ đứng hẹp"
+  },
+  "V_f.dc.html": {
+   "x": 3040,
+   "y": 3140,
+   "w": 1440,
+   "h": 1330,
+   "page": "huong",
+   "title": "F. Men lam: dòng việc ba ngày, viền cánh sen"
+  },
+  "V_bf-board.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1440,
+   "h": 1860,
+   "page": "bf",
+   "title": "Tổng quan (mọi phân hệ)"
+  },
+  "V_bf-board-edit.dc.html": {
+   "x": 1520,
+   "y": 260,
+   "w": 1440,
+   "h": 1180,
+   "page": "bf",
+   "title": "Sắp xếp trang Tổng quan: kéo, ẩn, hiện lại"
+  },
+  "V_bf-nav.dc.html": {
+   "x": 3040,
+   "y": 260,
+   "w": 1440,
+   "h": 1060,
+   "page": "bf",
+   "title": "Menu trái chia nhóm: mở rộng và thu gọn"
+  },
+  "V_std-list.dc.html": {
+   "x": 0,
+   "y": 2540,
+   "w": 1440,
+   "h": 1900,
+   "page": "bf",
+   "title": "Tiêu chuẩn danh sách: tìm, lọc, sắp xếp, phân trang"
+  },
+  "V_std-popup.dc.html": {
+   "x": 1520,
+   "y": 2540,
+   "w": 1440,
+   "h": 1500,
+   "page": "bf",
+   "title": "Tiêu chuẩn thông báo bật lên"
+  },
+  "V_std-ai.dc.html": {
+   "x": 3040,
+   "y": 2540,
+   "w": 1440,
+   "h": 1780,
+   "page": "bf",
+   "title": "Tiêu chuẩn Trợ lý: nhãn, nguồn, bản nháp, việc ở từng phân hệ"
+  },
+  "V_bf-ai-brief.dc.html": {
+   "x": 0,
+   "y": 4860,
+   "w": 1440,
+   "h": 1200,
+   "page": "bf",
+   "title": "Bản tin hôm nay: mỗi mục một dòng"
+  },
+  "V_bf-ai-ask.dc.html": {
+   "x": 1520,
+   "y": 4860,
+   "w": 1440,
+   "h": 1040,
+   "page": "bf",
+   "title": "Hỏi trợ lý: trang riêng"
+  },
+  "V_bf-ai-doc.dc.html": {
+   "x": 3040,
+   "y": 4860,
+   "w": 1440,
+   "h": 1240,
+   "page": "bf",
+   "title": "Văn bản đến: trợ lý tóm tắt, rút việc, gợi ý người xử lý"
+  },
+  "V_bf-ai-assign.dc.html": {
+   "x": 4560,
+   "y": 4860,
+   "w": 1440,
+   "h": 1100,
+   "page": "bf",
+   "title": "Giao việc: trợ lý điền phiếu và gợi ý người làm"
+  },
+  "V_bf-ai-digest.dc.html": {
+   "x": 6080,
+   "y": 4860,
+   "w": 1440,
+   "h": 1200,
+   "page": "bf",
+   "title": "Tổng hợp tuần: nhiệm vụ và văn bản"
+  },
+  "V_bf-tasks.dc.html": {
+   "x": 0,
+   "y": 6520,
+   "w": 1440,
+   "h": 1520,
+   "page": "bf",
+   "title": "Công việc theo phạm vi của từng người"
+  },
+  "V_bf-notifs.dc.html": {
+   "x": 1520,
+   "y": 6520,
+   "w": 1440,
+   "h": 1080,
+   "page": "bf",
+   "title": "Thông báo (theo tiêu chuẩn danh sách)"
+  },
+  "V_bf-task.dc.html": {
+   "x": 3040,
+   "y": 6520,
+   "w": 1440,
+   "h": 1180,
+   "page": "bf",
+   "title": "Chi tiết và duyệt"
+  },
+  "V_bf-docs.dc.html": {
+   "x": 4560,
+   "y": 6520,
+   "w": 1440,
+   "h": 1000,
+   "page": "bf",
+   "title": "Văn bản đến"
+  },
+  "V_bf-ext.dc.html": {
+   "x": 0,
+   "y": 8460,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Extension kéo văn bản từ iOffice"
+  },
+  "V_bf-docs-inbox.dc.html": {
+   "x": 1520,
+   "y": 8460,
+   "w": 1440,
+   "h": 1000,
+   "page": "bf",
+   "title": "Hàng chờ Mới kéo về và nạp file"
+  },
+  "V_bf-docs-upload.dc.html": {
+   "x": 3040,
+   "y": 8460,
+   "w": 1440,
+   "h": 1060,
+   "page": "bf",
+   "title": "Phiếu đưa vào kho do trợ lý điền"
+  },
+  "V_bf-out-list.dc.html": {
+   "x": 0,
+   "y": 9940,
+   "w": 1440,
+   "h": 1240,
+   "page": "bf",
+   "title": "Văn bản đi theo chặng và sổ văn bản đi"
+  },
+  "V_bf-out-start.dc.html": {
+   "x": 1520,
+   "y": 9940,
+   "w": 1440,
+   "h": 820,
+   "page": "bf",
+   "title": "Soạn mới: chọn mẫu, lấy từ kết quả"
+  },
+  "V_bf-out-compose.dc.html": {
+   "x": 3040,
+   "y": 9940,
+   "w": 1440,
+   "h": 1120,
+   "page": "bf",
+   "title": "Soạn văn bản đi: thể thức khóa, đoạn có nguồn"
+  },
+  "V_bf-out-review.dc.html": {
+   "x": 4560,
+   "y": 9940,
+   "w": 1440,
+   "h": 1120,
+   "page": "bf",
+   "title": "Duyệt nội dung: chỉ đọc phần mới"
+  },
+  "V_bf-out-ioffice.dc.html": {
+   "x": 6080,
+   "y": 9940,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Đẩy sang iOffice và kéo bản phát hành về"
+  },
+  "V_bf-out-templates.dc.html": {
+   "x": 7600,
+   "y": 9940,
+   "w": 1440,
+   "h": 1000,
+   "page": "bf",
+   "title": "Mẫu văn bản của xã"
+  },
+  "V_bf-perm.dc.html": {
+   "x": 0,
+   "y": 11600,
+   "w": 1440,
+   "h": 1340,
+   "page": "bf",
+   "title": "Phân quyền: trưởng phòng chia quyền cho chuyên viên"
+  },
+  "V_bf-invite.dc.html": {
+   "x": 1520,
+   "y": 11600,
+   "w": 1440,
+   "h": 1000,
+   "page": "bf",
+   "title": "Mời cán bộ vào phòng"
+  },
+  "V_bf-staff.dc.html": {
+   "x": 3040,
+   "y": 11600,
+   "w": 1440,
+   "h": 1340,
+   "page": "bf",
+   "title": "Danh bạ và lịch cán bộ: người xem thường"
+  },
+  "V_bf-staff-lead.dc.html": {
+   "x": 4560,
+   "y": 11600,
+   "w": 1440,
+   "h": 1420,
+   "page": "bf",
+   "title": "Danh bạ và lịch cán bộ: người quản lý phòng"
+  },
+  "V_bf-cal.dc.html": {
+   "x": 0,
+   "y": 13440,
+   "w": 1440,
+   "h": 1360,
+   "page": "bf",
+   "title": "Lịch công tác tuần, chọn ngày xem"
+  },
+  "V_bf-cal-show.dc.html": {
+   "x": 1520,
+   "y": 13440,
+   "w": 1440,
+   "h": 960,
+   "page": "bf",
+   "title": "Trang Hiển thị lịch riêng"
+  },
+  "V_bf-settings.dc.html": {
+   "x": 0,
+   "y": 15220,
+   "w": 1440,
+   "h": 880,
+   "page": "bf",
+   "title": "Hồ sơ"
+  },
+  "V_bf-set-security.dc.html": {
+   "x": 1520,
+   "y": 15220,
+   "w": 1440,
+   "h": 880,
+   "page": "bf",
+   "title": "Đăng nhập và bảo mật"
+  },
+  "V_bf-set-notify.dc.html": {
+   "x": 3040,
+   "y": 15220,
+   "w": 1440,
+   "h": 1580,
+   "page": "bf",
+   "title": "Thông báo: trong hệ thống, email, Zalo OA, điện thoại"
+  },
+  "V_bf-set-display.dc.html": {
+   "x": 4560,
+   "y": 15220,
+   "w": 1440,
+   "h": 780,
+   "page": "bf",
+   "title": "Hiển thị: kiểu chữ, cỡ chữ"
+  },
+  "V_bf-login.dc.html": {
+   "x": 0,
+   "y": 17220,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Đăng nhập lần đầu"
+  },
+  "V_bf-login-back.dc.html": {
+   "x": 1520,
+   "y": 17220,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Đăng nhập khi quay lại: Chào mừng quay trở lại"
+  },
+  "V_bf-expired.dc.html": {
+   "x": 3040,
+   "y": 17220,
+   "w": 1440,
+   "h": 760,
+   "page": "bf",
+   "title": "Liên kết kích hoạt quá 24 giờ"
+  },
+  "V_bf-login-err.dc.html": {
+   "x": 4560,
+   "y": 17220,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Đăng nhập khi nhập sai email"
+  },
+  "V_ad-units.dc.html": {
+   "x": 0,
+   "y": 18540,
+   "w": 1440,
+   "h": 900,
+   "page": "bf",
+   "title": "Tất cả xã"
+  },
+  "V_ad-accounts.dc.html": {
+   "x": 1520,
+   "y": 18540,
+   "w": 1440,
+   "h": 1040,
+   "page": "bf",
+   "title": "Tài khoản cán bộ của một xã: chỉ phần kỹ thuật"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Login.dc.html",
+  "Dashboard.dc.html",
+  "Tasks.dc.html",
+  "TaskDetail.dc.html",
+  "Approvals.dc.html",
+  "Documents.dc.html",
+  "DocDetail.dc.html",
+  "DocImport.dc.html",
+  "Compose.dc.html",
+  "Calendar.dc.html",
+  "Notifications.dc.html",
+  "Assistant.dc.html",
+  "Reports.dc.html",
+  "Staff.dc.html",
+  "Handover.dc.html",
+  "Access.dc.html",
+  "Profile.dc.html",
+  "Settings.dc.html",
+  "Guide.dc.html",
+  "Denied.dc.html",
+  "AdminCommunes.dc.html",
+  "AdminSupport.dc.html",
+  "AdminOps.dc.html",
+  "AdminLogs.dc.html",
+  "AdminSettings.dc.html",
+  "TaskForm.dc.html",
+  "SubmitResult.dc.html",
+  "ReviewDialog.dc.html",
+  "EventForm.dc.html",
+  "IofficeExt.dc.html",
+  "Overlays.dc.html",
+  "Pager.dc.html",
+  "Shell.dc.html",
+  "Sprite.dc.html",
+  "M_Login.dc.html",
+  "M_Dashboard.dc.html",
+  "M_Tasks.dc.html",
+  "M_Kanban.dc.html",
+  "M_Task.dc.html",
+  "M_Approvals.dc.html",
+  "M_Docs.dc.html",
+  "M_Import.dc.html",
+  "M_Calendar.dc.html",
+  "M_Notifs.dc.html",
+  "M_Assistant.dc.html",
+  "M_Settings.dc.html",
+  "M_Profile.dc.html",
+  "Handoff_Map.dc.html",
+  "Handoff_Tokens.dc.html",
+  "Handoff_Components.dc.html",
+  "Handoff_Assumptions.dc.html",
+  "J_Login.dc.html",
+  "J_Dashboard.dc.html",
+  "J_Search.dc.html",
+  "J_Tasks.dc.html",
+  "J_Kanban.dc.html",
+  "J_TaskDetail.dc.html",
+  "J_TaskForm.dc.html",
+  "J_Approvals.dc.html",
+  "J_Documents.dc.html",
+  "J_DocDetail.dc.html",
+  "J_Incoming.dc.html",
+  "J_Outgoing.dc.html",
+  "J_CalWeek.dc.html",
+  "J_CalDay.dc.html",
+  "J_CalMonth.dc.html",
+  "J_CalList.dc.html",
+  "J_Report.dc.html",
+  "J_Staff.dc.html",
+  "J_Handover.dc.html",
+  "J_Access.dc.html",
+  "J_Notifs.dc.html",
+  "J_Assistant.dc.html",
+  "J_Profile.dc.html",
+  "J_Settings.dc.html",
+  "J_Guide.dc.html",
+  "J_AdminCommunes.dc.html",
+  "J_AdminSupport.dc.html",
+  "J_AdminLogs.dc.html",
+  "J_M_Login.dc.html",
+  "J_M_Dashboard.dc.html",
+  "J_M_Tasks.dc.html",
+  "J_M_Calendar.dc.html",
+  "J_M_Approvals.dc.html",
+  "J_M_Assistant.dc.html",
+  "V_a.dc.html",
+  "V_b.dc.html",
+  "V_c.dc.html",
+  "V_bf-board.dc.html",
+  "V_bf-board-edit.dc.html",
+  "V_bf-nav.dc.html",
+  "V_std-list.dc.html",
+  "V_std-popup.dc.html",
+  "V_std-ai.dc.html",
+  "V_bf-ai-brief.dc.html",
+  "V_bf-ai-ask.dc.html",
+  "V_bf-ai-doc.dc.html",
+  "V_bf-ai-assign.dc.html",
+  "V_bf-ai-digest.dc.html",
+  "V_bf-tasks.dc.html",
+  "V_bf-notifs.dc.html",
+  "V_bf-task.dc.html",
+  "V_bf-docs.dc.html",
+  "V_bf-ext.dc.html",
+  "V_bf-docs-inbox.dc.html",
+  "V_bf-docs-upload.dc.html",
+  "V_bf-out-list.dc.html",
+  "V_bf-out-start.dc.html",
+  "V_bf-out-compose.dc.html",
+  "V_bf-out-review.dc.html",
+  "V_bf-out-ioffice.dc.html",
+  "V_bf-out-templates.dc.html",
+  "V_bf-perm.dc.html",
+  "V_bf-invite.dc.html",
+  "V_bf-staff.dc.html",
+  "V_bf-staff-lead.dc.html",
+  "V_bf-cal.dc.html",
+  "V_bf-cal-show.dc.html",
+  "V_bf-settings.dc.html",
+  "V_bf-set-security.dc.html",
+  "V_bf-set-notify.dc.html",
+  "V_bf-set-display.dc.html",
+  "V_bf-login.dc.html",
+  "V_bf-login-back.dc.html",
+  "V_bf-expired.dc.html",
+  "V_bf-login-err.dc.html",
+  "V_ad-units.dc.html",
+  "V_ad-accounts.dc.html",
+  "V_admin.dc.html",
+  "V_d.dc.html",
+  "V_e.dc.html",
+  "V_f.dc.html"
+ ],
+ "notes": {
+  "restore": {
+   "x": 3040,
+   "y": 0,
+   "w": 520,
+   "page": "proto",
+   "fill": "orange",
+   "size": "m",
+   "text": "Bản Doan khôi phục nghiệp vụ của dự án cũ\n\n• Lịch công tác: xem Ngày, Tuần, Tháng và Danh sách; Lịch của tôi và Lịch chung; lịch nhỏ; lời mời chờ phản hồi; cảnh báo trùng giờ; hạn công việc trên lịch\n• Chờ tôi duyệt, duyệt hoặc trả lại có lý do\n• Văn bản: chi tiết, AI tóm tắt, kiểm tra bản nháp AI, soạn văn bản đi\n• Cán bộ và phòng ban, bàn giao khi tạm ngưng, tài khoản và ủy quyền\n• Hồ sơ cá nhân, cấu hình, hướng dẫn, trợ lý AI\n• Khu quản trị nền tảng và 13 màn hình mobile\n\nGiao diện theo bản Java/JSP: Literata, nền xám dịu, màu nhấn đất nung. Đăng nhập dùng lại thiết kế ubnd-admin với trống đồng xoay chậm."
+  },
+  "jsp_0": {
+   "x": 0,
+   "y": 0,
+   "text": "Đăng nhập, tổng quan, tìm kiếm",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_3": {
+   "x": 0,
+   "y": 1983,
+   "text": "Công việc",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_8": {
+   "x": 0,
+   "y": 4106,
+   "text": "Văn bản",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_12": {
+   "x": 0,
+   "y": 8486,
+   "text": "Lịch công tác",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_16": {
+   "x": 0,
+   "y": 10838,
+   "text": "Điều hành",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_20": {
+   "x": 0,
+   "y": 13071,
+   "text": "Cá nhân",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_25": {
+   "x": 0,
+   "y": 15238,
+   "text": "Khu quản trị nền tảng",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_28": {
+   "x": 0,
+   "y": 16637,
+   "text": "Điện thoại (390px)",
+   "kind": "title1",
+   "page": "jsp",
+   "maxW": 3000
+  },
+  "jsp_intro": {
+   "x": -680,
+   "y": 260,
+   "w": 560,
+   "page": "jsp",
+   "fill": "orange",
+   "size": "m",
+   "text": "Ảnh chụp bản Java/JSP đang chạy (25/11/2026)\n\nMỗi khung là một màn thật của Doan, chụp từ máy local với dữ liệu mẫu, đăng nhập bằng Phó Chủ tịch (u2), văn thư (u7), cán bộ (u5) và quản trị nền tảng.\n\nMàn mới đưa vào code: Chờ tôi duyệt, Cán bộ và phòng ban, Bàn giao khi tạm ngưng, Tài khoản và ủy quyền, Hồ sơ cá nhân, Cấu hình và tùy chọn, Hướng dẫn, Trợ lý hỏi nhanh, Khu quản trị nền tảng, Kích hoạt tài khoản, Đăng nhập trống đồng.\n\nCác trang còn lại của canvas là thiết kế bấm thử (prototype)."
+  },
+  "huong_t1": {
+   "x": 0,
+   "y": 0,
+   "text": "Ba hướng cho giao diện người dùng, màn Tổng quan",
+   "kind": "title1",
+   "page": "huong",
+   "maxW": 3000
+  },
+  "huong_t2": {
+   "x": 0,
+   "y": 1360,
+   "text": "Hướng C và khu quản trị",
+   "kind": "title1",
+   "page": "huong",
+   "maxW": 3000
+  },
+  "huong_intro": {
+   "x": -700,
+   "y": 260,
+   "w": 580,
+   "page": "huong",
+   "fill": "orange",
+   "size": "m",
+   "text": "Bản phác để chọn hướng (26/11/2026)\n\nCùng một màn Tổng quan của Phó Chủ tịch, cùng dữ liệu mẫu ngày 29/10/2026, vẽ theo ba hướng. Chọn một hướng (hoặc ghép: ví dụ khung của A, bảng tải việc của B) rồi mới vẽ đủ các màn.\n\n\"Nhịp\" trên các bản phác này là tên tạm; tên chính thức là Hệ thống quản lý công vụ (dùng trong Bộ giao diện B+F). Tên xã chỉ hiện sau khi đăng nhập, đọc từ dữ liệu của xã.\n\nHọa tiết trống đồng tự vẽ bằng SVG (ngôi sao 14 cánh, vành hoa văn, vành chim bay), không dùng ảnh trống đồng cũ vì chưa rõ nguồn và giấy phép.\n\nPhông chữ đều giấy phép SIL OFL: Be Vietnam Pro (A), IBM Plex Sans (B, quản trị), Lexend và Barlow Condensed (C). Biểu tượng là bộ tự vẽ của Doan, đã bỏ biểu tượng tia lấp lánh kiểu AI."
+  },
+  "huong_t3": {
+   "x": 0,
+   "y": 2880,
+   "text": "Vòng 2: ba hướng mới D, E, F",
+   "kind": "title1",
+   "page": "huong",
+   "maxW": 4400
+  },
+  "bf_intro": {
+   "x": -700,
+   "y": 260,
+   "w": 580,
+   "page": "bf",
+   "fill": "orange",
+   "size": "m",
+   "text": "Hệ thống quản lý công vụ: bộ giao diện ghép B và F, dạng bảng điều khiển\n\nMenu trái chia nhóm thả xuống: Trợ lý, Công việc, Kho văn bản, Điều hành. Nhóm đóng vẫn hiện tổng số cần xem.\n\nTrợ lý chỉ soạn nháp và gợi ý, luôn kèm nguồn, chỉ đọc dữ liệu trong quyền của người hỏi. Có trang Hỏi trợ lý riêng; Bản tin hôm nay mỗi mục một dòng.\n\nTài khoản: bộ phận phần mềm chỉ tạo tài khoản đầu tiên của xã. Trong xã, người có quyền mời đồng nghiệp và chia quyền theo mẫu, không cấp được quyền mình không có.\n\nDanh bạ: ai cũng xem liên hệ, tình trạng hôm nay và lịch chung của lãnh đạo; số việc từng người chỉ người quản lý phòng thấy.\n\nVăn bản: mỗi cán bộ kéo văn bản từ hộp iOffice của mình hoặc nạp file; trợ lý đọc trước, qua đủ 5 bước kiểm tra mới vào kho, số đến tự cấp.\n\nVăn bản đi: soạn từ kết quả việc đã duyệt hoặc soạn tự do, theo mẫu chung và mẫu của xã; duyệt nội dung trong hệ thống, ký số và cấp số trên iOffice, bản phát hành được kéo về sổ.\n\nThông báo qua 4 kênh: trong hệ thống, email, Zalo OA, điện thoại khi web được thêm ra màn hình chính.\n\nSố liệu lấy từ dữ liệu mẫu ngày 29/10/2026."
+  },
+  "bf_r0": {
+   "x": 0,
+   "y": 0,
+   "text": "Tổng quan, menu trái và cách sắp xếp trang",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_r1": {
+   "x": 0,
+   "y": 2280,
+   "text": "Tiêu chuẩn chung cho toàn hệ thống",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_rai": {
+   "x": 0,
+   "y": 4600,
+   "text": "Trợ lý ở mọi phân hệ",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_r2": {
+   "x": 0,
+   "y": 6260,
+   "text": "Các phân hệ, cùng khung menu trái",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_rvb": {
+   "x": 0,
+   "y": 8200,
+   "text": "Kho văn bản và iOffice: kéo về, trợ lý đọc, kiểm tra rồi mới vào kho",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_rout": {
+   "x": 0,
+   "y": 9680,
+   "text": "Văn bản đi: soạn từ kết quả việc và mẫu, duyệt nội dung, ký số trên iOffice",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_rpq": {
+   "x": 0,
+   "y": 11340,
+   "text": "Phân quyền và cán bộ",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_r3": {
+   "x": 0,
+   "y": 13180,
+   "text": "Lịch công tác",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_rset": {
+   "x": 0,
+   "y": 14960,
+   "text": "Cài đặt cá nhân",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_r4": {
+   "x": 0,
+   "y": 16960,
+   "text": "Đăng nhập và kích hoạt",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  },
+  "bf_r5": {
+   "x": 0,
+   "y": 18280,
+   "text": "Khu quản trị: phân vùng theo xã, phường",
+   "kind": "title1",
+   "page": "bf",
+   "maxW": 6000
+  }
+ },
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-11-25T15:10:00Z"
+ },
+ "designSystems": []
+}

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng D, Bút phê: Sổ việc trong ngày của lãnh đạo xã</title>
+<meta name="description" content="Bản phác hướng giao diện D: màn Tổng quan viết theo thể thức văn bản hành chính, có ô bút phê cho lãnh đạo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&amp;family=Be+Vietnam+Pro:wght@400;500;600&amp;display=swap">
+<style>
+/* Hallmark · shape: app screen · direction: custom (Bút phê, thể thức công văn) · signature: tờ sổ việc theo thể thức văn bản hành chính và ô bút phê mực đỏ · genre: editorial */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, tờ giấy dài có thể khó quét nhanh; mục lục bên trái có số đếm và mỗi mục La Mã là một nhóm việc */
+:root {
+  --felt: #22392C;
+  --felt-2: #2F4A3A;
+  --on-felt: #EEF2EC;
+  --on-felt-2: #B7C6BA;
+  --desk: #D5DBD3;
+  --sheet: #FEFEFC;
+  --ink: #23211D;
+  --ink-2: #5A5750;
+  --rule: #CBCFC6;
+  --blue: #1E3C8F;
+  --blue-hover: #162E70;
+  --on-blue: #FCFCFF;
+  --red: #BE1B1F;
+  --red-soft: #F8E4E2;
+  --serif: "Charis SIL", Cambria, Georgia, serif;
+  --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --focus: #E8A400;
+  --r-0: 2px;
+  --r-1: 6px;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--desk); }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.top { background: var(--felt); color: var(--on-felt); }
+.top-in { max-width: 1440px; margin: 0 auto; height: 56px; padding: 0 32px; display: flex; align-items: center; gap: 24px; }
+.brand { font-family: var(--serif); font-weight: 700; font-size: 22px; text-decoration: none; }
+.unit { color: var(--on-felt-2); font-size: 14px; padding-left: 20px; border-left: 1px solid var(--felt-2); }
+.nav { display: flex; gap: 4px; }
+.nav a { padding: 8px 12px; border-radius: var(--r-1); text-decoration: none; color: var(--on-felt-2); font-weight: 500; font-size: 14.5px; }
+.nav a:hover { color: var(--on-felt); background: var(--felt-2); }
+.nav a[aria-current="page"] { color: var(--on-felt); background: var(--felt-2); }
+.who { margin-left: auto; font-size: 14px; color: var(--on-felt-2); }
+.who b { color: var(--on-felt); font-weight: 600; }
+
+.desk { max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; display: grid; grid-template-columns: 220px minmax(0, 860px) minmax(0, 1fr); gap: 28px; align-items: start; }
+
+.toc { position: sticky; top: 24px; }
+.toc h2, .phe h2, .sheet h2 { text-wrap: balance; }
+.toc h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.toc ol a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: baseline; padding: 8px 12px; border-radius: var(--r-1); text-decoration: none; font-size: 14.5px; }
+.toc ol a:hover { background: var(--sheet); }
+.toc ol a[aria-current="true"] { background: var(--sheet); box-shadow: inset 3px 0 0 var(--red); }
+.toc .rn { font-family: var(--serif); font-weight: 700; color: var(--ink-2); }
+.toc .c { font-variant-numeric: tabular-nums; font-weight: 600; }
+.toc .c.hot { color: var(--red); }
+.toc .new { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+/* Tờ sổ việc */
+.sheet { background: var(--sheet); padding: 48px 64px 56px; border-radius: var(--r-0); box-shadow: 0 1px 0 var(--rule), 0 12px 28px -18px var(--felt); font-family: var(--serif); font-size: 17px; line-height: 1.6; }
+.letterhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; text-align: center; }
+.letterhead p { margin: 0; }
+.lh-org { font-weight: 700; font-size: 16px; line-height: 1.35; }
+.lh-sub { font-size: 15px; }
+.lh-org::after, .lh-date::before { content: ""; display: block; width: 96px; height: 1px; background: var(--ink); margin: 8px auto 0; }
+.lh-date::before { margin: 0 auto 8px; width: 0; height: 0; }
+.lh-date { font-style: italic; font-size: 16px; }
+.lh-lunar { font-style: italic; font-size: 14.5px; color: var(--ink-2); }
+.title { margin: 36px 0 4px; text-align: center; font-size: 26px; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.lede { margin: 0 0 28px; text-align: center; font-style: italic; color: var(--ink-2); }
+.sheet h2 { margin: 28px 0 8px; font-size: 18px; font-weight: 700; }
+.items { list-style: none; margin: 0; padding: 0; }
+.items li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 0 8px; padding: 8px 0; border-bottom: 1px dotted var(--rule); align-items: baseline; }
+.items li:last-child { border-bottom: 0; }
+.items .n { font-variant-numeric: tabular-nums; }
+.items .t { min-width: 0; }
+.items .t b { font-weight: 700; }
+.items .t span { color: var(--ink-2); }
+.items .when { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 16px; }
+.items .late { color: var(--red); font-weight: 700; }
+.items li.sel { background: linear-gradient(90deg, var(--red-soft), transparent 70%); }
+.note { margin: 8px 0 0 36px; color: var(--red); font-style: italic; }
+.acts { grid-column: 2 / -1; display: flex; gap: 16px; margin-top: 4px; font-family: var(--sans); font-size: 14px; }
+.tlink { background: none; border: 0; padding: 0; font: 600 14px var(--sans); color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tlink:hover { color: var(--blue-hover); }
+.tlink.red { color: var(--red); }
+
+/* Ô bút phê */
+.phe { position: sticky; top: 24px; background: var(--sheet); border-radius: var(--r-1); padding: 20px 24px 24px; }
+.phe h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.phe .for { margin: 4px 0 16px; font-family: var(--serif); font-size: 16px; line-height: 1.45; }
+.phe .for span { display: block; font-family: var(--sans); font-size: 13.5px; color: var(--ink-2); margin-top: 4px; }
+.phe label { display: block; font-size: 13.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 8px; }
+.phe textarea { width: 100%; min-height: 128px; resize: vertical; padding: 12px; border: 1px solid var(--rule); border-radius: var(--r-1); background: var(--sheet); font: italic 17px/1.5 var(--serif); color: var(--red); }
+.phe .row { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.btn { display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: var(--r-1); font: 600 14.5px var(--sans); cursor: pointer; text-decoration: none; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn:active, .tlink:active { transform: translateY(1px); }
+.btn:disabled, .tlink:disabled { opacity: .55; cursor: not-allowed; }
+.done { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.done h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.done p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.mark { display: inline-block; margin-top: 8px; padding: 4px 8px; border: 2px solid var(--red); border-radius: var(--r-0); color: var(--red); font: 700 15px var(--serif); transform: rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" aria-label="Nhịp, về sổ việc hôm nay">Nhịp</a>
+    <span class="unit">UBND xã Nam Đàn, dữ liệu mẫu</span>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="#" aria-current="page">Sổ việc</a>
+      <a href="#">Công việc</a>
+      <a href="#">Văn bản</a>
+      <a href="#">Lịch</a>
+      <a href="#">Báo cáo</a>
+      <a href="#">Cán bộ</a>
+    </nav>
+    <p class="who"><b>Trần Thị Mai Lan</b>, Phó Chủ tịch</p>
+  </div>
+</header>
+
+<div class="desk">
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title">Trong tờ này</h2>
+    <ol>
+      <li><a href="#s1"><span class="rn">I.</span>Lịch công tác<span class="c">3</span></a></li>
+      <li><a href="#s2" aria-current="true"><span class="rn">II.</span>Chờ chị duyệt<span class="c">3</span></a></li>
+      <li><a href="#s3"><span class="rn">III.</span>Việc quá hạn<span class="c hot">2</span></a></li>
+      <li><a href="#s4"><span class="rn">IV.</span>Văn bản đến<span class="c">3</span></a></li>
+    </ol>
+    <div class="new">
+      <a class="btn" href="#">Giao việc</a>
+      <a class="btn" href="#">Thêm lịch</a>
+    </div>
+  </nav>
+
+  <article class="sheet" aria-labelledby="sheet-title">
+    <header class="letterhead">
+      <div><p class="lh-org">Ủy ban nhân dân xã Nam Đàn</p><p class="lh-sub">Phó Chủ tịch Trần Thị Mai Lan</p></div>
+      <div><p class="lh-date">Nam Đàn, ngày 29 tháng 10 năm 2026</p><p class="lh-lunar">Tức ngày 20 tháng Chín năm Bính Ngọ</p></div>
+    </header>
+    <h1 class="title" id="sheet-title">Sổ việc trong ngày</h1>
+    <p class="lede">3 lịch công tác, 3 kết quả chờ duyệt, 2 việc quá hạn</p>
+
+    <h2 id="s1">I. Lịch công tác</h2>
+    <ol class="items">
+      <li><span class="n">1.</span><span class="t"><b>Nghe báo cáo tiến độ Ngày hội.</b> <span>Phòng làm việc, lịch cá nhân.</span></span><span class="when">10:30-11:00</span></li>
+      <li><span class="n">2.</span><span class="t"><b>Họp giao ban lãnh đạo UBND tuần 44.</b> <span>Phòng họp tầng 2, Chủ tịch chủ trì.</span></span><span class="when">14:00-15:30</span></li>
+      <li><span class="n">3.</span><span class="t"><b>Làm việc với đoàn công tác của Sở về thiết chế văn hóa.</b> <span>Phòng tiếp khách.</span></span><span class="when">15:00-16:00</span></li>
+    </ol>
+    <p class="note">Mục 2 và mục 3 trùng nhau từ 15:00 đến 15:30. <button class="tlink red" type="button">Báo vắng một cuộc</button></p>
+
+    <h2 id="s2">II. Kết quả chờ chị duyệt</h2>
+    <ol class="items">
+      <li class="sel"><span class="n">1.</span><span class="t"><b>Báo cáo kết quả phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” quý III.</b> <span>Phạm Thị Thu Hà nộp lần 2 lúc 07:50.</span></span><span class="when">hạn 31/10</span>
+        <span class="acts"><button class="tlink" type="button">Mở bản nộp</button><button class="tlink" type="button">Bút phê</button></span></li>
+      <li><span class="n">2.</span><span class="t"><b>Dự thảo thông báo lịch tiếp công dân tháng 11.</b> <span>Ngô Thị Thanh Tâm nộp hôm qua.</span></span><span class="when">hạn 30/10</span>
+        <span class="acts"><button class="tlink" type="button">Mở bản nộp</button><button class="tlink" type="button">Bút phê</button></span></li>
+      <li><span class="n">3.</span><span class="t"><b>Thống kê di tích xuống cấp trên địa bàn.</b> <span>Hoàng Minh Đức.</span></span><span class="when">hạn 30/10</span>
+        <span class="acts"><button class="tlink" type="button">Mở bản nộp</button><button class="tlink" type="button">Bút phê</button></span></li>
+    </ol>
+
+    <h2 id="s3">III. Việc quá hạn</h2>
+    <ol class="items">
+      <li><span class="n">1.</span><span class="t"><b>Rà soát danh sách hộ thuộc diện chính sách.</b> <span>Đặng Thị Ngọc Anh, mới xong 33%.</span></span><span class="when late">quá 2 ngày</span>
+        <span class="acts"><button class="tlink" type="button">Nhắc việc</button><button class="tlink" type="button">Gia hạn</button></span></li>
+      <li><span class="n">2.</span><span class="t"><b>Lập danh sách trẻ em có hoàn cảnh đặc biệt nhận quà Tết.</b> <span>Phạm Thị Thu Hà, chưa bắt đầu.</span></span><span class="when late">quá 1 ngày</span>
+        <span class="acts"><button class="tlink" type="button">Nhắc việc</button><button class="tlink" type="button">Gia hạn</button></span></li>
+    </ol>
+
+    <h2 id="s4">IV. Văn bản đến có hạn xử lý</h2>
+    <ol class="items">
+      <li><span class="n">1.</span><span class="t"><b>Giấy mời dự Hội nghị tổng kết công tác văn hóa cơ sở.</b> <span>Số 0460 của Sở Văn hóa, Thể thao và Du lịch.</span></span><span class="when">hạn 04/11</span></li>
+      <li><span class="n">2.</span><span class="t"><b>Kế hoạch tổ chức Ngày hội Đại đoàn kết toàn dân tộc.</b> <span>Số 0312 của UBND tỉnh.</span></span><span class="when">hạn 07/11</span></li>
+      <li><span class="n">3.</span><span class="t"><b>Về các hoạt động chào mừng Ngày Nhà giáo Việt Nam 20/11.</b> <span>Số 0451 của Sở Văn hóa, Thể thao và Du lịch.</span></span><span class="when">hạn 10/11</span></li>
+    </ol>
+  </article>
+
+  <aside class="phe" aria-labelledby="phe-title">
+    <h2 id="phe-title">Bút phê</h2>
+    <p class="for">Báo cáo kết quả phong trào “Toàn dân đoàn kết” quý III<span>Mục II.1, nộp lần 2</span></p>
+    <label for="phe-text">Ý kiến của chị</label>
+    <textarea id="phe-text" name="opinion">Đồng ý. Bổ sung số liệu cùng kỳ năm 2025 vào phụ lục trước khi trình Chủ tịch ký.</textarea>
+    <div class="row">
+      <button class="btn btn-primary" type="button">Duyệt kèm ý kiến</button>
+      <button class="btn" type="button">Trả lại để bổ sung</button>
+    </div>
+    <div class="done">
+      <h3>Đã duyệt hôm nay</h3>
+      <p>Chưa duyệt việc nào. Việc đã duyệt hiện ở đây kèm dấu:</p>
+      <span class="mark" aria-hidden="true">Đã duyệt</span>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extension kéo văn bản từ iOffice</title>
+<meta name="description" content="Bảng của extension trên trình duyệt: đếm văn bản mới trong hộp iOffice của từng cán bộ, kéo cả đợt về hệ thống, bỏ qua văn bản mật.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/bf.css">
+<style>
+
+body { background: var(--su); }
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 72ch; }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.cap { margin: 0 0 8px; font-weight: 600; }
+.cap span { display: block; color: var(--muc-2); font-weight: 400; font-size: 14px; }
+.win { position: relative; height: 640px; border-radius: var(--r-2); overflow: hidden; background: var(--men); box-shadow: 0 0 0 1px var(--rule); }
+.bar3 { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px 0 16px; background: var(--rule); }
+.bar3 .url { flex: 1; height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; background: var(--men); font-size: 14px; color: var(--muc-2); }
+.ext-ic { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-1); background: var(--lam); color: var(--on-lam); box-shadow: 0 0 0 3px var(--lam-soft); }
+.ext-ic .n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--viec-dot); color: var(--lam-900); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.site { padding: 20px 24px; filter: blur(1.5px); opacity: .55; }
+.site .h { height: 28px; width: 40%; border-radius: 6px; background: var(--rule); margin-bottom: 20px; }
+.site .r { display: grid; grid-template-columns: 24px 1fr 120px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.site .r i { height: 12px; border-radius: 6px; background: var(--su); display: block; }
+.site .r i.s { width: 18px; height: 18px; border-radius: 4px; }
+.pop { position: absolute; top: 56px; right: 12px; width: 380px; border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule), 0 16px 40px color-mix(in srgb, var(--muc) 22%, transparent); }
+.pop-h { padding: 16px 20px 12px; border-bottom: 1px solid var(--rule); }
+.pop-h small { display: block; color: var(--muc-2); font-size: 13px; }
+.pop-h h2 { display: block; margin: 2px 0 0; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.pop ul { list-style: none; margin: 0; padding: 4px 20px; }
+.pop li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.pop li:first-child { border-top: 0; }
+.pop li input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--lam); }
+.pop li b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.pop li span { display: block; color: var(--muc-2); font-size: 13px; }
+.pop li .tagx { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 4px; background: var(--lam-mist); color: var(--lam); font-size: 12.5px; font-weight: 600; }
+.pop li.secret { color: var(--muc-2); }
+.pop li.secret .ic { width: 18px; height: 18px; color: var(--sat); }
+.pop li.secret .tagx { background: var(--sat-soft); color: var(--sat); }
+.pop-f { padding: 12px 20px 16px; border-top: 1px solid var(--rule); }
+.pop-f .btn { width: 100%; justify-content: center; }
+.pop-f p { margin: 8px 0 0; color: var(--muc-2); font-size: 13px; }
+.states { display: flex; flex-direction: column; gap: 16px; }
+.mini-pop { border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule); }
+.mini-pop .pop-h h2 { font-size: 16px; }
+.mini-pop .body { padding: 16px 20px 20px; }
+.mini-pop .body p { margin: 0 0 12px; font-size: 14.5px; }
+.mini-pop .empty { display: flex; gap: 12px; align-items: flex-start; }
+.mini-pop .empty .ic { color: var(--xong); flex: none; margin-top: 2px; }
+.notes { list-style: none; margin: 0; padding: 16px 20px; border-radius: var(--r-2); background: var(--men); font-size: 14.5px; }
+.notes li + li { margin-top: 8px; }
+.notes b { font-weight: 600; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="6" width="3" height="11" rx=".5"/><rect x="16" y="13" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 4.65a3.5 3.5 0 0 1 0 6.7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4L14.8 7.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-ok-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 0 0 5.6 7M5 15.5A7.5 7.5 0 0 0 18.4 17M19 4v4.5h-4.5M5 20v-4.5h4.5"/></symbol></svg>
+<main class="sheet">
+  <h1>Extension kéo văn bản từ iOffice</h1>
+  <p>Mỗi cán bộ cài trên trình duyệt của mình. Biểu tượng hiện số văn bản mới trong hộp iOffice của chính người đó; bấm một lần để kéo cả đợt về hàng chờ Mới kéo về.</p>
+  <div class="demo">
+    <div>
+      <p class="cap">Đang mở iOffice, có văn bản mới<span>Trần Thị Mai Lan bấm biểu tượng trên thanh công cụ</span></p>
+      <div class="win">
+        <div class="bar3"><span class="url">Trang iOffice của cơ quan</span><span class="ext-ic" aria-label="Hệ thống quản lý công vụ, 4 văn bản mới"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span class="n">4</span></span></div>
+        <div class="site" aria-hidden="true"><div class="h"></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div></div>
+        <section class="pop" role="dialog" aria-labelledby="pop-t">
+          <div class="pop-h"><small>Hệ thống quản lý công vụ, Trần Thị Mai Lan</small><h2 id="pop-t">4 văn bản mới trong iOffice</h2></div>
+          <ul>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 0300"><span><b>Hướng dẫn tổ chức Tết Nguyên đán năm 2027</b><span>Số 0300, Sở Văn hóa, Thể thao và Du lịch</span><span class="tagx">Đã có trong kho, sẽ gắn vào</span></span></li>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 0472"><span><b>Kiểm tra công tác quản lý di tích năm 2026</b><span>Số 0472, Sở Văn hóa, Thể thao và Du lịch</span></span></li>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 1985"><span><b>Triển khai Tháng hành động vì người cao tuổi</b><span>Số 1985, UBND tỉnh</span></span></li>
+                        <li class="secret"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Văn bản mật, không hiện tên</b><span>Bỏ qua, không kéo về hệ thống</span><span class="tagx">Văn bản mật</span></span></li>
+          </ul>
+          <div class="pop-f"><button class="btn btn-primary" type="button">Kéo 3 văn bản</button><p>Văn bản về hàng chờ Mới kéo về của chị, chưa vào kho cho tới khi chị kiểm tra.</p></div>
+        </section>
+      </div>
+    </div>
+    <div class="states">
+      <p class="cap">Các trạng thái khác</p>
+      <section class="mini-pop" aria-labelledby="s1-t">
+        <div class="pop-h"><small>Chưa đăng nhập iOffice</small><h2 id="s1-t">Không đọc được hộp iOffice</h2></div>
+        <div class="body"><p>Extension chỉ đọc được khi chị đang đăng nhập iOffice trên trình duyệt này.</p><a class="btn btn-quiet" href="#">Đăng nhập iOffice</a></div>
+      </section>
+      <section class="mini-pop" aria-labelledby="s2-t">
+        <div class="pop-h"><small>Đã kéo lúc 08:02</small><h2 id="s2-t">Chưa có văn bản mới</h2></div>
+        <div class="body"><div class="empty"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg><p>Mọi văn bản trong hộp iOffice của chị đã có trên hệ thống. Extension tự đếm lại mỗi 15 phút khi trình duyệt mở.</p></div></div>
+      </section>
+      <ul class="notes">
+        <li><b>Không tự kéo khi không ai bấm.</b> Extension chỉ đếm; kéo về luôn do người dùng bấm.</li>
+        <li><b>Văn bản mật luôn bị bỏ qua</b>, kể cả khi người dùng chọn.</li>
+        <li><b>Văn bản trùng</b> được gắn vào văn bản đã có trong kho, ghi thêm người đã nhận.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 package vn.ubnd.doan.service;
 
-import vn.ubnd.doan.repository.SnapshotRepository;
+import vn.ubnd.doan.dal.JsonFileStore;
+import vn.ubnd.doan.dal.StateStore;
 import vn.ubnd.doan.model.IncomingSample;
 import com.google.gson.*;
 import java.io.*;
@@ -21,7 +22,7 @@ public final class WorkspaceService implements AutoCloseable {
     final boolean demo;
     final Clock clock;
     final Path directory;
-    private final SnapshotRepository repository;
+    private final StateStore store;
     private final boolean realBusinessClock;
     private final boolean shared;
     private JsonObject state;
@@ -31,18 +32,24 @@ public final class WorkspaceService implements AutoCloseable {
     static final List<String> PERMS = List.of("view", "edit", "assign", "changeDue", "changeAssignee", "approve", "export", "regrant", "docImport");
 
     WorkspaceService(Path directory, Path seedPath, boolean demo, Clock clock) throws Exception {
-        this(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
+        this(new JsonFileStore(directory), () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
     }
 
     public static WorkspaceService browserDemo(Path directory, Path seedPath, Clock clock,
             Map<String, String> teamPasswords) throws Exception {
-        return new WorkspaceService(directory, () -> Files.readString(seedPath, StandardCharsets.UTF_8),
+        return new WorkspaceService(new JsonFileStore(directory), () -> Files.readString(seedPath, StandardCharsets.UTF_8),
             true, clock, true, teamPasswords);
     }
 
     public static WorkspaceService browserDemo(Path directory, String bundledSeed, Clock clock,
             Map<String, String> teamPasswords) throws Exception {
-        return new WorkspaceService(directory, () -> bundledSeed, true, clock, true, teamPasswords);
+        return withStore(new JsonFileStore(directory), bundledSeed, clock, teamPasswords);
+    }
+
+    /** Khởi tạo WorkspaceService với bất kỳ adapter StateStore nào (JSON, SQL Server hoặc in-memory cho test). */
+    public static WorkspaceService withStore(StateStore store, String bundledSeed, Clock clock,
+            Map<String, String> teamPasswords) throws Exception {
+        return new WorkspaceService(store, () -> bundledSeed, true, clock, true, teamPasswords);
     }
 
     @FunctionalInterface
@@ -50,17 +57,17 @@ public final class WorkspaceService implements AutoCloseable {
         String read() throws IOException;
     }
 
-    private WorkspaceService(Path directory, SeedReader seedReader, boolean demo, Clock clock,
+    private WorkspaceService(StateStore store, SeedReader seedReader, boolean demo, Clock clock,
             boolean realBusinessClock, Map<String, String> teamPasswords) throws Exception {
         this.demo = demo;
         this.clock = clock;
         this.boot = clock.instant();
         this.realBusinessClock = realBusinessClock;
         shared = !teamPasswords.isEmpty();
-        repository = new SnapshotRepository(directory);
-        this.directory = repository.directory();
+        this.store = store;
+        this.directory = store.directory();
         try {
-            String snapshot = repository.load();
+            String snapshot = store.load();
             if (snapshot == null) {
                 JsonObject seed = J.GSON.fromJson(seedReader.read(), JsonObject.class);
                 if (realBusinessClock) {
@@ -93,7 +100,7 @@ public final class WorkspaceService implements AutoCloseable {
             }
             if (migrated) save();
         } catch (Exception err) {
-            repository.close();
+            store.close();
             throw err;
         }
     }
@@ -194,7 +201,7 @@ public final class WorkspaceService implements AutoCloseable {
         finally { spec.clearPassword(); }
     }
     private void save() throws IOException {
-        repository.save(J.GSON.toJson(state));
+        store.save(J.GSON.toJson(state));
     }
     private JsonObject workspace() { return J.o(state, "workspace"); }
     private JsonArray list(String name) { return J.a(workspace(), name); }
@@ -266,11 +273,31 @@ public final class WorkspaceService implements AutoCloseable {
         save();
         JsonObject result = sessionResult(session); result.addProperty("cookie", token); result.addProperty("maxAge", duration); return result;
     }
+    /** Liên kết kích hoạt dùng được 24 giờ kể từ lúc gửi. */
+    static final long INVITATION_SECONDS = 24 * 3600;
+
+    /**
+     * Tình trạng một liên kết kích hoạt để chọn màn hiện ra: {@code valid}, {@code expired} (kèm email, giờ gửi, giờ hết hạn),
+     * {@code used} hoặc {@code invalid}. Không tiết lộ gì khi liên kết không có thật hoặc đã dùng.
+     */
+    public synchronized JsonObject invitationStatus(String token) {
+        JsonObject invitation = token == null || token.isBlank() ? new JsonObject() : J.o(J.o(state, "invitations"), J.sha(token));
+        JsonObject target = invitation.has("uid") ? user(J.s(invitation, "uid")) : null;
+        if (target == null) return J.obj("state", "invalid");
+        if (J.b(invitation, "used") || !J.s(target, "status").equals("invited")) return J.obj("state", "used");
+        long expires = J.n(invitation, "expires");
+        long sent = invitation.has("created") ? J.n(invitation, "created") : expires - INVITATION_SECONDS;
+        if (expires > epoch()) return J.obj("state", "valid");
+        return J.obj("state", "expired", "email", J.s(target, "email"), "sentEpoch", sent, "expiresEpoch", expires);
+    }
+
     public synchronized JsonObject activate(JsonObject input) throws Exception {
         J.allow(input, "token", "password"); String token = J.required(input, "token"), password = J.required(input, "password");
         J.check(password.length() >= 10 && password.length() <= 256 && password.chars().anyMatch(Character::isUpperCase) && password.chars().anyMatch(Character::isLowerCase) && password.chars().anyMatch(Character::isDigit), 400, "VALIDATION", "Mật khẩu cần ít nhất 10 ký tự, có chữ hoa, chữ thường và chữ số.");
         JsonObject invitation = J.o(J.o(state, "invitations"), J.sha(token)); JsonObject target = user(J.s(invitation, "uid"));
-        J.check(invitation.has("uid") && !J.b(invitation, "used") && J.n(invitation, "expires") > epoch() && target != null && J.s(target, "status").equals("invited"), 400, "INVALID_ACTIVATION", "Liên kết kích hoạt không hợp lệ, đã dùng hoặc đã hết hạn.");
+        boolean pending = invitation.has("uid") && !J.b(invitation, "used") && target != null && J.s(target, "status").equals("invited");
+        J.check(!pending || J.n(invitation, "expires") > epoch(), 410, "ACTIVATION_EXPIRED", "Liên kết kích hoạt đã quá 24 giờ.");
+        J.check(pending, 400, "INVALID_ACTIVATION", "Liên kết kích hoạt không hợp lệ, đã dùng hoặc đã hết hạn.");
         JsonObject backup = state.deepCopy();
         try {
             String salt = J.token(); J.o(state, "credentials").add(J.s(target, "id"), J.obj("salt", salt, "hash", passwordHash(password, salt), "iterations", 210000));
@@ -656,7 +683,7 @@ public final class WorkspaceService implements AutoCloseable {
         for (JsonElement raw : list("users")) J.check(!J.s(raw.getAsJsonObject(), "email").equalsIgnoreCase(email), 409, "ACCOUNT_CONFLICT", "Địa chỉ email đã được sử dụng.");
         JsonObject invited = J.obj("id", newId("u", clientId), "name", J.required(f, "name"), "title", J.s(f, "title"), "dept", dept, "role", "cv", "email", email, "status", "invited", "skills", strings(J.a(f, "skills")), "cf", J.obj("Mã cán bộ", "(chờ cấp)"), "color", 0, "last", "—", "phone", J.s(f, "phone"), "tenantId", tenant(u), "commune", tenant(u).equals("namdan") ? "nd" : tenant(u), "invitationDelivery", "manual");
         list("users").add(invited);
-        JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"), "createdBy", J.s(u, "id"), "expires", epoch() + 48 * 3600, "used", false);
+        JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"), "createdBy", J.s(u, "id"), "created", epoch(), "expires", epoch() + INVITATION_SECONDS, "used", false);
         String token = invitationToken(invitation); J.o(state, "invitations").add(J.sha(token), invitation);
         JsonObject result = invited.deepCopy(); result.add("activation", activationDetails(invitation, token)); return result;
     }
@@ -1109,5 +1136,5 @@ public final class WorkspaceService implements AutoCloseable {
         fileContext(u, J.s(record, "contextType"), J.s(record, "contextId"), false);
         Path file = directory.resolve("files").resolve(id + ".blob"); J.check(Files.isRegularFile(file), 404, "NOT_FOUND", "Tệp chưa có dữ liệu lưu trữ."); return new Download(publicFile(record), Files.readAllBytes(file));
     }
-    @Override public synchronized void close() throws IOException { repository.close(); }
+    @Override public synchronized void close() throws IOException { store.close(); }
 }

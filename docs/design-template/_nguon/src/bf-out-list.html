@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Văn bản đi, UBND xã Nam Đàn</title>
+<meta name="description" content="Văn bản đi theo từng chặng: đang soạn, chờ duyệt nội dung, chờ đẩy sang iOffice, chờ ký trên iOffice, đã phát hành.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+{{INC:ai.css}}
+{{INC:out.css}}
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 16px; border-radius: var(--r-2); background: var(--men); overflow: hidden; }
+.flow a { display: block; padding: 16px 16px 12px; color: var(--muc); text-decoration: none; box-shadow: inset -1px 0 0 var(--rule); }
+.flow a:last-child { box-shadow: none; }
+.flow a:hover { background: var(--lam-mist); }
+.flow a[aria-current="true"] { background: var(--lam-mist); box-shadow: inset 0 -3px 0 var(--lam), inset -1px 0 0 var(--rule); }
+.flow b { display: block; font-family: var(--serif); font-size: 24px; color: var(--lam); font-variant-numeric: tabular-nums; }
+.flow span { font-size: 14px; font-weight: 600; }
+.flow small { display: block; color: var(--muc-2); font-size: 12.5px; }
+.rows3 { list-style: none; margin: 0; padding: 0 20px 8px; }
+.rows3 > li { display: grid; grid-template-columns: minmax(0, 1fr) 176px 136px; gap: 16px; align-items: start; padding: 16px 0; border-top: 1px solid var(--rule); }
+.rows3 > li:first-child { border-top: 0; }
+.rows3 .t { display: block; font-weight: 600; color: var(--muc); text-decoration: none; }
+.rows3 .t:hover { color: var(--lam); text-decoration: underline; }
+.rows3 .m { display: block; margin-top: 2px; color: var(--muc-2); font-size: 14px; }
+.rows3 .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.rows3 .st { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--muc-2); }
+.rows3 .act { display: flex; justify-content: flex-end; }
+.book .m { display: block; color: var(--muc-2); font-size: 13.5px; }
+.book td:nth-child(4) { min-width: 136px; }
+.book td.no { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.steps3 { list-style: none; margin: 0; padding: 0 20px 16px; counter-reset: s; }
+.steps3 li { position: relative; padding: 0 0 16px 36px; font-size: 14.5px; }
+.steps3 li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--lam-mist); color: var(--lam); font-size: 13px; font-weight: 700; }
+.steps3 li::after { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; width: 2px; background: var(--rule); }
+.steps3 li:last-child { padding-bottom: 0; }
+.steps3 li:last-child::after { display: none; }
+.steps3 b { display: block; font-weight: 600; }
+.steps3 small { color: var(--muc-2); font-size: 13.5px; }
+.side4 { display: flex; flex-direction: column; gap: 16px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+{{TOP:vb-di}}
+<main class="page">
+  <div class="head">
+    <div><h1>Văn bản đi</h1><p>Soạn và duyệt nội dung ở đây; ký số, cấp số, phát hành trên iOffice. Số đi gần nhất 214.</p></div>
+    <div class="actions"><a class="btn btn-quiet" href="#">Mẫu văn bản</a><a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Soạn văn bản đi</a></div>
+  </div>
+  <nav class="flow" aria-label="Chặng của văn bản đi">
+    <a href="#"><b>1</b><span>Đang soạn</span><small>trong hệ thống</small></a>
+    <a href="#" aria-current="true"><b>2</b><span>Chờ duyệt nội dung</span><small>cả 2 chờ chị duyệt</small></a>
+    <a href="#"><b>0</b><span>Chờ đẩy sang iOffice</span><small>người soạn đẩy</small></a>
+    <a href="#"><b>0</b><span>Chờ ký trên iOffice</span><small>ký số, cấp số</small></a>
+    <a href="#"><b>20</b><span>Đã phát hành</span><small>tháng 10/2026</small></a>
+  </nav>
+  <div class="layout">
+    <div class="side4">
+      <section class="panel g-vb" aria-labelledby="w-t">
+        <div class="panel-head"><h2 id="w-t">Đang xử lý</h2><p>3 văn bản</p></div>
+        <ul class="rows3">
+          <li>
+            <span><a class="t" href="#">Tờ trình đề nghị công nhận Nhà văn hóa xóm 3 đạt chuẩn năm 2026</a><span class="m">Phạm Thị Thu Hà soạn, trình lúc 08:05 hôm nay. Gửi Sở Văn hóa, Thể thao và Du lịch.</span><span class="tags"><span class="origin res">Từ kết quả CV-2610-012</span><span class="origin free">Phúc đáp văn bản 0307</span></span></span>
+            <span class="st"><span class="stage st-review">Chờ duyệt nội dung</span>Chị duyệt</span>
+            <span class="act"><a class="btn btn-sm btn-primary" href="#">Duyệt nội dung</a></span>
+          </li>
+          <li>
+            <span><a class="t" href="#">Thông báo lịch tiếp công dân tháng 11/2026</a><span class="m">Ngô Thị Thanh Tâm soạn, trình 28/10 16:20. Gửi các phòng, lưu văn thư.</span><span class="tags"><span class="origin free">Soạn tự do</span></span></span>
+            <span class="st"><span class="stage st-review">Chờ duyệt nội dung</span>Chị duyệt</span>
+            <span class="act"><a class="btn btn-sm btn-quiet" href="#">Mở</a></span>
+          </li>
+          <li>
+            <span><a class="t" href="#">Giấy mời họp giao ban tháng 11/2026</a><span class="m">Phạm Thị Thu Hà đang soạn, lưu nháp 07:30. Họp lúc 08:00 thứ Ba 03/11, Hội trường UBND xã.</span><span class="tags"><span class="origin free">Soạn tự do</span><span class="origin free">Mẫu của xã: Giấy mời họp giao ban</span></span></span>
+            <span class="st"><span class="stage st-draft">Đang soạn</span>Thu Hà</span>
+            <span class="act"><a class="btn btn-sm btn-quiet" href="#">Mở</a></span>
+          </li>
+        </ul>
+      </section>
+      <section class="panel g-vb" aria-labelledby="b-t">
+        <div class="panel-head"><h2 id="b-t">Sổ văn bản đi 2026</h2><p>đã phát hành, kéo về từ iOffice</p><a class="more" href="#">Xem cả sổ</a></div>
+        <table class="tb book">
+          <thead><tr><th>Số đi</th><th>Văn bản</th><th>Ngày</th><th>Người ký</th></tr></thead>
+          <tbody>
+            <tr><td class="no"><abbr title="Số và ký hiệu văn bản">214/BC-UBND</abbr></td><td>Báo cáo kết quả công tác văn hóa, xã hội tháng 10/2026<span class="m">Phạm Thị Thu Hà soạn</span></td><td class="num">27/10</td><td>Nguyễn Văn Hòa</td></tr>
+            <tr><td class="no"><abbr title="Số và ký hiệu văn bản">213/KH-UBND</abbr></td><td>Kế hoạch tổ chức Ngày hội Đại đoàn kết tại các thôn<span class="m">Hoàng Minh Đức soạn</span></td><td class="num">26/10</td><td>Trần Thị Mai Lan</td></tr>
+            <tr><td class="no"><abbr title="Số và ký hiệu văn bản">212/TB-UBND</abbr></td><td>Thông báo lịch trực lãnh đạo tháng 11/2026<span class="m">Đặng Thị Ngọc Anh soạn</span></td><td class="num">25/10</td><td>Trần Thị Mai Lan</td></tr>
+            <tr><td class="no"><abbr title="Số và ký hiệu văn bản">211/QĐ-UBND</abbr></td><td>Quyết định thành lập Ban tổ chức Giải bóng đá thanh niên<span class="m">Ngô Thị Thanh Tâm soạn</span></td><td class="num">23/10</td><td>Nguyễn Văn Hòa</td></tr>
+            <tr><td class="no"><abbr title="Số và ký hiệu văn bản">210/UBND-UBND</abbr></td><td>Công văn đề nghị hỗ trợ kinh phí sửa chữa nhà văn hóa<span class="m">Lê Quang Huy soạn</span></td><td class="num">22/10</td><td>Trần Thị Mai Lan</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <aside class="side4">
+      <section class="panel" aria-labelledby="h-t">
+        <div class="panel-head"><h2 id="h-t">Một văn bản đi qua</h2></div>
+        <ol class="steps3">
+          <li><b>Soạn từ mẫu<span class="where sys">Hệ thống</span></b><small>Lấy từ kết quả việc đã duyệt, hoặc soạn tự do.</small></li>
+          <li><b>Duyệt nội dung<span class="where sys">Hệ thống</span></b><small>Người duyệt chỉ đọc phần mới.</small></li>
+          <li><b>Đẩy sang iOffice<span class="where sys">Extension</span></b><small>Điền sẵn phiếu, kèm mã nhận diện.</small></li>
+          <li><b>Ký số, cấp số<span class="where io">iOffice</span></b><small>Lãnh đạo ký, văn thư cấp số và phát hành.</small></li>
+          <li><b>Vào sổ văn bản đi<span class="where sys">Hệ thống</span></b><small>Kéo bản phát hành về, đánh dấu văn bản đến đã trả lời.</small></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

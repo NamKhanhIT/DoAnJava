@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiêu chuẩn thông báo bật lên</title>
+<meta name="description" content="Mẫu dùng chung cho thông báo nhỏ ở góc, dải báo trong trang, hộp xác nhận và bảng thông báo mở từ chuông.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:std.css}}
+.mini-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--r-1); background: transparent; color: var(--muc-2); cursor: pointer; }
+.mini-btn:hover { background: var(--lam-mist); color: var(--lam); }
+.mini-btn:active { transform: translateY(1px); }
+.mini-btn:disabled { opacity: .55; cursor: not-allowed; }
+.mini-btn svg.ic { width: 16px; height: 16px; }
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 70ch; }
+.sec-t { margin: 32px 0 4px; font-family: var(--serif); font-weight: 400; font-size: 19px; color: var(--muc); }
+.sec-p { margin: 0 0 16px; color: var(--muc-2); max-width: 80ch; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.stackv { display: flex; flex-direction: column; gap: 12px; }
+.stage { position: relative; border-radius: var(--r-2); background: var(--lam-mist); padding: 24px; min-height: 300px; display: grid; place-items: center; overflow: hidden; }
+.stage .shade { position: absolute; inset: 0; background: var(--scrim); opacity: .4; }
+.stage .dlg { position: relative; }
+.rules { padding: 4px 0 8px; }
+.rules dl { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px 24px; margin: 0; padding: 16px 20px; }
+.rules dt { font-weight: 600; }
+.rules dd { margin: 0; color: var(--muc-2); max-width: 80ch; }
+.say { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin: 0 20px 16px; border-radius: var(--r-1); overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
+.say div { padding: 12px 16px; }
+.say div + div { border-left: 1px solid var(--rule); }
+.say b { display: block; font-size: 14px; margin-bottom: 4px; }
+.say .bad b { color: var(--err); }
+.say .good b { color: var(--ok); }
+.say p { margin: 0 0 4px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Tiêu chuẩn thông báo bật lên</h1>
+  <p>Bốn cách báo tin cho người dùng. Chọn theo mức cần chú ý, không chọn theo ý thích.</p>
+
+  <div class="two">
+    <section aria-labelledby="t1">
+      <h2 class="sec-t" id="t1">Thông báo nhỏ ở góc</h2>
+      <p class="sec-p">Báo kết quả của việc vừa làm. Hiện ở góc dưới bên phải, tối đa 3 cái, tự tắt sau 6 giây. Lỗi thì giữ lại đến khi người dùng đóng.</p>
+      <div class="stackv">
+        <div class="toast2 t-ok" role="status"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg><div><b>Đã duyệt báo cáo phong trào quý III</b><span>Phạm Thị Thu Hà sẽ nhận được ý kiến của chị.</span></div><button class="tl" type="button">Hoàn tác</button><button class="mini-btn" type="button" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="toast2 t-info" role="status"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><div><b>Đã gửi nhắc việc</b><span>Đặng Thị Ngọc Anh nhận tin trong phần mềm và qua email.</span></div><span></span><button class="mini-btn" type="button" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="toast2 t-warn" role="status"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div><b>Lịch mới trùng giờ</b><span>15:00 trùng với Họp giao ban lãnh đạo tuần 44.</span></div><button class="tl" type="button">Xem lịch</button><button class="mini-btn" type="button" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+        <div class="toast2 t-err" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg><div><b>Chưa lưu được ý kiến</b><span>Mất kết nối mạng. Nội dung vẫn còn trong ô, bấm Thử lại khi có mạng.</span></div><button class="tl" type="button">Thử lại</button><button class="mini-btn" type="button" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      </div>
+    </section>
+    <section aria-labelledby="t2">
+      <h2 class="sec-t" id="t2">Dải báo trong trang</h2>
+      <p class="sec-p">Báo một tình trạng còn kéo dài, nằm ngay đầu nội dung. Không tự tắt; tự mất khi tình trạng hết.</p>
+      <div class="stackv">
+        <div class="banner b-warn" role="status"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><div><b>6 văn bản đến đã quá hạn xử lý.</b> Sớm nhất từ 23/09.</div><a class="btn btn-sm" href="#">Xem danh sách</a></div>
+        <div class="banner b-info" role="status"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><div>Chị đang ủy quyền duyệt thay cho <b>Phạm Thị Thu Hà</b> đến 17:00 ngày 31/10.</div><span></span></div>
+        <div class="banner b-err" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg><div><b>Đang mất kết nối.</b> Thay đổi sẽ được gửi khi có mạng trở lại.</div><span></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="two">
+    <section aria-labelledby="t3">
+      <h2 class="sec-t" id="t3">Hộp xác nhận</h2>
+      <p class="sec-p">Chỉ dùng trước việc khó quay lại. Tiêu đề là một câu hỏi nêu đúng việc; nút chính lặp lại đúng động từ đó.</p>
+      <div class="stackv">
+        <div class="stage">
+          <div class="shade" aria-hidden="true"></div>
+          <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="d1">
+            <div class="dlg-b"><h3 id="d1">Trả lại kết quả để sửa?</h3><p>Báo cáo phong trào quý III sẽ quay về cho Phạm Thị Thu Hà, kèm lý do dưới đây.</p>
+              <div class="field"><label for="why">Lý do</label><textarea class="inp" id="why" name="why">Bổ sung số liệu cùng kỳ năm 2025 vào phụ lục.</textarea></div></div>
+            <div class="dlg-f"><button class="btn btn-quiet" type="button">Hủy</button><button class="btn btn-primary" type="button">Trả lại</button></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="shade" aria-hidden="true"></div>
+          <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="d2">
+            <div class="dlg-b"><h3 id="d2">Xóa bản đang soạn?</h3><p>Giấy mời họp giao ban tháng 11/2026 sẽ bị xóa hẳn, không lấy lại được.</p></div>
+            <div class="dlg-f"><button class="btn btn-quiet" type="button">Giữ lại</button><button class="btn btn-danger" type="button">Xóa bản đang soạn</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="t4">
+      <h2 class="sec-t" id="t4">Bảng mở từ chuông</h2>
+      <p class="sec-p">Mở khi bấm chuông trên thanh trên. Hiện 5 tin mới nhất; tin chưa đọc có vạch xanh bên trái và chữ đậm.</p>
+      <div class="bell" role="dialog" aria-labelledby="b1">
+        <div class="bell-h"><h3 id="b1">Thông báo</h3><button class="tl" type="button">Đánh dấu đã đọc hết</button></div>
+        <ul>
+          <li class="new"><a href="#"><span class="bar4" aria-hidden="true"></span><span><b>Chờ duyệt: Báo cáo quý III, nộp lần 2</b><span class="m">Phạm Thị Thu Hà đã bổ sung số liệu cùng kỳ.</span></span><time>07:50</time></a></li>
+          <li class="new"><a href="#"><span class="bar4" aria-hidden="true"></span><span><b>Quá hạn 2 ngày: Rà soát hộ chính sách</b><span class="m">Đặng Thị Ngọc Anh chưa nộp kết quả.</span></span><time>07:00</time></a></li>
+          <li><a href="#"><span class="bar4" aria-hidden="true"></span><span><b>Trùng lịch chiều nay 15:00 đến 15:30</b><span class="m">Họp giao ban và buổi làm việc với đoàn của Sở.</span></span><time>06:30</time></a></li>
+          <li class="new"><a href="#"><span class="bar4" aria-hidden="true"></span><span><b>Chờ duyệt: Dự thảo thông báo tiếp công dân</b><span class="m">Ngô Thị Thanh Tâm đã nộp lần 1.</span></span><time>Hôm qua</time></a></li>
+          <li class="new"><a href="#"><span class="bar4" aria-hidden="true"></span><span><b>Yêu cầu hỗ trợ từ bộ phận phần mềm</b><span class="m">Xin quyền xem báo cáo trong 2 giờ.</span></span><time>Hôm qua</time></a></li>
+        </ul>
+        <div class="bell-f"><a href="#">Xem tất cả thông báo</a></div>
+      </div>
+    </section>
+  </div>
+
+  <h2 class="sec-t">Chọn loại nào và viết thế nào</h2>
+  <section class="panel rules" aria-label="Quy tắc">
+    <dl>
+      <dt>Thông báo nhỏ ở góc</dt><dd>Kết quả của một thao tác vừa xong: đã lưu, đã gửi, đã duyệt. Kèm Hoàn tác nếu còn quay lại được.</dd>
+      <dt>Dải báo trong trang</dt><dd>Tình trạng còn kéo dài: quá hạn, đang ủy quyền, mất kết nối. Một trang có nhiều nhất một dải.</dd>
+      <dt>Hộp xác nhận</dt><dd>Trước việc khó quay lại: xóa, trả lại, khóa tài khoản. Không dùng để báo tin.</dd>
+      <dt>Bảng mở từ chuông</dt><dd>Tin gửi riêng cho từng người. Bấm một tin là mở đúng việc, văn bản hoặc lịch đó.</dd>
+      <dt>Màu và biểu tượng</dt><dd>Xanh lá là xong, lam là tin thường, hổ phách là cần để ý, đỏ là lỗi. Luôn có biểu tượng và chữ đi kèm, không để màu tự nói.</dd>
+    </dl>
+    <div class="say">
+      <div class="bad"><b>Tránh</b><p>Thao tác thất bại. Vui lòng thử lại sau!</p><p>Bạn có chắc chắn muốn thực hiện hành động này không?</p></div>
+      <div class="good"><b>Nên viết</b><p>Chưa lưu được ý kiến. Mất kết nối mạng; nội dung vẫn còn trong ô.</p><p>Xóa bản đang soạn? Giấy mời họp giao ban sẽ bị xóa hẳn.</p></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

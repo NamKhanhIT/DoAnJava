@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [ValidateRange(1024,65535)][int]$Port = 8080,
+    [ValidateRange(1024,65535)][int]$Port = 8081,
     [ValidateRange(1024,65535)][int]$DebugPort = 8000,
     [switch]$DebugServer,
     [switch]$NoBuild,

@@ -1,0 +1,9 @@
+<%-- Liên hệ hỗ trợ đăng nhập, giữ đúng như bản mẫu đã duyệt. --%>
+<div class="help" id="ho-tro">
+  <h3>Cần hỗ trợ đăng nhập</h3>
+  <ul>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Kỹ sư</span><b>Nguyễn Nam Khánh</b></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Zalo</span><a href="https://zalo.me/0369769365">0369 769 365</a></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Email</span><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></li>
+  </ul>
+</div>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập Hệ thống quản lý công vụ</title>
+<meta name="description" content="Trang đăng nhập chung cho cán bộ xã, phường, nền ngà với trống đồng vàng nhạt và quốc huy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/bf.css">
+<style>
+
+/* Màu riêng của trang đăng nhập */
+:root {
+  --ngà: #FAFAF7;
+  --đồng-trầm: #825331;
+  --nâu-xám: #756D63;
+  --lam-lg: #203B85;
+  --lam-lg-2: #182E6B;
+  --viền: #DFE5EF;
+  --viền-2: #B9C4D8;
+  --lỗi: #A6311E;
+  --nền-tắt: #F2F4F8;
+  --lỗi-nhạt: #F7E3DE;
+}
+body { background: var(--men); }
+.wrap { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); }
+
+/* Nửa trái: trống đồng vàng nhạt tràn nền, chữ ở giữa */
+.art { position: relative; overflow: hidden; isolation: isolate; background: var(--ngà); display: grid; place-items: center; padding: 48px 32px; box-shadow: inset -1px 0 0 var(--viền); }
+.drum-img { position: absolute; z-index: -1; left: 50%; top: 50%; width: max(160%, 150vh); max-width: none; height: auto; aspect-ratio: 1; margin: 0; translate: -50% -50%; opacity: .2; filter: blur(1.5px); animation: xoay 240s linear infinite; pointer-events: none; }
+@keyframes xoay { from { rotate: 0deg; } to { rotate: 360deg; } }
+.intro { text-align: center; max-width: 560px; }
+.intro h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 40px; line-height: 1.2; color: var(--đồng-trầm); text-wrap: balance; }
+.intro p { margin: 12px 0 0; color: var(--nâu-xám); font-size: 18px; }
+
+/* Nửa phải: biểu mẫu */
+.form-side { background: var(--men); display: flex; flex-direction: column; }
+.form { margin: auto; width: 100%; max-width: 432px; padding: 40px 24px 32px; }
+.lg-head { text-align: center; margin-bottom: 32px; }
+.emblem { display: block; width: 88px; height: auto; aspect-ratio: 160 / 162; margin: 0 auto 16px; }
+.sys { display: none; }
+.form h2 { margin: 0; text-wrap: balance; font-family: var(--serif); font-weight: 700; font-size: 32px; line-height: 1.2; color: var(--lam-lg); }
+.form .lede { margin: 8px 0 0; color: var(--muc-2); font-size: 16px; }
+.form .lede.back { color: var(--lam-lg); font-weight: 600; }
+.fields { display: flex; flex-direction: column; gap: 20px; }
+.field { gap: 8px; }
+.field label { font-size: 15px; }
+.field .inp { height: 48px; padding: 0 16px; font-size: 16px; border: 1px solid var(--viền); border-radius: 8px; background: var(--men); transition: border-color .15s, box-shadow .15s; }
+.field .inp::placeholder { color: var(--nâu-xám); opacity: .8; }
+.field .inp:hover { border-color: var(--viền-2); }
+.field .inp:focus { outline: none; border-color: var(--lam-lg); box-shadow: 0 0 0 3px var(--lam-soft); }
+.field .inp:disabled { background: var(--nền-tắt); color: var(--muc-2); cursor: not-allowed; }
+.field .inp[aria-invalid="true"] { border-color: var(--lỗi); }
+.field .inp[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--lỗi-nhạt); }
+.field .err { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--lỗi); font-size: 14px; }
+.field .err svg.ic { width: 16px; height: 16px; margin-top: 2px; flex: none; }
+.pw { position: relative; }
+.pw .inp { padding-right: 64px; }
+.pw .tl { position: absolute; right: 16px; top: 14px; font-size: 14px; color: var(--lam-lg); }
+.who-saved { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 8px; background: var(--lam-mist); }
+.who-saved .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--lam-lg); color: var(--on-lam); font-weight: 700; }
+.who-saved b { display: block; font-weight: 600; }
+.who-saved span { color: var(--muc-2); font-size: 14px; }
+.who-saved .tl { margin-left: auto; font-size: 14px; color: var(--lam-lg); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 15px; }
+.row label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.row input { width: 18px; height: 18px; accent-color: var(--lam-lg); margin: 0; }
+.row .tl { color: var(--lam-lg); min-height: 44px; display: inline-flex; align-items: center; }
+.go { width: 100%; height: 52px; margin-top: 16px; font-size: 16px; border-radius: 8px; background: var(--lam-lg); border-color: var(--lam-lg); }
+.go:hover { background: var(--lam-lg-2); }
+.go:disabled { background: var(--lam-lg); }
+.otp { margin: 12px 0 0; color: var(--muc-2); font-size: 14px; text-align: center; }
+.help { margin: 32px 0 0; padding: 24px 0 0; border-top: 1px solid var(--viền); }
+.help h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--muc); }
+.help ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.help li { display: grid; grid-template-columns: 20px 80px minmax(0, 1fr); gap: 8px; align-items: center; }
+.help li svg.ic { color: var(--lam-lg); width: 18px; height: 18px; }
+.help li span { color: var(--muc-2); }
+.help a { color: var(--lam-lg); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* Máy tính bảng: thu hẹp nửa trái, form vẫn đủ rộng */
+@media (max-width: 1100px) {
+  .wrap { grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr); }
+  .intro h1 { font-size: 32px; }
+  .intro p { font-size: 16px; }
+}
+/* Điện thoại: trống đồng làm nền cả trang, vẫn xoay; tên hệ thống ở trên, form ngay dưới */
+@media (max-width: 767px) {
+  html, body { overflow-x: hidden; }
+  body { background: var(--ngà); }
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .art { overflow: visible; isolation: auto; background: transparent; box-shadow: none; padding: 0; }
+  .intro { display: none; }
+  .sys { display: block; margin: 0 0 20px; }
+  .sys b { display: block; font-family: var(--serif); font-weight: 700; font-size: 20px; line-height: 1.3; color: var(--đồng-trầm); text-wrap: balance; }
+  .sys span { display: block; margin-top: 2px; color: var(--nâu-xám); font-size: 14px; }
+  .form-side { background: transparent; }
+  .drum-img { position: fixed; width: max(240vw, 120vh); opacity: .16; filter: blur(1px); }
+  .form { margin: 0 auto; padding: 32px 20px 32px; }
+  .lg-head { margin-bottom: 24px; }
+  .emblem { width: 64px; margin-bottom: 12px; }
+  .form h2 { font-size: 26px; }
+  .help li { grid-template-columns: 20px 64px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .drum-img { animation: none; } }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="6" width="3" height="11" rx=".5"/><rect x="16" y="13" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 4.65a3.5 3.5 0 0 1 0 6.7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4L14.8 7.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-ok-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 0 0 5.6 7M5 15.5A7.5 7.5 0 0 0 18.4 17M19 4v4.5h-4.5M5 20v-4.5h4.5"/></symbol></svg>
+<div class="wrap">
+  <section class="art" aria-label="Giới thiệu">
+    <img class="drum-img" src="../assets/img/trong-dong.png" alt="" width="1200" height="1200">
+    <div class="intro">
+      <h1>Hệ thống<br>quản lý công vụ</h1>
+      <p>Dành cho chính quyền xã, phường</p>
+    </div>
+  </section>
+  <section class="form-side" aria-labelledby="lg-title">
+    <svg class="sen" aria-hidden="true" focusable="false" width="100%" height="26"><defs><pattern id="sen31" width="28" height="26" patternUnits="userSpaceOnUse"><path d="M2 23C6 12 9 6 14 4C19 6 22 12 26 23Z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M14 8V21M9 21C10 16 12 12 14 10C16 12 18 16 19 21" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="8" r="1.4" fill="currentColor"/><circle cx="28" cy="8" r="1.4" fill="currentColor"/></pattern></defs><rect y="1" width="100%" height="1" fill="currentColor"/><rect y="24" width="100%" height="1" fill="currentColor"/><rect y="2" width="100%" height="22" fill="url(#sen31)"/></svg>
+    <form class="form" action="#" method="post">
+      <div class="lg-head">
+        <img class="emblem" src="../assets/img/quoc-huy.png" alt="Quốc huy nước Cộng hòa xã hội chủ nghĩa Việt Nam" width="88" height="89">
+        <p class="sys"><b>Hệ thống quản lý công vụ</b><span>Dành cho chính quyền xã, phường</span></p>
+        <h2 id="lg-title">Đăng nhập</h2>
+        <p class="lede">Dùng email công vụ đã được cấp.</p>
+      </div>
+      <div class="fields">
+        <div class="field"><label for="email">Email công vụ</label><input class="inp" id="email" name="email" type="email" autocomplete="username" value="lan.ttm@namdan" aria-invalid="true" aria-describedby="email-err"><p class="err" id="email-err"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg>Email chưa đúng dạng, cần đủ tên miền, ví dụ lan.ttm@namdan.gov.vn.</p></div>
+        <div class="field"><label for="pw">Mật khẩu</label><div class="pw"><input class="inp" id="pw" name="password" type="password" autocomplete="current-password"><button class="tl" type="button" aria-pressed="false">Hiện</button></div></div>
+      </div>
+      <div class="row"><label><input type="checkbox" name="remember" >Ghi nhớ trên máy này</label><a class="tl" href="#">Quên mật khẩu</a></div>
+      <button class="btn btn-primary go" type="submit">Đăng nhập</button>
+      <p class="otp">Sau đó, hệ thống gửi mã 6 số về email để xác nhận.</p>
+      <div class="help">
+        <h3>Cần hỗ trợ đăng nhập</h3>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Kỹ sư</span><b>Nguyễn Nam Khánh</b></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Zalo</span><a href="https://zalo.me/0369769365">0369 769 365</a></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span>Email</span><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></li>
+        </ul>
+      </div>
+    </form>
+  </section>
+</div>
+</body>
+</html>

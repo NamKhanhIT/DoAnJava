@@ -1,0 +1,5 @@
+out/
+shots/
+chrome-prof/
+canvas/project/V_*.dc.html
+__pycache__/

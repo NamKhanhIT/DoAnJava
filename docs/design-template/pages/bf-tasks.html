@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Công việc, UBND xã Nam Đàn</title>
+<meta name="description" content="Công việc theo phạm vi của từng người: việc tôi giao, chờ tôi duyệt, việc của tôi, việc của phòng ban được phân công theo dõi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/bf.css">
+<link rel="stylesheet" href="../assets/css/std.css">
+<link rel="stylesheet" href="../assets/css/ai.css">
+<style>
+
+
+
+.scope-line { display: flex; align-items: center; gap: 8px; margin: -12px 0 16px; color: var(--muc-2); font-size: 14.5px; }
+.scope-line svg.ic { color: var(--lam-2); }
+.scope-line a { color: var(--lam); font-weight: 600; }
+.views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-bottom: 16px; border-radius: var(--r-2); background: var(--men); overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
+.views a { display: flex; flex-direction: column; gap: 2px; padding: 12px 20px 12px; text-decoration: none; color: var(--muc-2); }
+.views a + a { box-shadow: -1px 0 0 var(--rule); }
+.views a:hover { background: var(--lam-mist); }
+.views a[aria-current="page"] { background: var(--lam-mist); color: var(--lam); box-shadow: inset 0 -3px 0 var(--lam); }
+.views b { font-size: 15.5px; font-weight: 600; color: var(--muc); }
+.views a[aria-current="page"] b { color: var(--lam); }
+.views span { font-size: 13.5px; }
+.views .n { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--lam); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.views .n.hot { color: var(--viec); }
+.views .n.zero { color: var(--muc-2); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 16px; align-items: start; }
+.rail { display: flex; flex-direction: column; gap: 16px; }
+.grp-h { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 20px 8px; border-top: 1px solid var(--rule); background: var(--lam-mist); font-size: 14.5px; font-weight: 600; color: var(--muc); }
+.grp-h .n { color: var(--muc-2); font-weight: 500; }
+.grp-h .mk { width: 10px; height: 10px; border-radius: 2px; }
+.mk.duyet { background: var(--viec-dot); } .mk.tre { background: var(--sat); } .mk.tuan { background: var(--lam-2); } .mk.sau { background: var(--on-lam-2); } .mk.xong { background: var(--xong); }
+.grp-h .tl { margin-left: auto; font-size: 14px; }
+.tk { list-style: none; margin: 0; padding: 0; }
+.tk li { display: grid; grid-template-columns: minmax(0, 1fr) 112px 144px 64px; grid-template-areas: "t due st act" "w due st act"; gap: 4px 16px; align-items: center; padding: 12px 20px; border-top: 1px solid var(--rule); }
+.tk li > div:first-child { grid-area: t; }
+.tk .who { grid-area: w; }
+.tk .due { grid-area: due; }
+.tk .chip, .tk .prog { grid-area: st; justify-self: start; }
+.tk .act { grid-area: act; }
+.tk li:first-child { border-top: 0; }
+.tk .t { font-weight: 600; text-decoration: none; display: block; }
+.tk .t:hover { text-decoration: underline; }
+.tk .meta { color: var(--muc-2); font-size: 13.5px; }
+.tk .meta .urgent { color: var(--sat); font-weight: 600; }
+.tk .meta .high { color: var(--viec); font-weight: 600; }
+.who { display: flex; align-items: center; gap: 8px; font-size: 14.5px; min-width: 0; }
+.who .av { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lam-soft); color: var(--lam-900); font-size: 12px; font-weight: 700; }
+.who small { color: var(--muc-2); font-size: 13px; }
+.who small::before { content: ", "; }
+.due { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.due small { display: block; font-size: 13px; color: var(--muc-2); }
+.due.late small { color: var(--sat); font-weight: 600; }
+.prog { display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 13px; color: var(--muc-2); }
+.prog .bar { width: 100%; }
+.act { justify-self: end; }
+.done-row { padding: 12px 20px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 14.5px; }
+.load { list-style: none; margin: 0; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+.load li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 14.5px; }
+.load .lbar { grid-column: 1 / -1; display: flex; gap: 2px; height: 8px; }
+.load .lbar i { flex: 1; max-width: 40px; border-radius: 2px; background: var(--lam-2); }
+.load .lbar i.late { background: var(--sat); }
+.load .n { color: var(--muc-2); font-variant-numeric: tabular-nums; }
+.load .n b { color: var(--sat); font-weight: 600; }
+.panel .note { margin: 0 20px; padding: 12px 0 16px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 13.5px; }
+</style>
+<link rel="stylesheet" href="../assets/css/board.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="6" width="3" height="11" rx=".5"/><rect x="16" y="13" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 4.65a3.5 3.5 0 0 1 0 6.7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4L14.8 7.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-ok-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 0 0 5.6 7M5 15.5A7.5 7.5 0 0 0 18.4 17M19 4v4.5h-4.5M5 20v-4.5h4.5"/></symbol></svg>
+<div class="shell"><nav class="menu" aria-label="Phân hệ"><a class="unit" href="#" aria-label="UBND xã Nam Đàn, về trang Tổng quan"><img src="../assets/img/quoc-huy.png" alt="" width="36" height="36"><span><b>UBND xã Nam Đàn</b><small>Nghệ An, dữ liệu mẫu</small></span></a><ul class="nav"><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Tổng quan</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-ly"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="lbl">Trợ lý</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li class="grp open here"><button class="gbtn" type="button" aria-expanded="true" aria-controls="m-viec"><svg class="ic" aria-hidden="true"><use href="#i-tasks"/></svg><span class="lbl">Công việc</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button><ul class="sub" id="m-viec"><li><a href="#" aria-current="page"><span class="lbl">Việc tôi giao</span><span class="c" aria-label="8 mục">8</span></a></li><li><a href="#"><span class="lbl">Chờ tôi duyệt</span><span class="c hot" aria-label="3 mục">3</span></a></li><li><a href="#"><span class="lbl">Việc của tôi</span></a></li><li><a href="#"><span class="lbl">Việc của phòng ban</span></a></li></ul></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-vb"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Kho văn bản</span><span class="c" aria-label="16 mục">16</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Lịch công tác</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-dh"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">Điều hành</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li></ul><ul class="nav mfoot"><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Thông báo</span><span class="c" aria-label="5 mục">5</span></a></li><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl">Cài đặt</span></a></li></ul><button class="fold" type="button" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg><span class="lbl">Thu gọn menu</span></button></nav><div class="main"><header class="topline"><label class="find"><span class="sr-only">Tìm trong phần mềm</span><input class="inp" type="search" name="q" placeholder="Tìm văn bản, công việc, lịch, cán bộ"></label><div class="tools"><button class="ask" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi trợ lý</button><button class="icon-btn" type="button" aria-label="Thông báo, 5 chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button><span class="me"><b>Trần Thị Mai Lan</b>Phó Chủ tịch</span><a class="avatar" href="#" aria-label="Hồ sơ và cài đặt">ML</a></div></header><svg class="sen" aria-hidden="true" focusable="false" width="100%" height="26"><defs><pattern id="sen8" width="28" height="26" patternUnits="userSpaceOnUse"><path d="M2 23C6 12 9 6 14 4C19 6 22 12 26 23Z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M14 8V21M9 21C10 16 12 12 14 10C16 12 18 16 19 21" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="8" r="1.4" fill="currentColor"/><circle cx="28" cy="8" r="1.4" fill="currentColor"/></pattern></defs><rect y="1" width="100%" height="1" fill="currentColor"/><rect y="24" width="100%" height="1" fill="currentColor"/><rect y="2" width="100%" height="22" fill="url(#sen8)"/></svg>
+<main class="page">
+  <div class="head">
+    <div><h1>Công việc</h1><p>Chị đang theo dõi 8 việc chưa xong đã giao, 3 kết quả chờ chị duyệt.</p></div>
+    <div class="actions"><a class="btn btn-quiet" href="#"><svg class="ic" aria-hidden="true"><use href="#i-board"/></svg>Xem dạng cột</a><a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a></div>
+  </div>
+  <p class="scope-line"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Chị xem được việc của Phòng Văn hóa và Xã hội theo phân công phụ trách lĩnh vực, đến 31/12/2026. <a href="#">Xem phân công</a></p>
+
+  <nav class="views" aria-label="Phạm vi công việc">
+    <a href="#" aria-current="page"><b>Việc tôi giao</b><span class="n">8</span><span>2 chờ duyệt, 1 quá hạn</span></a>
+    <a href="#"><b>Chờ tôi duyệt</b><span class="n hot">3</span><span>Sớm nhất hết hạn 11:00 mai</span></a>
+    <a href="#"><b>Việc của tôi</b><span class="n zero">0</span><span>Chị không trực tiếp làm việc nào</span></a>
+    <a href="#"><b>Việc của phòng ban</b><span class="n">12</span><span>Phòng Văn hóa và Xã hội</span></a>
+  </nav>
+
+  <div class="layout">
+    <section class="panel g-viec" aria-label="Việc tôi giao">
+      <div class="lt" role="search">
+        <label class="lt-search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Tìm trong việc tôi giao</span><input class="inp" type="search" name="q" placeholder="Tìm theo tên việc, mã, người làm"></label>
+        <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Người làm<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+        <button class="fbtn" type="button" aria-expanded="false" aria-haspopup="true">Ưu tiên<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+        <div class="right"><span class="count">Nhóm theo hạn</span></div>
+      </div>
+
+      <h2 class="grp-h"><span class="mk duyet" role="img" aria-label="Nhóm chờ duyệt"></span>Chờ chị duyệt<span class="n">2</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Dự thảo thông báo lịch tiếp công dân tháng 11</a><span class="meta">CV-2610-022, từ văn bản đi đang soạn</span></div><div class="who"><span class="av" aria-hidden="true">TT</span><span>Ngô Thị Thanh Tâm<small>Nộp lần 1</small></span></div><div class="due">30/10 11:00<small>Còn 1 ngày</small></div><span class="chip c-viec">Chờ duyệt</span><a class="btn btn-sm act" href="#">Duyệt</a></li>
+        <li><div><a class="t" href="#">Báo cáo kết quả phong trào “Toàn dân đoàn kết xây dựng đời sống văn hóa” quý III</a><span class="meta">CV-2610-018, <span class="high">ưu tiên cao</span></span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà<small>Nộp lần 2</small></span></div><div class="due">31/10 17:00<small>Còn 2 ngày</small></div><span class="chip c-viec">Chờ duyệt, lần 2</span><a class="btn btn-sm act" href="#">Duyệt</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk tre" role="img" aria-label="Nhóm quá hạn"></span>Quá hạn<span class="n">1</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Rà soát danh sách thử (đã ẩn danh) hộ thuộc diện chính sách</a><span class="meta">CV-2610-019, <span class="urgent">khẩn</span>, phối hợp Hoàng Minh Đức</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh</span></div><div class="due late">27/10 17:00<small>Quá hạn 2 ngày</small></div><div class="prog"><span class="bar"><i style="width:33%"></i></span>Đang làm, 1/3 đầu việc</div><a class="btn btn-sm btn-quiet act" href="#">Nhắc</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk tuan" role="img" aria-label="Nhóm đến hạn tuần này"></span>Đến hạn tuần này<span class="n">2</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Tổng hợp báo cáo an sinh xã hội tháng 10/2026</a><span class="meta">CV-2610-021, <span class="high">ưu tiên cao</span>, theo văn bản số 0287</span></div><div class="who"><span class="av" aria-hidden="true">MĐ</span><span>Hoàng Minh Đức<small>Cùng Ngọc Anh</small></span></div><div class="due">30/10 17:00<small>Còn 1 ngày</small></div><div class="prog"><span class="bar"><i style="width:50%"></i></span>Đang làm, 2/4 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Chuẩn bị tài liệu họp giao ban tháng 11</a><span class="meta">CV-2610-024, kèm giấy mời đang soạn</span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà<small>Cùng Đức, Tâm</small></span></div><div class="due">31/10 11:00<small>Còn 2 ngày</small></div><div class="prog"><span class="bar"><i style="width:33%"></i></span>Đang làm, 1/3 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk sau" role="img" aria-label="Nhóm sau tuần này"></span>Tuần sau trở đi<span class="n">3</span></h2>
+      <ul class="tk">
+        <li><div><a class="t" href="#">Cập nhật số liệu giáo dục, y tế vào báo cáo kinh tế, xã hội</a><span class="meta">CV-2610-028, phối hợp Phòng Kinh tế</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh</span></div><div class="due">05/11 17:00<small>Thứ Năm tuần sau</small></div><div class="prog"><span class="bar"><i style="width:0%"></i></span>Đang làm, 0/3 đầu việc</div><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Chuẩn bị nội dung Ngày hội Đại đoàn kết toàn dân tộc</a><span class="meta">CV-2610-026, theo văn bản số 0312</span></div><div class="who"><span class="av" aria-hidden="true">NA</span><span>Đặng Thị Ngọc Anh<small>Cùng Đức, Thu Hà</small></span></div><div class="due">07/11 17:00<small>Thứ Bảy tuần sau</small></div><span class="chip c-off">Chưa bắt đầu</span><a class="tl act" href="#">Mở</a></li>
+        <li><div><a class="t" href="#">Kiểm tra an toàn thực phẩm dịp lễ, Tết</a><span class="meta">CV-2610-029, ưu tiên thấp</span></div><div class="who"><span class="av" aria-hidden="true">TH</span><span>Phạm Thị Thu Hà</span></div><div class="due">12/11 17:00<small>Hai tuần nữa</small></div><span class="chip c-off">Chưa bắt đầu</span><a class="tl act" href="#">Mở</a></li>
+      </ul>
+
+      <h2 class="grp-h"><span class="mk xong" role="img" aria-label="Nhóm đã xong"></span>Đã xong trong tuần<span class="n">1</span><button class="tl" type="button" aria-expanded="false">Hiện</button></h2>
+      <nav class="pager" aria-label="Phân trang"><span>Hiện 8 việc đang mở, 1 việc đã xong</span><div class="pages"><button class="pg wide" type="button" disabled>Trang trước</button><span class="pg" aria-current="page">1</span><button class="pg wide" type="button" disabled>Trang sau</button></div></nav>
+    </section>
+
+    <aside class="rail">
+      <section class="ly-card" aria-labelledby="ly-t">
+        <div class="ly-head"><h2 id="ly-t">Trợ lý để ý</h2><span class="ly-tag">2 gợi ý</span></div>
+        <ul class="ly-list">
+          <li>
+            <p><b>Đặng Thị Ngọc Anh</b> đang làm chính 3 việc, có 1 việc quá hạn 2 ngày. Việc Ngày hội Đại đoàn kết hạn 07/11 chưa bắt đầu.</p>
+            <p class="why">Gợi ý: chuyển người làm chính việc Ngày hội sang Ngô Thị Thanh Tâm, đang có 2 việc, không việc nào trễ.</p>
+            <div class="srcs"><a class="src" href="#">CV-2610-019</a><a class="src" href="#">CV-2610-026</a><a class="src" href="#">Việc của Thanh Tâm</a></div>
+            <div class="ly-act"><a class="btn btn-sm btn-ly" href="#">Đổi người làm</a><button class="btn btn-sm btn-quiet" type="button">Bỏ qua</button></div>
+          </li>
+          <li>
+            <p>Dự thảo <b>thông báo lịch tiếp công dân</b> hết hạn duyệt lúc 11:00 mai. Bản nộp đã xong cả 3 đầu việc.</p>
+            <div class="srcs"><a class="src" href="#">CV-2610-022</a></div>
+            <div class="ly-act"><a class="btn btn-sm btn-ly" href="#">Xem tóm tắt bản nộp</a></div>
+          </li>
+        </ul>
+        <p class="ly-foot">Trợ lý chỉ gợi ý, không tự đổi gì. Dựa trên 14 việc của phòng mà chị được xem.</p>
+      </section>
+
+      <section class="panel g-vb" aria-labelledby="ld-t">
+        <div class="panel-head"><h2 id="ld-t">Ai đang làm bao nhiêu việc</h2><a class="more" href="#">Cả phòng</a></div>
+        <ul class="load">
+          <li><span>Phạm Thị Thu Hà</span><span class="n">4 việc, <b>1 trễ</b></span><span class="lbar" role="img" aria-label="4 việc, 1 trễ"><i class="late"></i><i></i><i></i><i></i></span></li>
+          <li><span>Hoàng Minh Đức</span><span class="n">3 việc</span><span class="lbar" role="img" aria-label="3 việc"><i></i><i></i><i></i></span></li>
+          <li><span>Đặng Thị Ngọc Anh</span><span class="n">3 việc, <b>1 trễ</b></span><span class="lbar" role="img" aria-label="3 việc, 1 trễ"><i class="late"></i><i></i><i></i></span></li>
+          <li><span>Ngô Thị Thanh Tâm</span><span class="n">2 việc</span><span class="lbar" role="img" aria-label="2 việc"><i></i><i></i></span></li>
+        </ul>
+        <p class="note">Tính việc làm chính đang mở của Phòng Văn hóa và Xã hội, gồm cả việc trưởng phòng giao.</p>
+      </section>
+    </aside>
+  </div>
+</main></div></div>
+</body>
+</html>

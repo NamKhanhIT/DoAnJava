@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng điều khiển, UBND xã Nam Đàn</title>
+<meta name="description" content="Bảng điều khiển gom mọi phân hệ: văn bản đến, văn bản đi, công việc, duyệt, lịch, cán bộ và thông báo; mỗi khối thu gọn hoặc ẩn được.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+{{INC:dash.css}}
+{{BOARDCSS}}
+.decide { padding: 0; }
+.decide .wg-head h2 { color: var(--lam); font-size: 17px; }
+.decide .wg-head p { color: var(--muc-2); }
+.decide .mini-btn { color: var(--muc-2); }
+.decide .mini-btn:hover { background: var(--lam-soft); color: var(--lam); }
+.dbody { padding: 0 24px 12px; }
+.dbody h3:first-child { margin-top: 0; }
+.wg .matrix .who { width: 188px; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<div class="shell">
+  {{MENU:full}}
+  <div class="main">
+    <header class="topline">
+      <label class="find"><span class="sr-only">Tìm trong phần mềm</span><input class="inp" type="search" name="q" placeholder="Tìm văn bản, công việc, lịch, cán bộ"></label>
+      <div class="tools">
+        <button class="ask" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi trợ lý</button>
+        <button class="icon-btn" type="button" aria-label="Thông báo, 5 chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button>
+        <span class="me"><b>Trần Thị Mai Lan</b>Phó Chủ tịch</span>
+        <a class="avatar" href="#" aria-label="Hồ sơ và cài đặt">ML</a>
+      </div>
+    </header>
+    {{SEN}}
+    <main class="board">
+      <div class="head">
+        <div><h1>Tổng quan</h1><p>Thứ Năm, 29/10/2026. Âm lịch 20/9</p></div>
+        <div class="actions">
+          <a class="btn btn-quiet" href="#"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Sắp xếp trang</a>
+          <a class="btn btn-primary" href="#"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a>
+        </div>
+      </div>
+      {{WG:kpis}}
+      <div class="cols2">
+        <div class="colw">
+          {{WG:vbden}}
+          {{WG:dong}}
+          {{WG:tai}}
+          {{WG:baocao}}
+        </div>
+        <div class="colw">
+          {{WG:quyet}}
+          {{WG:lanhdao}}
+          {{WG:vbdi}}
+          {{WG:thongbao}}
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

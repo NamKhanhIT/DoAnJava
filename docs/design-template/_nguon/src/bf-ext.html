@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extension kéo văn bản từ iOffice</title>
+<meta name="description" content="Bảng của extension trên trình duyệt: đếm văn bản mới trong hộp iOffice của từng cán bộ, kéo cả đợt về hệ thống, bỏ qua văn bản mật.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<style>
+{{CSS}}
+body { background: var(--su); }
+.sheet { max-width: 1360px; margin: 0 auto; padding: 32px 40px 48px; }
+.sheet > h1 { margin: 0; font-family: var(--serif); font-weight: 700; font-size: 28px; color: var(--lam); }
+.sheet > p { margin: 4px 0 24px; color: var(--muc-2); max-width: 72ch; }
+.demo { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.cap { margin: 0 0 8px; font-weight: 600; }
+.cap span { display: block; color: var(--muc-2); font-weight: 400; font-size: 14px; }
+.win { position: relative; height: 640px; border-radius: var(--r-2); overflow: hidden; background: var(--men); box-shadow: 0 0 0 1px var(--rule); }
+.bar3 { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 12px 0 16px; background: var(--rule); }
+.bar3 .url { flex: 1; height: 30px; display: flex; align-items: center; padding: 0 12px; border-radius: 15px; background: var(--men); font-size: 14px; color: var(--muc-2); }
+.ext-ic { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-1); background: var(--lam); color: var(--on-lam); box-shadow: 0 0 0 3px var(--lam-soft); }
+.ext-ic .n { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--viec-dot); color: var(--lam-900); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.site { padding: 20px 24px; filter: blur(1.5px); opacity: .55; }
+.site .h { height: 28px; width: 40%; border-radius: 6px; background: var(--rule); margin-bottom: 20px; }
+.site .r { display: grid; grid-template-columns: 24px 1fr 120px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.site .r i { height: 12px; border-radius: 6px; background: var(--su); display: block; }
+.site .r i.s { width: 18px; height: 18px; border-radius: 4px; }
+.pop { position: absolute; top: 56px; right: 12px; width: 380px; border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule), 0 16px 40px color-mix(in srgb, var(--muc) 22%, transparent); }
+.pop-h { padding: 16px 20px 12px; border-bottom: 1px solid var(--rule); }
+.pop-h small { display: block; color: var(--muc-2); font-size: 13px; }
+.pop-h h2 { display: block; margin: 2px 0 0; font-family: var(--serif); font-size: 17px; color: var(--lam); }
+.pop ul { list-style: none; margin: 0; padding: 4px 20px; }
+.pop li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.pop li:first-child { border-top: 0; }
+.pop li input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--lam); }
+.pop li b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.pop li span { display: block; color: var(--muc-2); font-size: 13px; }
+.pop li .tagx { display: inline-block; margin-top: 4px; padding: 0 8px; border-radius: 4px; background: var(--lam-mist); color: var(--lam); font-size: 12.5px; font-weight: 600; }
+.pop li.secret { color: var(--muc-2); }
+.pop li.secret .ic { width: 18px; height: 18px; color: var(--sat); }
+.pop li.secret .tagx { background: var(--sat-soft); color: var(--sat); }
+.pop-f { padding: 12px 20px 16px; border-top: 1px solid var(--rule); }
+.pop-f .btn { width: 100%; justify-content: center; }
+.pop-f p { margin: 8px 0 0; color: var(--muc-2); font-size: 13px; }
+.states { display: flex; flex-direction: column; gap: 16px; }
+.mini-pop { border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 1px var(--rule); }
+.mini-pop .pop-h h2 { font-size: 16px; }
+.mini-pop .body { padding: 16px 20px 20px; }
+.mini-pop .body p { margin: 0 0 12px; font-size: 14.5px; }
+.mini-pop .empty { display: flex; gap: 12px; align-items: flex-start; }
+.mini-pop .empty .ic { color: var(--xong); flex: none; margin-top: 2px; }
+.notes { list-style: none; margin: 0; padding: 16px 20px; border-radius: var(--r-2); background: var(--men); font-size: 14.5px; }
+.notes li + li { margin-top: 8px; }
+.notes b { font-weight: 600; }
+</style>
+</head>
+<body>
+{{SPRITE}}
+<main class="sheet">
+  <h1>Extension kéo văn bản từ iOffice</h1>
+  <p>Mỗi cán bộ cài trên trình duyệt của mình. Biểu tượng hiện số văn bản mới trong hộp iOffice của chính người đó; bấm một lần để kéo cả đợt về hàng chờ Mới kéo về.</p>
+  <div class="demo">
+    <div>
+      <p class="cap">Đang mở iOffice, có văn bản mới<span>Trần Thị Mai Lan bấm biểu tượng trên thanh công cụ</span></p>
+      <div class="win">
+        <div class="bar3"><span class="url">Trang iOffice của cơ quan</span><span class="ext-ic" aria-label="Hệ thống quản lý công vụ, 4 văn bản mới"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span class="n">4</span></span></div>
+        <div class="site" aria-hidden="true"><div class="h"></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div><div class="r"><i class="s"></i><i></i><i></i></div></div>
+        <section class="pop" role="dialog" aria-labelledby="pop-t">
+          <div class="pop-h"><small>Hệ thống quản lý công vụ, Trần Thị Mai Lan</small><h2 id="pop-t">4 văn bản mới trong iOffice</h2></div>
+          <ul>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 0300"><span><b>Hướng dẫn tổ chức Tết Nguyên đán năm 2027</b><span>Số 0300, Sở Văn hóa, Thể thao và Du lịch</span><span class="tagx">Đã có trong kho, sẽ gắn vào</span></span></li>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 0472"><span><b>Kiểm tra công tác quản lý di tích năm 2026</b><span>Số 0472, Sở Văn hóa, Thể thao và Du lịch</span></span></li>
+            <li><input type="checkbox" checked aria-label="Chọn văn bản 1985"><span><b>Triển khai Tháng hành động vì người cao tuổi</b><span>Số 1985, UBND tỉnh</span></span></li>
+                        <li class="secret"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span><b>Văn bản mật, không hiện tên</b><span>Bỏ qua, không kéo về hệ thống</span><span class="tagx">Văn bản mật</span></span></li>
+          </ul>
+          <div class="pop-f"><button class="btn btn-primary" type="button">Kéo 3 văn bản</button><p>Văn bản về hàng chờ Mới kéo về của chị, chưa vào kho cho tới khi chị kiểm tra.</p></div>
+        </section>
+      </div>
+    </div>
+    <div class="states">
+      <p class="cap">Các trạng thái khác</p>
+      <section class="mini-pop" aria-labelledby="s1-t">
+        <div class="pop-h"><small>Chưa đăng nhập iOffice</small><h2 id="s1-t">Không đọc được hộp iOffice</h2></div>
+        <div class="body"><p>Extension chỉ đọc được khi chị đang đăng nhập iOffice trên trình duyệt này.</p><a class="btn btn-quiet" href="#">Đăng nhập iOffice</a></div>
+      </section>
+      <section class="mini-pop" aria-labelledby="s2-t">
+        <div class="pop-h"><small>Đã kéo lúc 08:02</small><h2 id="s2-t">Chưa có văn bản mới</h2></div>
+        <div class="body"><div class="empty"><svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg><p>Mọi văn bản trong hộp iOffice của chị đã có trên hệ thống. Extension tự đếm lại mỗi 15 phút khi trình duyệt mở.</p></div></div>
+      </section>
+      <ul class="notes">
+        <li><b>Không tự kéo khi không ai bấm.</b> Extension chỉ đếm; kéo về luôn do người dùng bấm.</li>
+        <li><b>Văn bản mật luôn bị bỏ qua</b>, kể cả khi người dùng chọn.</li>
+        <li><b>Văn bản trùng</b> được gắn vào văn bản đã có trong kho, ghi thêm người đã nhận.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</body>
+</html>

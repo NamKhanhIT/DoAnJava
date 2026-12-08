@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sắp xếp trang Tổng quan</title>
+<meta name="description" content="Chế độ sắp xếp trang Tổng quan: kéo khối đổi chỗ, đổi rộng hẹp, ẩn khối và hiện lại từ cột khối đang ẩn; kèm giải thích Thu gọn khối, Ẩn khối và Thu gọn menu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/bf.css">
+<link rel="stylesheet" href="../assets/css/std.css">
+<link rel="stylesheet" href="../assets/css/ai.css">
+<style>
+
+
+
+.mode { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 0 0 16px; padding: 16px 20px; border-radius: var(--r-2); background: var(--lam); color: var(--on-lam); }
+.mode svg.ic { width: 22px; height: 22px; }
+.mode b { display: block; font-size: 16px; }
+.mode p { margin: 2px 0 0; color: var(--on-lam-2); font-size: 14.5px; }
+.mode .row { display: flex; gap: 8px; }
+.mode .btn { border-color: var(--on-lam-2); color: var(--on-lam); }
+.mode .btn:hover { background: var(--lam-2); }
+.mode .btn-save { background: var(--men); border-color: var(--men); color: var(--lam); }
+.mode .btn-save:hover { background: var(--lam-soft); }
+.terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.terms div { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 12px 16px; border-radius: var(--r-2); background: var(--men); }
+.terms .ico { width: 40px; height: 40px; border-radius: var(--r-1); display: grid; place-items: center; background: var(--lam-mist); color: var(--lam); }
+.terms b { display: block; font-weight: 600; }
+.terms span { color: var(--muc-2); font-size: 14px; }
+.terms em { font-style: normal; font-weight: 600; color: var(--muc); }
+.arr { display: grid; grid-template-columns: minmax(0, 1fr) 288px; gap: 16px; align-items: start; }
+.cards { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+.cards .full { grid-column: 1 / -1; }
+.cards .colc { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.ec { border-radius: var(--r-2); background: var(--men); box-shadow: 0 0 0 2px var(--lam-soft); }
+.ec .bar2 { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--rule); border-radius: var(--r-2) var(--r-2) 0 0; background: var(--lam-mist); }
+.grab { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 8px; border: 1px solid var(--rule); border-radius: 16px; background: var(--men); color: var(--muc-2); font: 500 14px var(--sans); cursor: grab; }
+.grab:hover { background: var(--lam-soft); color: var(--lam); }
+.grab:active { cursor: grabbing; transform: translateY(1px); }
+.grab:disabled { opacity: .55; cursor: not-allowed; }
+.grab .dots { display: grid; grid-template-columns: repeat(2, 4px); gap: 4px; }
+.grab .dots i { width: 4px; height: 4px; border-radius: 1px; background: currentColor; }
+.ec .bar2 .seg { margin-left: auto; background: var(--men); }
+.ec .bar2 .seg a { padding: 4px 12px; }
+.hide-b { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--r-1); background: transparent; color: var(--sat); font: 600 14px var(--sans); cursor: pointer; }
+.hide-b:hover { background: var(--sat-soft); }
+.hide-b:active { transform: translateY(1px); }
+.hide-b:disabled { opacity: .55; cursor: not-allowed; }
+.hide-b svg.ic { width: 16px; height: 16px; }
+.ec .bd { padding: 12px 20px 16px; }
+.ec h2 { margin: 0 0 2px; font-family: var(--serif); font-size: 16.5px; font-weight: 400; color: var(--lam); }
+.ec .bd > p { margin: 0 0 12px; color: var(--muc-2); font-size: 14px; }
+.ec .sk { margin-top: 8px; }
+.ec.ly h2 { color: var(--ly); }
+.ec.lift { box-shadow: 0 0 0 2px var(--lam), 0 20px 32px -20px var(--lam-900); rotate: -1deg; }
+.drop { display: grid; place-items: center; height: 88px; border-radius: var(--r-2); background: var(--lam-mist); box-shadow: inset 0 0 0 2px var(--lam-2); color: var(--lam); font-weight: 600; font-size: 14.5px; }
+.kp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.kp span { height: 40px; border-radius: var(--r-1); background: var(--su); }
+.tray { padding: 16px; border-radius: var(--r-2); background: var(--men); }
+.tray h2 { margin: 0; font-family: var(--serif); font-size: 16.5px; font-weight: 400; color: var(--muc); }
+.tray > p { margin: 4px 0 12px; color: var(--muc-2); font-size: 14px; }
+.tray ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tray li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 12px; border-radius: var(--r-1); background: var(--su); }
+.tray li b { font-weight: 600; }
+.tray li span { grid-column: 1; color: var(--muc-2); font-size: 13.5px; }
+.tray li .btn { grid-column: 2; grid-row: 1 / span 2; }
+.tray li.new { background: var(--ly-soft); box-shadow: inset 0 0 0 1px var(--ly-line); }
+.tray .note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); color: var(--muc-2); font-size: 13.5px; }
+</style>
+<link rel="stylesheet" href="../assets/css/board.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx=".5"/><rect x="11" y="6" width="3" height="11" rx=".5"/><rect x="16" y="13" width="3" height="4" rx=".5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4M6 12h10"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4M12 17h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35"/><path d="M15.5 4.65a3.5 3.5 0 0 1 0 6.7"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7"/><path d="m17 6 2.5 2.5"/><path d="m14.5 8.5 2 2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="9.5" y="4" width="5" height="11" rx="1.5"/><rect x="15.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".8"/><circle cx="4.5" cy="12" r=".8"/><circle cx="4.5" cy="18" r=".8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.8 7.8a1.7 1.7 0 0 1-2.4-2.4L14.8 7.3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+<symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+<symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol><symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol><symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></symbol><symbol id="i-ok-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></symbol><symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 4.5v15"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17 13.5V18a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 18V9a1.5 1.5 0 0 1 1.5-1.5H11"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9 12 4.5 16.5 9M5 15.5v2A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5v-2"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M19 8.5A7.5 7.5 0 0 0 5.6 7M5 15.5A7.5 7.5 0 0 0 18.4 17M19 4v4.5h-4.5M5 20v-4.5h4.5"/></symbol></svg>
+<div class="shell"><nav class="menu" aria-label="Phân hệ"><a class="unit" href="#" aria-label="UBND xã Nam Đàn, về trang Tổng quan"><img src="../assets/img/quoc-huy.png" alt="" width="36" height="36"><span><b>UBND xã Nam Đàn</b><small>Nghệ An, dữ liệu mẫu</small></span></a><ul class="nav"><li><a class="top-a" href="#" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Tổng quan</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-ly"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span class="lbl">Trợ lý</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-viec"><svg class="ic" aria-hidden="true"><use href="#i-tasks"/></svg><span class="lbl">Công việc</span><span class="c hot" aria-label="11 mục">11</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-vb"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Kho văn bản</span><span class="c" aria-label="16 mục">16</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span class="lbl">Lịch công tác</span></a></li><li class="grp"><button class="gbtn" type="button" aria-expanded="false" aria-controls="m-dh"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">Điều hành</span><svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></button></li></ul><ul class="nav mfoot"><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="lbl">Thông báo</span><span class="c" aria-label="5 mục">5</span></a></li><li><a class="top-a" href="#"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span class="lbl">Cài đặt</span></a></li></ul><button class="fold" type="button" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg><span class="lbl">Thu gọn menu</span></button></nav><div class="main"><header class="topline"><label class="find"><span class="sr-only">Tìm trong phần mềm</span><input class="inp" type="search" name="q" placeholder="Tìm văn bản, công việc, lịch, cán bộ"></label><div class="tools"><button class="ask" type="button" aria-haspopup="dialog"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Hỏi trợ lý</button><button class="icon-btn" type="button" aria-label="Thông báo, 5 chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></button><span class="me"><b>Trần Thị Mai Lan</b>Phó Chủ tịch</span><a class="avatar" href="#" aria-label="Hồ sơ và cài đặt">ML</a></div></header><svg class="sen" aria-hidden="true" focusable="false" width="100%" height="26"><defs><pattern id="sen2" width="28" height="26" patternUnits="userSpaceOnUse"><path d="M2 23C6 12 9 6 14 4C19 6 22 12 26 23Z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M14 8V21M9 21C10 16 12 12 14 10C16 12 18 16 19 21" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="0" cy="8" r="1.4" fill="currentColor"/><circle cx="28" cy="8" r="1.4" fill="currentColor"/></pattern></defs><rect y="1" width="100%" height="1" fill="currentColor"/><rect y="24" width="100%" height="1" fill="currentColor"/><rect y="2" width="100%" height="22" fill="url(#sen2)"/></svg>
+<main class="page">
+  <div class="mode" role="status">
+    <svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>
+    <div><b>Đang sắp xếp trang Tổng quan</b><p>Kéo khối để đổi chỗ, chọn rộng hoặc hẹp, bấm Ẩn để bỏ khối khỏi trang. Chỉ trang của chị thay đổi.</p></div>
+    <div class="row"><button class="btn btn-sm" type="button">Về như ban đầu</button><button class="btn btn-sm" type="button">Hủy</button><button class="btn btn-sm btn-save" type="button">Lưu cách sắp xếp</button></div>
+  </div>
+
+  <section class="terms" aria-label="Ba thao tác dễ nhầm">
+    <div><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chev-up"/></svg></span><span><b>Thu gọn khối</b><span>Ở trang bình thường, bấm <em>Thu gọn</em> trên đầu khối. Khối còn lại tiêu đề và một dòng tóm tắt, bấm <em>Mở ra</em> để xem lại.</span></span></div>
+    <div><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></span><span><b>Ẩn khối</b><span>Chỉ làm trong chế độ này. Khối rời khỏi trang và nằm ở cột <em>Khối đang ẩn</em> bên phải, hiện lại lúc nào cũng được.</span></span></div>
+    <div><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></span><span><b>Thu gọn menu</b><span>Nút cuối menu trái. Menu chỉ còn biểu tượng để trang rộng hơn, rê chuột vào biểu tượng để thấy tên.</span></span></div>
+  </section>
+
+  <div class="arr">
+    <div class="cards">
+      <div class="ec full">
+        <div class="bar2"><button class="grab" type="button" aria-label="Kéo khối Chỉ số nhanh để đổi chỗ"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Kéo để đổi chỗ</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#" aria-current="true">Rộng</a><a href="#">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+        <div class="bd"><h2>Chỉ số nhanh</h2><p>6 con số chính của hôm nay</p><div class="kp" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+      </div>
+      <div class="colc">
+        <div class="ec">
+          <div class="bar2"><button class="grab" type="button" aria-label="Kéo khối Văn bản đến để đổi chỗ"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Kéo để đổi chỗ</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#" aria-current="true">Rộng</a><a href="#">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+          <div class="bd"><h2>Văn bản đến</h2><p>Tình trạng xử lý và văn bản mới</p><span class="sk w80"></span><span class="sk w60"></span><span class="sk w40"></span></div>
+        </div>
+        <div class="drop">Thả khối vào đây</div>
+        <div class="ec">
+          <div class="bar2"><button class="grab" type="button" aria-label="Kéo khối Ba ngày tới để đổi chỗ"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Kéo để đổi chỗ</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#" aria-current="true">Rộng</a><a href="#">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+          <div class="bd"><h2>Ba ngày tới</h2><p>Việc và lịch hôm nay, mai, ngày kia</p><span class="sk w80"></span><span class="sk w60"></span></div>
+        </div>
+        <div class="ec">
+          <div class="bar2"><button class="grab" type="button" aria-label="Kéo khối Báo cáo tuần để đổi chỗ"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Kéo để đổi chỗ</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#" aria-current="true">Rộng</a><a href="#">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+          <div class="bd"><h2>Báo cáo tuần</h2><p>Đang thu gọn trên trang của chị</p></div>
+        </div>
+      </div>
+      <div class="colc">
+        <div class="ec lift">
+          <div class="bar2"><button class="grab" type="button" aria-label="Đang kéo khối Cần chị quyết" aria-pressed="true"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Đang kéo</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#">Rộng</a><a href="#" aria-current="true">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+          <div class="bd"><h2>Cần chị quyết</h2><p>Chờ duyệt và việc quá hạn</p><span class="sk w80"></span><span class="sk w60"></span><span class="sk w80"></span></div>
+        </div>
+        <div class="ec">
+          <div class="bar2"><button class="grab" type="button" aria-label="Kéo khối Lịch lãnh đạo để đổi chỗ"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>Kéo để đổi chỗ</button><span class="seg" role="group" aria-label="Độ rộng"><a href="#">Rộng</a><a href="#" aria-current="true">Hẹp</a></span><button class="hide-b" type="button"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>Ẩn</button></div>
+          <div class="bd"><h2>Lịch lãnh đạo</h2><p>Lịch tuần của Chủ tịch và Phó Chủ tịch</p><span class="sk w60"></span><span class="sk w40"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="tray" aria-labelledby="tr-t">
+      <h2 id="tr-t">Khối đang ẩn</h2>
+      <p>Bấm Hiện lại để đưa khối về cuối trang, rồi kéo tới chỗ muốn đặt.</p>
+      <ul>
+        <li class="new"><b>Bản tin hôm nay</b><span>Mới, trợ lý tóm tắt ngày của chị</span><button class="btn btn-sm btn-ly" type="button">Hiện lại</button></li>
+        <li><b>Việc của từng người</b><span>Ai đang làm bao nhiêu việc</span><button class="btn btn-sm" type="button">Hiện lại</button></li>
+        <li><b>Văn bản đi</b><span>Bản đang soạn và chờ ký</span><button class="btn btn-sm" type="button">Hiện lại</button></li>
+        <li><b>Thông báo chưa đọc</b><span>5 tin mới nhất</span><button class="btn btn-sm" type="button">Hiện lại</button></li>
+      </ul>
+      <p class="note">Lãnh đạo xã có thể đặt sẵn cách sắp xếp cho từng chức vụ. Mỗi người vẫn tự đổi được trang của mình.</p>
+    </aside>
+  </div>
+</main></div></div>
+</body>
+</html>

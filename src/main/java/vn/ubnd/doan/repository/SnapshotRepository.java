@@ -9,9 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import vn.ubnd.doan.dal.StateStore;
 
 /** Stores one workspace snapshot and holds the writer lock for this application instance. */
-public final class SnapshotRepository implements AutoCloseable {
+public final class SnapshotRepository implements StateStore {
     private final Path directory;
     private final FileChannel lockChannel;
     private final FileLock lock;

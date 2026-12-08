@@ -1,5 +1,5 @@
         </main>
-<c:if test="${not empty account}">
+<c:if test="${not empty menu}">
     </div>
 </div>
 </c:if>
