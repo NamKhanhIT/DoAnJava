@@ -120,13 +120,13 @@
             <div><span class="meta">Người tham dự (<c:out value="${fn:length(ev.att)}"/>)</span>
                 <ul class="cl"><c:forEach var="aid" items="${ev.att}"><c:set var="r" value="${ev.resp[aid]}"/>
                     <li><t:av uid="${aid}" name="${true}"/><span class="cl-t"></span>
-                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : (r eq 'tentative' or r eq 'maybe' ? 'st-review' : 'st-todo'))}"><c:out value="${responses[r]}" default="Chưa phản hồi"/></span></li>
+                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : (r eq 'tentative' or r eq 'maybe' ? 'st-review' : 'st-todo'))}"><c:out value="${rsvp[r]}" default="Chưa phản hồi"/></span></li>
                 </c:forEach></ul></div>
             <c:if test="${ev.canRespond}">
             <form class="ev-resp" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                 <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${ev.id}'/>"><input type="hidden" name="back" value="<c:out value='${cal.back}'/>">
                 <button class="btn btn-sm ${ev.myResponse eq 'accepted' ? 'btn-p' : ''}" type="submit" name="response" value="accepted" aria-pressed="${ev.myResponse eq 'accepted'}">Tham dự</button>
-                <button class="btn btn-sm" type="submit" name="response" value="tentative" aria-pressed="${ev.myResponse eq 'tentative'}">Chưa chắc</button>
+                <button class="btn btn-sm" type="submit" name="response" value="tentative" aria-pressed="${ev.myResponse eq 'tentative' or ev.myResponse eq 'maybe'}">Chờ</button>
                 <button class="btn btn-sm btn-do" type="submit" name="response" value="declined" aria-pressed="${ev.myResponse eq 'declined'}">Từ chối</button>
             </form></c:if>
             <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
@@ -145,6 +145,7 @@
                 <form class="row-a" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                     <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${p.id}'/>"><input type="hidden" name="back" value="<c:out value='${cal.back}'/>">
                     <button class="btn btn-sm" type="submit" name="response" value="accepted">Tham dự</button>
+                    <button class="btn btn-sm btn-g" type="submit" name="response" value="tentative">Chờ</button>
                     <button class="btn btn-sm btn-g" type="submit" name="response" value="declined">Từ chối</button></form></li>
             </c:forEach>
         </ul>
@@ -170,6 +171,7 @@
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
         <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="createEvent">
         <%@ include file="parts/event-fields.jspf" %>
+        <p class="hint">Nếu lịch mới trùng giờ với lịch bạn đang chủ trì hoặc tham dự, trang chi tiết sẽ hiện cảnh báo ngay sau khi tạo.</p>
         <div class="form-foot"><button class="btn btn-p" type="submit">Tạo lịch</button></div>
     </form>
 </section>

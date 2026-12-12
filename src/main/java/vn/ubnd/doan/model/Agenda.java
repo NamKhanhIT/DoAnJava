@@ -36,6 +36,12 @@ public final class Agenda {
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Map<String, String> VIEWS = ordered("ngay", "Ngày", "tuan", "Tuần", "thang", "Tháng", "ds", "Danh sách");
     private static final Map<String, String> SCOPES = ordered("toi", "Lịch của tôi", "chung", "Lịch chung");
+    /**
+     * Nhãn phản hồi tham dự hiển thị trên giao diện: Tham dự, Chờ, Từ chối.
+     * "tentative" (và giá trị cũ "maybe") là trạng thái Chờ; "pending" là lời mời chưa phản hồi.
+     */
+    public static final Map<String, String> RSVP = ordered("accepted", "Tham dự", "tentative", "Chờ",
+        "maybe", "Chờ", "declined", "Từ chối", "pending", "Chưa phản hồi");
 
     private Agenda() {}
 
@@ -77,8 +83,9 @@ public final class Agenda {
     }
 
     /** Toàn bộ dữ liệu một màn lịch công tác cho người xem {@code uid} tại thời điểm {@code now}. */
-    public static Map<String, Object> view(List<JsonObject> events, List<JsonObject> tasks, Filter f, String uid, LocalDateTime now) {
+    public static Map<String, Object> view(List<JsonObject> allEvents, List<JsonObject> tasks, Filter f, String uid, LocalDateTime now) {
         LocalDate today = now.toLocalDate();
+        List<JsonObject> events = visibleTo(allEvents, uid);
         List<JsonObject> scoped = events.stream()
             .filter(event -> f.scope().equals("toi") || J.s(event, "scope").equals("shared"))
             .sorted(Comparator.comparing(event -> J.s(event, "start"))).toList();
@@ -155,7 +162,7 @@ public final class Agenda {
 
     /** Sự kiện diễn ra trong ngày, sắp theo giờ bắt đầu. Kèm phản hồi của người xem (dùng ở Tổng quan). */
     public static List<Map<String, Object>> on(List<JsonObject> events, LocalDate day, String uid) {
-        return events.stream()
+        return visibleTo(events, uid).stream()
             .filter(event -> overlaps(event, day.atStartOfDay(), day.plusDays(1).atStartOfDay()))
             .sorted(Comparator.comparing(event -> J.s(event, "start")))
             .map(event -> {
@@ -164,6 +171,29 @@ public final class Agenda {
                 row.put("mine", J.o(event, "resp").has(uid) ? J.s(J.o(event, "resp"), uid) : "");
                 return row;
             }).toList();
+    }
+
+    /**
+     * Dữ liệu trang chi tiết một sự kiện cho người xem {@code uid}: thông tin sự kiện, danh sách lịch trùng giờ,
+     * phản hồi của người xem và quyền phản hồi/sửa. Trả {@code null} khi không có sự kiện hoặc đó là lịch riêng
+     * tư của người khác (Servlet trả 404 để không lộ là sự kiện có tồn tại).
+     */
+    public static Map<String, Object> detail(List<JsonObject> allEvents, String id, String uid) {
+        List<JsonObject> events = visibleTo(allEvents, uid);
+        return selected(events, id == null ? "" : id.trim(), conflicts(events, uid), uid);
+    }
+
+    /**
+     * Lịch riêng tư (scope = personal) chỉ chủ lịch xem được: người chủ trì hoặc người tạo.
+     * Lịch chung (shared) giữ nguyên quyền xem mà service đã lọc (chủ trì, người tạo, người được mời).
+     */
+    public static boolean visible(JsonObject event, String uid) {
+        if (!J.s(event, "scope").equals("personal")) return true;
+        return uid != null && !uid.isBlank() && (uid.equals(J.s(event, "host")) || uid.equals(J.s(event, "createdBy")));
+    }
+
+    private static List<JsonObject> visibleTo(List<JsonObject> events, String uid) {
+        return events.stream().filter(event -> visible(event, uid)).toList();
     }
 
     /** Đọc tham số ngày; sai định dạng thì lấy ngày hôm nay. */
@@ -338,7 +368,11 @@ public final class Agenda {
         return row;
     }
 
-    /** Mã sự kiện → tên các sự kiện trùng giờ với nó, chỉ xét lịch người xem tham dự và chưa từ chối. */
+    /**
+     * Mã sự kiện → tên các sự kiện trùng giờ với nó, chỉ xét lịch người xem tham dự và chưa từ chối.
+     * Hai khoảng [a.start, a.end) và [b.start, b.end) trùng khi a.start &lt; b.end và b.start &lt; a.end,
+     * nên lịch kết thúc 09:00 và lịch bắt đầu 09:00 (sát mép) không bị tính là trùng.
+     */
     private static Map<String, List<String>> conflicts(List<JsonObject> events, String uid) {
         List<JsonObject> mine = events.stream().filter(event -> !J.s(event, "status").equals("cancelled")
             && (uid.equals(J.s(event, "host")) || J.contains(J.a(event, "att"), uid))

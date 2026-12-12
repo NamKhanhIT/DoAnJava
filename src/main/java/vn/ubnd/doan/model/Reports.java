@@ -3,6 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -18,12 +19,22 @@ import vn.ubnd.doan.service.J;
  * <p>Quy tắc đúng/trễ hạn giữ nguyên bản cũ: việc chờ duyệt so mốc lần nộp gần nhất, việc hoàn thành so mốc
  * duyệt cuối, việc đang mở so thời điểm hiện tại.
  *
- * <p>Điểm KPI (0–100) = 50% tỷ lệ đúng hạn + 30% chất lượng (lần nộp không bị trả) + 20% tỷ lệ hoàn thành.
+ * <p>Điểm KPI (0–100) = 50% tỷ lệ đúng hạn + 30% tỷ lệ hoàn thành + 20% chất lượng (lần nộp không bị trả).
+ * Mỗi tỷ lệ nằm trong khoảng 0..1; không có việc nào thì điểm là 0 (không chia cho 0).
+ * Bảng được tổng hợp hai cách: theo người phụ trách ({@link #rows}) và theo phòng ban ({@link #departments}).
  * Xếp loại tham khảo theo bốn mức đánh giá cán bộ: ≥90 xuất sắc, ≥75 tốt, ≥50 hoàn thành, còn lại chưa hoàn thành.
  * Đây là công thức của bản demo; bản chính thức cần chốt chính sách KPI với người phụ trách nghiệp vụ.
  */
 public final class Reports {
     private Reports() {}
+
+    /** Trọng số KPI (phần trăm), cộng lại đúng 100. */
+    public static final int WEIGHT_ON_TIME = 50;
+    public static final int WEIGHT_COMPLETION = 30;
+    public static final int WEIGHT_QUALITY = 20;
+
+    /** Dấu BOM UTF-8 đặt đầu tệp CSV để Excel nhận đúng bảng mã và hiện đúng tiếng Việt. */
+    public static final String BOM = "\uFEFF";
 
     public static List<Map<String, Object>> rows(JsonArray tasks, Map<String, String> people, LocalDateTime now) {
         Map<String, Counts> owners = new LinkedHashMap<>();
@@ -34,6 +45,30 @@ public final class Reports {
         }
         List<Map<String, Object>> result = new ArrayList<>();
         owners.forEach((owner, counts) -> result.add(counts.asRow(owner, people.getOrDefault(owner, "Chưa phân công"))));
+        result.sort(Comparator.comparing((Map<String, Object> row) -> (Integer) row.get("score")).reversed());
+        return result;
+    }
+
+    /**
+     * Tổng hợp theo phòng ban. Phòng của một việc lấy theo trường {@code dept} của việc; việc cũ chưa ghi phòng
+     * thì lấy theo phòng của người phụ trách. Điểm KPI của phòng tính trên tổng số liệu của phòng,
+     * không lấy trung bình điểm từng người (người ít việc không kéo lệch điểm cả phòng).
+     */
+    public static List<Map<String, Object>> departments(JsonArray tasks, JsonArray depts, JsonArray users, LocalDateTime now) {
+        Map<String, String> deptNames = new LinkedHashMap<>();
+        for (JsonElement dept : depts) deptNames.put(J.s(dept.getAsJsonObject(), "id"), J.s(dept.getAsJsonObject(), "name"));
+        Map<String, String> userDept = new LinkedHashMap<>();
+        for (JsonElement user : users) userDept.put(J.s(user.getAsJsonObject(), "id"), J.s(user.getAsJsonObject(), "dept"));
+        Map<String, Counts> groups = new LinkedHashMap<>();
+        for (JsonElement element : tasks) {
+            JsonObject task = element.getAsJsonObject();
+            if (J.s(task, "st").equals("draft")) continue;
+            String dept = J.s(task, "dept");
+            if (dept.isBlank()) dept = userDept.getOrDefault(J.s(task, "owner"), "");
+            groups.computeIfAbsent(dept, key -> new Counts()).record(task, now);
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        groups.forEach((dept, counts) -> result.add(counts.asRow(dept, deptNames.getOrDefault(dept, "Chưa xác định phòng ban"))));
         result.sort(Comparator.comparing((Map<String, Object> row) -> (Integer) row.get("score")).reversed());
         return result;
     }
@@ -59,7 +94,7 @@ public final class Reports {
         double timeliness = onTime + late == 0 ? 1 : (double) onTime / (onTime + late);
         double quality = submitted == 0 ? 1 : Math.max(0, 1 - (double) returned / submitted);
         double completion = (double) approved / total;
-        return (int) Math.round(100 * (0.5 * timeliness + 0.3 * quality + 0.2 * completion));
+        return (int) Math.round(WEIGHT_ON_TIME * timeliness + WEIGHT_COMPLETION * completion + WEIGHT_QUALITY * quality);
     }
 
     public static String rating(int score) {
@@ -69,23 +104,48 @@ public final class Reports {
         return "Chưa hoàn thành";
     }
 
-    /** Bảng CSV (UTF-8, phân tách dấu phẩy) để mở bằng Excel. */
-    public static String csv(List<Map<String, Object>> rows, Map<String, Object> total) {
-        StringBuilder out = new StringBuilder("Người phụ trách,Được giao,Đang mở,Chờ duyệt,Đã duyệt,Đúng hạn,Trễ hạn,"
+    /**
+     * Bảng CSV (UTF-8, phân tách dấu phẩy, xuống dòng CRLF) để mở bằng Excel. Cột đầu cho biết dòng thuộc nhóm nào:
+     * từng cán bộ, từng phòng ban, rồi dòng tổng. Mọi ô chữ đều bọc ngoặc kép nên tên có dấu phẩy không làm vỡ cột.
+     * Chuỗi này chưa có BOM; dùng {@link #csvBytes} để có đúng nội dung tệp tải về.
+     */
+    public static String csv(List<Map<String, Object>> rows, List<Map<String, Object>> departments, Map<String, Object> total) {
+        StringBuilder out = new StringBuilder("Nhóm,Tên,Được giao,Đang mở,Chờ duyệt,Đã duyệt,Đúng hạn,Trễ hạn,"
             + "Số lần nộp,Số lần bị trả,Điểm KPI,Xếp loại tham khảo\r\n");
-        List<Map<String, Object>> all = new ArrayList<>(rows);
-        all.add(total);
-        for (Map<String, Object> row : all) {
-            out.append(cell(row.get("person")));
-            for (String key : List.of("total", "open", "review", "approved", "onTime", "late", "submitted", "returned", "score")) {
-                out.append(',').append(row.get(key));
-            }
-            out.append(',').append(cell(row.get("rating"))).append("\r\n");
-        }
+        for (Map<String, Object> row : rows) line(out, "Cán bộ", row);
+        for (Map<String, Object> row : departments) line(out, "Phòng ban", row);
+        line(out, "Tổng", total);
         return out.toString();
     }
 
-    private static String cell(Object value) {
+    /** Bản CSV cũ chỉ có bảng theo người phụ trách (giữ để tương thích với mã và test đã có). */
+    public static String csv(List<Map<String, Object>> rows, Map<String, Object> total) {
+        StringBuilder out = new StringBuilder("Người phụ trách,Được giao,Đang mở,Chờ duyệt,Đã duyệt,Đúng hạn,Trễ hạn,"
+            + "Số lần nộp,Số lần bị trả,Điểm KPI,Xếp loại tham khảo\r\n");
+        for (Map<String, Object> row : rows) line(out, null, row);
+        line(out, null, total);
+        return out.toString();
+    }
+
+    /** Nội dung tệp CSV tải về: BOM + bảng CSV, mã hóa UTF-8. */
+    public static byte[] csvBytes(List<Map<String, Object>> rows, List<Map<String, Object>> departments, Map<String, Object> total) {
+        return (BOM + csv(rows, departments, total)).getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static void line(StringBuilder out, String group, Map<String, Object> row) {
+        if (group != null) out.append(cell(group)).append(',');
+        out.append(cell(row.get("person")));
+        for (String key : List.of("total", "open", "review", "approved", "onTime", "late", "submitted", "returned", "score")) {
+            out.append(',').append(row.get(key));
+        }
+        out.append(',').append(cell(row.get("rating"))).append("\r\n");
+    }
+
+    /**
+     * Một ô chữ trong CSV theo RFC 4180: bọc trong ngoặc kép, ngoặc kép bên trong nhân đôi ({@code "} thành {@code ""}).
+     * Ô bắt đầu bằng = + - @ được thêm dấu ' phía trước để Excel không hiểu nhầm thành công thức.
+     */
+    static String cell(Object value) {
         String text = value == null ? "" : value.toString();
         if (!text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0) text = "'" + text;
         return "\"" + text.replace("\"", "\"\"") + "\"";

@@ -2,13 +2,17 @@
 <div class="form-grid">
     <div class="fld"><label for="event-start">Bắt đầu</label><input id="event-start" name="start" type="datetime-local" value="<c:out value='${empty event.start ? now : event.start}'/>" required></div>
     <div class="fld"><label for="event-end">Kết thúc</label><input id="event-end" name="end" type="datetime-local" value="<c:out value='${empty event.end ? soon : event.end}'/>" required></div>
-    <div class="fld"><label for="event-place">Địa điểm</label><input id="event-place" name="place" value="<c:out value='${event.place}'/>" placeholder="Phòng họp tầng 2"></div>
+    <div class="fld"><label for="event-place">Địa điểm</label><input id="event-place" name="place" maxlength="255" value="<c:out value='${event.place}'/>" placeholder="Phòng họp tầng 2"></div>
     <div class="fld"><label for="event-host">Người chủ trì</label><select id="event-host" name="host" required>
         <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
             <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq (empty event.host ? account.id : event.host)}">selected</c:if>><c:out value="${person.name}"/></option>
         </c:if></c:forEach>
     </select></div>
 </div>
+<div class="fld"><label for="event-scope">Phạm vi</label><select id="event-scope" name="scope" aria-describedby="scope-help">
+    <option value="shared" <c:if test="${event.scope ne 'personal'}">selected</c:if>>Lịch chung (người được mời cùng xem)</option>
+    <option value="personal" <c:if test="${event.scope eq 'personal'}">selected</c:if>>Cá nhân (chỉ chủ lịch xem được)</option>
+</select><span class="hint" id="scope-help">Lịch cá nhân không hiển thị sang tài khoản đồng nghiệp, kể cả khi có tên trong danh sách tham dự.</span></div>
 <div class="fld"><label for="event-att">Người tham dự</label><select id="event-att" name="att" multiple size="5" aria-describedby="att-help">
     <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
         <c:set var="selectedAttendee" value="${false}"/><c:forEach var="member" items="${event.att}"><c:if test="${member eq person.id}"><c:set var="selectedAttendee" value="${true}"/></c:if></c:forEach>
