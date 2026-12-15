@@ -1,5 +1,5 @@
-﻿[CmdletBinding()]
-param([uri]$BaseUrl = 'http://127.0.0.1:8080')
+[CmdletBinding()]
+param([uri]$BaseUrl = 'http://127.0.0.1:8081')
 
 $ErrorActionPreference = 'Stop'
 if (!$BaseUrl.IsLoopback -or $BaseUrl.Scheme -ne 'http') {
