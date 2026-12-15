@@ -4,7 +4,7 @@
     <img class="dl-drum" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" aria-hidden="true" width="800" height="800">
     <section class="dl-card" aria-labelledby="iv-title">
         <header class="dl-head">
-            <p class="dl-auth">Mời cán bộ mới</p>
+            <p class="dl-auth"><c:out value="${invited.role eq 'ct' or invited.role eq 'pct' ? 'Tài khoản lãnh đạo xã' : 'Mời cán bộ mới'}"/></p>
             <h1 id="iv-title">Đã tạo lời mời</h1>
             <p class="dl-desc"><c:out value="${invited.name}"/> (<c:out value="${invited.email}"/>) đang chờ kích hoạt.</p>
         </header>
@@ -12,7 +12,7 @@
             <input class="dl-in" id="iv-link" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
         <p class="dl-note">Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
             <b><c:out value="${ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b> (giờ UTC). Trang này không hiện lại liên kết sau khi rời đi.</p>
-        <a class="dl-btn dl-btn-link" href="<c:url value='/can-bo'/>">Về Cán bộ và phòng ban</a>
+        <a class="dl-btn dl-btn-link" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về Cán bộ và phòng ban' : 'Về trang của xã'}"/></a>
     </section>
 </div>
 <%@ include file="parts/footer.jspf" %>

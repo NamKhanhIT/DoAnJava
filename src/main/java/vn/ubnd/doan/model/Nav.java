@@ -106,7 +106,7 @@ public final class Nav {
             case "/cai-dat" -> "cai-dat";
             case "/huong-dan" -> "huong-dan";
             case "/tro-ly" -> "ai-ask";
-            case "/quan-tri" -> "qt-xa";
+            case "/quan-tri", "/quan-tri/xa" -> "qt-xa";
             case "/quan-tri/ho-tro" -> "qt-hotro";
             case "/quan-tri/nhat-ky" -> "qt-nhatky";
             default -> "";

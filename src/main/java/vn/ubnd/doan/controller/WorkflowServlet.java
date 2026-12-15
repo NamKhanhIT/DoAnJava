@@ -29,8 +29,11 @@ public final class WorkflowServlet extends HttpServlet {
                 "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
-            if (action.equals("inviteUser")) {
+            // Lời mời (cán bộ hoặc lãnh đạo xã): hiện liên kết kích hoạt một lần để người mời tự gửi.
+            if (action.equals("inviteUser") || action.equals("inviteLeader")) {
                 request.setAttribute("invited", Views.of(result));
+                request.setAttribute("inviteBack", action.equals("inviteLeader")
+                    ? "/quan-tri/xa?id=" + Web.urlPart(form.text("commune")) : "/can-bo");
                 Web.view(request, response, "invite-result");
                 return;
             }
@@ -86,6 +89,8 @@ public final class WorkflowServlet extends HttpServlet {
             case "adminRequest" -> List.of(J.obj("commune", form.text("commune"), "reason", form.text("reason"),
                 "scopeReq", form.values("scope"), "durReq", form.number("hours") + " giờ"));
             case "createCommune" -> List.of(J.obj("name", form.text("name"), "province", form.text("province")));
+            case "inviteLeader" -> List.of(J.obj("commune", form.text("commune"), "name", form.text("name"),
+                "email", form.text("email"), "role", form.text("role")));
             case "updateCommune" -> List.of(id, J.obj("status", form.text("status")));
             default -> {
                 J.check(false, 400, "UNKNOWN_COMMAND", "Thao tác không được hỗ trợ.");

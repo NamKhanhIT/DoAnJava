@@ -69,9 +69,10 @@
   function setMini(mini) {
     shell?.classList.toggle('mini', mini);
     if (fold) {
+      const label = mini ? 'Mở rộng menu' : 'Thu gọn menu';
       fold.setAttribute('aria-expanded', String(!mini));
-      fold.querySelector('.lbl').textContent = mini ? 'Mở rộng menu' : 'Thu gọn menu';
-      fold.querySelector('use')?.setAttribute('href', mini ? '#i-right' : '#i-left');
+      fold.setAttribute('aria-label', label);
+      fold.title = label;
     }
     if (mini) closeFlyouts();
   }

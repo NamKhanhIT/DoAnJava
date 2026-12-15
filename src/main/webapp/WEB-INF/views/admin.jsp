@@ -18,7 +18,7 @@
         <thead><tr><th scope="col">Đơn vị</th><th scope="col">Trạng thái</th><th scope="col" class="ta-r">Tài khoản</th><th scope="col">Sao lưu gần nhất</th>
             <th scope="col">Dung lượng</th><th scope="col">Phiên bản</th><th scope="col"><span class="sr-only">Đổi trạng thái</span></th></tr></thead>
         <tbody><c:forEach var="c" items="${communes}">
-            <tr><th scope="row"><c:out value="${empty c.display ? c.name : c.display}"/><br><span class="meta"><c:out value="${c.province}"/><c:if test="${not empty c.plan}">, <c:out value="${c.plan}"/></c:if></span></th>
+            <tr><th scope="row"><c:url value="/quan-tri/xa" var="cUrl"><c:param name="id" value="${c.id}"/></c:url><a href="<c:out value='${cUrl}'/>"><c:out value="${empty c.display ? c.name : c.display}"/></a><br><span class="meta"><c:out value="${c.province}"/><c:if test="${not empty c.plan}">, <c:out value="${c.plan}"/></c:if></span></th>
                 <td><span class="stp ${c.status eq 'active' ? 'st-done' : (c.status eq 'paused' ? 'st-bad' : 'st-review')}"><c:out value="${c.status eq 'active' ? 'Đang dùng' : (c.status eq 'paused' ? 'Tạm dừng' : 'Đang chuẩn bị')}"/></span></td>
                 <td class="ta-r num"><c:out value="${c.accounts}"/></td>
                 <td><c:out value="${c.backup}"/><c:if test="${c.backupOk eq false}"> <span class="due-late">lỗi</span></c:if></td>
