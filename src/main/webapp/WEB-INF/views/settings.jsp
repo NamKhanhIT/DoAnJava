@@ -71,8 +71,8 @@
             <form class="pref-row form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                 <input type="hidden" name="action" value="setPref"><input type="hidden" name="group" value="${tm[0]}"><input type="hidden" name="key" value="${tm[1]}">
                 <input type="hidden" name="kind" value="text"><input type="hidden" name="back" value="/cai-dat?muc=${sectionKey}">
-                <label for="t-${tm[0]}-${tm[1]}"><c:out value="${tm[2]}"/></label>
-                <span class="pref-inline"><input id="t-${tm[0]}-${tm[1]}" name="value" type="time" value="<c:out value='${prefs[tm[0]][tm[1]]}'/>" required><button class="btn btn-sm" type="submit" aria-label="Lưu giờ ${tm[2]}">Lưu</button></span></form>
+                <t:timePair field="value" label="${tm[2]}" value="${prefs[tm[0]][tm[1]]}"/>
+                <button class="btn btn-sm" type="submit" aria-label="Lưu giờ ${tm[2]}">Lưu</button></form>
             </c:if>
         </c:forEach>
         </div>
@@ -87,8 +87,8 @@
         <input type="hidden" name="action" value="saveOrgSettings">
         <input type="hidden" name="back" value="/cai-dat?muc=to-chuc">
         <div class="form-grid">
-            <div class="fld"><label for="o-from">Giờ làm việc từ</label><input id="o-from" name="workFrom" type="time" value="<c:out value='${org.workFrom}'/>" required></div>
-            <div class="fld"><label for="o-to">Giờ kết thúc</label><input id="o-to" name="workTo" type="time" value="<c:out value='${org.workTo}'/>" required></div>
+            <t:timePair field="workFrom" label="Bắt đầu làm việc" value="${org.workFrom}"/>
+            <t:timePair field="workTo" label="Kết thúc làm việc" value="${org.workTo}"/>
             <div class="fld"><label for="o-remind">Nhắc trước hạn</label><input id="o-remind" name="remindBefore" maxlength="80" value="<c:out value='${org.remindBefore}'/>"></div>
         </div>
         <label class="check"><input type="checkbox" name="escalateLate" value="true" <c:if test="${org.escalateLate}">checked</c:if>> Báo lãnh đạo khi việc quá hạn</label>

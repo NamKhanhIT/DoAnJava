@@ -57,3 +57,10 @@
     .settings-rules .facts { grid-template-columns:1fr; gap:4px }
     .settings-rules dt { font-weight:700; margin-top:8px }
 }
+.settings .time-pair { margin:0; padding:0; border:0; min-width:0; flex:1 1 156px }
+.settings .time-pair legend { font-weight:600; padding:0; margin-bottom:5px; font-size:15px }
+.settings .time-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.settings .time-columns label { display:grid; gap:4px; color:var(--ink-3); font-size:14px; font-weight:400 }
+.settings .time-columns select { min-width:0; width:100%; padding:7px 6px; font-variant-numeric:tabular-nums }
+.settings .pref-row.form { align-items:flex-end }
+.settings .pref-row.form button { min-height:40px }
