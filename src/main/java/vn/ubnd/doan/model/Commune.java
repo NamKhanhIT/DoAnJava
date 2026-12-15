@@ -22,12 +22,13 @@ public class Commune {
     }
 
     public static Commune fromJson(JsonObject row) {
+        String status = J.s(row, "status");
         return new Commune(
             J.s(row, "id"),
             J.s(row, "name"),
             J.s(row, "short"),
             J.s(row, "province"),
-            J.s(row, "status").isBlank() ? "active" : J.s(row, "status")
+            status.isBlank() ? "active" : status
         );
     }
 

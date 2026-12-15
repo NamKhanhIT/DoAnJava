@@ -84,7 +84,7 @@ public final class Nav {
         String s = scope == null ? "" : scope;
         if (p.isEmpty() || p.equals("/")) return "bang";
         if (p.equals("/cong-viec/giao")) return "viec-giao";
-        if (p.startsWith("/cong-viec")) {
+        if (p.equals("/cong-viec") || p.startsWith("/cong-viec/")) {
             return switch (s) {
                 case "assigned" -> "viec-giao";
                 case "mine" -> "viec-toi";
@@ -94,9 +94,9 @@ public final class Nav {
         }
         if (p.equals("/van-ban/tiep-nhan")) return "vb-tiep";
         if (p.equals("/van-ban/soan")) return "vb-di";
-        if (p.startsWith("/van-ban")) return "out".equals(direction) ? "vb-di" : "vb-den";
-        if (p.startsWith("/lich")) return "lich";
-        if (p.startsWith("/bao-cao")) return "bao-cao";
+        if (p.equals("/van-ban") || p.startsWith("/van-ban/")) return "out".equals(direction) ? "vb-di" : "vb-den";
+        if (p.equals("/lich") || p.startsWith("/lich/")) return "lich";
+        if (p.equals("/bao-cao") || p.startsWith("/bao-cao/")) return "bao-cao";
         return switch (p) {
             case "/cho-duyet" -> "duyet";
             case "/thong-bao" -> "thong-bao";

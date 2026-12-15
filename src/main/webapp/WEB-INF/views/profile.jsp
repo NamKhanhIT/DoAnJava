@@ -24,8 +24,8 @@
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
         <input type="hidden" name="action" value="saveProfile"><input type="hidden" name="uid" value="<c:out value='${me.id}'/>">
         <div class="form-grid">
-            <div class="fld"><label for="p-name">Họ và tên</label><input id="p-name" name="name" maxlength="120" value="<c:out value='${me.name}'/>" required></div>
-            <div class="fld"><label for="p-phone">Điện thoại</label><input id="p-phone" name="phone" maxlength="40" value="<c:out value='${me.phone}'/>"></div>
+            <div class="fld"><label for="p-name">Họ và tên</label><input id="p-name" autocomplete="name" pattern=".*\S.*" title="Nhập họ tên có ít nhất một ký tự khác khoảng trắng" name="name" maxlength="120" value="<c:out value='${me.name}'/>" required></div>
+            <div class="fld"><label for="p-phone">Điện thoại</label><input id="p-phone" type="tel" autocomplete="tel" name="phone" maxlength="40" value="<c:out value='${me.phone}'/>"></div>
         </div>
         <div class="fld"><label for="p-skills">Chuyên môn</label><input id="p-skills" name="skills" maxlength="300"
             value="<c:forEach var='s' items='${me.skills}' varStatus='st'><c:out value='${s}'/><c:if test='${not st.last}'>, </c:if></c:forEach>">
@@ -38,7 +38,7 @@
 <aside class="col">
 <section class="card"><div class="card-h"><h2>Thông tin tài khoản</h2></div>
     <div class="card-b"><dl class="facts">
-        <dt>Email công vụ</dt><dd><c:out value="${me.email}"/></dd>
+        <dt>Thư điện tử công vụ</dt><dd><c:out value="${me.email}"/></dd>
         <dt>Ngày tham gia</dt><dd><c:out value="${me.joined}" default="Chưa ghi"/></dd>
         <dt>Xác thực</dt><dd><c:out value="${me.twofa}" default="Mật khẩu và mã OTP"/></dd>
         <dt>Chữ ký số</dt><dd><c:out value="${me.sign}" default="Chưa đăng ký"/></dd>

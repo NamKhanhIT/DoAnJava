@@ -5,6 +5,10 @@
             <c:otherwise>Kết quả cho “<c:out value="${query}"/>” trong phạm vi bạn được xem: <c:out value="${fn:length(foundTasks) + fn:length(foundDocs) + fn:length(foundEvents)}"/> mục.</c:otherwise></c:choose></p></div>
 </div>
 <c:if test="${fn:length(query) ge 2}">
+<c:if test="${empty foundTasks and empty foundDocs and empty foundEvents}">
+    <p class="empty">Không tìm thấy kết quả. Hãy thử một từ khóa ngắn hơn hoặc kiểm tra chính tả.</p>
+</c:if>
+<c:if test="${not empty foundTasks or not empty foundDocs or not empty foundEvents}">
 <div class="grid-eq">
     <section class="card">
         <div class="card-h"><h2>Công việc</h2><span class="sb-cnt"><c:out value="${fn:length(foundTasks)}"/></span></div>
@@ -32,5 +36,6 @@
         </c:forEach></ul>
     </section>
 </div>
+</c:if>
 </c:if>
 <%@ include file="parts/footer.jspf" %>

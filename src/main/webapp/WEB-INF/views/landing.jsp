@@ -82,7 +82,7 @@
         <dl class="pub-contact-dl">
           <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
           <div><dt>Zalo</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd></div>
-          <div><dt>Email</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></dd></div>
+          <div><dt>Thư điện tử</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@<wbr>gmail.com</a></dd></div>
         </dl>
         <div class="pub-contact-actions">
           <a class="pub-btn pub-btn-policy" href="<c:url value='/chinh-sach'/>">Chính sách và Minh bạch</a>
