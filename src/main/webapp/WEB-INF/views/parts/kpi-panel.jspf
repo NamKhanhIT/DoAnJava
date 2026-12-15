@@ -2,7 +2,7 @@
 <aside class="kpi-panel" id="${pre}<c:out value='${row.id}'/>" popover aria-labelledby="${pre}<c:out value='${row.id}'/>-h">
     <div class="kpi-panel-h">
         <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:choose><c:when test="${dept}"><c:out value="${row.person}"/></c:when><c:otherwise><t:av uid="${row.id}" name="${true}"/></c:otherwise></c:choose></h2>
-            <span><span class="score score-${row.grade}"><c:out value="${row.score}"/></span> <span class="grade grade-${row.grade}"><c:out value="${row.rating}"/></span></span>
+            <span><span class="score score-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.score}"/></span> <span class="grade grade-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.rating}"/></span></span>
             <span class="kpi-sub num"><c:out value="${row.total}"/> việc: <c:out value="${row.approved}"/> đã duyệt, <c:out value="${row.review}"/> chờ duyệt, <c:out value="${row.open}"/> đang làm<c:if test="${dept}">; <c:out value="${row.people}"/> cán bộ</c:if></span></div>
         <button class="btn btn-sm btn-g btn-ic" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" popovertargetaction="hide" aria-label="Đóng"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>

@@ -18,13 +18,14 @@
     <meta property="og:description" content="<c:out value='${metaDesc}'/>">
     <title><c:out value="${resolvedTitle}"/> · Phần mềm Quản lý công vụ</title>
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121506'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121506'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121506'/>">
-    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121506'/>"></c:if>
-    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121506'/>"></c:if>
-    <script src="<c:url value='/assets/giao-dien.js?v=2026121506'/>"></script>
-    <script src="<c:url value='/assets/app.js?v=2026121506'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121507'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121507'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121507'/>">
+    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121507'/>"></c:if>
+    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121507'/>"></c:if>
+    <%-- Nền tối, cỡ chữ chỉ dành cho trang sau đăng nhập; trang công khai và đăng nhập có bảng màu riêng. --%>
+    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=2026121507'/>"></script></c:if>
+    <script src="<c:url value='/assets/app.js?v=2026121507'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>

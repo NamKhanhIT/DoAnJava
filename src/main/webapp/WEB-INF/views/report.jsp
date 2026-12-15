@@ -21,7 +21,7 @@
                 <li class="grade-${lv.key}"><b class="num"><c:out value="${lv.count}"/></b><span><c:out value="${lv.label}"/></span></li>
             </c:forEach>
         </ul>
-        <c:if test="${reportGrades.overCap}"><p class="callout sec-gap" role="status"><svg class="ic"><use href="#i-alert"/></svg>
+        <c:if test="${seesWholeAgency and reportGrades.overCap}"><p class="callout sec-gap" role="status"><svg class="ic"><use href="#i-alert"/></svg>
             <span>Số cán bộ xếp loại xuất sắc đang vượt hạn mức: không quá 20% số cán bộ hoàn thành tốt (tối đa <c:out value="${reportGrades.excellentCap}"/> người). Lãnh đạo cần cân nhắc khi chốt xếp loại.</span></p></c:if>
     </div>
 </section>
@@ -70,7 +70,7 @@
 <section class="card" aria-labelledby="rule-h">
     <div class="card-h"><h2 id="rule-h">Cách chấm điểm</h2><span class="meta">Theo Nghị định 335/2025/NĐ-CP, áp dụng từ 01/01/2026</span></div>
     <dl class="card-b facts">
-        <dt>Điểm KPI (0–100)</dt><dd>50% tỷ lệ đúng hạn + 30% tỷ lệ hoàn thành + 20% chất lượng (tỷ lệ lần nộp không bị trả). Ba phần này ứng với tiến độ, số lượng và chất lượng sản phẩm trong phần kết quả thực hiện nhiệm vụ. Chưa có việc nào thì điểm là 0.</dd>
+        <dt>Điểm KPI (0–100)</dt><dd>50% tỷ lệ đúng hạn + 30% tỷ lệ hoàn thành + 20% chất lượng (tỷ lệ lần nộp không bị trả). Ba phần này ứng với tiến độ, số lượng và chất lượng sản phẩm trong phần kết quả thực hiện nhiệm vụ. Chưa có việc nào chốt hạn (đã duyệt hoặc đã trễ) thì điểm là 0 và chưa xếp loại.</dd>
         <dt>Mốc tính hạn</dt><dd>Việc chờ duyệt so mốc nộp gần nhất; việc đã duyệt so mốc duyệt cuối; việc đang làm so thời điểm hiện tại.</dd>
         <dt>Xếp loại</dt><dd>Từ 90 điểm: hoàn thành xuất sắc. Từ 70: hoàn thành tốt. Từ 50: hoàn thành. Dưới 50: không hoàn thành. Số xuất sắc không quá 20% số hoàn thành tốt trong cùng cơ quan.</dd>
         <dt>Kỳ theo dõi</dt><dd>Nghị định theo dõi theo tháng hoặc quý; điểm năm là trung bình cộng các kỳ. Kết quả quý dùng để chi thu nhập tăng thêm và tiền thưởng. Trang này tính trên mọi việc trong phạm vi, chưa chia theo kỳ.</dd>

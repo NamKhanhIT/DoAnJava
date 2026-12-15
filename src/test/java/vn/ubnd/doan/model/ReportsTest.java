@@ -148,6 +148,10 @@ class ReportsTest {
         assertEquals(1, row.get("open"));
         assertEquals(0, row.get("onTimePct"));
         assertEquals(0, row.get("donePct"));
+        // Chưa có việc chốt hạn: không được xếp "Hoàn thành tốt" khi chưa xong việc nào.
+        assertEquals(0, row.get("score"));
+        assertEquals("", row.get("grade"));
+        assertEquals("Chưa có dữ liệu", row.get("rating"));
     }
 
     @Test

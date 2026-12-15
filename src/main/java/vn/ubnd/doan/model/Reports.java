@@ -331,7 +331,9 @@ public final class Reports {
 
         Map<String, Object> asRow(String id, String person) {
             Map<String, Object> row = new LinkedHashMap<>();
-            int score = score(total, approved, onTime, late, submitted, returned);
+            // Chưa có việc nào chốt hạn thì chưa đủ căn cứ: điểm 0 và chưa xếp loại.
+            boolean rated = onTime + late > 0;
+            int score = rated ? score(total, approved, onTime, late, submitted, returned) : 0;
             row.put("id", id);
             row.put("person", person);
             row.put("people", owners.size());
@@ -344,9 +346,9 @@ public final class Reports {
             row.put("submitted", submitted);
             row.put("returned", returned);
             row.put("score", score);
-            row.put("grade", total == 0 ? "" : grade(score));
-            row.put("rating", total == 0 ? "Chưa có dữ liệu" : rating(score));
-            row.put("onTimePct", onTime + late == 0 ? 0 : Math.round(onTime * 100f / (onTime + late)));
+            row.put("grade", rated ? grade(score) : "");
+            row.put("rating", rated ? rating(score) : "Chưa có dữ liệu");
+            row.put("onTimePct", !rated ? 0 : Math.round(onTime * 100f / (onTime + late)));
             row.put("donePct", total == 0 ? 0 : Math.round(approved * 100f / total));
             row.put("qualityPct", submitted == 0 ? 100 : Math.round((submitted - returned) * 100f / submitted));
             tasks.sort(Comparator.comparing((Map<String, Object> task) -> String.valueOf(task.get("due"))));

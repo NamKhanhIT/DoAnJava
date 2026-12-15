@@ -94,6 +94,46 @@ class NotificationTest {
     }
 
     @Test
+    void personalEventStaysHiddenFromItsAttendees() throws Exception {
+        try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
+            JsonObject lan = login(service, "lan.ttm@namdan.example");
+            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject form = J.obj("title", "Việc riêng", "host", "u2", "att", List.of("u5"), "start", "2026-10-30T09:00",
+                "end", "2026-10-30T10:00", "place", "", "scope", "personal");
+            String id = J.s(command(service, lan, "createEvent", form).getAsJsonObject(), "id");
+            form.addProperty("title", "Việc riêng (sửa)");
+            command(service, lan, "updateEvent", id, form, "");
+            ApiError hidden = assertThrows(ApiError.class, () -> command(service, duc, "respond", id, "accepted"));
+            assertEquals(404, hidden.status());
+            command(service, lan, "cancelEvent", id, "Không cần nữa");
+
+            assertTrue(inbox(service, duc, id).isEmpty(), "không thông báo nào lộ tiêu đề lịch cá nhân");
+            assertTrue(J.a(J.o(service.workspaceResult(duc), "result"), "events").asList().stream()
+                .noneMatch(e -> J.s(e.getAsJsonObject(), "id").equals(id)));
+        }
+    }
+
+    @Test
+    void repeatedResponseNotifiesOnceAndNewTimeClearsTheOldReason() throws Exception {
+        try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
+            JsonObject lan = login(service, "lan.ttm@namdan.example");
+            JsonObject duc = login(service, "duc.hm@namdan.example");
+            String id = createMeeting(service, lan);
+            command(service, duc, "respond", id, "accepted");
+            command(service, duc, "respond", id, "accepted");
+            assertEquals(1, inbox(service, lan, id).size());
+            command(service, duc, "respond", id, "declined", "Bận họp huyện");
+            command(service, duc, "respond", id, "declined", "Đi công tác");
+            assertEquals(3, inbox(service, lan, id).size(), "đổi lý do vẫn báo cho chủ trì");
+            assertEquals(400, assertThrows(ApiError.class, () -> command(service, duc, "respond", id, "tentative")).status());
+
+            command(service, lan, "updateEvent", id, J.obj("start", "2026-10-30T14:00", "end", "2026-10-30T15:00"), "Đổi giờ");
+            assertEquals("pending", J.s(J.o(event(service, duc, id), "resp"), "u5"));
+            assertTrue(J.o(event(service, duc, id), "respNote").size() == 0, "lý do cũ không còn điền sẵn");
+        }
+    }
+
+    @Test
     void decliningOneMeetingDoesNotTouchTheOtherMeetings() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
             JsonObject lan = login(service, "lan.ttm@namdan.example");

@@ -35,6 +35,8 @@ public final class ReportServlet extends HttpServlet {
             request.setAttribute("reportDepartments", departments);
             request.setAttribute("reportTotal", Reports.total(rows));
             request.setAttribute("reportGrades", Reports.grades(rows));
+            // Hạn mức xuất sắc tính trên cả cơ quan, nên chỉ cảnh báo cho người xem được mọi phòng.
+            request.setAttribute("seesWholeAgency", ctx.service().may(ctx.session(), "view", "*"));
             WorkspacePage.page(request, response, "report", "Báo cáo và KPI", "report");
         });
     }
