@@ -18,13 +18,13 @@
     <meta property="og:description" content="<c:out value='${metaDesc}'/>">
     <title><c:out value="${resolvedTitle}"/> · Phần mềm Quản lý công vụ</title>
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026120703'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026120703'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121505'/>">
-    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026120703'/>"></c:if>
-    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026120703'/>"></c:if>
-    <script src="<c:url value='/assets/giao-dien.js?v=2026121501'/>"></script>
-    <script src="<c:url value='/assets/app.js?v=2026121503'/>" defer></script>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121506'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121506'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121506'/>">
+    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121506'/>"></c:if>
+    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121506'/>"></c:if>
+    <script src="<c:url value='/assets/giao-dien.js?v=2026121506'/>"></script>
+    <script src="<c:url value='/assets/app.js?v=2026121506'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>
@@ -32,9 +32,14 @@
 <c:choose><c:when test="${not empty menu}">
 <div class="app" id="shell">
     <nav class="menu" id="menu" aria-label="Phân hệ">
-        <a class="unit" href="<c:url value='/'/>">
-            <span><b><c:out value="${tenant.name}"/></b><small><c:out value="${tenant.province}"/></small></span>
-        </a>
+        <div class="mhead">
+            <a class="unit" href="<c:url value='/'/>">
+                <span><b><c:out value="${tenant.name}"/></b><small><c:out value="${tenant.province}"/></small></span>
+            </a>
+            <%-- Nút thu gọn/mở rộng menu; app.js đổi nhãn khi bấm và nhớ lựa chọn trên máy này. --%>
+            <button class="fold" type="button" data-fold aria-expanded="true" aria-controls="menu" aria-label="Thu gọn menu" title="Thu gọn menu">
+                <svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg></button>
+        </div>
         <ul class="nav">
         <c:forEach var="g" items="${menu.groups()}">
             <c:choose><c:when test="${g.single()}">
@@ -70,7 +75,6 @@
             <li><form method="post" action="<c:url value='/dang-xuat'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
                 <button class="out" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Đăng xuất</span></button></form></li>
         </ul>
-        <button class="fold" type="button" data-fold aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg><span class="lbl">Thu gọn menu</span></button>
     </nav>
     <div class="app-scrim" data-close-sidebar></div>
     <div class="app-main">
