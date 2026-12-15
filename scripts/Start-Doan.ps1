@@ -4,6 +4,7 @@ param(
     [ValidateRange(1024,65535)][int]$DebugPort = 8000,
     [switch]$DebugServer,
     [switch]$NoBuild,
+    [switch]$SqlServer,
     [string]$DataDirectory
 )
 
@@ -43,6 +44,33 @@ $env:UBND_DEMO_PROFILE = 'local'
 if (!$DataDirectory) { $DataDirectory = Join-Path $projectDir 'data' }
 $env:UBND_DATA_DIR = [IO.Path]::GetFullPath($DataDirectory)
 
+$localDbConfig = Join-Path $projectDir 'db.local.properties'
+if (Test-Path -LiteralPath $localDbConfig -PathType Leaf) {
+    $env:UBND_DB_CONFIG = $localDbConfig
+}
+if ($SqlServer) {
+    $env:UBND_STORAGE = 'sqlserver'
+}
+
+# Tự gắn đường dẫn DLL Windows Authentication cho Tomcat khi dùng SQL Server
+$dllDirs = New-Object System.Collections.Generic.List[string]
+foreach ($dir in @(
+    $projectDir,
+    (Join-Path $env:CATALINA_HOME 'bin'),
+    (Join-Path $projectDir '.tools\maven-repository\com\microsoft\sqlserver\mssql-jdbc_auth\13.6.2.x64')
+)) {
+    if ($dir -and (Test-Path -LiteralPath $dir -PathType Container)) {
+        $dllDirs.Add($dir)
+    }
+}
+if ($dllDirs.Count -gt 0) {
+    $joinedDllDirs = ($dllDirs | Select-Object -Unique) -join ';'
+    $libPathOption = if ($joinedDllDirs -match '\s') { "`"-Djava.library.path=$joinedDllDirs`"" } else { "-Djava.library.path=$joinedDllDirs" }
+    if ($env:CATALINA_OPTS -notmatch 'java\.library\.path') {
+        $env:CATALINA_OPTS = if ($env:CATALINA_OPTS) { "$env:CATALINA_OPTS $libPathOption" } else { $libPathOption }
+    }
+}
+
 $startedPorts = @(Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
 if ($startedPorts.Count -gt 0) { throw "Cổng $Port đang được sử dụng. Dùng -Port khác hoặc dừng phiên hiện tại." }
 if ($DebugServer -and (Get-NetTCPConnection -State Listen -LocalPort $DebugPort -ErrorAction SilentlyContinue)) {
@@ -79,7 +107,8 @@ try {
     $server.Save($serverPath)
     Copy-Item -LiteralPath $war -Destination (Join-Path $env:CATALINA_BASE 'webapps\ROOT.war') -Force
 
-    Write-Host "Doan đang khởi động tại http://127.0.0.1:$Port"
+    $storageLabel = if ($env:UBND_STORAGE -match '^(sqlserver|mssql)$' -or $env:UBND_DB_URL) { 'SQL Server' } else { 'JsonFileStore (cục bộ)' }
+    Write-Host "Doan đang khởi động tại http://127.0.0.1:$Port [Lưu trữ: $storageLabel]"
     $catalina = Join-Path $env:CATALINA_HOME 'bin\catalina.bat'
     if ($DebugServer) {
         $env:JPDA_ADDRESS = "127.0.0.1:$DebugPort"

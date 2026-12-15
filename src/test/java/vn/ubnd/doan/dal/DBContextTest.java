@@ -53,6 +53,57 @@ class DBContextTest {
     }
 
     @Test
+    void readsDbLocalPropertiesWithEnvOverridePriority() throws Exception {
+        Path config = tempDir.resolve("db.local.properties");
+        Files.writeString(config, """
+            db.enabled=true
+            db.server=127.0.0.1
+            db.port=1434
+            db.database=QuanLyCongVu_TV1
+            db.auth=sql
+            db.user=sa
+            db.password=LocalPass!1
+            """, StandardCharsets.UTF_8);
+
+        assertTrue(DBContext.isSqlServerEnabled(Map.of(), config));
+        assertFalse(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "json"), config));
+
+        DBContext fromFile = DBContext.fromEnvironment(Map.of(), config);
+        assertEquals(
+            "jdbc:sqlserver://127.0.0.1:1434;databaseName=QuanLyCongVu_TV1;encrypt=true;trustServerCertificate=true",
+            fromFile.url());
+        assertTrue(fromFile.usesCredentials());
+
+        // Biến môi trường phải ghi đè được db.local.properties
+        DBContext envOverride = DBContext.fromEnvironment(
+            Map.of("UBND_DB_URL", "jdbc:sqlserver://override:1433;databaseName=OverrideDb"),
+            config);
+        assertEquals("jdbc:sqlserver://override:1433;databaseName=OverrideDb", envOverride.url());
+    }
+
+    @Test
+    void buildsNamedInstanceWindowsAuthUrlFromLocalProperties() throws Exception {
+        Path config = tempDir.resolve("db.express.properties");
+        Files.writeString(config, """
+            db.enabled=false
+            db.server=localhost
+            db.instance=SQLEXPRESS
+            db.port=
+            db.database=QuanLyCongVu
+            db.auth=windows
+            """, StandardCharsets.UTF_8);
+
+        assertFalse(DBContext.isSqlServerEnabled(Map.of(), config));
+        assertTrue(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "sqlserver"), config));
+
+        DBContext express = DBContext.fromEnvironment(Map.of(), config);
+        assertEquals(
+            "jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=QuanLyCongVu;integratedSecurity=true;encrypt=true;trustServerCertificate=true",
+            express.url());
+        assertFalse(express.usesCredentials());
+    }
+
+    @Test
     void workspaceServiceWorksThroughAlternateInMemoryStoreAdapter() throws Exception {
         String seed = Files.readString(SEED, StandardCharsets.UTF_8);
         InMemoryStore memoryStore = new InMemoryStore(tempDir);

@@ -55,8 +55,10 @@ public final class DemoApplication implements ServletContextListener {
             try (InputStream stream = getClass().getResourceAsStream("/demo/seed.json")) {
                 if (stream == null) throw new IOException("Thiếu dữ liệu mẫu trong WAR.");
                 String seed = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-                StateStore store = DBContext.isSqlServerEnabled(System.getenv())
-                    ? new SqlServerStore(directory, DBContext.fromEnvironment(System.getenv()))
+                Map<String, String> env = System.getenv();
+                Path localDbConfig = profile.equals("local") ? DBContext.resolveLocalConfig(env) : null;
+                StateStore store = DBContext.isSqlServerEnabled(env, localDbConfig)
+                    ? new SqlServerStore(directory, DBContext.fromEnvironment(env, localDbConfig))
                     : new JsonFileStore(directory);
                 service = WorkspaceService.withStore(store, seed, Clock.systemUTC(), accounts);
             }
