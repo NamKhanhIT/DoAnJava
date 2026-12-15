@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121501'/>">
     <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121501'/>"></c:if>
     <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121501'/>"></c:if>
-    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=2'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=3'/>">
     <script src="<c:url value='/assets/tien-ich.js?v=5'/>" defer></script>
     <script src="<c:url value='/assets/app.js?v=2026121501'/>" defer></script>
 </head>
