@@ -83,6 +83,20 @@
     else cells[0].focus();
   }
 
+  const copyBrief = document.querySelector('[data-copy-brief]');
+  copyBrief?.addEventListener('click', async () => {
+    const box = copyBrief.closest('.doc-brief');
+    const text = box.querySelector('textarea');
+    const status = box.querySelector('[role=status]');
+    try {
+      await navigator.clipboard.writeText(text.value);
+      status.textContent = 'Đã sao chép.';
+    } catch {
+      text.select();
+      status.textContent = 'Hãy sao chép phần văn bản đã chọn.';
+    }
+  });
+
   const panel = document.querySelector('.bell-panel');
   if (panel) {
     document.addEventListener('click', event => {
