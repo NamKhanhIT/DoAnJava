@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import vn.ubnd.doan.service.J;
 
@@ -37,11 +38,11 @@ public final class Agenda {
     private static final Map<String, String> VIEWS = ordered("ngay", "Ngày", "tuan", "Tuần", "thang", "Tháng", "ds", "Danh sách");
     private static final Map<String, String> SCOPES = ordered("toi", "Lịch của tôi", "chung", "Lịch chung");
     /**
-     * Nhãn phản hồi tham dự hiển thị trên giao diện: Tham dự, Chờ, Từ chối.
-     * "tentative" (và giá trị cũ "maybe") là trạng thái Chờ; "pending" là lời mời chưa phản hồi.
+     * Nhãn phản hồi tham dự: chỉ còn Tham dự hoặc Từ chối. Giá trị cũ "tentative"/"maybe" (nút Chờ đã gỡ)
+     * được coi như chưa phản hồi, nên lời mời đó hiện lại trong "Lời mời chờ phản hồi".
      */
-    public static final Map<String, String> RSVP = ordered("accepted", "Tham dự", "tentative", "Chờ",
-        "maybe", "Chờ", "declined", "Từ chối", "pending", "Chưa phản hồi");
+    public static final Map<String, String> RSVP = ordered("accepted", "Tham dự", "declined", "Từ chối",
+        "pending", "Chưa phản hồi", "tentative", "Chưa phản hồi", "maybe", "Chưa phản hồi");
 
     private Agenda() {}
 
@@ -87,7 +88,7 @@ public final class Agenda {
         LocalDate today = now.toLocalDate();
         List<JsonObject> events = visibleTo(allEvents, uid);
         List<JsonObject> scoped = events.stream()
-            .filter(event -> f.scope().equals("toi") || J.s(event, "scope").equals("shared"))
+            .filter(event -> f.scope().equals("toi") || !personal(event))
             .sorted(Comparator.comparing(event -> J.s(event, "start"))).toList();
         List<JsonObject> shown = f.events() ? scoped : List.of();
         List<JsonObject> due = !f.deadlines() ? List.of() : tasks.stream()
@@ -188,8 +189,13 @@ public final class Agenda {
      * Lịch chung (shared) giữ nguyên quyền xem mà service đã lọc (chủ trì, người tạo, người được mời).
      */
     public static boolean visible(JsonObject event, String uid) {
-        if (!J.s(event, "scope").equals("personal")) return true;
+        if (!personal(event)) return true;
         return uid != null && !uid.isBlank() && (uid.equals(J.s(event, "host")) || uid.equals(J.s(event, "createdBy")));
+    }
+
+    /** Lịch cá nhân khi scope = personal; mọi giá trị khác (kể cả để trống ở dữ liệu cũ) coi là lịch chung. */
+    private static boolean personal(JsonObject event) {
+        return J.s(event, "scope").equals("personal");
     }
 
     private static List<JsonObject> visibleTo(List<JsonObject> events, String uid) {
@@ -309,7 +315,7 @@ public final class Agenda {
                 if (!overlaps(event, day.atStartOfDay(), day.plusDays(1).atStartOfDay())) continue;
                 Map<String, Object> row = item(event, conflicts, f, "");
                 row.put("tag", J.s(event, "status").equals("cancelled") ? "Đã hủy"
-                    : J.s(event, "scope").equals("shared") ? "Lịch chung" : "Cá nhân");
+                    : personal(event) ? "Cá nhân" : "Lịch chung");
                 items.add(row);
             }
             items.addAll(deadlines(day, due));
@@ -404,6 +410,8 @@ public final class Agenda {
         row.put("cls", cls.toString());
         row.put("sort", J.s(event, "start"));
         row.put("href", f.link(f.view(), f.date(), id));
+        // Tên các lịch trùng giờ, để ô lịch ghi rõ "Trùng giờ với ..." thay vì chỉ có viền đỏ.
+        row.put("clash", cls.indexOf(" conflict") < 0 ? "" : String.join("; ", conflicts.get(id)));
         return row;
     }
 
@@ -442,7 +450,7 @@ public final class Agenda {
     private static boolean awaiting(JsonObject event, String uid) {
         return !J.s(event, "status").equals("cancelled") && J.contains(J.a(event, "att"), uid)
             && !uid.equals(J.s(event, "host"))
-            && (J.s(J.o(event, "resp"), uid).isBlank() || J.s(J.o(event, "resp"), uid).equals("pending"));
+            && !Set.of("accepted", "declined").contains(J.s(J.o(event, "resp"), uid));
     }
 
     private static LocalDateTime start(JsonObject event) {

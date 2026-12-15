@@ -376,6 +376,11 @@ public final class WorkspaceService implements AutoCloseable {
                     if (key.equals("grants")) copy.addProperty("effective", live(item));
                     if (key.equals("docs")) { JsonArray tasks = new JsonArray(), events = new JsonArray(); for (String id : strings(J.a(item, "tasks"))) { JsonObject task = find("tasks", id); if (task != null && canSeeTask(u, task)) tasks.add(id); } for (String id : strings(J.a(item, "events"))) { JsonObject event = find("events", id); if (event != null && canSeeEvent(u, event)) events.add(id); } copy.add("tasks", tasks); copy.add("events", events); }
                     if (key.equals("support")) copy.remove("expiresEpoch");
+                    if (key.equals("events") && !J.s(item, "host").equals(J.s(u, "id")) && !J.s(item, "createdBy").equals(J.s(u, "id"))) {
+                        JsonObject own = new JsonObject(); String note = J.s(J.o(item, "respNote"), J.s(u, "id"));
+                        if (!note.isBlank()) own.addProperty(J.s(u, "id"), note);
+                        copy.add("respNote", own);
+                    }
                     visible.add(copy);
                 }
             }
@@ -451,7 +456,7 @@ public final class WorkspaceService implements AutoCloseable {
             case "seenReturn", "addComment", "addFile" -> taskAccessory(u, action, args);
             case "createEvent" -> createEvent(u, argObj(args, 0), clientId);
             case "updateEvent" -> updateEvent(u, argString(args, 0), argObj(args, 1), optionalString(args, 2));
-            case "cancelEvent", "respond" -> eventAction(u, action, argString(args, 0), argString(args, 1));
+            case "cancelEvent", "respond" -> eventAction(u, action, argString(args, 0), argString(args, 1), optionalString(args, 2));
             case "markRead", "markAllRead", "markDocSeen" -> markRead(u, action, args);
             case "createGrant" -> createGrant(u, argObj(args, 0), clientId);
             case "revokeGrant" -> revokeGrant(u, argString(args, 0), optionalString(args, 1));
@@ -828,12 +833,21 @@ public final class WorkspaceService implements AutoCloseable {
         if (timeChanged) { e.addProperty("status", "changed"); if (!e.has("origStart")) e.addProperty("origStart", J.s(candidate, "start")); }
         history(e, u, "edit", reason.isBlank() ? "Cập nhật lịch" : reason); notifyUsers(u, attendees, "invite", "Cập nhật lịch: " + J.s(e, "title"), "event", id); return new JsonPrimitive(true);
     }
-    private JsonElement eventAction(JsonObject u, String action, String id, String value) {
+    private JsonElement eventAction(JsonObject u, String action, String id, String value, String reason) {
         JsonObject e = event(u, id); J.check(!J.s(e, "status").equals("cancelled"), 409, "WORKFLOW_CONFLICT", "Sự kiện đã hủy.");
         if (action.equals("cancelEvent")) {
             J.check(J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người tổ chức được hủy lịch."); J.check(!value.trim().isBlank(), 400, "VALIDATION", "Cần lý do hủy lịch."); e.addProperty("status", "cancelled"); notifyUsers(u, strings(J.a(e, "att")), "invite", "Đã hủy lịch: " + J.s(e, "title"), "event", id);
         } else {
             J.check(J.contains(J.a(e, "att"), J.s(u, "id")), 403, "FORBIDDEN", "Bạn không ở danh sách tham dự."); J.check(Set.of("accepted", "declined", "tentative", "maybe").contains(value), 400, "VALIDATION", "Phản hồi không hợp lệ."); J.o(e, "resp").addProperty(J.s(u, "id"), value);
+            // Từ chối phải có lý do; lý do chỉ người chủ trì và người tạo lịch xem được (xem filtered) và được báo cho họ.
+            String note = reason == null ? "" : reason.trim();
+            if (!e.has("respNote")) e.add("respNote", new JsonObject());
+            if (value.equals("declined")) {
+                J.check(!note.isBlank() && note.length() <= 500, 400, "VALIDATION", "Cần nhập lý do từ chối (tối đa 500 ký tự).");
+                J.o(e, "respNote").addProperty(J.s(u, "id"), note);
+            } else J.o(e, "respNote").remove(J.s(u, "id"));
+            notifyUsers(u, List.of(J.s(e, "host"), J.s(e, "createdBy")), "invite",
+                J.s(u, "name") + (value.equals("declined") ? " từ chối: " : " tham dự: ") + J.s(e, "title"), "event", id);
         }
         history(e, u, action, value); return new JsonPrimitive(true);
     }

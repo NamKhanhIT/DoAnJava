@@ -12,7 +12,7 @@ import java.util.Map;
 import vn.ubnd.doan.model.Reports;
 import vn.ubnd.doan.service.J;
 
-/** Phân hệ báo cáo điều hành: KPI theo cán bộ và theo phòng ban, xuất CSV (UTF-8 có BOM) ở /bao-cao/xuat. */
+/** Phân hệ báo cáo điều hành: KPI theo cán bộ và theo phòng ban, xuất tệp Excel (.xlsx) ở /bao-cao/xuat. */
 @WebServlet({"/bao-cao", "/bao-cao/xuat"})
 public final class ReportServlet extends HttpServlet {
     @Override
@@ -24,9 +24,9 @@ public final class ReportServlet extends HttpServlet {
                 J.a(ctx.workspace(), "users"), ctx.time());
             if (request.getServletPath().equals("/bao-cao/xuat")) {
                 J.check(ctx.service().may(ctx.session(), "export", null), 403, "FORBIDDEN", "Bạn chưa có quyền xuất báo cáo.");
-                byte[] body = Reports.csvBytes(rows, departments, Reports.total(rows));
-                response.setContentType("text/csv; charset=UTF-8");
-                response.setHeader("Content-Disposition", "attachment; filename=\"bao-cao-kpi-" + ctx.time().toLocalDate() + ".csv\"");
+                byte[] body = Reports.xlsx(rows, departments, Reports.total(rows));
+                response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                response.setHeader("Content-Disposition", "attachment; filename=\"bao-cao-kpi-" + ctx.time().toLocalDate() + ".xlsx\"");
                 response.setContentLength(body.length);
                 response.getOutputStream().write(body);
                 return;
@@ -34,6 +34,7 @@ public final class ReportServlet extends HttpServlet {
             request.setAttribute("report", rows);
             request.setAttribute("reportDepartments", departments);
             request.setAttribute("reportTotal", Reports.total(rows));
+            request.setAttribute("reportGrades", Reports.grades(rows));
             WorkspacePage.page(request, response, "report", "Báo cáo và KPI", "report");
         });
     }

@@ -1,22 +1,25 @@
 package vn.ubnd.doan.model;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Báo cáo KPI: công thức 50/30/20, không chia cho 0, tổng hợp phòng ban, CSV có BOM và thoát ký tự đúng. */
+/** Báo cáo KPI: công thức 50/30/20, xếp loại theo NĐ 335/2025, không chia cho 0, tổng hợp phòng ban, tệp Excel đúng cấu trúc. */
 class ReportsTest {
     private static final LocalDateTime NOW = LocalDateTime.parse("2026-11-25T09:00");
 
@@ -33,25 +36,6 @@ class ReportsTest {
         JsonArray array = new JsonArray();
         for (JsonObject item : items) array.add(item);
         return array;
-    }
-
-    /** Tách một dòng CSV theo RFC 4180 (dấu phẩy trong ngoặc kép không tách cột, "" là một dấu ngoặc kép). */
-    private static List<String> parseLine(String line) {
-        List<String> cells = new ArrayList<>();
-        StringBuilder cur = new StringBuilder();
-        boolean quoted = false;
-        for (int i = 0; i < line.length(); i++) {
-            char c = line.charAt(i);
-            if (quoted) {
-                if (c == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') { cur.append('"'); i++; }
-                else if (c == '"') quoted = false;
-                else cur.append(c);
-            } else if (c == '"') quoted = true;
-            else if (c == ',') { cells.add(cur.toString()); cur.setLength(0); }
-            else cur.append(c);
-        }
-        cells.add(cur.toString());
-        return cells;
     }
 
     // ---- Công thức KPI ----
@@ -81,16 +65,60 @@ class ReportsTest {
         // Đúng hạn 3/4 = 0,75; hoàn thành 4/5 = 0,8; chất lượng 1 - 1/4 = 0,75.
         // 50*0,75 + 30*0,8 + 20*0,75 = 37,5 + 24 + 15 = 76,5 -> 77.
         assertEquals(77, Reports.score(5, 4, 3, 1, 4, 1));
-        assertEquals("Hoàn thành tốt", Reports.rating(77));
+        assertEquals("Hoàn thành tốt nhiệm vụ", Reports.rating(77));
     }
 
     @Test
-    void ratingThresholds() {
-        assertEquals("Hoàn thành xuất sắc", Reports.rating(90));
-        assertEquals("Hoàn thành tốt", Reports.rating(89));
-        assertEquals("Hoàn thành tốt", Reports.rating(75));
-        assertEquals("Hoàn thành", Reports.rating(50));
-        assertEquals("Chưa hoàn thành", Reports.rating(49));
+    @SuppressWarnings("unchecked")
+    void eachTaskShowsHowItWasCountedAndTheListMatchesTheTotals() {
+        // Duyệt trước hạn: đúng hạn. Duyệt sau hạn 2 ngày: trễ. Đang làm quá hạn 5 ngày. Chờ duyệt chưa trễ: chưa tính.
+        JsonArray tasks = array(
+            task("t1", "u5", null, "done", "2026-11-10T17:00", "2026-11-09T08:00", "approved"),
+            task("t2", "u5", null, "done", "2026-11-10T17:00", "2026-11-12T17:00", "returned", "approved"),
+            task("t3", "u5", null, "doing", "2026-11-20T09:00", ""),
+            task("t4", "u5", null, "review", "2026-11-30T17:00", "", "approved"));
+        Map<String, Object> row = Reports.rows(tasks, Map.of("u5", "Đức"), NOW).get(0);
+        List<Map<String, Object>> list = (List<Map<String, Object>>) row.get("tasks");
+        assertEquals(4, list.size());
+        Map<String, Map<String, Object>> byId = new java.util.HashMap<>();
+        list.forEach(item -> byId.put((String) item.get("id"), item));
+        assertEquals("Đúng hạn", byId.get("t1").get("timingLabel"));
+        assertEquals("Duyệt", byId.get("t1").get("mark"));
+        assertEquals("Trễ 2 ngày", byId.get("t2").get("timingLabel"));
+        assertEquals(1, byId.get("t2").get("returned"));
+        assertEquals("Đang quá hạn 5 ngày", byId.get("t3").get("timingLabel"));
+        assertEquals("Hiện tại", byId.get("t3").get("mark"));
+        assertEquals("wait", byId.get("t4").get("timing"));
+        assertEquals("Nộp", byId.get("t4").get("mark"));
+        // Bảng chi tiết khớp số đếm: 1 đúng hạn, 2 trễ, 2 đã duyệt.
+        assertEquals(1, row.get("onTime"));
+        assertEquals(2, row.get("late"));
+        assertEquals(list.stream().filter(item -> (Boolean) item.get("done")).count(), (long) (Integer) row.get("approved"));
+    }
+
+    @Test
+    void ratingThresholdsFollowDecree335() {
+        // Nghị định 335/2025/NĐ-CP: từ 90 xuất sắc, từ 70 tốt, từ 50 hoàn thành, dưới 50 không hoàn thành.
+        assertEquals("Hoàn thành xuất sắc nhiệm vụ", Reports.rating(90));
+        assertEquals("Hoàn thành tốt nhiệm vụ", Reports.rating(89));
+        assertEquals("Hoàn thành tốt nhiệm vụ", Reports.rating(70));
+        assertEquals("Hoàn thành nhiệm vụ", Reports.rating(69));
+        assertEquals("Hoàn thành nhiệm vụ", Reports.rating(50));
+        assertEquals("Không hoàn thành nhiệm vụ", Reports.rating(49));
+        assertEquals("b", Reports.grade(70));
+    }
+
+    @Test
+    void gradeDistributionCountsPeopleAndFlagsTheExcellentQuota() {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (String grade : List.of("a", "a", "b", "b", "b", "b", "b", "c", "")) rows.add(Map.of("grade", grade));
+        Map<String, Object> result = Reports.grades(rows);
+        List<?> levels = (List<?>) result.get("levels");
+        assertEquals(List.of(2, 5, 1, 0), levels.stream().map(level -> ((Map<?, ?>) level).get("count")).toList());
+        // 5 người tốt -> tối đa 1 người xuất sắc (20%); đang có 2 nên vượt hạn mức.
+        assertEquals(1, result.get("excellentCap"));
+        assertEquals(true, result.get("overCap"));
+        assertEquals(false, Reports.grades(rows.subList(1, rows.size())).get("overCap"));
     }
 
     // ---- Không chia cho 0 ----
@@ -177,65 +205,57 @@ class ReportsTest {
         assertEquals("Chưa xác định phòng ban", departments.get(0).get("person"));
     }
 
-    // ---- CSV: BOM ----
+    // ---- Xuất Excel (.xlsx) ----
 
-    @Test
-    void csvFileStartsWithUtf8BomAndUsesCrlf() {
-        byte[] bytes = Reports.csvBytes(List.of(), List.of(), Reports.total(List.of()));
-        assertArrayEquals(new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF}, Arrays.copyOf(bytes, 3));
-        String text = new String(bytes, StandardCharsets.UTF_8);
-        assertEquals('﻿', text.charAt(0));
-        // Chỉ có đúng một BOM, ngay sau là dòng tiêu đề tiếng Việt còn nguyên dấu.
-        assertTrue(text.substring(1).startsWith("Nhóm,Tên,Được giao,"));
-        assertEquals(-1, text.indexOf('﻿', 1));
-        assertTrue(text.endsWith("\r\n"));
-        // Chuỗi csv() (không BOM) dùng để hiển thị/kiểm tra; BOM chỉ thêm khi ghi tệp.
-        assertEquals(text.substring(1), Reports.csv(List.of(), List.of(), Reports.total(List.of())));
-    }
-
-    // ---- CSV: dấu phẩy và ngoặc kép ----
-
-    @Test
-    void cellEscapesCommasQuotesAndFormulas() {
-        assertEquals("\"Nguyễn Văn A\"", Reports.cell("Nguyễn Văn A"));
-        assertEquals("\"Phòng Kinh tế, Hạ tầng\"", Reports.cell("Phòng Kinh tế, Hạ tầng"));
-        assertEquals("\"Tổ \"\"Một cửa\"\"\"", Reports.cell("Tổ \"Một cửa\""));
-        assertEquals("\"dòng 1\ndòng 2\"", Reports.cell("dòng 1\ndòng 2"));
-        assertEquals("\"\"", Reports.cell(null));
-        // Chống chèn công thức Excel (CSV injection).
-        assertEquals("\"'=1+1\"", Reports.cell("=1+1"));
-        assertEquals("\"'@SUM(A1)\"", Reports.cell("@SUM(A1)"));
+    /** Đọc một tệp bên trong tệp .xlsx (tệp zip). */
+    private static String entry(byte[] xlsx, String name) throws IOException {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(xlsx), StandardCharsets.UTF_8)) {
+            for (ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
+                if (e.getName().equals(name)) return new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        }
+        return null;
     }
 
     @Test
-    void namesWithCommasAndQuotesDoNotBreakColumns() {
+    void excelFileIsAZipWithTwoSheetsAndVietnameseHeaders() throws IOException {
+        byte[] bytes = Reports.xlsx(List.of(), List.of(), Reports.total(List.of()));
+        assertEquals("PK", new String(bytes, 0, 2, StandardCharsets.US_ASCII));   // tệp zip
+        for (String name : List.of("[Content_Types].xml", "_rels/.rels", "xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/styles.xml")) {
+            assertNotNull(entry(bytes, name), "Thiếu " + name);
+        }
+        String workbook = entry(bytes, "xl/workbook.xml");
+        assertTrue(workbook.contains("name=\"Cán bộ\"") && workbook.contains("name=\"Phòng ban\""));
+        String sheet = entry(bytes, "xl/worksheets/sheet1.xml");
+        assertTrue(sheet.contains("<t xml:space=\"preserve\">Điểm KPI</t>"));
+        assertTrue(sheet.contains("<t xml:space=\"preserve\">Toàn bộ phạm vi</t>"));   // chỉ có tiêu đề và dòng tổng
+    }
+
+    @Test
+    void xmlEscapesSpecialCharactersAndDropsControlCharacters() {
+        assertEquals("Phòng &quot;Kinh tế &amp; Hạ tầng&quot; &lt;1&gt;", Reports.xml("Phòng \"Kinh tế & Hạ tầng\" <1>"));
+        assertEquals("ab", Reports.xml("a\u0001b"));
+        assertEquals("", Reports.xml(null));
+    }
+
+    @Test
+    void excelRowsKeepNamesNumbersAndTotalsInTheRightCells() throws IOException {
         JsonArray tasks = array(
             task("t1", "u5", "x", "done", "2026-11-20T17:00", "2026-11-19T10:00", "approved"),
             task("t2", "u6", "x", "todo", "2026-12-20T17:00", ""));
-        Map<String, String> people = Map.of("u5", "Lê Văn \"Tí\", tổ trưởng", "u6", "Hà, Thị B");
-        JsonArray depts = array(J.obj("id", "x", "name", "Phòng \"Kinh tế, Hạ tầng\""));
-        JsonArray users = new JsonArray();
+        Map<String, String> people = Map.of("u5", "Lê Văn \"Tí\", tổ trưởng", "u6", "=Hà <B>");
+        JsonArray depts = array(J.obj("id", "x", "name", "Phòng Kinh tế & Hạ tầng"));
         List<Map<String, Object>> rows = Reports.rows(tasks, people, NOW);
-        List<Map<String, Object>> departments = Reports.departments(tasks, depts, users, NOW);
-        String csv = Reports.csv(rows, departments, Reports.total(rows));
+        List<Map<String, Object>> departments = Reports.departments(tasks, depts, new JsonArray(), NOW);
+        byte[] bytes = Reports.xlsx(rows, departments, Reports.total(rows));
 
-        String[] lines = csv.split("\r\n");
-        assertEquals(1 + 2 + 1 + 1, lines.length);   // tiêu đề + 2 cán bộ + 1 phòng + tổng
-        int columns = parseLine(lines[0]).size();
-        assertEquals(12, columns);
-        for (String line : lines) assertEquals(columns, parseLine(line).size(), "Vỡ cột ở dòng: " + line);
-
-        List<String> first = parseLine(lines[1]);
-        assertEquals("Cán bộ", first.get(0));
-        assertEquals("Lê Văn \"Tí\", tổ trưởng", first.get(1));
-        assertEquals("100", first.get(10));
-        assertEquals("Hà, Thị B", parseLine(lines[2]).get(1));
-        List<String> dept = parseLine(lines[3]);
-        assertEquals("Phòng ban", dept.get(0));
-        assertEquals("Phòng \"Kinh tế, Hạ tầng\"", dept.get(1));
-        List<String> total = parseLine(lines[4]);
-        assertEquals("Tổng", total.get(0));
-        assertEquals("Toàn bộ phạm vi", total.get(1));
-        assertEquals("2", total.get(2));
+        String staff = entry(bytes, "xl/worksheets/sheet1.xml");
+        assertTrue(staff.contains("<c r=\"A2\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Lê Văn &quot;Tí&quot;, tổ trưởng</t></is></c><c r=\"B2\"><v>100</v></c>"));
+        // Chữ bắt đầu bằng "=" vẫn là chuỗi (inlineStr), Excel không chạy như công thức.
+        assertTrue(staff.contains("<c r=\"A3\" t=\"inlineStr\"><is><t xml:space=\"preserve\">=Hà &lt;B&gt;</t></is></c>"));
+        assertTrue(staff.contains("<row r=\"4\"><c r=\"A4\" s=\"2\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Toàn bộ phạm vi</t>"));
+        String dept = entry(bytes, "xl/worksheets/sheet2.xml");
+        assertTrue(dept.contains("Phòng Kinh tế &amp; Hạ tầng"));
+        assertTrue(dept.contains("<c r=\"D2\"><v>2</v></c>"));   // 2 cán bộ trong phòng
     }
 }

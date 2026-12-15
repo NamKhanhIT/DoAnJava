@@ -23,13 +23,9 @@
             <c:when test="${event.canRespond}">
                 <c:set var="mine" value="${event.myResponse}"/>
                 <p>Phản hồi của bạn: <b><c:out value="${rsvp[mine]}" default="Chưa phản hồi"/></b></p>
-                <form class="form-foot" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="respond">
-                    <input type="hidden" name="id" value="<c:out value='${event.id}'/>">
-                    <button class="btn ${mine eq 'accepted' ? 'btn-ok' : ''}" type="submit" name="response" value="accepted" aria-pressed="${mine eq 'accepted'}">Tham dự</button>
-                    <button class="btn ${mine eq 'tentative' or mine eq 'maybe' ? 'btn-s' : ''}" type="submit" name="response" value="tentative" aria-pressed="${mine eq 'tentative' or mine eq 'maybe'}">Chờ</button>
-                    <button class="btn ${mine eq 'declined' ? 'btn-do' : ''}" type="submit" name="response" value="declined" aria-pressed="${mine eq 'declined'}">Từ chối</button>
-                </form>
-                <p class="hint">Chọn Chờ khi chưa chắc tham dự. Lịch bạn đã từ chối không còn tính vào cảnh báo trùng giờ.</p>
+                <c:set var="rid" value="${event.id}"/><c:set var="note" value="${event.respNote[account.id]}"/><c:set var="back" value=""/>
+                <%@ include file="parts/rsvp-form.jspf" %>
+                <p class="hint">Lịch bạn đã từ chối không còn tính vào cảnh báo trùng giờ.</p>
             </c:when>
             <c:when test="${event.organiser}"><p>Bạn là người tổ chức lịch này, không cần phản hồi tham dự.</p></c:when>
             <c:otherwise><p>Bạn không có trong danh sách tham dự nên không phản hồi được.</p></c:otherwise>
@@ -66,7 +62,8 @@
                 <c:forEach var="aid" items="${event.att}">
                     <li><t:av uid="${aid}" name="${true}"/><span class="cl-t"></span>
                         <c:set var="r" value="${event.resp[aid]}"/>
-                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : (r eq 'tentative' or r eq 'maybe' ? 'st-review' : 'st-todo'))}"><c:out value="${rsvp[r]}" default="Chưa phản hồi"/></span></li>
+                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : 'st-todo')}"><c:out value="${rsvp[r]}" default="Chưa phản hồi"/></span>
+                        <c:if test="${r eq 'declined' and not empty event.respNote[aid]}"><span class="rsvp-why">Lý do: <c:out value="${event.respNote[aid]}"/></span></c:if></li>
                 </c:forEach>
             </ul>
         </div>
@@ -74,7 +71,8 @@
     <c:if test="${not empty event.history}">
     <section class="card"><div class="card-h"><h2>Lịch sử điều chỉnh</h2></div>
         <div class="card-b"><ol class="timeline"><c:forEach var="h" items="${event.history}">
-            <li><div class="tl-c"><c:out value="${h.text}" default="${h.reason}"/> · <c:out value="${people[h.by]}"/><br><span class="tl-m"><c:out value="${ui:dt(h.at)}"/></span></div></li>
+            <li><div class="tl-c"><c:choose><c:when test="${h.type eq 'respond'}">Phản hồi: <c:out value="${rsvp[h.text]}" default="${h.text}"/></c:when>
+                <c:otherwise><c:out value="${h.text}" default="${h.reason}"/></c:otherwise></c:choose> · <c:out value="${people[h.by]}"/><br><span class="tl-m"><c:out value="${ui:dt(h.at)}"/></span></div></li>
         </c:forEach></ol></div></section>
     </c:if>
 </aside>

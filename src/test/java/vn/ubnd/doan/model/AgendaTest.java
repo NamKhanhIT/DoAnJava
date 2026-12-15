@@ -170,6 +170,8 @@ class AgendaTest {
         List<Map<String, Object>> blocks = blocksOn(Agenda.view(events, List.of(), filter("xem", "ngay"), "u5", NOW), 0);
         assertFalse(((String) blocks.get(0).get("cls")).contains("conflict"));
         assertTrue(((String) blocks.get(1).get("cls")).contains("conflict"));
+        assertEquals("", blocks.get(0).get("clash"));
+        assertEquals("Lịch c", blocks.get(1).get("clash"));   // ô lịch ghi rõ trùng với lịch nào
     }
 
     @Test
@@ -248,7 +250,7 @@ class AgendaTest {
 
     @Test
     void overnightEventCrossingIntoNextWeekTouchesTheNextEventOnlyAtTheEdge() {
-        // Lịch trực đêm Chủ nhật 29/11 22:00 đến 00:00 thứ Hai 30/11, lịch sau bắt đầu đúng 00:00: sát mép, không trùng.
+        // Lịch trực đêm n: 22:00 Chủ nhật 29/11 đến 01:00 thứ Hai 30/11. Lịch k bắt đầu đúng 01:00: sát mép, không trùng.
         List<JsonObject> events = List.of(
             event("n", "2026-11-29T22:00", "2026-11-30T01:00", "u5", "shared", "scheduled", Map.of("u5", "accepted")),
             event("s", "2026-11-28T20:00", "2026-11-30T00:00", "u5", "shared", "scheduled", Map.of("u5", "accepted")),
@@ -268,6 +270,19 @@ class AgendaTest {
     }
 
     @Test
+    void eventWithoutScopeFromOldDataIsTreatedAsShared() {
+        // Dữ liệu cũ có thể chưa ghi scope: coi là lịch chung ở mọi nơi, giống quy tắc ẩn lịch riêng.
+        List<JsonObject> events = List.of(
+            event("o", "2026-11-25T08:00", "2026-11-25T09:00", "u2", "", "scheduled", Map.of("u2", "accepted", "u5", "accepted")));
+        assertTrue(Agenda.visible(events.get(0), "u5"));
+        Map<String, Object> shared = Agenda.view(events, List.of(), filter("xem", "ngay", "pham-vi", "chung"), "u5", NOW);
+        assertEquals(List.of("o"), ids(blocksOn(shared, 0)));
+        List<Map<String, Object>> list = at(Agenda.view(events, List.of(), filter("xem", "ds"), "u5", NOW), "agenda");
+        List<Map<String, Object>> wednesday = at(list.get(2), "items");
+        assertEquals("Lịch chung", wednesday.get(0).get("tag"));
+    }
+
+    @Test
     void detailGivesResponseRightsAndRsvpLabels() {
         Map<String, Object> invited = Agenda.detail(EVENTS, "e4", "u5");
         assertEquals(true, invited.get("canRespond"));
@@ -279,7 +294,7 @@ class AgendaTest {
         assertEquals(false, Agenda.detail(EVENTS, "e3", "u5").get("canRespond"));   // lịch đã hủy
         assertNull(Agenda.detail(EVENTS, "", "u5"));
         assertEquals("Tham dự", Agenda.RSVP.get("accepted"));
-        assertEquals("Chờ", Agenda.RSVP.get("tentative"));
+        assertEquals("Chưa phản hồi", Agenda.RSVP.get("tentative"));   // dữ liệu cũ còn "tentative" sau khi bỏ nút Chờ
         assertEquals("Từ chối", Agenda.RSVP.get("declined"));
     }
 }
