@@ -34,6 +34,8 @@ public final class TaskServlet extends HttpServlet {
                     request.setAttribute("task", TaskBoard.decorate(task, ctx.time()));
                     request.setAttribute("actions", Views.of(ctx.service().taskActions(ctx.session(), id)));
                     request.setAttribute("reminder", Views.of(J.o(J.o(J.o(ctx.workspace(), "prefs"), "taskReminders"), id)));
+                    request.setAttribute("dueMuted", Views.rows(J.a(J.o(ctx.workspace(), "prefs"), "types")).stream()
+                        .anyMatch(type -> J.s(type, "key").equals("due") && !J.b(type, "app")));
                     String docId = J.s(task, "doc");
                     if (!docId.isBlank()) {
                         Views.rows(J.a(ctx.workspace(), "docs")).stream()

@@ -530,7 +530,16 @@ public final class WorkspaceService implements AutoCloseable {
     private boolean approver(JsonObject u, JsonObject t) { return !J.s(t, "owner").equals(J.s(u, "id")) && (J.s(t, "assigner").equals(J.s(u, "id")) || delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept"))); }
     private void mutable(JsonObject t) { J.check(!J.s(t, "st").equals("done"), 409, "WORKFLOW_CONFLICT", "Công việc đã hoàn thành; không thể mở lại hoặc sửa âm thầm."); }
     private void history(JsonObject t, JsonObject u, String type, String text) { J.a(t, "history").add(J.obj("at", now(), "by", J.s(u, "id"), "type", type, "text", text)); }
-    private void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) { for (String target : new LinkedHashSet<>(to)) if (!target.isBlank() && !target.equals(J.s(u, "id"))) list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", kind, "id", id))); }
+    /** Người nhận có bật "Trong ứng dụng" cho loại thông báo này không; loại bảo mật (locked) luôn bật. */
+    private boolean wantsInApp(String userId, String type) {
+        JsonObject own = J.o(J.o(state, "userPrefs"), userId);
+        for (JsonElement raw : J.a(own.has("types") ? own : J.o(workspace(), "prefs"), "types")) {
+            JsonObject row = raw.getAsJsonObject();
+            if (J.s(row, "key").equals(type)) return J.b(row, "locked") || J.b(row, "app");
+        }
+        return true;
+    }
+    private void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) { for (String target : new LinkedHashSet<>(to)) if (!target.isBlank() && !target.equals(J.s(u, "id")) && wantsInApp(target, type)) list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", kind, "id", id))); }
     private List<String> strings(JsonArray items) { List<String> result = new ArrayList<>(); for (JsonElement raw : items) { J.check(raw.isJsonPrimitive() && raw.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Danh sách phải gồm các chuỗi."); J.check(!result.contains(raw.getAsString()), 400, "VALIDATION", "Danh sách bị trùng."); result.add(raw.getAsString()); } return result; }
     private void validateTaskForm(JsonObject u, JsonObject f, boolean draft) {
         J.required(f, "title");
@@ -690,7 +699,7 @@ public final class WorkspaceService implements AutoCloseable {
             "reason", J.s(f, "reason"), "revoked", null, "parentId", J.s(parent, "id"),
             "onBehalf", perms.contains("approve") ? J.s(u, "id") : null, "tenantId", tenant(u));
         list("grants").add(grant);
-        notifyUsers(u, List.of(recipient), "assign", "Bạn được cấp quyền: " + J.s(grant, "title"), "access", J.s(grant, "id"));
+        notifyUsers(u, List.of(recipient), "system", "Bạn được cấp quyền: " + J.s(grant, "title"), "access", J.s(grant, "id"));
         return grant;
     }
 
@@ -869,7 +878,7 @@ public final class WorkspaceService implements AutoCloseable {
         LocalDateTime current = businessNow(); JsonObject backup = state.deepCopy(); int emitted = 0;
         try {
             for (var entry : J.o(state, "userPrefs").entrySet()) {
-                JsonObject u = user(entry.getKey()); if (!active(u) || admin(u)) continue;
+                JsonObject u = user(entry.getKey()); if (!active(u) || admin(u) || !wantsInApp(entry.getKey(), "due")) continue;
                 JsonObject reminders = J.o(entry.getValue().getAsJsonObject(), "taskReminders");
                 for (var ruleEntry : reminders.entrySet()) {
                     JsonObject rule = ruleEntry.getValue().getAsJsonObject(); if (!J.b(rule, "enabled")) continue;

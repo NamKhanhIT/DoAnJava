@@ -235,6 +235,7 @@
                     <div class="fld"><label for="reminder-interval">Chu kỳ (phút)</label><input id="reminder-interval" name="interval" type="number" min="15" max="10080" value="<c:out value='${empty reminder.intervalMinutes ? 60 : reminder.intervalMinutes}'/>"></div>
                 </div>
                 <p class="hint">Từ 15 phút đến 7 ngày. Nhắc dừng khi việc hoàn thành hoặc quá hạn.</p>
+                <c:if test="${dueMuted}"><p class="hint">Bạn đang tắt thông báo “Sắp đến hạn / quá hạn” nên sẽ không được nhắc. <a href="<c:url value='/cai-dat'/>#thong-bao">Bật lại trong Cấu hình</a></p></c:if>
                 <div class="form-foot"><button class="btn btn-sm" type="submit">Lưu nhắc việc</button></div>
             </form>
         </div>
