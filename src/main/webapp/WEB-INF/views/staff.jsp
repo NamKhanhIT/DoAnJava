@@ -34,6 +34,16 @@
                     <c:if test="${isLeader and m.status eq 'active' and m.id ne account.id}">
                         <c:url value="/ban-giao" var="hoUrl"><c:param name="cb" value="${m.id}"/></c:url>
                         <a class="btn btn-sm btn-g" href="<c:out value='${hoUrl}'/>">Bàn giao</a></c:if>
+                    <c:if test="${canRegrant and m.status eq 'invited'}">
+                        <div class="actions">
+                            <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                                <input type="hidden" name="action" value="reinviteUser"><input type="hidden" name="id" value="<c:out value='${m.id}'/>">
+                                <button class="btn btn-sm" type="submit">Tạo lại liên kết</button></form>
+                            <form method="post" action="<c:url value='/thao-tac'/>" data-confirm="Hủy lời mời của cán bộ này?"><%@ include file="parts/command.jspf" %>
+                                <input type="hidden" name="action" value="cancelInvitation"><input type="hidden" name="id" value="<c:out value='${m.id}'/>">
+                                <button class="btn btn-sm btn-do" type="submit">Hủy lời mời</button></form>
+                        </div>
+                    </c:if>
                 </td></tr>
         </c:forEach>
         </tbody>
@@ -52,11 +62,11 @@
             <div class="fld"><label for="inv-email">Email công vụ</label><input id="inv-email" name="email" type="email" maxlength="200" required placeholder="ten.cb@namdan.example"></div>
             <div class="fld"><label for="inv-title">Chức vụ</label><input id="inv-title" name="title" maxlength="120" placeholder="Chuyên viên"></div>
             <div class="fld"><label for="inv-dept">Phòng ban</label><select id="inv-dept" name="dept" required>
-                <c:forEach var="d" items="${depts}"><option value="<c:out value='${d.id}'/>"><c:out value="${d.name}"/></option></c:forEach></select></div>
+                <c:forEach var="d" items="${not empty inviteDepts ? inviteDepts : depts}"><option value="<c:out value='${d.id}'/>"><c:out value="${d.name}"/></option></c:forEach></select></div>
             <div class="fld"><label for="inv-phone">Điện thoại</label><input id="inv-phone" name="phone" maxlength="40"></div>
             <div class="fld"><label for="inv-skills">Chuyên môn</label><input id="inv-skills" name="skills" maxlength="300" placeholder="Phân cách bằng dấu phẩy"></div>
         </div>
-        <p class="hint">Bạn chỉ mời được vào phòng mà bạn có quyền cấp tiếp. Liên kết kích hoạt hết hạn sau 48 giờ.</p>
+        <p class="hint">Bạn chỉ mời được vào phòng mà bạn có quyền cấp tiếp. Liên kết kích hoạt hết hạn sau 24 giờ.</p>
         <div class="form-foot"><button class="btn btn-p" type="submit">Tạo lời mời</button></div>
     </form>
 </section>

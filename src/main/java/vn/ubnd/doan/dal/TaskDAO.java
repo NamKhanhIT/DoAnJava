@@ -73,18 +73,18 @@ public final class TaskDAO {
     }
 
     private static void bindInsert(PreparedStatement ps, TaskRecord t) throws SQLException {
-        ps.setNString(1, t.getId());
-        ps.setNString(2, t.getTenantId());
-        ps.setNString(3, t.getCode());
-        ps.setNString(4, t.getTitle());
+        ps.setNString(1, trim(t.getId(), 64));
+        ps.setNString(2, trim(t.getTenantId(), 64));
+        ps.setNString(3, trim(t.getCode(), 64));
+        ps.setNString(4, trim(t.getTitle(), 500));
         ps.setNString(5, trim(t.getDescription(), 2000));
-        ps.setNString(6, t.getDeptId());
-        ps.setNString(7, t.getOwnerId());
-        ps.setNString(8, t.getAssignerId());
-        ps.setNString(9, t.getDocId());
-        ps.setNString(10, t.getStatus());
-        ps.setNString(11, t.getPriority());
-        ps.setNString(12, t.getDueDate());
+        ps.setNString(6, trim(t.getDeptId(), 64));
+        ps.setNString(7, trim(t.getOwnerId(), 64));
+        ps.setNString(8, trim(t.getAssignerId(), 64));
+        ps.setNString(9, trim(t.getDocId(), 64));
+        ps.setNString(10, trim(t.getStatus(), 64));
+        ps.setNString(11, trim(t.getPriority(), 64));
+        ps.setNString(12, trim(t.getDueDate(), 64));
     }
 
     private static TaskRecord map(ResultSet rs) throws SQLException {

@@ -11,15 +11,22 @@
         <input type="hidden" name="id" value="<c:out value='${draft.id}'/>">
         <div class="fld"><label for="title">Trích yếu</label><input id="title" name="title" value="<c:out value='${draft.title}'/>" required maxlength="300"></div>
         <div class="form-grid">
+            <div class="fld"><label for="type">Loại văn bản</label><select id="type" name="type" required>
+                <c:set var="docType" value="${empty draft.type ? 'Công văn' : draft.type}"/>
+                <c:forEach var="t" items="${fn:split('Công văn,Báo cáo,Tờ trình,Thông báo,Giấy mời,Quyết định', ',')}">
+                    <option value="<c:out value='${t}'/>" <c:if test="${docType eq t}">selected</c:if>><c:out value="${t}"/></option>
+                </c:forEach>
+            </select></div>
             <div class="fld"><label for="date">Ngày văn bản</label><input id="date" name="date" type="date" value="<c:out value='${empty draft.date ? today : draft.date}'/>" required></div>
             <div class="fld"><label for="dept">Phòng soạn</label><select id="dept" name="dept" required>
-                <c:forEach var="dept" items="${workspace.depts}">
+                <c:set var="deptList" value="${not empty assignDepts ? assignDepts : workspace.depts}"/>
+                <c:forEach var="dept" items="${deptList}">
                     <option value="<c:out value='${dept.id}'/>" <c:if test="${dept.id eq (empty draft.dept ? account.dept : draft.dept)}">selected</c:if>><c:out value="${dept.name}"/></option>
                 </c:forEach>
             </select></div>
             <div class="fld"><label for="approver">Người duyệt</label><select id="approver" name="approver" required>
                 <option value="">Chọn người được phân quyền duyệt</option>
-                <c:forEach var="person" items="${workspace.users}"><c:if test="${person.id ne account.id and person.status eq 'active'}">
+                <c:forEach var="person" items="${not empty approverCandidates ? approverCandidates : workspace.users}"><c:if test="${person.id ne account.id and person.status eq 'active'}">
                     <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq draft.approver}">selected</c:if>><c:out value="${person.name}"/> · <c:out value="${person.title}"/></option>
                 </c:if></c:forEach>
             </select></div>

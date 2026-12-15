@@ -115,6 +115,11 @@ public final class Views {
         }
     }
 
+    /** Hàm EL ui:token — sinh mã commandId riêng cho từng biểu mẫu trên cùng một trang. */
+    public static String token() {
+        return J.token();
+    }
+
     /** Mô tả tương đối của hạn so với hiện tại: "Trễ 2 ngày", "Còn 5 giờ", "Hôm nay 17:00". */
     public static String relative(LocalDateTime due, LocalDateTime now) {
         if (due == null) return "Chưa có hạn";

@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
@@ -30,10 +31,21 @@ public final class WorkflowServlet extends HttpServlet {
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
             // Lời mời (cán bộ hoặc lãnh đạo xã): hiện liên kết kích hoạt một lần để người mời tự gửi.
-            if (action.equals("inviteUser") || action.equals("inviteLeader")) {
+            if (Set.of("inviteUser", "inviteLeader", "reinviteUser").contains(action)) {
                 request.setAttribute("invited", Views.of(result));
-                request.setAttribute("inviteBack", action.equals("inviteLeader")
-                    ? "/quan-tri/xa?id=" + Web.urlPart(form.text("commune")) : "/can-bo");
+                String role = J.s(result, "role");
+                boolean leaderRole = action.equals("inviteLeader") || Set.of("ct", "pct").contains(role);
+                String communeBack = !form.text("commune").isBlank() ? form.text("commune") : J.s(result, "commune");
+                request.setAttribute("inviteBack", leaderRole && !communeBack.isBlank()
+                    ? "/quan-tri/xa?id=" + Web.urlPart(communeBack) : "/can-bo");
+                String expRaw = J.s(J.o(result, "activation"), "expiresAt");
+                if (!expRaw.isBlank()) {
+                    try {
+                        java.time.LocalDateTime vn = java.time.LocalDateTime.ofInstant(
+                            java.time.Instant.parse(expRaw), java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+                        request.setAttribute("inviteExpiresVn", Views.dt(vn.toString()));
+                    } catch (RuntimeException ignored) { }
+                }
                 Web.view(request, response, "invite-result");
                 return;
             }
@@ -77,10 +89,14 @@ public final class WorkflowServlet extends HttpServlet {
             case "revokeGrant" -> List.of(id, form.text("reason"));
             case "inviteUser" -> List.of(J.obj("name", form.text("name"), "title", form.text("title"), "dept", form.text("dept"),
                 "email", form.text("email"), "phone", form.text("phone"), "skills", form.list("skills")));
-            case "reactivate", "revokeSession", "revokeSupport" -> List.of(id);
+            case "reinviteUser", "cancelInvitation", "reactivate", "revokeSession", "revokeSupport" -> List.of(id);
             case "confirmHandover" -> List.of(form.handover());
-            case "communeDecide" -> form.text("decision").equals("reject") ? List.of(id, "reject")
-                : List.of(id, "grant", form.values("scope"), Double.parseDouble(form.number("hours")));
+            case "communeDecide" -> {
+                String decision = form.text("decision");
+                if (decision.equals("reject")) yield List.of(id, "reject");
+                J.check(decision.equals("grant"), 400, "VALIDATION", "Quyết định hỗ trợ không hợp lệ.");
+                yield List.of(id, "grant", form.values("scope"), Double.parseDouble(form.number("hours")));
+            }
             case "saveProfile" -> List.of(form.text("uid"), J.obj("name", form.text("name"), "phone", form.text("phone"),
                 "skills", form.list("skills")));
             case "setPref" -> List.of(form.text("group"), form.text("key"), form.prefValue());
@@ -108,7 +124,7 @@ public final class WorkflowServlet extends HttpServlet {
                 "/lich/chi-tiet?id=" + Web.urlPart(id);
             case "markRead", "markAllRead" -> "/thong-bao";
             case "createGrant", "revokeGrant", "revokeSession" -> "/uy-quyen";
-            case "reactivate" -> "/can-bo";
+            case "cancelInvitation", "reactivate" -> "/can-bo";
             case "confirmHandover" -> "/ban-giao";
             case "communeDecide", "revokeSupport", "setPref", "saveOrgSettings" -> "/cai-dat";
             case "saveProfile" -> "/ho-so";
@@ -161,9 +177,10 @@ public final class WorkflowServlet extends HttpServlet {
 
         JsonObject event() {
             String doc = text("doc");
+            String scope = text("scope");
             return J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
                 "host", text("host"), "att", values("att"), "start", text("start"), "end", text("end"),
-                "scope", "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
+                "scope", scope.isBlank() ? "shared" : scope, "docs", doc.isBlank() ? List.of() : List.of(doc));
         }
 
         String number(String field) {
@@ -199,7 +216,7 @@ public final class WorkflowServlet extends HttpServlet {
         }
 
         JsonObject outgoing() {
-            return J.obj("id", text("id"), "title", text("title"), "type", "Công văn", "date", text("date"),
+            return J.obj("id", text("id"), "title", text("title"), "type", text("type"), "date", text("date"),
                 "to", text("to"), "summary", text("summary"), "body", text("body"),
                 "dept", text("dept"), "approver", text("approver"));
         }

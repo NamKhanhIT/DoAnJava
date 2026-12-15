@@ -48,11 +48,16 @@ public final class Dashboard {
         result.put("review", review);
         result.put("submitted", submitted);
         result.put("returned", returned);
-        result.put("today", Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid));
-        result.put("unreadDocs", Views.rows(J.a(workspace, "docs")).stream()
+        List<Map<String, Object>> todayEvents = Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid).stream()
+            .filter(ev -> !"cancelled".equals(ev.get("status")) && !"declined".equals(ev.get("mine")))
+            .toList();
+        List<JsonObject> unreadIncoming = Views.rows(J.a(workspace, "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("in") && !J.contains(J.a(doc, "seenBy"), uid))
             .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "received")).reversed())
-            .limit(5).map(Views::map).toList());
+            .toList();
+        result.put("today", todayEvents);
+        result.put("unreadDocs", unreadIncoming.stream().limit(5).map(Views::map).toList());
+        result.put("unreadDocsCount", unreadIncoming.size());
         result.put("summary", summary(mine.size(), late, soon, review.size()));
         return result;
     }

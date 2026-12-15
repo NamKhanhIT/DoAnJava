@@ -18,8 +18,11 @@ public final class AuthServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         if (request.getServletPath().equals("/kich-hoat")) {
             JsonObject status = Web.service(request).invitationStatus(Web.text(request, "token"));
-            if (J.s(status, "state").equals("expired")) { showExpired(request, response, status); return; }
-            showActivation(request, response, J.s(status, "state").equals("valid") ? null
+            String st = J.s(status, "state");
+            if (st.equals("expired")) { showExpired(request, response, status); return; }
+            boolean valid = st.equals("valid");
+            request.setAttribute("inviteValid", valid);
+            showActivation(request, response, valid ? null
                 : "Liên kết kích hoạt không hợp lệ hoặc đã được dùng.", false);
             return;
         }
@@ -47,10 +50,10 @@ public final class AuthServlet extends HttpServlet {
                 return;
             }
             HttpSession browser = request.getSession(false);
-            J.check(browser != null && J.constant((String) browser.getAttribute("loginCsrf"),
-                    request.getParameter("csrf")), 403, "CSRF_INVALID", "Vui lòng tải lại trang đăng nhập.");
             if (request.getServletPath().equals("/kich-hoat")) {
                 try {
+                    J.check(browser != null && J.constant((String) browser.getAttribute("loginCsrf"),
+                        request.getParameter("csrf")), 403, "CSRF_INVALID", "Vui lòng tải lại trang kích hoạt.");
                     J.check(J.constant(request.getParameter("password"), request.getParameter("password2")), 400,
                         "VALIDATION", "Hai mật khẩu chưa trùng nhau.");
                     service.activate(J.obj("token", Web.text(request, "token"), "password", request.getParameter("password")));
@@ -58,17 +61,29 @@ public final class AuthServlet extends HttpServlet {
                 } catch (ApiError failure) {
                     response.setStatus(failure.status());
                     if (failure.code().equals("ACTIVATION_EXPIRED")) showExpired(request, response, service.invitationStatus(Web.text(request, "token")));
-                    else showActivation(request, response, failure.getMessage(), false);
+                    else {
+                        JsonObject st = service.invitationStatus(Web.text(request, "token"));
+                        request.setAttribute("inviteValid", J.s(st, "state").equals("valid"));
+                        showActivation(request, response, failure.getMessage(), false);
+                    }
                 }
                 return;
             }
+            J.check(browser != null && J.constant((String) browser.getAttribute("loginCsrf"),
+                    request.getParameter("csrf")), 403, "CSRF_INVALID", "Vui lòng tải lại trang đăng nhập.");
             String step = Web.text(request, "step");
             if (step.equals("login")) browser.setAttribute("rememberChoice", request.getParameter("remember"));
             String rememberChoice = (String) browser.getAttribute("rememberChoice");
             JsonObject result;
             if (step.equals("verify") && !service.isShared()) {
-                result = service.verify(J.obj("challengeId", browser.getAttribute("challenge"),
-                    "code", Web.text(request, "code")));
+                Object ch = browser.getAttribute("challenge");
+                J.check(ch != null, 401, "INVALID_OTP", "Phiên xác thực OTP đã hết hạn. Vui lòng đăng nhập lại.");
+                try {
+                    result = service.verify(J.obj("challengeId", ch, "code", Web.text(request, "code")));
+                } catch (ApiError failure) {
+                    if (!service.hasLiveChallenge(String.valueOf(ch))) browser.removeAttribute("challenge");
+                    throw failure;
+                }
             } else {
                 J.check(step.equals("login"), 400, "VALIDATION", "Bước đăng nhập không hợp lệ.");
                 if (!Returning.emailLooksValid(Web.text(request, "email"))) {

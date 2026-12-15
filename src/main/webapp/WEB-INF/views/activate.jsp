@@ -44,6 +44,7 @@
       <c:if test="${not empty errorMessage}"><p class="err-box" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><c:out value="${errorMessage}"/></span></p></c:if>
       <c:choose>
         <c:when test="${activated}"><a class="btn btn-primary go" href="<c:url value='/dang-nhap'/>">Đến trang đăng nhập</a></c:when>
+        <c:when test="${not inviteValid}"><a class="btn btn-primary go" href="<c:url value='/dang-nhap'/>">Về trang đăng nhập</a></c:when>
         <c:otherwise>
         <form method="post" action="<c:url value='/kich-hoat'/>" data-validate-after>
           <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>"><input type="hidden" name="token" value="<c:out value='${token}'/>">

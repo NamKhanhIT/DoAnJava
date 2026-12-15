@@ -11,7 +11,7 @@
     <ul class="notes">
     <c:forEach var="item" items="${notes}">
         <li class="note ${item.read ? '' : 'unread'}">
-            <span class="note-i" aria-hidden="true"><svg class="ic"><use href="#${item.type eq 'invite' ? 'i-cal' : (item.type eq 'review' ? 'i-check' : (item.type eq 'due' ? 'i-clock' : (item.type eq 'return' ? 'i-return' : (item.type eq 'doc' ? 'i-doc' : (item.type eq 'assign' ? 'i-tasks' : 'i-bell')))))}"/></svg></span>
+            <span class="note-i" aria-hidden="true"><svg class="ic"><use href="#${item.type eq 'invite' ? 'i-cal' : (item.type eq 'review' ? 'i-check' : ((item.type eq 'due' or item.type eq 'taskReminder') ? 'i-clock' : (item.type eq 'return' ? 'i-return' : (item.type eq 'doc' ? 'i-doc' : (item.type eq 'assign' ? 'i-tasks' : 'i-bell')))))}"/></svg></span>
             <div class="row-t">
                 <span class="note-t"><c:if test="${not item.read}"><span class="sr-only">Chưa đọc: </span></c:if><c:out value="${item.title}"/></span>
                 <c:if test="${not empty item.body}"><span class="note-b"><c:out value="${item.body}"/></span></c:if>
@@ -20,6 +20,8 @@
                     <c:when test="${item.target.kind eq 'task'}"><c:url value="/cong-viec/chi-tiet" var="target"><c:param name="id" value="${item.target.id}"/></c:url><a href="<c:out value='${target}'/>">Mở công việc</a></c:when>
                     <c:when test="${item.target.kind eq 'event'}"><c:url value="/lich/chi-tiet" var="target"><c:param name="id" value="${item.target.id}"/></c:url><a href="<c:out value='${target}'/>">Mở lịch</a></c:when>
                     <c:when test="${item.target.kind eq 'document' or item.target.kind eq 'doc'}"><c:url value="/van-ban/chi-tiet" var="target"><c:param name="id" value="${item.target.id}"/></c:url><a href="<c:out value='${target}'/>">Mở văn bản</a></c:when>
+                    <c:when test="${item.target.kind eq 'access'}"><a href="<c:url value='/uy-quyen'/>">Mở ủy quyền</a></c:when>
+                    <c:when test="${item.target.kind eq 'support'}"><a href="<c:url value='/cai-dat#ho-tro'/>">Mở yêu cầu hỗ trợ</a></c:when>
                 </c:choose></span>
             </div>
             <c:if test="${not item.read}">

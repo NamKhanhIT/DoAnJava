@@ -73,18 +73,18 @@ public final class DocumentDAO {
     }
 
     private static void bindInsert(PreparedStatement ps, DocumentRecord d) throws SQLException {
-        ps.setNString(1, d.getId());
-        ps.setNString(2, d.getTenantId());
-        ps.setNString(3, d.getDirection());
-        ps.setNString(4, d.getDocNo());
-        ps.setNString(5, d.getTitle());
-        ps.setNString(6, d.getIssuer());
-        ps.setNString(7, d.getIssuedDate());
-        ps.setNString(8, d.getDueDate());
-        ps.setNString(9, d.getDeptId());
-        ps.setNString(10, d.getAuthorId());
-        ps.setNString(11, d.getApproverId());
-        ps.setNString(12, d.getStatus());
+        ps.setNString(1, trim(d.getId(), 64));
+        ps.setNString(2, trim(d.getTenantId(), 64));
+        ps.setNString(3, trim(d.getDirection(), 64));
+        ps.setNString(4, trim(d.getDocNo(), 120));
+        ps.setNString(5, trim(d.getTitle(), 500));
+        ps.setNString(6, trim(d.getIssuer(), 255));
+        ps.setNString(7, trim(d.getIssuedDate(), 64));
+        ps.setNString(8, trim(d.getDueDate(), 64));
+        ps.setNString(9, trim(d.getDeptId(), 64));
+        ps.setNString(10, trim(d.getAuthorId(), 64));
+        ps.setNString(11, trim(d.getApproverId(), 64));
+        ps.setNString(12, trim(d.getStatus(), 64));
         ps.setNString(13, trim(d.getSummary(), 2000));
     }
 

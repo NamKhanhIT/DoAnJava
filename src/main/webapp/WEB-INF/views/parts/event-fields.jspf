@@ -8,6 +8,11 @@
             <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq (empty event.host ? account.id : event.host)}">selected</c:if>><c:out value="${person.name}"/></option>
         </c:if></c:forEach>
     </select></div>
+    <div class="fld"><label for="event-scope">Phạm vi lịch</label><select id="event-scope" name="scope">
+        <c:set var="evScope" value="${empty event.scope ? 'shared' : event.scope}"/>
+        <option value="shared" <c:if test="${evScope ne 'personal'}">selected</c:if>>Lịch chung đơn vị</option>
+        <option value="personal" <c:if test="${evScope eq 'personal'}">selected</c:if>>Lịch cá nhân</option>
+    </select></div>
 </div>
 <div class="fld"><label for="event-att">Người tham dự</label><select id="event-att" name="att" multiple size="5" aria-describedby="att-help">
     <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">

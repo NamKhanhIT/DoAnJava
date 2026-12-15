@@ -2,7 +2,7 @@
 <div class="phead">
     <div class="phead-t"><p class="eyebrow">Lịch công tác</p><h1><c:out value="${event.title}"/></h1>
         <div class="row-m"><span class="stp ${event.status eq 'cancelled' ? 'st-bad' : (event.status eq 'changed' ? 'st-review' : 'st-info')}"><c:out value="${eventStatuses[event.status]}" default="Đã lên lịch"/></span>
-            <span><svg class="ic ic-sm"><use href="#i-clock"/></svg> <c:out value="${ui:dt(event.start)}"/> – <c:out value="${ui:hm(event.end)}"/></span>
+            <span><svg class="ic ic-sm"><use href="#i-clock"/></svg> <c:out value="${ui:dt(event.start)}"/> – <c:out value="${fn:substring(event.start, 0, 10) eq fn:substring(event.end, 0, 10) ? ui:hm(event.end) : ui:dt(event.end)}"/></span>
             <c:if test="${not empty event.place}"><span><svg class="ic ic-sm"><use href="#i-pin"/></svg> <c:out value="${event.place}"/></span></c:if></div></div>
     <a class="btn btn-g" href="<c:url value='/lich'/>">Lịch công tác</a>
 </div>
@@ -11,14 +11,17 @@
     <section class="card">
         <div class="card-h"><h2>Phản hồi lời mời</h2></div>
         <div class="card-b">
+        <c:set var="isAttendee" value="${false}"/><c:forEach var="aid" items="${event.att}"><c:if test="${aid eq account.id}"><c:set var="isAttendee" value="${true}"/></c:if></c:forEach>
         <c:choose>
             <c:when test="${event.status eq 'cancelled'}"><p class="callout bad"><svg class="ic"><use href="#i-alert"/></svg><span>Lịch đã hủy.</span></p></c:when>
+            <c:when test="${event.host eq account.id}"><p class="hint">Bạn là người chủ trì cuộc họp này.</p></c:when>
+            <c:when test="${not isAttendee}"><p class="hint">Lịch công tác trong phạm vi đơn vị (bạn không nằm trong danh sách mời trực tiếp).</p></c:when>
             <c:otherwise>
                 <p>Phản hồi của bạn: <b><c:out value="${responses[event.resp[account.id]]}" default="Chưa phản hồi"/></b></p>
                 <form class="form-foot" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="respond">
                     <input type="hidden" name="id" value="<c:out value='${event.id}'/>">
                     <button class="btn ${event.resp[account.id] eq 'accepted' ? 'btn-ok' : ''}" type="submit" name="response" value="accepted" aria-pressed="${event.resp[account.id] eq 'accepted'}">Tham dự</button>
-                    <button class="btn ${event.resp[account.id] eq 'tentative' ? 'btn-s' : ''}" type="submit" name="response" value="tentative" aria-pressed="${event.resp[account.id] eq 'tentative'}">Chưa chắc</button>
+                    <button class="btn ${event.resp[account.id] eq 'tentative' or event.resp[account.id] eq 'maybe' ? 'btn-s' : ''}" type="submit" name="response" value="tentative" aria-pressed="${event.resp[account.id] eq 'tentative' or event.resp[account.id] eq 'maybe'}">Chưa chắc</button>
                     <button class="btn ${event.resp[account.id] eq 'declined' ? 'btn-do' : ''}" type="submit" name="response" value="declined" aria-pressed="${event.resp[account.id] eq 'declined'}">Từ chối</button>
                 </form>
             </c:otherwise>

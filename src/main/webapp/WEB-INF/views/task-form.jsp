@@ -17,9 +17,11 @@
             <textarea id="description" name="description" rows="4" maxlength="4000"><c:out value="${sourceDoc.suggestion.result}"/></textarea></div>
         <div class="form-grid">
             <div class="fld"><label for="dept">Phòng phụ trách</label>
+                <c:set var="deptOptions" value="${not empty assignDepts ? assignDepts : workspace.depts}"/>
+                <c:set var="defaultDept" value="${not empty sourceDoc ? sourceDoc.dept : account.dept}"/>
                 <select id="dept" name="dept" required>
-                    <c:forEach var="dept" items="${workspace.depts}">
-                        <option value="<c:out value='${dept.id}'/>" <c:if test="${(empty sourceDoc and dept.id eq 'vhxh') or dept.id eq sourceDoc.dept}">selected</c:if>><c:out value="${dept.name}"/></option>
+                    <c:forEach var="dept" items="${deptOptions}">
+                        <option value="<c:out value='${dept.id}'/>" <c:if test="${dept.id eq defaultDept}">selected</c:if>><c:out value="${dept.name}"/></option>
                     </c:forEach>
                 </select></div>
             <div class="fld"><label for="owner">Người phụ trách chính</label>

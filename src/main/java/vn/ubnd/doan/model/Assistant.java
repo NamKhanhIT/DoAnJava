@@ -8,10 +8,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import vn.ubnd.doan.service.J;
 
 /**
@@ -42,20 +45,24 @@ public final class Assistant {
                 for (JsonObject task : tasks) {
                     boolean mine = uid.equals(J.s(task, "owner")) || J.contains(J.a(task, "collab"), uid);
                     String state = TaskBoard.dueState(task, now);
+                    String st = J.s(task, "st");
                     boolean dueToday = J.s(task, "due").startsWith(now.toLocalDate().toString());
-                    if (mine && !J.s(task, "st").equals("draft") && (state.equals("late") || dueToday)) items.add(task(task, now));
+                    if (mine && !Set.of("draft", "done", "review").contains(st) && (state.equals("late") || dueToday)) items.add(task(task, now));
                 }
                 for (Map<String, Object> event : Agenda.on(events, now.toLocalDate(), uid)) {
-                    if ("cancelled".equals(event.get("status"))) continue;
+                    if ("cancelled".equals(event.get("status")) || "declined".equals(event.get("mine"))) continue;
                     items.add(item(event.get("time") + " · " + event.get("title"), String.valueOf(event.get("place")),
-                        "/lich?xem=ngay&chon=" + enc(String.valueOf(event.get("id"))), "event"));
+                        "/lich?xem=ngay&ngay=" + now.toLocalDate() + "&chon=" + enc(String.valueOf(event.get("id"))), "event"));
                 }
                 summary = items.isEmpty() ? "Hôm nay bạn không có việc đến hạn hay lịch nào."
                     : "Hôm nay bạn có " + items.size() + " mục cần chú ý: việc trễ hoặc đến hạn trong ngày và lịch công tác.";
             }
             case "tre-han" -> {
                 question = QUESTIONS.get(key);
-                for (JsonObject task : tasks) if (TaskBoard.dueState(task, now).equals("late") && !J.s(task, "st").equals("draft")) items.add(task(task, now));
+                tasks.stream()
+                    .filter(task -> TaskBoard.dueState(task, now).equals("late") && !J.s(task, "st").equals("draft"))
+                    .sorted(Comparator.comparing(task -> J.s(task, "due").isBlank() ? "9999" : J.s(task, "due")))
+                    .forEach(task -> items.add(task(task, now)));
                 summary = items.isEmpty() ? "Không có việc trễ hạn trong phạm vi bạn được xem." : items.size() + " việc đã quá hạn, sắp theo hạn sớm nhất.";
             }
             case "cho-duyet" -> {
@@ -75,12 +82,14 @@ public final class Assistant {
             case "tuan-nay" -> {
                 question = QUESTIONS.get(key);
                 LocalDate monday = now.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                Set<String> seenEvents = new LinkedHashSet<>();
                 for (int i = 0; i < 7; i++) {
                     LocalDate day = monday.plusDays(i);
                     for (Map<String, Object> event : Agenda.on(events, day, uid)) {
-                        if ("cancelled".equals(event.get("status"))) continue;
+                        String eid = String.valueOf(event.get("id"));
+                        if ("cancelled".equals(event.get("status")) || "declined".equals(event.get("mine")) || !seenEvents.add(eid)) continue;
                         items.add(item(Views.d(day.toString()) + " " + event.get("time") + " · " + event.get("title"),
-                            String.valueOf(event.get("place")), "/lich?xem=tuan&ngay=" + day + "&chon=" + enc(String.valueOf(event.get("id"))), "event"));
+                            String.valueOf(event.get("place")), "/lich?xem=tuan&ngay=" + day + "&chon=" + enc(eid), "event"));
                     }
                 }
                 summary = items.isEmpty() ? "Tuần này chưa có lịch công tác." : "Tuần này có " + items.size() + " lịch công tác.";
@@ -89,14 +98,16 @@ public final class Assistant {
                 String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
                 if (needle.length() < 2) return null;
                 question = query.trim();
-                for (JsonObject task : tasks) if ((J.s(task, "title") + " " + J.s(task, "desc")).toLowerCase(Locale.ROOT).contains(needle)) items.add(task(task, now));
-                for (JsonObject doc : docs) if ((J.s(doc, "no") + " " + J.s(doc, "title") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
+                for (JsonObject task : tasks) if ((J.s(task, "title") + " " + J.s(task, "code") + " " + J.s(task, "desc")).toLowerCase(Locale.ROOT).contains(needle)) items.add(task(task, now));
+                for (JsonObject doc : docs) if ((J.s(doc, "no") + " " + J.s(doc, "title") + " " + J.s(doc, "issuer") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
                     items.add(item(J.s(doc, "no") + " · " + J.s(doc, "title"), J.s(doc, "issuer"), "/van-ban/chi-tiet?id=" + enc(J.s(doc, "id")), "doc"));
-                for (JsonObject event : events) if ((J.s(event, "title") + " " + J.s(event, "place")).toLowerCase(Locale.ROOT).contains(needle))
+                for (JsonObject event : events) if ((J.s(event, "title") + " " + J.s(event, "place") + " " + J.s(event, "desc")).toLowerCase(Locale.ROOT).contains(needle))
                     items.add(item(Views.dt(J.s(event, "start")) + " · " + J.s(event, "title"), J.s(event, "place"), "/lich?xem=ngay&ngay="
                         + J.s(event, "start").substring(0, Math.min(10, J.s(event, "start").length())) + "&chon=" + enc(J.s(event, "id")), "event"));
                 summary = items.isEmpty() ? "Không tìm thấy việc, văn bản hay lịch nào khớp với câu hỏi."
-                    : "Tìm thấy " + items.size() + " mục khớp với câu hỏi trong phạm vi bạn được xem.";
+                    : items.size() > 20
+                        ? "Tìm thấy " + items.size() + " mục khớp với câu hỏi (hiển thị 20 mục đầu) trong phạm vi bạn được xem."
+                        : "Tìm thấy " + items.size() + " mục khớp với câu hỏi trong phạm vi bạn được xem.";
             }
         }
         Map<String, Object> result = new LinkedHashMap<>();

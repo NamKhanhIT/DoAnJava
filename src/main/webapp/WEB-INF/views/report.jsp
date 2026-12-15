@@ -8,7 +8,7 @@
 
 <div class="stats">
     <div class="stat"><span class="stat-v"><c:out value="${tot.total}"/></span><span class="stat-l">việc đã giao</span></div>
-    <div class="stat ok"><span class="stat-v"><c:out value="${tot.onTimePct}"/>%</span><span class="stat-l">đúng hạn (<c:out value="${tot.onTime}"/>/<c:out value="${tot.onTime + tot.late}"/> việc đã chốt)</span></div>
+    <div class="stat ok"><span class="stat-v"><c:out value="${tot.onTimePct}"/>%</span><span class="stat-l">đúng hạn (<c:out value="${tot.onTime}"/>/<c:out value="${tot.onTime + tot.late}"/> việc có hạn đã xét)</span></div>
     <div class="stat bad"><span class="stat-v"><c:out value="${tot.late}"/></span><span class="stat-l">việc trễ hạn</span></div>
     <div class="stat warn"><span class="stat-v"><c:out value="${tot.returned}"/></span><span class="stat-l">lần bị trả bổ sung</span></div>
 </div>

@@ -94,7 +94,8 @@
                 <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                     <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="submitResult">
                     <div class="fld"><label for="note">Ghi chú kết quả</label><textarea id="note" name="note" rows="3" maxlength="4000"></textarea></div>
-                    <c:if test="${not empty task.files}">
+                    <c:set var="hasStoredFiles" value="${false}"/><c:forEach var="file" items="${task.files}"><c:if test="${file.stored}"><c:set var="hasStoredFiles" value="${true}"/></c:if></c:forEach>
+                    <c:if test="${hasStoredFiles}">
                         <fieldset><legend>Chọn tệp đã đính kèm để nộp</legend>
                             <c:forEach var="file" items="${task.files}"><c:if test="${file.stored}">
                                 <label class="check"><input type="checkbox" name="fileId" value="<c:out value='${file.id}'/>"> <c:out value="${file.name}"/></label>
@@ -142,7 +143,7 @@
                     <div class="comment-b"><b><c:out value="${people[cm.by]}"/></b> <span class="meta"><c:out value="${ui:dt(cm.at)}"/></span>
                         <p><c:out value="${cm.text}"/></p></div></div>
             </c:forEach>
-            <c:if test="${task.st ne 'done'}">
+            <c:if test="${actions.mayComment}">
             <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                 <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="addComment">
                 <div class="fld"><label for="comment">Thêm ý kiến</label><textarea id="comment" name="comment" rows="2" maxlength="2000" required></textarea></div>
@@ -162,7 +163,14 @@
                         <c:if test="${s.review.result eq 'returned'}"><span class="stp st-bad">Bị trả</span></c:if>
                         <c:if test="${s.review.result eq 'approved'}"><span class="stp st-done">Đã duyệt</span></c:if>
                         <c:if test="${not empty s.note}"><p class="prose"><c:out value="${s.note}"/></p></c:if>
-                        <c:if test="${not empty s.review.reason}"><p class="meta">Lý do: <c:out value="${s.review.reason}"/></p></c:if>
+                        <c:if test="${not empty s.files}"><ul class="cl">
+                            <c:forEach var="fid" items="${s.files}"><c:forEach var="file" items="${task.files}"><c:if test="${file.id eq fid}">
+                                <li><svg class="ic ic-sm"><use href="#i-clip"/></svg><span class="cl-t"><c:choose><c:when test="${file.stored}">
+                                    <c:url value="/tep" var="subDl"><c:param name="id" value="${file.id}"/></c:url><a href="<c:out value='${subDl}'/>"><c:out value="${file.name}"/></a>
+                                </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span></li>
+                            </c:if></c:forEach></c:forEach>
+                        </ul></c:if>
+                        <c:if test="${not empty s.review.reason}"><p class="meta"><c:out value="${s.review.result eq 'approved' ? 'Nhận xét' : 'Lý do'}"/>: <c:out value="${s.review.reason}"/></p></c:if>
                         <c:if test="${not empty s.review.comment}"><p class="meta">Nhận xét: <c:out value="${s.review.comment}"/></p></c:if>
                         <span class="tl-m"><c:out value="${ui:dt(s.at)}"/></span></div></li>
                 </c:forEach>
@@ -223,7 +231,7 @@
     </section>
     </c:if>
 
-    <c:if test="${task.st ne 'done' and not empty task.due}">
+    <c:if test="${task.st ne 'done' and task.st ne 'draft' and not empty task.due}">
     <section class="card">
         <div class="card-h"><h2>Nhắc việc cá nhân</h2><c:if test="${reminder.enabled}"><span class="stp st-info">Đang bật</span></c:if></div>
         <div class="card-b">

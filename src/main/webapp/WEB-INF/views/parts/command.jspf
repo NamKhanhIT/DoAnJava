@@ -1,3 +1,3 @@
 <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
 <input type="hidden" name="version" value="<c:out value='${version}'/>">
-<input type="hidden" name="commandId" value="<c:out value='${commandId}'/>">
+<input type="hidden" name="commandId" value="<c:out value='${ui:token()}'/>">

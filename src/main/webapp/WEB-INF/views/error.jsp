@@ -14,7 +14,9 @@
     </c:choose></p>
     <div class="actions"><a class="btn btn-p" href="<c:url value='/'/>"><c:out value="${empty account ? 'Về trang chủ' : 'Về tổng quan'}"/></a>
         <c:if test="${empty account}"><a class="btn" href="<c:url value='/chinh-sach'/>">Chính sách và Minh bạch</a></c:if>
-        <c:if test="${not empty header.referer}"><a class="btn" href="<c:out value='${header.referer}'/>">Quay lại trang trước</a></c:if></div>
+        <c:set var="refHost" value="${pageContext.request.scheme}://${pageContext.request.serverName}"/>
+        <c:if test="${not empty header.referer and (fn:startsWith(header.referer, '/') or fn:startsWith(header.referer, refHost))}">
+            <a class="btn" href="<c:out value='${header.referer}'/>">Quay lại trang trước</a></c:if></div>
 </section>
 <c:if test="${empty account}"></div></c:if>
 <%@ include file="parts/footer.jspf" %>

@@ -1,8 +1,8 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
     <div class="phead-t"><h1>Tìm kiếm</h1>
-        <p class="psub"><c:choose><c:when test="${fn:length(query) lt 2}">Nhập ít nhất 2 ký tự để tìm trong công việc, văn bản và lịch công tác.</c:when>
-            <c:otherwise>Kết quả cho “<c:out value="${query}"/>” trong phạm vi bạn được xem: <c:out value="${fn:length(foundTasks) + fn:length(foundDocs) + fn:length(foundEvents)}"/> mục.</c:otherwise></c:choose></p></div>
+        <p class="psub"><c:choose><c:when test="${fn:length(query) lt 2}">Nhập ít nhất 2 ký tự để tìm trong công việc, văn bản, lịch công tác và cán bộ.</c:when>
+            <c:otherwise>Kết quả cho “<c:out value="${query}"/>” trong phạm vi bạn được xem: <c:out value="${fn:length(foundTasks) + fn:length(foundDocs) + fn:length(foundEvents) + fn:length(foundUsers)}"/> mục.</c:otherwise></c:choose></p></div>
 </div>
 <c:if test="${fn:length(query) ge 2}">
 <div class="grid-eq">
@@ -28,7 +28,16 @@
         <c:if test="${empty foundEvents}"><p class="empty">Không có lịch phù hợp.</p></c:if>
         <ul class="rows"><c:forEach var="ev" items="${foundEvents}">
             <c:url value="/lich/chi-tiet" var="u"><c:param name="id" value="${ev.id}"/></c:url>
-            <li class="row"><div class="row-t"><a href="<c:out value='${u}'/>"><c:out value="${ev.title}"/></a><span class="row-m"><c:out value="${ui:dt(ev.start)}"/> · <c:out value="${ev.place}"/></span></div></li>
+            <li class="row"><div class="row-t"><a href="<c:out value='${u}'/>"><c:out value="${ev.title}"/></a><span class="row-m"><c:out value="${ui:dt(ev.start)}"/><c:if test="${not empty ev.place}"> · <c:out value="${ev.place}"/></c:if></span></div></li>
+        </c:forEach></ul>
+    </section>
+    <section class="card">
+        <div class="card-h"><h2>Cán bộ</h2><span class="sb-cnt"><c:out value="${fn:length(foundUsers)}"/></span></div>
+        <c:if test="${empty foundUsers}"><p class="empty">Không có cán bộ phù hợp.</p></c:if>
+        <ul class="rows"><c:forEach var="person" items="${foundUsers}">
+            <li class="row"><div class="row-t"><a href="<c:url value='/can-bo'/>"><t:av uid="${person.id}" name="${true}"/></a>
+                <span class="row-m"><c:out value="${person.title}"/> · <c:out value="${departments[person.dept]}"/></span></div>
+                <span class="stp ${person.status eq 'active' ? 'st-done' : (person.status eq 'invited' ? 'st-review' : 'st-bad')}"><c:out value="${person.status eq 'active' ? 'Đang làm' : (person.status eq 'invited' ? 'Chờ kích hoạt' : 'Tạm ngưng')}"/></span></li>
         </c:forEach></ul>
     </section>
 </div>

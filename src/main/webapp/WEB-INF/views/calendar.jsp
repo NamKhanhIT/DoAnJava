@@ -111,7 +111,7 @@
             <div class="row-m"><span class="stp ${ev.status eq 'cancelled' ? 'st-bad' : (ev.status eq 'changed' ? 'st-review' : 'st-info')}"><c:out value="${eventStatuses[ev.status]}" default="Đã lên lịch"/></span>
                 <span class="tag"><c:out value="${ev.scope eq 'personal' ? 'Cá nhân' : 'Lịch chung'}"/></span></div>
             <dl class="facts">
-                <dt>Thời gian</dt><dd><b class="num"><c:out value="${ev.time}"/></b>, <c:out value="${ui:d(ev.start)}"/></dd>
+                <dt>Thời gian</dt><dd><b class="num"><c:out value="${ev.time}"/></b><c:if test="${not ev.multiDay}">, <c:out value="${ui:d(ev.start)}"/></c:if></dd>
                 <dt>Địa điểm</dt><dd><c:out value="${ev.place}" default="Chưa có địa điểm"/></dd>
                 <dt>Chủ trì</dt><dd><c:out value="${people[ev.host]}"/></dd>
             </dl>

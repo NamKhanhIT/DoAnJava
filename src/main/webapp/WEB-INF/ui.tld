@@ -37,4 +37,9 @@
         <function-class>vn.ubnd.doan.model.Views</function-class>
         <function-signature>int pct(java.lang.Object)</function-signature>
     </function>
+    <function>
+        <name>token</name>
+        <function-class>vn.ubnd.doan.model.Views</function-class>
+        <function-signature>java.lang.String token()</function-signature>
+    </function>
 </taglib>

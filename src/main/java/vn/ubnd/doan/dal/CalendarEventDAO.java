@@ -48,16 +48,16 @@ public final class CalendarEventDAO {
         String sql = "INSERT INTO dbo.calendar_events (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (CalendarEvent e : events) {
-                ps.setNString(1, e.getId());
-                ps.setNString(2, e.getTenantId());
-                ps.setNString(3, e.getTitle());
+                ps.setNString(1, trim(e.getId(), 64));
+                ps.setNString(2, trim(e.getTenantId(), 64));
+                ps.setNString(3, trim(e.getTitle(), 500));
                 ps.setNString(4, trim(e.getDescription(), 2000));
-                ps.setNString(5, e.getPlace());
-                ps.setNString(6, e.getHostId());
-                ps.setNString(7, e.getStartTime());
-                ps.setNString(8, e.getEndTime());
-                ps.setNString(9, e.getStatus());
-                ps.setNString(10, e.getScope());
+                ps.setNString(5, trim(e.getPlace(), 255));
+                ps.setNString(6, trim(e.getHostId(), 64));
+                ps.setNString(7, trim(e.getStartTime(), 64));
+                ps.setNString(8, trim(e.getEndTime(), 64));
+                ps.setNString(9, trim(e.getStatus(), 64));
+                ps.setNString(10, trim(e.getScope(), 64));
                 ps.addBatch();
             }
             ps.executeBatch();

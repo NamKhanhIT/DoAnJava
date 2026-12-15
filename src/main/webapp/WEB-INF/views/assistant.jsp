@@ -10,7 +10,7 @@
             <h2 id="ask-h" class="sr-only">Đặt câu hỏi</h2>
             <form class="asst-ask" method="get" action="<c:url value='/tro-ly'/>" role="search">
                 <label class="sr-only" for="asst-q">Câu hỏi của bạn</label>
-                <input id="asst-q" name="q" type="search" minlength="2" maxlength="200" value="<c:out value='${query}'/>" placeholder="Hỏi về việc, văn bản hoặc lịch, ví dụ: tiếp dân">
+                <input id="asst-q" name="q" type="search" minlength="2" maxlength="200" value="<c:out value='${assistantQuery}'/>" placeholder="Hỏi về việc, văn bản hoặc lịch, ví dụ: tiếp dân">
                 <button class="btn btn-p" type="submit"><svg class="ic"><use href="#i-search"/></svg>Hỏi</button>
             </form>
             <div class="asst-chips" aria-label="Câu hỏi gợi ý">

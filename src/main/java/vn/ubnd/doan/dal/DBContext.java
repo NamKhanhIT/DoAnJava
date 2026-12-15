@@ -78,12 +78,14 @@ public class DBContext {
         String envUser = env == null ? null : env.get("UBND_DB_USER");
         String envPassword = env == null ? null : env.get("UBND_DB_PASSWORD");
 
-        String user = firstNonBlank(envUser, props.getProperty("db.user"), "");
-        String password = (envPassword != null && !envPassword.isEmpty())
-            ? envPassword
-            : props.getProperty("db.password", "");
-
         String resolvedUrl = firstNonBlank(envUrl, props.getProperty("db.url"), null);
+        boolean integrated = resolvedUrl != null && resolvedUrl.toLowerCase(java.util.Locale.ROOT).contains("integratedsecurity=true");
+        String user = integrated && (envUser == null || envUser.isBlank()) ? "" : firstNonBlank(envUser, props.getProperty("db.user"), "");
+        String password = integrated && (envPassword == null || envPassword.isEmpty())
+            ? ""
+            : ((envPassword != null && !envPassword.isEmpty())
+                ? envPassword
+                : props.getProperty("db.password", ""));
         if (resolvedUrl == null) {
             resolvedUrl = hasStructuredKeys(props)
                 ? buildUrlFromProperties(props, user)
@@ -159,6 +161,7 @@ public class DBContext {
         } catch (ClassNotFoundException missing) {
             throw new SQLException("Thiếu driver SQL Server JDBC (" + DRIVER + ").", missing);
         }
+        DriverManager.setLoginTimeout(10);
         return usesCredentials()
             ? DriverManager.getConnection(url, user, password)
             : DriverManager.getConnection(url);

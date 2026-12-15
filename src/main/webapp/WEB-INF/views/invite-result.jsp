@@ -1,5 +1,6 @@
 <%@ include file="parts/header.jspf" %>
-<c:set var="activationUrl" value="${pageContext.request.scheme}://${header.host}${pageContext.request.contextPath}/kich-hoat?token=${invited.activation.token}"/>
+<c:set var="activationPort" value="${(pageContext.request.scheme eq 'http' and pageContext.request.serverPort eq 80) or (pageContext.request.scheme eq 'https' and pageContext.request.serverPort eq 443) ? '' : ':'.concat(pageContext.request.serverPort)}"/>
+<c:set var="activationUrl" value="${pageContext.request.scheme}://${pageContext.request.serverName}${activationPort}${pageContext.request.contextPath}/kich-hoat?token=${invited.activation.token}"/>
 <div class="dl">
     <img class="dl-drum" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" aria-hidden="true" width="800" height="800">
     <section class="dl-card" aria-labelledby="iv-title">
@@ -11,7 +12,7 @@
         <div class="dl-f"><label for="iv-link">Liên kết kích hoạt</label>
             <input class="dl-in" id="iv-link" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
         <p class="dl-note">Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
-            <b><c:out value="${ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b> (giờ UTC). Trang này không hiện lại liên kết sau khi rời đi.</p>
+            <b><c:out value="${not empty inviteExpiresVn ? inviteExpiresVn : ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b>. Trang này không hiện lại liên kết sau khi rời đi.</p>
         <a class="dl-btn dl-btn-link" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về Cán bộ và phòng ban' : 'Về trang của xã'}"/></a>
     </section>
 </div>

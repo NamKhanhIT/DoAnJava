@@ -21,6 +21,7 @@ public final class DashboardServlet extends HttpServlet {
         WorkspacePage.handle(request, response, ctx -> {
             switch (request.getServletPath()) {
                 case "/tim-kiem" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Khu tìm kiếm nghiệp vụ chỉ dành cho cán bộ đơn vị.");
                     String query = Web.text(request, "q");
                     String needle = query.toLowerCase(Locale.ROOT);
                     if (needle.length() >= 2) {
@@ -30,20 +31,25 @@ public final class DashboardServlet extends HttpServlet {
                             .limit(20).map(task -> TaskBoard.decorate(task, ctx.time())).toList());
                         request.setAttribute("foundDocs", Views.rows(J.a(ctx.workspace(), "docs")).stream()
                             .filter(doc -> (J.s(doc, "no") + " " + J.s(doc, "title") + " " + J.s(doc, "issuer") + " "
-                                + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
+                                + J.s(doc, "to") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
                             .limit(20).map(Views::map).toList());
                         request.setAttribute("foundEvents", Views.rows(J.a(ctx.workspace(), "events")).stream()
                             .filter(event -> (J.s(event, "title") + " " + J.s(event, "place") + " " + J.s(event, "desc"))
                                 .toLowerCase(Locale.ROOT).contains(needle))
+                            .limit(20).map(Views::map).toList());
+                        request.setAttribute("foundUsers", Views.rows(J.a(ctx.workspace(), "users")).stream()
+                            .filter(user -> !J.s(user, "role").equals("admin") && (J.s(user, "name") + " " + J.s(user, "title")
+                                + " " + J.s(user, "email")).toLowerCase(Locale.ROOT).contains(needle))
                             .limit(20).map(Views::map).toList());
                     }
                     request.setAttribute("query", query);
                     WorkspacePage.page(request, response, "search", "Tìm kiếm", "search");
                 }
                 case "/tro-ly" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
                     request.setAttribute("questions", Assistant.QUESTIONS);
                     request.setAttribute("asked", Web.text(request, "hoi"));
-                    request.setAttribute("query", Web.text(request, "q"));
+                    request.setAttribute("assistantQuery", Web.text(request, "q"));
                     request.setAttribute("answer", Assistant.answer(
                         Web.text(request, "hoi"), Web.text(request, "q"), ctx.workspace(), ctx.uid(), ctx.time()));
                     WorkspacePage.page(request, response, "assistant", "Trợ lý hỏi nhanh", "assistant");

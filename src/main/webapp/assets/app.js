@@ -33,9 +33,18 @@
     if (event.key === 'Escape') { setDrawer(false); closeFlyouts(); closeActivePicker(true); }
   });
 
-  // Hỏi lại trước thao tác khó hoàn tác.
+  // Hỏi lại trước thao tác khó hoàn tác và kiểm tra tối thiểu khi lưu bản nháp.
   document.addEventListener('submit', (event) => {
     const submitter = event.submitter;
+    if (submitter?.name === 'save' && submitter.value === 'draft') {
+      const titleInput = event.target.querySelector('#title');
+      if (titleInput && !titleInput.value.trim()) {
+        event.preventDefault();
+        titleInput.focus();
+        titleInput.reportValidity?.();
+        return;
+      }
+    }
     const message = submitter?.dataset.confirm || event.target.dataset.confirm;
     if (message && !window.confirm(message)) { event.preventDefault(); return; }
     // Chặn gửi hai lần cùng một commandId.
@@ -44,6 +53,13 @@
         setTimeout(() => { button.disabled = true; }, 0);
       });
     }
+  });
+
+  // Khi quay lại bằng nút Back/Forward (bfcache), bật lại các nút submit.
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('form button[type=submit]:disabled').forEach((button) => {
+      button.disabled = false;
+    });
   });
 
   // Lưới giờ của lịch mở ở quanh giờ hiện tại (hoặc 07:00) thay vì nửa đêm; mỗi hàng 15 phút cao 12px.
@@ -204,7 +220,7 @@
       };
 
       const syncServerError = (el) => {
-        const error = el.dataset.error ? document.getElementById(el.dataset.error) : null;
+        const error = el?.dataset?.error ? document.getElementById(el.dataset.error) : null;
         if (!error?.hasAttribute('data-server-err')) return;
         const ok = el.validity.valid;
         error.hidden = ok;
@@ -372,6 +388,16 @@
       return kind === 'datetime-local' ? `${dmy} · ${pad2(parsed.h)}:${pad2(parsed.min)}` : dmy;
     };
     const getToday = () => {
+      try {
+        const vn = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }).format(new Date());
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(vn);
+        if (m) return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]), dateIso: vn };
+      } catch { /* fallback local Date */ }
       const now = new Date();
       return {
         y: now.getFullYear(),
@@ -625,6 +651,12 @@
           renderCalendar();
           const targetBtn = gridEl.querySelector(`.dp-day[data-date="${nextIso}"]`);
           if (targetBtn && !targetBtn.disabled) targetBtn.focus();
+          else {
+            const fallback = gridEl.querySelector('.dp-day.is-sel:not(:disabled)')
+              || gridEl.querySelector('.dp-day.is-today:not(:disabled)')
+              || gridEl.querySelector('.dp-day:not(:disabled)');
+            fallback?.focus();
+          }
         });
       }
 
@@ -710,7 +742,13 @@
         footL.append(clearBtn);
       }
       const doneBtn = makeBtn('dp-act dp-act-ok', kind === 'date' ? 'Đóng' : 'Xong');
-      doneBtn.addEventListener('click', () => closeActivePicker(true));
+      doneBtn.addEventListener('click', () => {
+        if (kind === 'time' && !input.value) {
+          const clamped = clampTime(Number(hourSel.value || 8), Number(minSel.value || 0));
+          commitValue(`${pad2(clamped.h)}:${pad2(clamped.min)}`);
+        }
+        closeActivePicker(true);
+      });
       foot.append(footL, doneBtn);
       pop.append(foot);
 
@@ -744,9 +782,17 @@
       };
 
       trigger.addEventListener('click', openPicker);
+      labelEl?.addEventListener('click', (event) => {
+        event.preventDefault();
+        suppressDocClose = true;
+        openPicker();
+      });
       input.addEventListener('click', (event) => {
         event.preventDefault();
         openPicker();
+      });
+      input.addEventListener('invalid', () => {
+        setTimeout(() => trigger.focus(), 0);
       });
       input.addEventListener('focus', () => {
         if (input.validity.valid && (!activePicker || activePicker.pop !== pop)) trigger.focus();

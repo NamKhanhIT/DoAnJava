@@ -55,7 +55,7 @@ public final class Reports {
     }
 
     public static int score(int total, int approved, int onTime, int late, int submitted, int returned) {
-        if (total == 0) return 0;
+        if (total == 0 || (approved == 0 && onTime == 0 && late == 0 && submitted == 0)) return 0;
         double timeliness = onTime + late == 0 ? 1 : (double) onTime / (onTime + late);
         double quality = submitted == 0 ? 1 : Math.max(0, 1 - (double) returned / submitted);
         double completion = (double) approved / total;
@@ -126,13 +126,14 @@ public final class Reports {
             LocalDateTime due = Views.parse(J.s(task, "due"), LocalTime.MAX);
             if (reference != null && due != null && reference.isAfter(due)) {
                 late++;
-            } else if (status.equals("done")) {
+            } else if (status.equals("done") && (due == null || reference != null)) {
                 onTime++;
             }
         }
 
         Map<String, Object> asRow(String id, String person) {
             Map<String, Object> row = new LinkedHashMap<>();
+            boolean noData = total == 0 || (approved == 0 && onTime == 0 && late == 0 && submitted == 0);
             int score = score(total, approved, onTime, late, submitted, returned);
             row.put("id", id);
             row.put("person", person);
@@ -145,7 +146,7 @@ public final class Reports {
             row.put("submitted", submitted);
             row.put("returned", returned);
             row.put("score", score);
-            row.put("rating", total == 0 ? "Chưa có dữ liệu" : rating(score));
+            row.put("rating", noData ? "Chưa đủ dữ liệu" : rating(score));
             row.put("onTimePct", onTime + late == 0 ? 0 : Math.round(onTime * 100f / (onTime + late)));
             row.put("donePct", total == 0 ? 0 : Math.round(approved * 100f / total));
             return row;

@@ -11,9 +11,9 @@
             <c:url value="/cong-viec" var="qReview"><c:param name="pham-vi" value="review"/></c:url>
             <c:url value="/van-ban" var="qDocs"><c:param name="chua-doc" value="1"/></c:url>
             <a class="chip" href="<c:out value='${qMine}'/>">Việc của tôi <b><c:out value="${b.myOpenCount}"/></b></a>
-            <a class="chip ${b.lateCount gt 0 ? 'bad' : ''}" href="<c:out value='${qLate}'/>">Quá hạn <b><c:out value="${b.lateCount}"/></b></a>
+            <a class="chip ${navCounts.late gt 0 ? 'bad' : ''}" href="<c:out value='${qLate}'/>">Quá hạn trong phạm vi <b><c:out value="${navCounts.late}"/></b></a>
             <a class="chip" href="<c:out value='${qReview}'/>">Chờ tôi duyệt <b><c:out value="${fn:length(b.review)}"/></b></a>
-            <a class="chip" href="<c:out value='${qDocs}'/>">Văn bản chưa đọc <b><c:out value="${fn:length(b.unreadDocs)}"/></b></a>
+            <a class="chip" href="<c:out value='${qDocs}'/>">Văn bản chưa đọc <b><c:out value="${b.unreadDocsCount}"/></b></a>
         </div>
         <c:choose>
             <c:when test="${not empty b.focus}">
@@ -52,7 +52,7 @@
                     <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
                     <li><span class="when"><c:out value="${ev.time}"/></span>
                         <span><a href="<c:out value='${evUrl}'/>"><c:out value="${ev.title}"/></a>
-                        <small class="meta"> · <c:out value="${ev.place}"/><c:if test="${ev.status eq 'cancelled'}"> · Đã hủy</c:if></small></span></li>
+                        <small class="meta"><c:if test="${not empty ev.place}"> · <c:out value="${ev.place}"/></c:if><c:if test="${ev.status eq 'cancelled'}"> · Đã hủy</c:if></small></span></li>
                 </c:forEach>
             </ul></c:otherwise>
         </c:choose>

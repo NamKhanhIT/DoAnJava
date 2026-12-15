@@ -136,7 +136,7 @@ public final class Agenda {
         switch (f.view()) {
             case "ngay" -> result.put("grid", grid(List.of(f.date()), shown, due, conflicts, f, uid, now));
             case "thang" -> result.put("month", month(first, shown, due, conflicts, f, uid, today));
-            case "ds" -> result.put("agenda", list(monday, shown, due, conflicts, f, today));
+            case "ds" -> result.put("agenda", list(monday, shown, due, conflicts, f, today, uid));
             default -> {
                 List<LocalDate> week = new ArrayList<>();
                 for (int i = 0; i < 7; i++) week.add(monday.plusDays(i));
@@ -160,7 +160,8 @@ public final class Agenda {
             .sorted(Comparator.comparing(event -> J.s(event, "start")))
             .map(event -> {
                 Map<String, Object> row = Views.map(event);
-                row.put("time", Views.hm(J.s(event, "start")) + "–" + Views.hm(J.s(event, "end")));
+                row.put("time", timeRange(J.s(event, "start"), J.s(event, "end")));
+        row.put("multiDay", !start(event).toLocalDate().equals(end(event).toLocalDate()));
                 row.put("mine", J.o(event, "resp").has(uid) ? J.s(J.o(event, "resp"), uid) : "");
                 return row;
             }).toList();
@@ -270,14 +271,14 @@ public final class Agenda {
     }
 
     private static List<Map<String, Object>> list(LocalDate monday, List<JsonObject> events, List<JsonObject> due,
-            Map<String, List<String>> conflicts, Filter f, LocalDate today) {
+            Map<String, List<String>> conflicts, Filter f, LocalDate today, String uid) {
         List<Map<String, Object>> days = new ArrayList<>();
         for (int i = 0; i < 7; i++) {
             LocalDate day = monday.plusDays(i);
             List<Map<String, Object>> items = new ArrayList<>();
             for (JsonObject event : events) {
                 if (!overlaps(event, day.atStartOfDay(), day.plusDays(1).atStartOfDay())) continue;
-                Map<String, Object> row = item(event, conflicts, f, "");
+                Map<String, Object> row = item(event, conflicts, f, uid);
                 row.put("tag", J.s(event, "status").equals("cancelled") ? "Đã hủy"
                     : J.s(event, "scope").equals("shared") ? "Lịch chung" : "Cá nhân");
                 items.add(row);
@@ -330,7 +331,8 @@ public final class Agenda {
         if (event == null) return null;
         Map<String, Object> row = Views.map(event);
         boolean cancelled = J.s(event, "status").equals("cancelled");
-        row.put("time", Views.hm(J.s(event, "start")) + "–" + Views.hm(J.s(event, "end")));
+        row.put("time", timeRange(J.s(event, "start"), J.s(event, "end")));
+        row.put("multiDay", !start(event).toLocalDate().equals(end(event).toLocalDate()));
         row.put("conflictWith", cancelled ? List.of() : conflicts.getOrDefault(id, List.of()));
         row.put("myResponse", J.o(event, "resp").has(uid) ? J.s(J.o(event, "resp"), uid) : "");
         row.put("canRespond", !cancelled && J.contains(J.a(event, "att"), uid) && !uid.equals(J.s(event, "host")));
@@ -353,6 +355,15 @@ public final class Agenda {
         return result;
     }
 
+    private static String timeRange(String startRaw, String endRaw) {
+        LocalDateTime s = Views.parse(startRaw, LocalTime.MIN);
+        LocalDateTime e = Views.parse(endRaw, LocalTime.MIN);
+        if (s != null && e != null && !s.toLocalDate().equals(e.toLocalDate())) {
+            return Views.dt(startRaw) + " – " + Views.dt(endRaw);
+        }
+        return Views.hm(startRaw) + "–" + Views.hm(endRaw);
+    }
+
     private static Map<String, Object> item(JsonObject event, Map<String, List<String>> conflicts, Filter f, String uid) {
         String id = J.s(event, "id");
         StringBuilder cls = new StringBuilder("evt");
@@ -364,7 +375,8 @@ public final class Agenda {
         row.put("id", id);
         row.put("kind", "event");
         row.put("title", J.s(event, "title"));
-        row.put("time", Views.hm(J.s(event, "start")) + "–" + Views.hm(J.s(event, "end")));
+        row.put("time", timeRange(J.s(event, "start"), J.s(event, "end")));
+        row.put("multiDay", !start(event).toLocalDate().equals(end(event).toLocalDate()));
         row.put("place", J.s(event, "place"));
         row.put("status", J.s(event, "status"));
         row.put("cls", cls.toString());

@@ -20,10 +20,10 @@
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121501'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121501'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121502'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121503'/>">
     <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121501'/>"></c:if>
     <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121501'/>"></c:if>
-    <script src="<c:url value='/assets/app.js?v=2026121502'/>" defer></script>
+    <script src="<c:url value='/assets/app.js?v=2026121503'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>
@@ -79,14 +79,16 @@
     <div class="app-main">
         <header class="topline">
             <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-expanded="false" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <c:if test="${not isAdmin}">
             <form class="find" role="search" method="get" action="<c:url value='/tim-kiem'/>">
                 <label class="sr-only" for="global-q">Tìm trong phần mềm</label>
                 <input id="global-q" name="q" type="search" placeholder="Tìm văn bản, công việc, lịch, cán bộ" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
             </form>
+            </c:if>
             <div class="tools">
-                <c:if test="${not isAdmin}"><a class="ask" href="<c:url value='/tro-ly'/>"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Hỏi trợ lý</span></a></c:if>
+                <c:if test="${not isAdmin}"><a class="ask" href="<c:url value='/tro-ly'/>"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Hỏi trợ lý</span></a>
                 <a class="icon-btn" href="<c:url value='/thong-bao'/>" aria-label="Thông báo, ${unread} chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
-                    <c:if test="${unread gt 0}"><span class="c"><c:out value="${unread}"/></span></c:if></a>
+                    <c:if test="${unread gt 0}"><span class="c"><c:out value="${unread}"/></span></c:if></a></c:if>
                 <span class="me"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></span>
                 <c:choose><c:when test="${isAdmin}"><span class="avatar" aria-hidden="true"><c:out value="${ui:initials(account.name)}"/></span></c:when>
                 <c:otherwise><a class="avatar" href="<c:url value='/ho-so'/>" aria-label="Hồ sơ cá nhân"><c:out value="${ui:initials(account.name)}"/></a></c:otherwise></c:choose>
