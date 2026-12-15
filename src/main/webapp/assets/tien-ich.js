@@ -11,11 +11,20 @@
     const digits = text => text.replace(/[^0-9]/g, '');
     function put(start, raw) {
       const value = digits(raw);
+      if (!value) return;
       if (value.length >= 6) start = 0;
+      const editing = value.length === 1 && cells[start].value !== '';
       const part = value.slice(0, 6 - start);
       for (let i = 0; i < part.length; i++) cells[start + i].value = part[i];
       sync();
-      cells[Math.min(start + part.length, 5)].select();
+      const next = cells[start + part.length];
+      if (!editing && next && !next.value) {
+        next.focus();
+      } else {
+        const last = cells[start + part.length - 1];
+        last.focus();
+        last.setSelectionRange(1, 1);
+      }
     }
     for (let i = 0; i < 6; i++) {
       const cell = document.createElement('input');
@@ -30,8 +39,17 @@
       cell.setAttribute('aria-describedby', 'code-hint');
       cell.addEventListener('focus', () => cell.select());
       cell.addEventListener('click', () => cell.select());
-      cell.addEventListener('input', () => {
-        const value = digits(cell.value);
+      cell.addEventListener('beforeinput', event => {
+        if (!event.cancelable || event.inputType !== 'insertText' || !event.data) return;
+        event.preventDefault();
+        // Một phím chỉ thay đổi một ô, kể cả khi con trỏ nằm sau số cũ.
+        if (i === 5 && cell.value && cell.selectionStart === cell.selectionEnd &&
+            event.data.length === 1) return;
+        put(i, event.data);
+      });
+      cell.addEventListener('input', event => {
+        // Dự phòng cho tự điền và bàn phím không cho hủy beforeinput.
+        const value = digits(event.data || cell.value);
         cell.value = '';
         if (value) put(i, value);
         else sync();
@@ -41,7 +59,9 @@
         put(i, event.clipboardData.getData('text'));
       });
       cell.addEventListener('keydown', event => {
-        if (event.key === 'Backspace' && !cell.value && i) {
+        if (event.repeat && /^[0-9]$/.test(event.key)) {
+          event.preventDefault();
+        } else if (event.key === 'Backspace' && !cell.value && i) {
           event.preventDefault();
           cells[i - 1].value = '';
           cells[i - 1].select();
@@ -58,7 +78,8 @@
     code.type = 'hidden';
     code.after(group);
     code.form.addEventListener('submit', sync);
-    put(0, code.value);
+    if (code.value) put(0, code.value);
+    else cells[0].focus();
   }
 
   const panel = document.querySelector('.bell-panel');
