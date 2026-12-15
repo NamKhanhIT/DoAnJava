@@ -16,6 +16,9 @@
       const part = value.slice(0, 6 - start);
       for (let i = 0; i < part.length; i++) cells[start + i].value = part[i];
       sync();
+      const last = cells[start + part.length - 1];
+      last.focus({preventScroll: true});
+      last.setSelectionRange(1, 1);
     }
     for (let i = 0; i < 6; i++) {
       const cell = document.createElement('input');
@@ -33,12 +36,19 @@
       cell.addEventListener('beforeinput', event => {
         if (!event.cancelable || event.inputType !== 'insertText' || !event.data) return;
         event.preventDefault();
-        // Một phím chỉ thay đổi một ô, kể cả khi con trỏ nằm sau số cũ.
-        put(i, event.data);
+        // Chỉ chuyển khi nhận số tiếp theo. Chọn lại ô để sửa tại chỗ.
+        const append = cell.value && cell.selectionStart === 1 && event.data.length === 1;
+        if (append && (!cells[i + 1] || cells[i + 1].value)) return;
+        put(append ? i + 1 : i, event.data);
       });
       cell.addEventListener('input', event => {
         // Dự phòng cho tự điền và bàn phím không cho hủy beforeinput.
-        const value = digits(event.data || cell.value);
+        const value = digits(cell.value);
+        if (value.length === 2 && event.data?.length === 1) {
+          cell.value = value[0];
+          if (cells[i + 1] && !cells[i + 1].value) put(i + 1, value[1]);
+          return;
+        }
         cell.value = '';
         if (value) put(i, value);
         else sync();
@@ -50,6 +60,11 @@
       cell.addEventListener('keydown', event => {
         if (event.repeat && /^[0-9]$/.test(event.key)) {
           event.preventDefault();
+        } else if (event.key === 'Backspace' && !cell.value && i) {
+          event.preventDefault();
+          cells[i - 1].value = '';
+          cells[i - 1].focus();
+          sync();
         } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
           cells[i + (event.key === 'ArrowLeft' ? -1 : 1)]?.select();
@@ -62,7 +77,7 @@
     code.type = 'hidden';
     code.after(group);
     document.getElementById('code-hint').textContent =
-      'Chọn từng ô, dùng Tab hoặc phím mũi tên để chuyển ô. Bạn cũng có thể dán cả 6 số.';
+      'Nhập liên tiếp hoặc dán cả 6 số. Chọn một ô để sửa số trong ô đó.';
     code.form.addEventListener('submit', sync);
     if (code.value) put(0, code.value);
     else cells[0].focus();
