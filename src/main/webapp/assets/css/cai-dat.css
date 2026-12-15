@@ -62,5 +62,8 @@
 .settings .time-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
 .settings .time-columns label { display:grid; gap:4px; color:var(--ink-3); font-size:14px; font-weight:400 }
 .settings .time-columns select { min-width:0; width:100%; padding:7px 6px; font-variant-numeric:tabular-nums }
+#to-chuc label[for="o-remind"] { font-size:15px; font-weight:600 }
+#to-chuc #o-remind { margin-top:auto }
+#to-chuc .time-columns select, #to-chuc #o-remind { height:2.5rem }
 .settings .pref-row.form { align-items:flex-end }
 .settings .pref-row.form button { min-height:40px }
