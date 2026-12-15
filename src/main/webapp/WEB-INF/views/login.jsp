@@ -36,7 +36,7 @@
         <c:when test="${otpStep}">
           <input type="hidden" name="step" value="verify">
           <c:if test="${not empty demoOtp}">
-            <p class="note">Mã mô phỏng trên máy này: <output class="code-out" data-demo-otp><c:out value="${demoOtp}"/></output></p>
+            <p class="demo otp">Mã mô phỏng trên máy này: <output class="code-out" data-demo-otp><c:out value="${demoOtp}"/></output></p>
           </c:if>
           <div class="fields">
             <div class="field">
@@ -49,7 +49,7 @@
             </div>
           </div>
           <button class="btn btn-primary go" type="submit">Xác nhận và vào hệ thống</button>
-          <p class="note"><a class="tl" href="<c:url value='/dang-nhap?khac=1'/>">Đổi tài khoản</a></p>
+          <p class="form-links"><a class="tl" href="<c:url value='/dang-nhap?khac=1'/>">Đổi tài khoản</a></p>
         </c:when>
         <c:otherwise>
           <input type="hidden" name="step" value="login">
