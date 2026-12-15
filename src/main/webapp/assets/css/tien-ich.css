@@ -174,3 +174,18 @@ main.page:has(> .err-card) { justify-content: center; align-items: center; paddi
   .home-shortcuts { padding: 12px; gap: 6px; }
   .home-shortcuts a { padding: 8px; }
 }
+
+/* Nền tối: các màu viết cố định ở trên đổi sang biến của bảng màu trong app.css. */
+html[data-theme="toi"] :is(.result-list a, .doc-brief summary, .all-link, .track-key b) { color: var(--primary-text); }
+html[data-theme="toi"] :is(.list-pages span, .track-heading span, .track-key, .bell-head span, .recent-link small, .list-controls .reset-list) { color: var(--muc-2); }
+html[data-theme="toi"] :is(.list-controls a:not([aria-current=true], .reset-list), .list-pages a:not([aria-current=page]), .home-shortcuts a, .doc-progress, .recent-link.is-new, .bell-panel[open] summary) { background: var(--lam-mist); color: var(--muc); }
+html[data-theme="toi"] :is(.list-controls a:not([aria-current=true]), .list-pages a:not([aria-current=page]), .home-shortcuts a, .recent-link):hover { background: var(--lam-soft); }
+html[data-theme="toi"] .bell-panel section { background: var(--men); color: var(--muc); border-color: var(--line); }
+html[data-theme="toi"] :is(.recent-link, .all-link) { border-top-color: var(--line); }
+html[data-theme="toi"] .recent-link { color: var(--muc); }
+html[data-theme="toi"] :is(.list-controls form input, .doc-brief textarea) { background: var(--men); color: var(--muc); border-color: var(--line-input); }
+html[data-theme="toi"] .result-kind, html[data-theme="toi"] .doc-deadline { background: var(--info-bg); color: var(--info); }
+html[data-theme="toi"] .result-kind.lich { background: var(--ok-bg); color: var(--ok); }
+html[data-theme="toi"] .doc-brief [role=status] { color: var(--ok); }
+html[data-theme="toi"] :is(.result-kind.van-ban, .doc-deadline.doc-soon) { background: var(--warn-bg); color: var(--warn); }
+html[data-theme="toi"] .doc-deadline.doc-late { background: var(--bad-bg); color: var(--bad); }
