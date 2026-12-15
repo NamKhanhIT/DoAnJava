@@ -120,11 +120,11 @@
         <dl class="pub-contact-dl pol-verify-dl">
           <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
           <div><dt>Zalo và Điện thoại</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd></div>
-          <div><dt>Email chính thức</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></dd></div>
+          <div><dt>Thư điện tử chính thức</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@<wbr>gmail.com</a></dd></div>
           <div><dt>Địa chỉ trang web</dt><dd><code>https://phanmemcongvu.com</code></dd></div>
         </dl>
         <div class="pub-actions">
-          <a class="pub-btn" href="<c:url value='/'/>">Về trang giới thiệu</a>
+          <a class="pub-btn" href="<c:url value='/gioi-thieu'/>">Về trang giới thiệu</a>
           <a class="pub-btn pub-btn-primary" href="<c:url value='/dang-nhap'/>">Đăng nhập hệ thống</a>
         </div>
       </article>

@@ -109,7 +109,25 @@ class NavTest {
     }
 
     @Test
+    void leadersAndDelegatedStaffHaveIndependentMenuRights() {
+        for (String role : List.of("ct", "pct")) {
+            Nav.Menu menu = Nav.build(new JsonObject(), J.obj("role", role), "ban-giao",
+                false, true, LocalDateTime.of(2026, 1, 1, 8, 0));
+            assertTrue(group(menu, "dh").open());
+            assertEquals("/ban-giao", item(group(menu, "dh"), "ban-giao").href());
+            assertFalse(group(menu, "vb").items().stream().anyMatch(i -> i.key().equals("vb-tiep")));
+        }
+        Nav.Menu staff = Nav.build(new JsonObject(), J.obj("role", "cc"), "vb-tiep",
+            true, false, LocalDateTime.of(2026, 1, 1, 8, 0));
+        assertTrue(group(staff, "vb").open());
+        assertFalse(group(staff, "dh").items().stream().anyMatch(i -> i.key().equals("ban-giao")));
+    }
+
+    @Test
     void currentKeyFromPath() {
+        for (String path : List.of("/lich-su", "/bao-cao-khac", "/van-ban-moi", "/cong-viec-khac")) {
+            assertEquals("", Nav.current(path, null, null));
+        }
         assertEquals("bang", Nav.current("", "", ""));
         assertEquals("viec-giao", Nav.current("/cong-viec", "assigned", ""));
         assertEquals("viec-toi", Nav.current("/cong-viec", "mine", ""));

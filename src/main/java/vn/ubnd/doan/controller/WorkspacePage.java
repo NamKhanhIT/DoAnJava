@@ -101,7 +101,13 @@ final class WorkspacePage {
         request.setAttribute("canImport", service.may(session, "docImport", null));
         request.setAttribute("canAssign", service.may(session, "assign", null));
         request.setAttribute("canExport", service.may(session, "export", null));
-        request.setAttribute("unread", Views.rows(J.a(workspace, "notifs")).stream()
+        String back = request.getServletPath();
+        if (back.isEmpty()) back = "/";
+        if (request.getQueryString() != null) back += "?" + request.getQueryString();
+        request.setAttribute("notificationBack", back);
+        var notifications = notifications(workspace);
+        request.setAttribute("recentNotes", notifications.stream().limit(5).map(Views::map).toList());
+        request.setAttribute("unread", notifications.stream()
             .filter(item -> !J.b(item, "read")).count());
         request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
         request.setAttribute("isAdmin", admin);
@@ -112,6 +118,11 @@ final class WorkspacePage {
         request.setAttribute("tenant", Views.tenant(workspace, account));
         request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
         return new Context(service, session, workspace, account, uid, time, people, tasks, admin, leader);
+    }
+
+    static List<JsonObject> notifications(JsonObject workspace) {
+        return Views.rows(J.a(workspace, "notifs")).stream()
+            .sorted(Comparator.comparing((JsonObject note) -> J.s(note, "at")).reversed()).toList();
     }
 
     static void page(HttpServletRequest request, HttpServletResponse response, String template, String title,

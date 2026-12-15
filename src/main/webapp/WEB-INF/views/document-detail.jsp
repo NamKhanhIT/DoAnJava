@@ -10,7 +10,7 @@
     <c:if test="${document.dir eq 'in'}">
     <div class="actions">
         <c:if test="${canAssign}"><c:url value="/cong-viec/giao" var="assign"><c:param name="doc" value="${document.id}"/></c:url>
-            <a class="btn btn-p" href="<c:out value='${assign}'/>"><svg class="ic"><use href="#i-plus"/></svg>Xác nhận đề xuất và giao việc</a></c:if>
+            <a class="btn btn-p" href="<c:out value='${assign}'/>"><svg class="ic"><use href="#i-plus"/></svg>${not empty follow.tasks() ? 'Giao thêm công việc' : empty document.suggestion ? 'Giao việc từ văn bản' : 'Xác nhận đề xuất và giao việc'}</a></c:if>
         <c:url value="/lich" var="fromDoc"><c:param name="doc" value="${document.id}"/></c:url>
         <a class="btn" href="<c:out value='${fromDoc}'/>#tao-lich"><svg class="ic"><use href="#i-cal"/></svg>Tạo lịch liên quan</a>
         <c:if test="${unseen}">
@@ -21,6 +21,39 @@
     </c:if>
 </div>
 
+<c:if test="${not empty follow}">
+    <section class="card doc-follow" aria-labelledby="next-action">
+        <div>
+            <div class="doc-follow-head">
+                <h2 id="next-action">Việc cần làm tiếp theo</h2>
+                <span class="doc-deadline doc-${follow.tone()}"><c:out value="${follow.deadline()}"/></span>
+            </div>
+            <p><c:out value="${follow.hint()}"/></p>
+            <c:if test="${not empty follow.nextId()}">
+                <c:url var="nextLink" value="/cong-viec/chi-tiet"><c:param name="id" value="${follow.nextId()}"/></c:url>
+                <a class="doc-next-link" href="<c:out value='${nextLink}'/>"><c:out value="${follow.nextTitle()}"/> →</a>
+            </c:if>
+            <details class="doc-brief">
+                <summary>Tóm tắt giao ban</summary>
+                <textarea readonly rows="6" aria-label="Nội dung tóm tắt giao ban"><c:out value="${follow.brief()}"/></textarea>
+                <button type="button" class="btn btn-sm" data-copy-brief>Sao chép tóm tắt</button>
+                <span role="status"></span>
+            </details>
+        </div>
+        <div class="doc-progress">
+            <strong>Tiến độ trong phạm vi bạn xem</strong>
+            <c:choose>
+                <c:when test="${not empty follow.tasks()}">
+                    <progress aria-label="Số công việc hoàn thành" max="${fn:length(follow.tasks())}" value="${follow.done()}"></progress>
+                    <span>${follow.done()}/${fn:length(follow.tasks())} việc hoàn thành · ${follow.late()} trễ hạn</span>
+                    <c:if test="${follow.pending() gt 0}"><strong>${follow.pending()} việc chờ bạn duyệt</strong></c:if>
+                </c:when>
+                <c:otherwise><span>Chưa có công việc trong danh sách</span></c:otherwise>
+            </c:choose>
+            <a href="#linked-work">${fn:length(follow.events())} lịch liên quan · Xem danh sách ↓</a>
+        </div>
+    </section>
+</c:if>
 <div class="grid-2">
 <div class="col">
     <section class="card">
@@ -51,25 +84,21 @@
                 <c:url value="/van-ban/mau" var="source"><c:param name="sample" value="${document.suggestion.sample}"/></c:url>
                 <p class="meta"><a href="<c:out value='${source}'/>"><svg class="ic ic-sm"><use href="#i-download"/></svg> Tải công văn mẫu để đối chiếu</a></p>
             </c:when>
-            <c:otherwise><p class="muted">Văn bản này chưa có bản phân tích. Người có quyền giao việc vẫn có thể giao trực tiếp từ văn bản.</p></c:otherwise>
+            <c:otherwise><p class="muted">Chưa có bản phân tích. Hãy đối chiếu yêu cầu và hạn xử lý trong văn bản gốc.</p></c:otherwise>
             </c:choose>
         </div>
     </section>
     <section class="card">
-        <div class="card-h"><h2>Công việc và lịch liên quan</h2></div>
-        <c:if test="${empty document.tasks and empty document.events}"><p class="empty">Chưa có công việc hay lịch nào được tạo từ văn bản này.</p></c:if>
+        <div class="card-h"><h2 id="linked-work">Công việc và lịch liên quan</h2></div>
+        <c:if test="${empty follow.tasks() and empty follow.events()}"><p class="empty">Chưa có công việc hoặc lịch liên quan trong phạm vi bạn được xem.</p></c:if>
         <ul class="rows">
-            <c:forEach var="taskId" items="${document.tasks}">
-                <c:forEach var="task" items="${workspace.tasks}"><c:if test="${task.id eq taskId}">
-                    <c:url value="/cong-viec/chi-tiet" var="linked"><c:param name="id" value="${taskId}"/></c:url>
+            <c:forEach var="task" items="${follow.tasks()}">
+                    <c:url value="/cong-viec/chi-tiet" var="linked"><c:param name="id" value="${task.id}"/></c:url>
                     <li class="row"><div class="row-t"><a href="<c:out value='${linked}'/>"><c:out value="${task.title}"/></a><span class="row-m"><t:av uid="${task.owner}" name="${true}"/></span></div><t:status st="${task.st}"/></li>
-                </c:if></c:forEach>
             </c:forEach>
-            <c:forEach var="eventId" items="${document.events}">
-                <c:forEach var="ev" items="${workspace.events}"><c:if test="${ev.id eq eventId}">
-                    <c:url value="/lich/chi-tiet" var="linkedEv"><c:param name="id" value="${eventId}"/></c:url>
+            <c:forEach var="ev" items="${follow.events()}">
+                    <c:url value="/lich/chi-tiet" var="linkedEv"><c:param name="id" value="${ev.id}"/></c:url>
                     <li class="row"><div class="row-t"><a href="<c:out value='${linkedEv}'/>"><c:out value="${ev.title}"/></a><span class="row-m"><svg class="ic ic-sm"><use href="#i-cal"/></svg><c:out value="${ui:dt(ev.start)}"/></span></div><span class="tag">Lịch</span></li>
-                </c:if></c:forEach>
             </c:forEach>
         </ul>
     </section>

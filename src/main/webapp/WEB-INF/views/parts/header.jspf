@@ -18,16 +18,24 @@
     <meta property="og:description" content="<c:out value='${metaDesc}'/>">
     <title><c:out value="${resolvedTitle}"/> · Phần mềm Quản lý công vụ</title>
     <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121507'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121507'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121507'/>">
-    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121507'/>"></c:if>
-    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121507'/>"></c:if>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121508'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121508'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121508'/>">
+    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121508'/>"></c:if>
+    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121508'/>"></c:if>
+    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=4'/>">
     <%-- Nền tối, cỡ chữ chỉ dành cho trang sau đăng nhập; trang công khai và đăng nhập có bảng màu riêng. --%>
-    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=2026121507'/>"></script></c:if>
-    <script src="<c:url value='/assets/app.js?v=2026121507'/>" defer></script>
+    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=2026121508'/>"></script></c:if>
+    <script src="<c:url value='/assets/tien-ich.js?v=5'/>" defer></script>
+    <script src="<c:url value='/assets/app.js?v=2026121508'/>" defer></script>
 </head>
 <body>
+<c:if test="${not empty successMessage}">
+    <div class="success-popup" role="status" data-success>
+        <span aria-hidden="true">✓</span><c:out value="${successMessage}"/>
+        <button type="button" aria-label="Đóng thông báo">×</button>
+    </div>
+</c:if>
 <%@ include file="icons.jspf" %>
 <a class="skip" href="#noi-dung">Đến nội dung</a>
 <c:choose><c:when test="${not empty menu}">
@@ -83,12 +91,11 @@
             <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-expanded="false" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
             <form class="find" role="search" method="get" action="<c:url value='/tim-kiem'/>">
                 <label class="sr-only" for="global-q">Tìm trong phần mềm</label>
-                <input id="global-q" name="q" type="search" placeholder="Tìm văn bản, công việc, lịch, cán bộ" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
+                <input id="global-q" name="q" type="search" placeholder="Tìm công việc, văn bản, lịch" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
             </form>
             <div class="tools">
                 <c:if test="${not isAdmin}"><a class="ask" href="<c:url value='/tro-ly'/>"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Hỏi trợ lý</span></a></c:if>
-                <a class="icon-btn" href="<c:url value='/thong-bao'/>" aria-label="Thông báo, ${unread} chưa đọc"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
-                    <c:if test="${unread gt 0}"><span class="c"><c:out value="${unread}"/></span></c:if></a>
+                <%@ include file="notification-panel.jspf" %>
                 <span class="me"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></span>
                 <c:choose><c:when test="${isAdmin}"><span class="avatar" aria-hidden="true"><c:out value="${ui:initials(account.name)}"/></span></c:when>
                 <c:otherwise><a class="avatar" href="<c:url value='/ho-so'/>" aria-label="Hồ sơ cá nhân"><c:out value="${ui:initials(account.name)}"/></a></c:otherwise></c:choose>

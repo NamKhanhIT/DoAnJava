@@ -9,9 +9,9 @@
             <p class="dl-desc"><c:out value="${invited.name}"/> (<c:out value="${invited.email}"/>) đang chờ kích hoạt.</p>
         </header>
         <div class="dl-f"><label for="iv-link">Liên kết kích hoạt</label>
-            <input class="dl-in" id="iv-link" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
-        <p class="dl-note">Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
-            <b><c:out value="${ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b> (giờ UTC). Trang này không hiện lại liên kết sau khi rời đi.</p>
+            <input class="dl-in" id="iv-link" autocomplete="off" aria-describedby="iv-note" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
+        <p class="dl-note" id="iv-note">Sao chép liên kết trước khi rời trang. Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
+            <b><c:out value="${ui:dt(fn:substring(invited.activation.expiresAt, 0, 16))}"/></b> (giờ UTC).</p>
         <a class="dl-btn dl-btn-link" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về Cán bộ và phòng ban' : 'Về trang của xã'}"/></a>
     </section>
 </div>

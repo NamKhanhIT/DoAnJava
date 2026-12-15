@@ -54,6 +54,12 @@ public final class CommuneDAO {
     }
 
     void replaceAll(Connection conn, List<Commune> communes, List<Department> departments) throws SQLException {
+        if (conn.getAutoCommit()) {
+            throw new SQLException("Cần mở giao dịch trước khi thay thế dữ liệu đơn vị và phòng ban.");
+        }
+        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.departments")) {
+            clear.executeUpdate();
+        }
         try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.communes")) {
             clear.executeUpdate();
         }
@@ -70,9 +76,6 @@ public final class CommuneDAO {
             ps.executeBatch();
         }
 
-        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.departments")) {
-            clear.executeUpdate();
-        }
         String insertDept = "INSERT INTO dbo.departments (dept_id, tenant_id, ten_phong) VALUES (?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(insertDept)) {
             for (Department d : departments) {

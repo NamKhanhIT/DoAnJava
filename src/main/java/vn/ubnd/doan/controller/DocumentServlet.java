@@ -32,6 +32,11 @@ public final class DocumentServlet extends HttpServlet {
                 case "/van-ban/chi-tiet" -> {
                     JsonObject document = WorkspacePage.find(ctx.workspace(), "docs", id);
                     request.setAttribute("document", Views.of(document));
+                    if ("in".equals(J.s(document, "dir"))) {
+                        request.setAttribute("follow", DocumentFollowUp.build(document, ctx.tasks(),
+                            Views.rows(J.a(ctx.workspace(), "events")), ctx.uid(), ctx.time(),
+                            Boolean.TRUE.equals(request.getAttribute("canAssign"))));
+                    }
                     String dept = J.s(document, "dept");
                     boolean author = ctx.uid().equals(J.s(document, "author"));
                     request.setAttribute("author", author);
