@@ -6,6 +6,9 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import vn.ubnd.doan.model.Assistant;
 import vn.ubnd.doan.model.Dashboard;
@@ -16,28 +19,34 @@ import vn.ubnd.doan.service.J;
 /** Màn hình tổng quan, tìm kiếm toàn hệ thống, trợ lý hỏi nhanh và hướng dẫn sử dụng. */
 @WebServlet({"", "/tim-kiem", "/tro-ly", "/huong-dan"})
 public final class DashboardServlet extends HttpServlet {
+    public record Hit(String kind, String text, Map<String, Object> row) {}
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
             switch (request.getServletPath()) {
                 case "/tim-kiem" -> {
-                    String query = Web.text(request, "q");
-                    String needle = query.toLowerCase(Locale.ROOT);
-                    if (needle.length() >= 2) {
-                        request.setAttribute("foundTasks", ctx.tasks().stream()
-                            .filter(task -> (J.s(task, "title") + " " + J.s(task, "code") + " " + J.s(task, "desc"))
-                                .toLowerCase(Locale.ROOT).contains(needle))
-                            .limit(20).map(task -> TaskBoard.decorate(task, ctx.time())).toList());
-                        request.setAttribute("foundDocs", Views.rows(J.a(ctx.workspace(), "docs")).stream()
-                            .filter(doc -> (J.s(doc, "no") + " " + J.s(doc, "title") + " " + J.s(doc, "issuer") + " "
-                                + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
-                            .limit(20).map(Views::map).toList());
-                        request.setAttribute("foundEvents", Views.rows(J.a(ctx.workspace(), "events")).stream()
-                            .filter(event -> (J.s(event, "title") + " " + J.s(event, "place") + " " + J.s(event, "desc"))
-                                .toLowerCase(Locale.ROOT).contains(needle))
-                            .limit(20).map(Views::map).toList());
+                    List<Hit> hits = new ArrayList<>();
+                    if (Web.text(request, "q").length() >= 2) {
+                        for (var t : ctx.tasks()) {
+                            hits.add(new Hit("viec", J.s(t, "title") + " " + J.s(t, "code") + " " + J.s(t, "desc"),
+                                TaskBoard.decorate(t, ctx.time())));
+                        }
+                        for (var d : Views.rows(J.a(ctx.workspace(), "docs"))) {
+                            hits.add(new Hit("van-ban", J.s(d, "no") + " " + J.s(d, "title") + " "
+                                + J.s(d, "issuer") + " " + J.s(d, "summary"), Views.map(d)));
+                        }
+                        for (var e : Views.rows(J.a(ctx.workspace(), "events"))) {
+                            hits.add(new Hit("lich", J.s(e, "title") + " " + J.s(e, "place") + " " + J.s(e, "desc"),
+                                Views.map(e)));
+                        }
                     }
-                    request.setAttribute("query", query);
+                    var listing = ListPage.from(request, hits, Hit::text, List.of(
+                        new ListPage.Choice<>("viec", "Công việc", h -> h.kind().equals("viec")),
+                        new ListPage.Choice<>("van-ban", "Văn bản", h -> h.kind().equals("van-ban")),
+                        new ListPage.Choice<>("lich", "Lịch công tác", h -> h.kind().equals("lich"))), 10, 2);
+                    request.setAttribute("listing", listing);
+                    request.setAttribute("query", listing.query());
                     WorkspacePage.page(request, response, "search", "Tìm kiếm", "search");
                 }
                 case "/tro-ly" -> {

@@ -117,10 +117,11 @@ public final class StaffServlet extends HttpServlet {
     /** Thông báo của người đăng nhập, mới nhất lên đầu. */
     private static void showNotifications(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
-        List<Map<String, Object>> notes = Views.rows(J.a(ctx.workspace(), "notifs")).stream()
-            .sorted(Comparator.comparing((JsonObject note) -> J.s(note, "at")).reversed())
-            .map(Views::map).toList();
-        request.setAttribute("notes", notes);
+        var notes = WorkspacePage.notifications(ctx.workspace()).stream().map(Views::map).toList();
+        request.setAttribute("listing", ListPage.from(request, notes,
+            n -> n.get("title") + " " + n.getOrDefault("body", ""),
+            List.of(new ListPage.Choice<>("chua-doc", "Chưa đọc", n -> !Boolean.TRUE.equals(n.get("read"))),
+                new ListPage.Choice<>("da-doc", "Đã đọc", n -> Boolean.TRUE.equals(n.get("read")))), 5, 0));
         WorkspacePage.page(request, response, "notifications", "Thông báo", "notifs");
     }
 

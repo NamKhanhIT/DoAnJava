@@ -40,8 +40,35 @@ public final class Web {
         response.setHeader("Location", request.getContextPath() + path);
     }
 
+    static String successMessage(String action) {
+        if (action.startsWith("delete") || action.startsWith("remove")) return "Đã xóa thành công.";
+        if (action.startsWith("update")) return "Đã cập nhật thành công.";
+        if (action.startsWith("create") || action.startsWith("add") || action.equals("registerIncoming")
+                || action.equals("attachTaskFile")) return "Đã thêm thành công.";
+        return switch (action) {
+            case "markAllRead" -> "Đã đánh dấu tất cả thông báo là đã đọc.";
+            case "markRead" -> "Đã đánh dấu thông báo là đã đọc.";
+            case "inviteUser", "inviteLeader" -> "Đã tạo lời mời.";
+            case "cancelEvent" -> "Đã hủy lịch công tác.";
+            case "revokeGrant", "revokeSession", "revokeSupport" -> "Đã thu hồi thành công.";
+            case "saveProfile" -> "Đã lưu hồ sơ cá nhân.";
+            default -> "Đã lưu thay đổi.";
+        };
+    }
+
+    static void success(HttpServletRequest request, String action) {
+        request.getSession().setAttribute("successMessage", successMessage(action));
+    }
+
     public static void view(HttpServletRequest request, HttpServletResponse response, String page)
             throws IOException, ServletException {
+        var browser = request.getSession(false);
+        if (browser != null && session(request) != null && !page.equals("error")) {
+            synchronized (browser) {
+                request.setAttribute("successMessage", browser.getAttribute("successMessage"));
+                browser.removeAttribute("successMessage");
+            }
+        }
         response.setContentType("text/html; charset=UTF-8");
         request.getRequestDispatcher("/WEB-INF/views/" + page + ".jsp").forward(request, response);
     }

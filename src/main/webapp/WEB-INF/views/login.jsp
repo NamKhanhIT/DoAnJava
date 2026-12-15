@@ -42,7 +42,7 @@
             <div class="field">
               <label for="code">Mã xác thực</label>
               <span class="hint" id="code-hint">Gồm 6 chữ số, không có khoảng trắng.</span>
-              <input class="inp" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+              <input class="inp" id="code" data-otp name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
                      enterkeyhint="done" pattern="[0-9]{6}" maxlength="6" required autofocus
                      aria-describedby="code-hint" data-error="code-client-err">
               <p class="err field-err" id="code-client-err"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg><span>Nhập đủ 6 chữ số của mã xác thực.</span></p>

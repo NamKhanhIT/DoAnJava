@@ -1,41 +1,40 @@
 <%@ include file="parts/header.jspf" %>
-<div class="phead">
-    <div class="phead-t"><h1>Tìm kiếm</h1>
-        <p class="psub"><c:choose><c:when test="${fn:length(query) lt 2}">Nhập ít nhất 2 ký tự để tìm trong công việc, văn bản và lịch công tác.</c:when>
-            <c:otherwise>Kết quả cho “<c:out value="${query}"/>” trong phạm vi bạn được xem: <c:out value="${fn:length(foundTasks) + fn:length(foundDocs) + fn:length(foundEvents)}"/> mục.</c:otherwise></c:choose></p></div>
-</div>
-<c:if test="${fn:length(query) ge 2}">
-<c:if test="${empty foundTasks and empty foundDocs and empty foundEvents}">
-    <p class="empty">Không tìm thấy kết quả. Hãy thử một từ khóa ngắn hơn hoặc kiểm tra chính tả.</p>
-</c:if>
-<c:if test="${not empty foundTasks or not empty foundDocs or not empty foundEvents}">
-<div class="grid-eq">
-    <section class="card">
-        <div class="card-h"><h2>Công việc</h2><span class="sb-cnt"><c:out value="${fn:length(foundTasks)}"/></span></div>
-        <c:if test="${empty foundTasks}"><p class="empty">Không có công việc phù hợp.</p></c:if>
-        <ul class="rows"><c:forEach var="row" items="${foundTasks}">
-            <c:url value="/cong-viec/chi-tiet" var="u"><c:param name="id" value="${row.id}"/></c:url>
-            <li class="row"><div class="row-t"><a href="<c:out value='${u}'/>"><c:out value="${row.title}"/></a><span class="row-m"><span class="code"><c:out value="${row.code}"/></span><t:due row="${row}"/></span></div><t:status st="${row.st}"/></li>
-        </c:forEach></ul>
-    </section>
-    <section class="card">
-        <div class="card-h"><h2>Văn bản</h2><span class="sb-cnt"><c:out value="${fn:length(foundDocs)}"/></span></div>
-        <c:if test="${empty foundDocs}"><p class="empty">Không có văn bản phù hợp.</p></c:if>
-        <ul class="rows"><c:forEach var="doc" items="${foundDocs}">
-            <c:url value="/van-ban/chi-tiet" var="u"><c:param name="id" value="${doc.id}"/></c:url>
-            <li class="row"><div class="row-t"><a href="<c:out value='${u}'/>"><c:out value="${doc.title}"/></a><span class="row-m"><span class="code"><c:out value="${doc.no}"/></span><c:out value="${ui:d(doc.date)}"/></span></div>
-                <span class="tag ${doc.dir eq 'in' ? '' : 'tag-acc'}"><c:out value="${doc.dir eq 'in' ? 'Đến' : 'Đi'}"/></span></li>
-        </c:forEach></ul>
-    </section>
-    <section class="card">
-        <div class="card-h"><h2>Lịch công tác</h2><span class="sb-cnt"><c:out value="${fn:length(foundEvents)}"/></span></div>
-        <c:if test="${empty foundEvents}"><p class="empty">Không có lịch phù hợp.</p></c:if>
-        <ul class="rows"><c:forEach var="ev" items="${foundEvents}">
-            <c:url value="/lich/chi-tiet" var="u"><c:param name="id" value="${ev.id}"/></c:url>
-            <li class="row"><div class="row-t"><a href="<c:out value='${u}'/>"><c:out value="${ev.title}"/></a><span class="row-m"><c:out value="${ui:dt(ev.start)}"/> · <c:out value="${ev.place}"/></span></div></li>
-        </c:forEach></ul>
-    </section>
-</div>
-</c:if>
-</c:if>
+<div class="phead"><div class="phead-t">
+    <h1>Tìm kiếm</h1>
+    <p class="psub">Tìm trong công việc, văn bản và lịch công tác bạn được phép xem.</p>
+</div></div>
+<section class="card list-card">
+    <t:listFilter model="${listing}" placeholder="Nhập từ khóa, mã công việc hoặc số văn bản" minimum="2"/>
+    <c:choose>
+        <c:when test="${fn:length(query) lt 2}">
+            <p class="empty">Nhập ít nhất 2 ký tự để bắt đầu. Bạn có thể tìm bằng tiếng Việt không dấu.</p>
+        </c:when>
+        <c:when test="${listing.total() eq 0}">
+            <p class="empty">Không tìm thấy kết quả cho “<c:out value="${query}"/>”. Hãy thử từ khóa khác hoặc chuyển về Tất cả.</p>
+        </c:when>
+        <c:otherwise>
+            <ul class="result-list">
+                <c:forEach var="hit" items="${listing.items()}">
+                    <c:set var="row" value="${hit.row()}"/>
+                    <c:set var="kind" value="${hit.kind()}"/>
+                    <c:url var="detail" value="${kind eq 'viec' ? '/cong-viec/chi-tiet' : kind eq 'lich' ? '/lich/chi-tiet' : '/van-ban/chi-tiet'}"><c:param name="id" value="${row.id}"/></c:url>
+                    <li>
+                        <span class="result-kind ${kind}">${kind eq 'viec' ? 'Công việc' : kind eq 'lich' ? 'Lịch công tác' : 'Văn bản'}</span>
+                        <div>
+                            <a href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
+                            <div class="row-m"><c:choose>
+                                <c:when test="${kind eq 'viec'}"><c:out value="${row.code}"/> <t:due row="${row}"/></c:when>
+                                <c:when test="${kind eq 'lich'}"><c:out value="${ui:dt(row.start)}"/> <c:out value="${row.place}"/></c:when>
+                                <c:otherwise><c:out value="${row.no}"/> · <c:out value="${ui:d(row.date)}"/></c:otherwise>
+                            </c:choose></div>
+                        </div>
+                        <c:if test="${kind eq 'viec'}"><t:status st="${row.st}"/></c:if>
+                        <c:if test="${kind eq 'van-ban'}"><span class="tag">${row.dir eq 'in' ? 'Đến' : 'Đi'}</span></c:if>
+                    </li>
+                </c:forEach>
+            </ul>
+        </c:otherwise>
+    </c:choose>
+    <t:pager model="${listing}"/>
+</section>
 <%@ include file="parts/footer.jspf" %>

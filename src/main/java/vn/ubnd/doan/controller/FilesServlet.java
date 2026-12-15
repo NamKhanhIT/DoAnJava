@@ -58,6 +58,7 @@ public final class FilesServlet extends HttpServlet {
                     "contextType", "task", "contextId", id, "name", part.getSubmittedFileName(),
                     "expectedVersion", version, "contentBase64", encoded));
             }
+            Web.success(request, "attachTaskFile");
             Web.redirect(request, response, "/cong-viec/chi-tiet?id=" + Web.urlPart(id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
