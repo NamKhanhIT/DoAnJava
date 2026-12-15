@@ -13,18 +13,9 @@
       const value = digits(raw);
       if (!value) return;
       if (value.length >= 6) start = 0;
-      const editing = value.length === 1 && cells[start].value !== '';
       const part = value.slice(0, 6 - start);
       for (let i = 0; i < part.length; i++) cells[start + i].value = part[i];
       sync();
-      const next = cells[start + part.length];
-      if (!editing && next && !next.value) {
-        next.focus();
-      } else {
-        const last = cells[start + part.length - 1];
-        last.focus();
-        last.setSelectionRange(1, 1);
-      }
     }
     for (let i = 0; i < 6; i++) {
       const cell = document.createElement('input');
@@ -43,8 +34,6 @@
         if (!event.cancelable || event.inputType !== 'insertText' || !event.data) return;
         event.preventDefault();
         // Một phím chỉ thay đổi một ô, kể cả khi con trỏ nằm sau số cũ.
-        if (i === 5 && cell.value && cell.selectionStart === cell.selectionEnd &&
-            event.data.length === 1) return;
         put(i, event.data);
       });
       cell.addEventListener('input', event => {
@@ -61,11 +50,6 @@
       cell.addEventListener('keydown', event => {
         if (event.repeat && /^[0-9]$/.test(event.key)) {
           event.preventDefault();
-        } else if (event.key === 'Backspace' && !cell.value && i) {
-          event.preventDefault();
-          cells[i - 1].value = '';
-          cells[i - 1].select();
-          sync();
         } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           event.preventDefault();
           cells[i + (event.key === 'ArrowLeft' ? -1 : 1)]?.select();
@@ -77,6 +61,8 @@
     document.querySelector('label[for="code"]').htmlFor = cells[0].id;
     code.type = 'hidden';
     code.after(group);
+    document.getElementById('code-hint').textContent =
+      'Chọn từng ô, dùng Tab hoặc phím mũi tên để chuyển ô. Bạn cũng có thể dán cả 6 số.';
     code.form.addEventListener('submit', sync);
     if (code.value) put(0, code.value);
     else cells[0].focus();
