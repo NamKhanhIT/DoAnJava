@@ -88,7 +88,7 @@ kbd{font-family:var(--font-mono);font-size:11px;padding:1px 6px;border-radius:4p
 .tbtn:hover{background:var(--surface-3);color:var(--ink)}
 .tbtn .dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--bg)}
 .only-m{display:none}
-.page{width:100%;max-width:1240px;margin:0 auto;padding:24px 28px 56px;display:flex;flex-direction:column;gap:24px}
+.page{width:100%;margin:0 auto;padding:24px 32px 56px;display:flex;flex-direction:column;gap:24px}
 .page-narrow{max-width:960px}
 
 /* Tiêu đề trang */
