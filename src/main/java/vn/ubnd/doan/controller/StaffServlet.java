@@ -42,8 +42,14 @@ public final class StaffServlet extends HttpServlet {
             throws IOException, ServletException {
         List<JsonObject> users = users(ctx);
         List<JsonObject> departments = Views.rows(J.a(ctx.workspace(), "depts"));
-        request.setAttribute("depts", People.departments(departments, users, ctx.tasks(), ctx.time()));
-        request.setAttribute("userStatuses", People.STATUS);
+        request.setAttribute("directory", StaffDirectory.build(departments, users, ctx.tasks(), ctx.time(),
+            Web.text(request, "q"), Web.text(request, "phong"), Web.text(request, "loc"), Web.text(request, "sap")));
+        request.setAttribute("depts", departments.stream().map(Views::map).toList());
+        if (Boolean.TRUE.equals(request.getAttribute("canRegrant"))) {
+            request.setAttribute("inviteDepts", departments.stream()
+                .filter(d -> ctx.service().may(ctx.session(), "regrant", J.s(d, "id")))
+                .map(Views::map).toList());
+        }
         WorkspacePage.page(request, response, "staff", "Cán bộ và phòng ban", "staff");
     }
 
