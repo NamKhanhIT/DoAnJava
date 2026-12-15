@@ -1,0 +1,9 @@
+<%-- Các ô điểm của một dòng KPI (biến row; biến pre là tiền tố id khung chi tiết), dùng chung cho bảng cán bộ, bảng phòng ban và dòng tổng. Thứ tự cột theo trọng số. --%>
+<td class="ta-c"><span class="score score-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.score}"/></span></td>
+<td><span class="grade grade-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.rating}"/></span></td>
+<td><t:bar pct="${row.onTimePct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.onTime}"/> đúng hạn<c:if test="${row.late gt 0}">, <b class="due-late"><c:out value="${row.late}"/> trễ</b></c:if></span></td>
+<td><t:bar pct="${row.donePct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.approved}"/>/<c:out value="${row.total}"/> việc đã duyệt</span></td>
+<td><t:bar pct="${row.qualityPct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.returned}"/>/<c:out value="${row.submitted}"/> lần nộp bị trả</span></td>
+<td class="ta-c"><c:choose><c:when test="${empty row.id}"><span class="num"><c:out value="${row.total}"/> việc</span></c:when>
+    <c:otherwise><button class="btn btn-sm btn-g kpi-eye" type="button" popovertarget="${pre}${row.id}" aria-label="Xem <c:out value='${row.total}'/> việc của <c:out value='${row.person}'/>">
+        <svg class="ic"><use href="#i-eye"/></svg><span class="num"><c:out value="${row.total}"/></span></button></c:otherwise></c:choose></td>

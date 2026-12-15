@@ -24,7 +24,7 @@
     <span class="meta">Hiển thị</span>
     <a class="chip ${cal.toggles.events.on ? 'on' : ''}" href="<c:url value='${cal.toggles.events.href}'/>" aria-label="Sự kiện: ${cal.toggles.events.on ? 'đang hiện, bấm để ẩn' : 'đang ẩn, bấm để hiện'}"><span class="key key-ev" aria-hidden="true"></span>Sự kiện</a>
     <a class="chip ${cal.toggles.deadlines.on ? 'on' : ''}" href="<c:url value='${cal.toggles.deadlines.href}'/>" aria-label="Hạn công việc: ${cal.toggles.deadlines.on ? 'đang hiện, bấm để ẩn' : 'đang ẩn, bấm để hiện'}"><span class="key key-task" aria-hidden="true"></span>Hạn công việc</a>
-    <span class="cal-legend">Viền đỏ bên trái: trùng giờ. Viền đứt: chưa phản hồi. Gạch ngang: đã hủy.</span>
+    <span class="cal-legend">Nền đỏ có dấu !: trùng giờ. Viền đứt: chưa phản hồi. Gạch ngang: đã hủy.</span>
 </div>
 
 <c:if test="${fn:length(cal.conflictsToday) gt 1}">
@@ -57,8 +57,10 @@
             <c:forEach var="d" items="${cal.grid.days}">
                 <div class="tg-col ${d.today ? 'is-today' : ''}" role="list" aria-label="${d.weekday} ${d.label}">
                     <c:forEach var="b" items="${d.blocks}">
-                        <a class="${b.cls} gs-${b.row} gl-${b.span} ${b.lane}" href="<c:url value='${b.href}'/>" role="listitem">
-                            <span class="evt-m num"><c:out value="${b.time}"/></span><span class="evt-t"><c:out value="${b.title}"/></span>
+                        <a class="${b.cls} gs-${b.row} gl-${b.span} ${b.lane}" href="<c:url value='${b.href}'/>" role="listitem"
+                            title="${fn:escapeXml(b.title)}${empty b.clash ? '' : ' (trùng giờ với: '.concat(fn:escapeXml(b.clash)).concat(')')}">
+                            <span class="evt-m num"><c:out value="${b.time}"/></span><span class="evt-t"><c:if test="${not empty b.clash}"><b class="evt-x">!</b> </c:if><c:out value="${b.title}"/></span>
+                            <c:if test="${not empty b.clash and b.span ge 6}"><span class="evt-x">Trùng giờ: <c:out value="${b.clash}"/></span></c:if>
                             <c:if test="${b.span ge 4 and not empty b.place}"><span class="evt-m"><c:out value="${b.place}"/></span></c:if></a>
                     </c:forEach>
                     <c:if test="${d.today and cal.grid.nowRow gt 0}"><span class="tg-now gs-${cal.grid.nowRow}" aria-hidden="true"></span></c:if>
@@ -75,7 +77,7 @@
             <div class="mc ${c.out ? 'out' : ''} ${c.today ? 'is-today' : ''} ${c.sel ? 'sel' : ''}" role="gridcell">
                 <a class="mc-n num" href="<c:url value='${c.href}'/>" aria-label="${fn:escapeXml(c.label)}"><c:out value="${c.n}"/></a>
                 <c:forEach var="it" items="${c.items}">
-                    <a class="${it.cls}" href="<c:url value='${it.href}'/>" title="${fn:escapeXml(it.title)}"><span class="evt-t"><c:out value="${it.kind eq 'task' ? it.time : fn:substring(it.time, 0, 5)}"/> <c:out value="${it.title}"/></span></a>
+                    <a class="${it.cls}" href="<c:url value='${it.href}'/>" title="${fn:escapeXml(it.title)}${empty it.clash ? '' : ' (trùng giờ với: '.concat(fn:escapeXml(it.clash)).concat(')')}"><span class="evt-t"><c:if test="${not empty it.clash}"><b class="evt-x">!</b> </c:if><c:out value="${it.kind eq 'task' ? it.time : fn:substring(it.time, 0, 5)}"/> <c:out value="${it.title}"/></span></a>
                 </c:forEach>
                 <c:if test="${c.more gt 0}"><a class="mc-more" href="<c:url value='${c.href}'/>">+<c:out value="${c.more}"/> nữa</a></c:if>
             </div>
@@ -91,7 +93,8 @@
                     <c:if test="${g.none}"><span class="ag-empty">Không có lịch</span></c:if>
                     <c:forEach var="it" items="${g.items}">
                         <a class="ag-it ${it.cls}" href="<c:url value='${it.href}'/>"><span class="ag-time num"><c:out value="${it.time}"/></span>
-                            <span class="ag-main"><span class="ag-title"><c:out value="${it.title}"/></span><span class="ag-place"><c:out value="${empty it.place ? 'Chưa có địa điểm' : it.place}"/></span></span>
+                            <span class="ag-main"><span class="ag-title"><c:out value="${it.title}"/></span><span class="ag-place"><c:out value="${empty it.place ? 'Chưa có địa điểm' : it.place}"/></span>
+                                <c:if test="${not empty it.clash}"><span class="evt-x">Trùng giờ với: <c:out value="${it.clash}"/></span></c:if></span>
                             <span class="ag-tag"><c:out value="${it.tag}"/></span></a>
                     </c:forEach>
                 </div>
@@ -120,15 +123,12 @@
             <div><span class="meta">Người tham dự (<c:out value="${fn:length(ev.att)}"/>)</span>
                 <ul class="cl"><c:forEach var="aid" items="${ev.att}"><c:set var="r" value="${ev.resp[aid]}"/>
                     <li><t:av uid="${aid}" name="${true}"/><span class="cl-t"></span>
-                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : (r eq 'tentative' or r eq 'maybe' ? 'st-review' : 'st-todo'))}"><c:out value="${responses[r]}" default="Chưa phản hồi"/></span></li>
+                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : 'st-todo')}"><c:out value="${rsvp[r]}" default="Chưa phản hồi"/></span>
+                        <c:if test="${r eq 'declined' and not empty ev.respNote[aid]}"><span class="rsvp-why">Lý do: <c:out value="${ev.respNote[aid]}"/></span></c:if></li>
                 </c:forEach></ul></div>
             <c:if test="${ev.canRespond}">
-            <form class="ev-resp" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${ev.id}'/>"><input type="hidden" name="back" value="<c:out value='${cal.back}'/>">
-                <button class="btn btn-sm ${ev.myResponse eq 'accepted' ? 'btn-p' : ''}" type="submit" name="response" value="accepted" aria-pressed="${ev.myResponse eq 'accepted'}">Tham dự</button>
-                <button class="btn btn-sm" type="submit" name="response" value="tentative" aria-pressed="${ev.myResponse eq 'tentative'}">Chưa chắc</button>
-                <button class="btn btn-sm btn-do" type="submit" name="response" value="declined" aria-pressed="${ev.myResponse eq 'declined'}">Từ chối</button>
-            </form></c:if>
+            <c:set var="rid" value="${ev.id}"/><c:set var="mine" value="${ev.myResponse}"/><c:set var="note" value="${ev.respNote[account.id]}"/><c:set var="back" value="${cal.back}"/>
+            <%@ include file="parts/rsvp-form.jspf" %></c:if>
             <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
             <a class="btn btn-sm" href="<c:out value='${evUrl}'/>">${ev.organiser and ev.status ne 'cancelled' ? 'Sửa, đổi giờ hoặc hủy' : 'Mở trang chi tiết'}</a>
         </div>
@@ -142,10 +142,8 @@
             <c:forEach var="p" items="${cal.pending}">
             <li class="row pd-row"><div class="row-t"><a href="<c:url value='${p.href}'/>"><c:out value="${p.title}"/></a>
                 <span class="row-m"><svg class="ic ic-sm"><use href="#i-clock"/></svg><c:out value="${ui:dt(p.start)}"/><c:if test="${not empty p.place}">, <c:out value="${p.place}"/></c:if></span></div>
-                <form class="row-a" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                    <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${p.id}'/>"><input type="hidden" name="back" value="<c:out value='${cal.back}'/>">
-                    <button class="btn btn-sm" type="submit" name="response" value="accepted">Tham dự</button>
-                    <button class="btn btn-sm btn-g" type="submit" name="response" value="declined">Từ chối</button></form></li>
+                <c:set var="rid" value="${p.id}"/><c:set var="mine" value=""/><c:set var="note" value=""/><c:set var="back" value="${cal.back}"/>
+                <%@ include file="parts/rsvp-form.jspf" %></li>
             </c:forEach>
         </ul>
     </section>
@@ -170,6 +168,7 @@
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
         <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="createEvent">
         <%@ include file="parts/event-fields.jspf" %>
+        <p class="hint">Nếu lịch mới trùng giờ với lịch bạn đang chủ trì hoặc tham dự, trang chi tiết sẽ hiện cảnh báo ngay sau khi tạo.</p>
         <div class="form-foot"><button class="btn btn-p" type="submit">Tạo lịch</button></div>
     </form>
 </section>

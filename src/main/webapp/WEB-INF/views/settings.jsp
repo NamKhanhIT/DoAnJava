@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<c:set var="sectionKey" value="${param.muc eq 'nhac-viec' or (isLeader and (param.muc eq 'to-chuc' or param.muc eq 'ho-tro')) ? param.muc : 'thong-bao'}"/>
+<c:set var="sectionKey" value="${param.muc eq 'giao-dien' or param.muc eq 'nhac-viec' or (isLeader and (param.muc eq 'to-chuc' or param.muc eq 'ho-tro')) ? param.muc : 'thong-bao'}"/>
 <c:set var="pendingCount" value="${0}"/>
 <c:if test="${isLeader}">
     <c:forEach var="req" items="${supportRequests}">
@@ -13,7 +13,7 @@
 </div>
 <div class="settings">
 <nav class="settings-nav" aria-label="Nhóm cài đặt">
-    <c:forEach var="item" items="${[['thong-bao','bell','Thông báo'],['nhac-viec','clock','Nhắc việc và giờ yên lặng'],['to-chuc','gear','Cấu hình UBND xã'],['ho-tro','shield','Yêu cầu hỗ trợ']]}" end="${isLeader ? 3 : 1}">
+    <c:forEach var="item" items="${[['thong-bao','bell','Thông báo'],['nhac-viec','clock','Nhắc việc và giờ yên lặng'],['giao-dien','sliders','Giao diện'],['to-chuc','gear','Cấu hình UBND xã'],['ho-tro','shield','Yêu cầu hỗ trợ']]}" end="${isLeader ? 4 : 2}">
         <a href="<c:url value='/cai-dat?muc=${item[0]}'/>" aria-current="${sectionKey eq item[0] ? 'page' : 'false'}">
             <svg class="ic" aria-hidden="true"><use href="#i-${item[1]}"/></svg>
             <c:out value="${item[2]}"/>
@@ -21,6 +21,21 @@
         </a>
     </c:forEach>
 </nav>
+<c:if test="${sectionKey eq 'giao-dien'}">
+<section class="card" id="giao-dien" aria-labelledby="gd-h">
+    <div class="card-h"><h2 id="gd-h">Giao diện</h2><span class="meta">Lưu trên máy và trình duyệt này, đổi là thấy ngay</span></div>
+    <form class="card-b form disp-grid" data-display>
+        <c:forEach var="grp" items="${[['theme','Màu nền',[['sang','Sáng'],['toi','Tối'],['he-thong','Theo hệ thống']]],['co','Cỡ chữ',[['nho','Nhỏ'],['vua','Vừa'],['lon','Lớn'],['rat-lon','Rất lớn']]],['font','Phông chữ',[['mac-dinh','Không chân (mặc định)'],['chan','Có chân'],['he-thong','Phông của máy']]]]}">
+            <fieldset><legend><c:out value="${grp[1]}"/></legend>
+                <div class="disp-opts"><c:forEach var="op" items="${grp[2]}">
+                    <label class="disp-op"><input type="radio" name="${grp[0]}" value="${op[0]}"> <c:out value="${op[1]}"/></label>
+                </c:forEach></div>
+            </fieldset>
+        </c:forEach>
+        <p class="hint">Cần bật JavaScript. Các tùy chọn này không gửi lên máy chủ vì mỗi máy (điện thoại, máy tính cơ quan) có thể cần cỡ chữ khác nhau.</p>
+    </form>
+</section>
+</c:if>
 <c:if test="${sectionKey eq 'thong-bao'}">
 <section class="card" id="thong-bao" aria-labelledby="nt-h">
     <div class="card-h"><h2 id="nt-h">Kênh nhận thông báo</h2><span class="meta">Công tắc tự lưu khi bạn bật hoặc tắt</span></div>

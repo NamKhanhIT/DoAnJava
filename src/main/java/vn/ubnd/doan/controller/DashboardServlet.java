@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Locale;
+import vn.ubnd.doan.model.Agenda;
 import vn.ubnd.doan.model.Assistant;
 import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.TaskBoard;
@@ -37,6 +37,7 @@ public final class DashboardServlet extends HttpServlet {
                                 + J.s(d, "issuer") + " " + J.s(d, "summary"), Views.map(d)));
                         }
                         for (var e : Views.rows(J.a(ctx.workspace(), "events"))) {
+                            if (!Agenda.visible(e, ctx.uid())) continue;   // lịch cá nhân của người khác không hiện khi tìm
                             hits.add(new Hit("lich", J.s(e, "title") + " " + J.s(e, "place") + " " + J.s(e, "desc"),
                                 Views.map(e)));
                         }
