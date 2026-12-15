@@ -67,4 +67,7 @@ public class CalendarEvent {
     public void setStatus(String status) { this.status = status; }
     public String getScope() { return scope; }
     public void setScope(String scope) { this.scope = scope; }
+
+    /** Lịch riêng tư (pham_vi = personal): chỉ chủ lịch xem được. Giá trị khác coi là lịch chung. */
+    public boolean isPersonal() { return "personal".equals(scope); }
 }

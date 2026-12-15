@@ -34,8 +34,6 @@ final class WorkspacePage {
         "assigned", "Tôi giao", "review", "Chờ tôi duyệt", "late", "Quá hạn");
     static final Map<String, String> EVENT_STATUSES = ordered(
         "scheduled", "Đã lên lịch", "changed", "Đã điều chỉnh", "cancelled", "Đã hủy");
-    static final Map<String, String> RESPONSES = ordered(
-        "accepted", "Tham dự", "tentative", "Chưa chắc", "declined", "Từ chối");
 
     record Context(
         WorkspaceService service,
@@ -93,7 +91,6 @@ final class WorkspacePage {
         request.setAttribute("statuses", STATUSES);
         request.setAttribute("priorities", PRIORITIES);
         request.setAttribute("eventStatuses", EVENT_STATUSES);
-        request.setAttribute("responses", RESPONSES);
         request.setAttribute("csrf", J.s(session, "csrf"));
         request.setAttribute("version", J.n(state, "version"));
         request.setAttribute("commandId", J.token());

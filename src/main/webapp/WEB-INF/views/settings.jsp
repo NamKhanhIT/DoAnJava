@@ -5,9 +5,23 @@
 </div>
 
 <nav class="tabs" aria-label="Nhóm cấu hình">
-    <a class="tab" href="#thong-bao">Thông báo</a><a class="tab" href="#nhac-viec">Nhắc việc và giờ yên lặng</a>
+    <a class="tab" href="#giao-dien">Giao diện</a><a class="tab" href="#thong-bao">Thông báo</a><a class="tab" href="#nhac-viec">Nhắc việc và giờ yên lặng</a>
     <c:if test="${isLeader}"><a class="tab" href="#to-chuc">Cấu hình UBND xã</a><a class="tab" href="#ho-tro">Yêu cầu hỗ trợ</a></c:if>
 </nav>
+
+<section class="card" id="giao-dien" aria-labelledby="gd-h">
+    <div class="card-h"><h2 id="gd-h">Giao diện</h2><span class="meta">Lưu trên máy và trình duyệt này, đổi là thấy ngay</span></div>
+    <form class="card-b form disp-grid" data-display>
+        <c:forEach var="grp" items="${[['theme','Màu nền',[['sang','Sáng'],['toi','Tối'],['he-thong','Theo hệ thống']]],['co','Cỡ chữ',[['nho','Nhỏ'],['vua','Vừa'],['lon','Lớn'],['rat-lon','Rất lớn']]],['font','Phông chữ',[['mac-dinh','Không chân (mặc định)'],['chan','Có chân'],['he-thong','Phông của máy']]]]}">
+            <fieldset><legend><c:out value="${grp[1]}"/></legend>
+                <div class="disp-opts"><c:forEach var="op" items="${grp[2]}">
+                    <label class="disp-op"><input type="radio" name="${grp[0]}" value="${op[0]}"> <c:out value="${op[1]}"/></label>
+                </c:forEach></div>
+            </fieldset>
+        </c:forEach>
+        <p class="hint">Cần bật JavaScript. Các tùy chọn này không gửi lên máy chủ vì mỗi máy (điện thoại, máy tính cơ quan) có thể cần cỡ chữ khác nhau.</p>
+    </form>
+</section>
 
 <section class="card" id="thong-bao" aria-labelledby="nt-h">
     <div class="card-h"><h2 id="nt-h">Nhận thông báo qua kênh nào</h2><span class="meta">Thông báo bảo mật luôn bật</span></div>

@@ -50,6 +50,17 @@
     body.scrollTop = (row - 1) * 12;
   });
 
+  // Trang Cấu hình, mục Giao diện: đánh dấu lựa chọn đang dùng, đổi là lưu và áp dụng ngay (xem giao-dien.js).
+  const display = document.querySelector('[data-display]');
+  if (display && window.giaoDien) {
+    const defaults = { theme: 'sang', co: 'vua', font: 'mac-dinh' };
+    Object.keys(defaults).forEach((name) => { display.elements[name].value = window.giaoDien.get(name, defaults[name]); });
+    display.addEventListener('change', (event) => {
+      try { localStorage.setItem('ui.' + event.target.name, event.target.value); } catch { /* trình duyệt chặn lưu: bỏ qua */ }
+      window.giaoDien.apply();
+    });
+  }
+
   // Bộ lọc tự áp dụng khi đổi lựa chọn.
   document.querySelectorAll('[data-autosubmit] select').forEach((select) => {
     select.addEventListener('change', () => select.form.requestSubmit());

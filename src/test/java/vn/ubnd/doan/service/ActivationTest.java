@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Liên kết kích hoạt dùng được 24 giờ; quá hạn có mã lỗi riêng để hiện màn "Liên kết kích hoạt đã hết hạn". */
 class ActivationTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
 

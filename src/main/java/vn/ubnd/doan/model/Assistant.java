@@ -92,7 +92,7 @@ public final class Assistant {
                 for (JsonObject task : tasks) if ((J.s(task, "title") + " " + J.s(task, "desc")).toLowerCase(Locale.ROOT).contains(needle)) items.add(task(task, now));
                 for (JsonObject doc : docs) if ((J.s(doc, "no") + " " + J.s(doc, "title") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
                     items.add(item(J.s(doc, "no") + " · " + J.s(doc, "title"), J.s(doc, "issuer"), "/van-ban/chi-tiet?id=" + enc(J.s(doc, "id")), "doc"));
-                for (JsonObject event : events) if ((J.s(event, "title") + " " + J.s(event, "place")).toLowerCase(Locale.ROOT).contains(needle))
+                for (JsonObject event : events) if (Agenda.visible(event, uid) && (J.s(event, "title") + " " + J.s(event, "place")).toLowerCase(Locale.ROOT).contains(needle))
                     items.add(item(Views.dt(J.s(event, "start")) + " · " + J.s(event, "title"), J.s(event, "place"), "/lich?xem=ngay&ngay="
                         + J.s(event, "start").substring(0, Math.min(10, J.s(event, "start").length())) + "&chon=" + enc(J.s(event, "id")), "event"));
                 summary = items.isEmpty() ? "Không tìm thấy việc, văn bản hay lịch nào khớp với câu hỏi."
