@@ -69,7 +69,7 @@ public final class WorkflowServlet extends HttpServlet {
             case "markAllRead" -> List.of();
             case "createEvent" -> List.of(form.event());
             case "updateEvent" -> List.of(id, form.event(), form.text("reason"));
-            case "respond" -> List.of(id, form.text("response"));
+            case "respond" -> List.of(id, form.text("response"), form.text("reason"));
             case "cancelEvent" -> List.of(id, form.text("reason"));
             case "saveOutgoing" -> List.of(form.outgoing());
             case "transitionOutgoing" -> List.of(id, form.text("transition"), form.text("reason"));
@@ -163,7 +163,7 @@ public final class WorkflowServlet extends HttpServlet {
             String doc = text("doc");
             return J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
                 "host", text("host"), "att", values("att"), "start", text("start"), "end", text("end"),
-                "scope", "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
+                "scope", text("scope").equals("personal") ? "personal" : "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
         }
 
         String number(String field) {

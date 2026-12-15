@@ -50,14 +50,15 @@ public final class CalendarEventDAO {
             for (CalendarEvent e : events) {
                 ps.setNString(1, e.getId());
                 ps.setNString(2, e.getTenantId());
-                ps.setNString(3, e.getTitle());
+                // Cắt theo đúng độ dài cột trong database.sql: một chuỗi quá dài sẽ làm hỏng cả lô ghi.
+                ps.setNString(3, trim(e.getTitle(), 500));
                 ps.setNString(4, trim(e.getDescription(), 2000));
-                ps.setNString(5, e.getPlace());
+                ps.setNString(5, trim(e.getPlace(), 255));
                 ps.setNString(6, e.getHostId());
-                ps.setNString(7, e.getStartTime());
-                ps.setNString(8, e.getEndTime());
-                ps.setNString(9, e.getStatus());
-                ps.setNString(10, e.getScope());
+                ps.setNString(7, trim(e.getStartTime(), 32));
+                ps.setNString(8, trim(e.getEndTime(), 32));
+                ps.setNString(9, orDefault(e.getStatus(), "scheduled"));
+                ps.setNString(10, e.isPersonal() ? "personal" : "shared");
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -77,6 +78,10 @@ public final class CalendarEventDAO {
             rs.getString("trang_thai"),
             rs.getString("pham_vi")
         );
+    }
+
+    private static String orDefault(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private static String trim(String value, int max) {

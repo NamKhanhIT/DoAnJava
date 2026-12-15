@@ -1,0 +1,24 @@
+<%-- Phản hồi lời mời. Tham dự: một nút. Từ chối: mở ô nhập lý do bắt buộc (mở ô thì nút Tham dự ẩn đi).
+     Đã từ chối (có lý do) thì không còn nút Tham dự, chỉ còn sửa lý do. Lịch từ chối từ trước khi bắt buộc lý do (không có lý do)
+     vẫn hiện nút Tham dự để người dùng sửa lại được. Biến: rid (mã lịch), mine (phản hồi hiện tại), note (lý do đã gửi), back (trang quay lại, có thể rỗng). --%>
+<div class="rsvp">
+    <c:if test="${mine ne 'declined' or empty note}">
+    <form class="rsvp-yes" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="/WEB-INF/views/parts/command.jspf" %>
+        <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${rid}'/>">
+        <c:if test="${not empty back}"><input type="hidden" name="back" value="<c:out value='${back}'/>"></c:if>
+        <button class="btn btn-sm btn-yes" type="submit" name="response" value="accepted" aria-pressed="${mine eq 'accepted'}">Tham dự</button>
+    </form>
+    </c:if>
+    <c:if test="${mine eq 'declined'}"><p class="rsvp-note"><c:choose><c:when test="${empty note}">Bạn đã từ chối từ trước, chưa ghi lý do. Bấm Tham dự nếu bấm nhầm, hoặc Từ chối để ghi lý do.</c:when>
+        <c:otherwise>Bạn đã từ chối. Lý do: <c:out value="${note}"/></c:otherwise></c:choose></p></c:if>
+    <details class="rsvp-no">
+        <summary class="btn btn-sm btn-do">${mine eq 'declined' and not empty note ? 'Sửa lý do' : 'Từ chối'}</summary>
+        <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="/WEB-INF/views/parts/command.jspf" %>
+            <input type="hidden" name="action" value="respond"><input type="hidden" name="id" value="<c:out value='${rid}'/>"><input type="hidden" name="response" value="declined">
+            <c:if test="${not empty back}"><input type="hidden" name="back" value="<c:out value='${back}'/>"></c:if>
+            <label class="fld"><span class="lbl">Lý do từ chối (bắt buộc, người chủ trì sẽ xem được)</span>
+                <textarea name="reason" rows="2" maxlength="500" required><c:out value="${note}"/></textarea></label>
+            <button class="btn btn-sm btn-do" type="submit">Gửi từ chối</button>
+        </form>
+    </details>
+</div>

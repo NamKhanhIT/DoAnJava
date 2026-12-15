@@ -61,8 +61,8 @@ class WorkboardTest {
         assertEquals(0, Reports.score(0, 0, 0, 0, 0, 0));
         // 1 đúng hạn / 1 trễ, 1 lần trả / 2 lần nộp, 1/2 hoàn thành → 0.5*0.5 + 0.3*0.5 + 0.2*0.5 = 50
         assertEquals(50, Reports.score(2, 1, 1, 1, 2, 1));
-        assertEquals("Hoàn thành xuất sắc", Reports.rating(95));
-        assertEquals("Chưa hoàn thành", Reports.rating(40));
+        assertEquals("Hoàn thành xuất sắc nhiệm vụ", Reports.rating(95));
+        assertEquals("Không hoàn thành nhiệm vụ", Reports.rating(40));
 
         JsonObject late = task("1", "done", "u5", "2026-11-20T17:00", "med");
         late.addProperty("completedAt", "2026-11-21T09:00");
@@ -74,13 +74,10 @@ class WorkboardTest {
         var rows = Reports.rows(tasks, Map.of("u5", "Hoàng Minh Đức"), NOW);
         assertEquals(1, rows.get(0).get("late"));
         assertEquals(1, rows.get(0).get("returned"));
-        assertEquals(35, rows.get(0).get("score"));
-        String csv = Reports.csv(rows, Reports.total(rows));
-        assertTrue(csv.startsWith("Người phụ trách,"));
-        assertTrue(csv.contains("\"Hoàng Minh Đức\",1,0,0,1,0,1,2,1,35,\"Chưa hoàn thành\""));
-        String guarded = Reports.csv(List.of(), Map.of("person", "=cmd()"));
-        assertTrue(guarded.contains("\"'=cmd()\""));
-        assertFalse(guarded.contains("\"=cmd"));
+        // Trễ hạn (0) + đã duyệt 1/1 + bị trả 1/2 lần nộp → 50*0 + 30*1 + 20*0.5 = 40 (công thức US-2.2: 50/30/20).
+        assertEquals(40, rows.get(0).get("score"));
+        assertEquals("Không hoàn thành nhiệm vụ", rows.get(0).get("rating"));
+        assertEquals(50, rows.get(0).get("qualityPct"));   // 1 trong 2 lần nộp bị trả
     }
 
     @Test

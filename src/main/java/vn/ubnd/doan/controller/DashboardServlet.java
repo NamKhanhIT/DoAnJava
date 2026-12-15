@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Locale;
+import vn.ubnd.doan.model.Agenda;
 import vn.ubnd.doan.model.Assistant;
 import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.TaskBoard;
@@ -33,6 +34,7 @@ public final class DashboardServlet extends HttpServlet {
                                 + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(needle))
                             .limit(20).map(Views::map).toList());
                         request.setAttribute("foundEvents", Views.rows(J.a(ctx.workspace(), "events")).stream()
+                            .filter(event -> Agenda.visible(event, ctx.uid()))
                             .filter(event -> (J.s(event, "title") + " " + J.s(event, "place") + " " + J.s(event, "desc"))
                                 .toLowerCase(Locale.ROOT).contains(needle))
                             .limit(20).map(Views::map).toList());

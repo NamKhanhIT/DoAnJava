@@ -69,7 +69,7 @@ Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu tron
 | Chi tiết việc | Checklist dạng ô đánh dấu có thanh tiến độ, phần phối hợp, nộp/duyệt/trả bổ sung, **trao đổi (bình luận)**, dòng thời gian các lần nộp, lịch sử đổi hạn, nhắc việc cá nhân. |
 | Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có bản phân tích mô phỏng, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
 | Lịch công tác | Bốn kiểu xem **Ngày, Tuần, Tháng, Danh sách**; **Lịch của tôi** hoặc **Lịch chung**; bật tắt sự kiện và hạn công việc trên lịch; lưới giờ 15 phút có vạch giờ hiện tại; cảnh báo trùng giờ; lời mời chờ phản hồi trả lời ngay tại chỗ; lịch nhỏ; xem nhanh chi tiết bên cạnh. |
-| Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% chất lượng (lần nộp không bị trả) + 20% hoàn thành, xếp loại tham khảo bốn mức, **xuất CSV** cho tài khoản có quyền `export`. |
+| Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), tổng hợp theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
 | Chờ tôi duyệt | Kết quả chờ duyệt có nút duyệt nhanh, việc đã trả đang bổ sung, kết quả của mình đang chờ người khác. |
 | Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
 | Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
@@ -100,7 +100,7 @@ WAR nằm ở `target/doan.war`. Khi Tomcat local đang chạy, `.\scripts\Smoke
 
 - `src/main/java/vn/ubnd/doan/controller/` nhận yêu cầu và chuyển kết quả sang JSP.
 - `service/` cùng `repository/` giữ các quy tắc từ backend Java cũ và lưu snapshot có khóa.
-- `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần/tháng/danh sách, trùng giờ, lời mời), `People` (cán bộ, bàn giao), `Access` (ủy quyền), `Assistant` (hỏi nhanh), `Reports` (báo cáo, KPI, CSV), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
+- `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần/tháng/danh sách, trùng giờ, lời mời), `People` (cán bộ, bàn giao), `Access` (ủy quyền), `Assistant` (hỏi nhanh), `Reports` (báo cáo, KPI, tệp Excel), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
 - `src/main/webapp/WEB-INF/views/` chứa JSP, `WEB-INF/tags/` chứa tag dùng chung (nhãn trạng thái, hạn, ưu tiên, avatar, thanh tiến độ), `WEB-INF/ui.tld` khai báo hàm EL. `src/main/webapp/assets/` chứa CSS, JS và font.
 - `src/test/java/` có các ca kiểm thử nghiệp vụ Java. `src/main/resources/demo/` chứa dữ liệu mẫu trong WAR.
 
