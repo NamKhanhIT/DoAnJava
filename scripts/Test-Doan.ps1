@@ -1,4 +1,4 @@
-# Chạy test bằng JDK và Maven trong .tools, giống Start-Doan.ps1. Ví dụ: scripts\Test-Doan.ps1 -Test NavTest
+﻿# Chạy test bằng JDK và Maven trong .tools, giống Start-Doan.ps1. Ví dụ: scripts\Test-Doan.ps1 -Test NavTest
 param([string]$Test = '')
 $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot

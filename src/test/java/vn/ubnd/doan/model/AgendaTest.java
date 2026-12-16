@@ -14,7 +14,6 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Lịch công tác: bốn kiểu xem, phạm vi, trùng giờ, lời mời chờ phản hồi — qua đúng giao diện Servlet dùng. */
 class AgendaTest {
     private static final LocalDate TODAY = LocalDate.parse("2026-11-25");
     private static final LocalDateTime NOW = LocalDateTime.parse("2026-11-25T09:00");

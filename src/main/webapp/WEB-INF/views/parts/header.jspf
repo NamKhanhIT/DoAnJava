@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121503'/>">
     <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121501'/>"></c:if>
     <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121501'/>"></c:if>
-    <script src="<c:url value='/assets/app.js?v=2026121503'/>" defer></script>
+    <script src="<c:url value='/assets/app.js?v=2026121601'/>" defer></script>
 </head>
 <body>
 <%@ include file="icons.jspf" %>

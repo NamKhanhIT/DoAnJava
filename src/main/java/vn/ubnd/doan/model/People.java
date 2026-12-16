@@ -15,7 +15,7 @@ import vn.ubnd.doan.service.J;
  */
 public final class People {
     public static final Map<String, String> STATUS = Map.of("active", "Đang làm việc", "invited", "Chờ kích hoạt",
-        "suspended", "Tạm ngưng");
+        "suspended", "Tạm ngưng", "cancelled", "Đã hủy lời mời");
     private static final Set<String> CLOSED = Set.of("done", "draft");
 
     private People() {}

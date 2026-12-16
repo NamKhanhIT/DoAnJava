@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -107,6 +108,26 @@ final class ConcurrencyAndIdempotencyTest {
         clock.advanceSeconds(61);
         JsonObject ok = J.o(svc.login(J.obj("email", "hoa.nv@namdan.example", "password", "DemoNamDan!2026")), "result");
         assertTrue(ok.has("challengeId"));
+    }
+
+    /** Số lần bị chặn 429 khi gửi cùng lúc các lần đăng nhập sai vào những email này. */
+    private static long throttled(WorkspaceService svc, List<String> emails) {
+        return emails.parallelStream().filter(email -> assertThrows(ApiError.class, () ->
+            svc.login(J.obj("email", email, "password", "SaiMatKhau#1"))).status == 429).count();
+    }
+
+    @Test
+    void parallelWrongPasswordsCannotPassTheLimits(@TempDir Path one, @TempDir Path shared) throws Exception {
+        MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
+        WorkspaceService local = new WorkspaceService(one, SEED, true, clock);
+        assertEquals(10, throttled(local, java.util.Collections.nCopies(30, "hoa.nv@namdan.example")));
+
+        // Bản chạy chung còn giới hạn toàn hệ thống khi rải nhiều email khác nhau.
+        try (WorkspaceService svc = WorkspaceService.browserDemo(shared, SEED, clock, Map.of("u1", "MatKhauTeam#U1001"))) {
+            assertEquals(10, throttled(svc, java.util.stream.IntStream.range(0, 210).mapToObj(i -> "la" + i + "@namdan.example").toList()));
+            clock.advanceSeconds(61);
+            assertFalse(J.s(login(svc, "hoa.nv@namdan.example", "MatKhauTeam#U1001"), "id").isBlank());
+        }
     }
 
     @Test

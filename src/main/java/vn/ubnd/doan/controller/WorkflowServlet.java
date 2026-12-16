@@ -34,9 +34,10 @@ public final class WorkflowServlet extends HttpServlet {
             if (Set.of("inviteUser", "inviteLeader", "reinviteUser").contains(action)) {
                 request.setAttribute("invited", Views.of(result));
                 String role = J.s(result, "role");
+                boolean byAdmin = J.s(J.o(J.o(Web.service(request).sessionResult(Web.session(request)), "result"), "user"), "role").equals("admin");
                 boolean leaderRole = action.equals("inviteLeader") || Set.of("ct", "pct").contains(role);
                 String communeBack = !form.text("commune").isBlank() ? form.text("commune") : J.s(result, "commune");
-                request.setAttribute("inviteBack", leaderRole && !communeBack.isBlank()
+                request.setAttribute("inviteBack", byAdmin && leaderRole && !communeBack.isBlank()
                     ? "/quan-tri/xa?id=" + Web.urlPart(communeBack) : "/can-bo");
                 String expRaw = J.s(J.o(result, "activation"), "expiresAt");
                 if (!expRaw.isBlank()) {
@@ -202,7 +203,7 @@ public final class WorkflowServlet extends HttpServlet {
         JsonObject handover() {
             JsonObject choices = new JsonObject();
             for (String taskId : values("task")) choices.addProperty(taskId, text("to-" + taskId));
-            return J.obj("uid", text("uid"), "choices", choices, "reason", text("reason"));
+            return J.obj("uid", text("uid"), "choices", choices, "approver", text("approver"), "reason", text("reason"));
         }
 
         JsonElement prefValue() {

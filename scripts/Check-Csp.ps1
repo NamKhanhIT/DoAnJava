@@ -1,4 +1,4 @@
-# Kiểm tra mã giao diện có hợp với chính sách bảo mật nội dung (CSP) default-src 'self' không:
+﻿# Kiểm tra mã giao diện có hợp với chính sách bảo mật nội dung (CSP) default-src 'self' không:
 # không style="" hay <style>, không <script> viết trong trang, không tải tài nguyên từ nguồn ngoài.
 param([string]$Root = (Join-Path $PSScriptRoot '..\src\main\webapp'))
 

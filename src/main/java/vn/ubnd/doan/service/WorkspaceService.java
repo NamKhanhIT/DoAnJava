@@ -285,16 +285,27 @@ public final class WorkspaceService implements AutoCloseable {
     private JsonObject findByEmail(String email) {
         for (JsonElement raw : list("users")) {
             JsonObject candidate = raw.getAsJsonObject();
-            if (J.s(candidate, "email").equalsIgnoreCase(email)) return candidate;
+            if (J.s(candidate, "email").equalsIgnoreCase(email) && !J.s(candidate, "status").equals("cancelled")) return candidate;
         }
         return null;
     }
-    private void recordFailedLogin(String email) {
+    /** Giữ chỗ một lần thử trước khi băm mật khẩu: giới hạn theo email, và bản chạy chung thêm giới hạn toàn hệ thống (khóa ""). */
+    private void reserveLogin(String email) {
         long nowEpoch = epoch();
         failedLoginWindows.entrySet().removeIf(e -> e.getValue()[0] <= nowEpoch);
-        long[] win = failedLoginWindows.get(email);
-        if (win == null || nowEpoch >= win[0]) failedLoginWindows.put(email, new long[]{nowEpoch + 60, 1});
-        else win[1]++;
+        long[] own = failedLoginWindows.getOrDefault(email, new long[]{nowEpoch + 60, 0});
+        long[] all = failedLoginWindows.getOrDefault("", new long[]{nowEpoch + 60, 0});
+        J.check(own[1] < (shared ? 50 : 20) && (!shared || all[1] < 200), 429, "RATE_LIMITED", "Đã thử đăng nhập quá nhiều lần. Vui lòng đợi một phút.");
+        own[1]++;
+        all[1]++;
+        failedLoginWindows.put(email, own);
+        failedLoginWindows.put("", all);
+    }
+    /** Mật khẩu đúng thì trả lại chỗ đã giữ, chỉ lần sai mới bị tính. */
+    private void releaseLogin(String email) {
+        failedLoginWindows.remove(email);
+        long[] all = failedLoginWindows.get("");
+        if (all != null && all[1] > 0) all[1]--;
     }
     private void audit(JsonObject u, String action, String object, String tenantId) { list("logs").add(J.obj("at", now(), "actor", J.s(u, "name"), "uid", J.s(u, "id"), "tenantId", tenantId, "area", admin(u) ? "Khu quản trị" : "Khu nghiệp vụ", "action", action, "object", object)); }
     public JsonObject login(JsonObject input) throws Exception {
@@ -303,11 +314,7 @@ public final class WorkspaceService implements AutoCloseable {
         String salt;
         String expectedHash;
         synchronized (this) {
-            long nowEpoch = epoch();
-            long[] win = failedLoginWindows.get(email);
-            if (win != null && nowEpoch < win[0]) {
-                J.check(win[1] < (shared ? 50 : 20), 429, "RATE_LIMITED", "Đã thử đăng nhập quá nhiều lần. Vui lòng đợi một phút.");
-            }
+            reserveLogin(email);
             JsonObject u = findByEmail(email);
             JsonObject credential = u == null ? new JsonObject() : J.o(J.o(state, "credentials"), J.s(u, "id"));
             salt = J.s(credential, "salt");
@@ -318,12 +325,9 @@ public final class WorkspaceService implements AutoCloseable {
         else { passwordHash(password, Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32])); matches = false; }
         synchronized (this) {
             JsonObject u = findByEmail(email);
-            if (!active(u) || !matches) {
-                recordFailedLogin(email);
-                throw new ApiError(401, "INVALID_CREDENTIALS", "Email, mật khẩu hoặc trạng thái tài khoản không hợp lệ.");
-            }
+            J.check(active(u) && matches, 401, "INVALID_CREDENTIALS", "Email, mật khẩu hoặc trạng thái tài khoản không hợp lệ.");
+            releaseLogin(email);
             J.check(!communePaused(u), 403, "COMMUNE_PAUSED", "Đơn vị đang tạm dừng dịch vụ.");
-            failedLoginWindows.remove(email);
             if (shared) {
                 return createSession(u, J.b(input, "remember"), "Đăng nhập bằng tài khoản thử được cấp");
             }
@@ -773,7 +777,6 @@ public final class WorkspaceService implements AutoCloseable {
     private void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) {
         for (String target : new LinkedHashSet<>(to)) {
             if (target.isBlank() || target.equals(J.s(u, "id")) || !wantsInApp(target, type)) continue;
-            if (!"system".equals(type) && inQuietHours(user(target))) continue;
             list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", kind, "id", id)));
         }
     }
@@ -1210,6 +1213,11 @@ public final class WorkspaceService implements AutoCloseable {
         J.check(target != null && (admin(u) || has(u, "regrant", J.s(target, "dept"))), 403, "FORBIDDEN", "Bạn không có quyền hủy lời mời này.");
         J.check(J.s(target, "status").equals("invited"), 409, "WORKFLOW_CONFLICT", "Chỉ hủy lời mời cho tài khoản đang chờ kích hoạt.");
         target.addProperty("status", "cancelled");
+        JsonObject commune = find("communes", communeId(tenant(target)));
+        if (commune != null) {
+            commune.addProperty("accounts", Math.max(0, J.n(commune, "accounts") - 1));
+            if (Set.of("ct", "pct").contains(J.s(target, "role"))) commune.addProperty("leaders", Math.max(0, J.n(commune, "leaders") - 1));
+        }
         for (JsonElement raw : J.o(state, "invitations").asMap().values()) {
             JsonObject inv = raw.getAsJsonObject();
             if (J.s(inv, "uid").equals(id)) inv.addProperty("used", true);
@@ -1387,11 +1395,12 @@ public final class WorkspaceService implements AutoCloseable {
     /**
      * Lãnh đạo bàn giao toàn bộ việc đang mở của một cán bộ sắp nghỉ cho người cùng phòng (hoặc lãnh đạo dự phòng khi phòng chỉ có 1 người),
      * rồi tạm ngưng tài khoản đó.
-     * f: { uid: người nghỉ, choices: { mã việc: người nhận }, reason }. Thiếu người nhận cho bất kỳ việc nào thì từ chối.
+     * f: { uid: người nghỉ, choices: { mã việc: người nhận }, approver, reason }. Thiếu người nhận cho bất kỳ việc nào thì từ chối.
+     * approver: người duyệt thay cho việc hoặc văn bản của chính lãnh đạo đang bàn giao (không ai tự duyệt được việc của mình).
      */
     private JsonElement handover(JsonObject u, JsonObject f) {
         J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo được quyết định bàn giao.");
-        J.allow(f, "uid", "choices", "items", "reason");
+        J.allow(f, "uid", "choices", "items", "approver", "reason");
         String uid = J.required(f, "uid");
         JsonObject outgoing = tenantObject(u, "users", uid);
         J.check(active(outgoing) && !uid.equals(J.s(u, "id")), 403, "FORBIDDEN", "Không thể bàn giao tài khoản này.");
@@ -1419,12 +1428,14 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject target = participant(u, targetId);
             J.check(!targetId.equals(uid), 400, "VALIDATION", "Người nhận phải khác người bàn giao.");
             boolean sameDept = J.s(target, "dept").equals(J.s(t, "dept"));
+            // Việc chờ duyệt mà người nghỉ phụ trách thì không giao được cho người giao việc, nên không tính người đó là còn người trong phòng.
+            String excluded = J.s(t, "st").equals("review") && J.s(t, "owner").equals(uid) ? J.s(t, "assigner") : "";
             if (!sameDept) {
                 boolean hasPeerInDept = false;
                 for (JsonElement raw : list("users")) {
                     JsonObject peer = raw.getAsJsonObject();
                     if (tenant(u).equals(tenant(peer)) && active(peer) && !J.s(peer, "id").equals(uid)
-                            && J.s(peer, "dept").equals(J.s(t, "dept"))) {
+                            && !J.s(peer, "id").equals(excluded) && J.s(peer, "dept").equals(J.s(t, "dept"))) {
                         hasPeerInDept = true;
                         break;
                     }
@@ -1450,24 +1461,27 @@ public final class WorkspaceService implements AutoCloseable {
             notifyUsers(u, List.of(to), "assign", "Bạn nhận bàn giao: " + J.s(t, "title"), "task", J.s(t, "id"));
         }
 
-        // 4b. Chuyển vai trò duyệt việc/văn bản đi đang mở nếu người nghỉ đang giữ vai trò duyệt.
-        String myId = J.s(u, "id");
+        // 4b. Chuyển vai trò giao và duyệt của người nghỉ; nếu không, việc họ giao sẽ không còn ai duyệt được.
+        String myId = J.s(u, "id"), substitute = J.s(f, "approver");
         for (JsonElement raw : list("tasks")) {
             JsonObject t = raw.getAsJsonObject();
             if (!tenant(u).equals(J.s(t, "tenantId")) || J.s(t, "st").equals("done")) continue;
-            if (J.s(t, "approver").equals(uid) && !myId.equals(J.s(t, "owner"))) {
+            if (J.s(t, "assigner").equals(uid) && !J.s(t, "st").equals("draft")) {
+                String next = handoverApprover(u, uid, substitute, J.s(t, "owner"), J.s(t, "dept"), J.s(t, "title"));
+                t.addProperty("assigner", next);
+                if (!J.s(t, "approver").isBlank()) t.addProperty("approver", next);
+                history(t, u, "handover", "Chuyển vai trò giao và duyệt việc " + uid + " → " + next);
+            } else if (J.s(t, "approver").equals(uid) && !myId.equals(J.s(t, "owner"))) {
                 t.addProperty("approver", myId);
-            }
-            if (J.s(t, "assigner").equals(uid) && J.s(t, "st").equals("review") && !myId.equals(J.s(t, "owner"))) {
-                t.addProperty("assigner", myId);
             }
         }
         for (JsonElement raw : list("docs")) {
             JsonObject d = raw.getAsJsonObject();
             if (!tenant(u).equals(J.s(d, "tenantId")) || !J.s(d, "dir").equals("out")
                     || J.s(d, "status").startsWith("Đã ban hành")) continue;
-            if (J.s(d, "approver").equals(uid) && !myId.equals(J.s(d, "author"))) {
-                d.addProperty("approver", myId);
+            // Bản dự thảo của chính lãnh đạo thì tự chọn lại người duyệt khi sửa, không cần chuyển.
+            if (J.s(d, "approver").equals(uid) && !(myId.equals(J.s(d, "author")) && J.s(d, "status").equals("Dự thảo"))) {
+                d.addProperty("approver", handoverApprover(u, uid, substitute, J.s(d, "author"), docDept(d), J.s(d, "title")));
             }
         }
 
@@ -1484,6 +1498,16 @@ public final class WorkspaceService implements AutoCloseable {
         }
         J.o(workspace(), "handovers").add(tenant(u), record.deepCopy());
         return new JsonPrimitive(true);
+    }
+
+    /** Người duyệt thay người nghỉ: lãnh đạo đang bàn giao, hoặc người được chọn nếu đó là việc của chính lãnh đạo ấy. */
+    private String handoverApprover(JsonObject u, String uid, String substitute, String worker, String dept, String title) {
+        if (!J.s(u, "id").equals(worker)) return J.s(u, "id");
+        J.check(!substitute.isBlank(), 400, "VALIDATION", "Hãy chọn người duyệt thay cho phần việc của chính bạn: " + title);
+        JsonObject target = participant(u, substitute);
+        J.check(!substitute.equals(uid) && !substitute.equals(worker) && has(target, "approve", dept), 400, "VALIDATION",
+            "Người duyệt thay phải khác bạn, khác người bàn giao và có quyền duyệt trong phòng: " + title);
+        return substitute;
     }
 
     /** Đọc lựa chọn bàn giao ở dạng { mã việc: người nhận } hoặc danh sách [{ taskId, to }]. */

@@ -164,11 +164,11 @@
                         <c:if test="${s.review.result eq 'approved'}"><span class="stp st-done">Đã duyệt</span></c:if>
                         <c:if test="${not empty s.note}"><p class="prose"><c:out value="${s.note}"/></p></c:if>
                         <c:if test="${not empty s.files}"><ul class="cl">
-                            <c:forEach var="fid" items="${s.files}"><c:forEach var="file" items="${task.files}"><c:if test="${file.id eq fid}">
+                            <c:forEach var="file" items="${s.files}">
                                 <li><svg class="ic ic-sm"><use href="#i-clip"/></svg><span class="cl-t"><c:choose><c:when test="${file.stored}">
                                     <c:url value="/tep" var="subDl"><c:param name="id" value="${file.id}"/></c:url><a href="<c:out value='${subDl}'/>"><c:out value="${file.name}"/></a>
                                 </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span></li>
-                            </c:if></c:forEach></c:forEach>
+                            </c:forEach>
                         </ul></c:if>
                         <c:if test="${not empty s.review.reason}"><p class="meta"><c:out value="${s.review.result eq 'approved' ? 'Nhận xét' : 'Lý do'}"/>: <c:out value="${s.review.reason}"/></p></c:if>
                         <c:if test="${not empty s.review.comment}"><p class="meta">Nhận xét: <c:out value="${s.review.comment}"/></p></c:if>

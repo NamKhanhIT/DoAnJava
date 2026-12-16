@@ -102,6 +102,14 @@ class NotificationPreferenceTest {
     }
 
     @Test
+    void quietHoursKeepAssignmentForTheMorning() throws Exception {
+        clock.advance(13 * 3600); // 21:30, trong giờ yên lặng mặc định 21:00 đến 06:30
+        leader = login(service, "lan.ttm@namdan.example");
+        owner = login(service, "duc.hm@namdan.example");
+        assertEquals(1, notes(owner, task(service, leader, "u5", "Giao việc buổi tối", "2026-10-30T17:00")));
+    }
+
+    @Test
     void choiceSurvivesRestart() throws Exception {
         app(owner, "assign", false);
         service.close();

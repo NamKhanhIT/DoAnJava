@@ -70,6 +70,8 @@ public final class StaffServlet extends HttpServlet {
                 "Không thể bàn giao tài khoản này.");
             request.setAttribute("leaving", Views.of(WorkspacePage.find(ctx.workspace(), "users", leavingId)));
             request.setAttribute("handoverItems", People.handover(leavingId, users, ctx.tasks()));
+            request.setAttribute("approverCandidates", Views.rows(ctx.service().approverCandidates(ctx.session())).stream()
+                .filter(user -> !J.s(user, "id").equals(leavingId)).map(Views::map).toList());
         }
         request.setAttribute("lastHandover", Views.of(ctx.workspace().get("handover")));
         WorkspacePage.page(request, response, "handover", "Bàn giao khi tạm ngưng", "handover");

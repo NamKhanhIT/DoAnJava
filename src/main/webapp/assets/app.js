@@ -513,6 +513,8 @@
       const renderCalendar = () => {
         if (kind === 'time') return;
         const parsed = parseVal(kind, input.value);
+        // Chưa chọn ngày thì giờ đang hiện chỉ là gợi ý, nên khóa nút Xong để không tưởng là đã lưu.
+        doneBtn.disabled = kind === 'datetime-local' && !parsed;
         const selIso = parsed?.dateIso || '';
         const { min: lo, max: hi } = getBounds();
         const minDateIso = lo?.dateIso || '';

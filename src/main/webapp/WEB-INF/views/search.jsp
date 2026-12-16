@@ -37,7 +37,7 @@
         <ul class="rows"><c:forEach var="person" items="${foundUsers}">
             <li class="row"><div class="row-t"><a href="<c:url value='/can-bo'/>"><t:av uid="${person.id}" name="${true}"/></a>
                 <span class="row-m"><c:out value="${person.title}"/> · <c:out value="${departments[person.dept]}"/></span></div>
-                <span class="stp ${person.status eq 'active' ? 'st-done' : (person.status eq 'invited' ? 'st-review' : 'st-bad')}"><c:out value="${person.status eq 'active' ? 'Đang làm' : (person.status eq 'invited' ? 'Chờ kích hoạt' : 'Tạm ngưng')}"/></span></li>
+                <span class="stp ${person.status eq 'active' ? 'st-done' : (person.status eq 'invited' ? 'st-review' : 'st-bad')}"><c:out value="${person.status eq 'active' ? 'Đang làm' : (person.status eq 'invited' ? 'Chờ kích hoạt' : (person.status eq 'cancelled' ? 'Đã hủy lời mời' : 'Tạm ngưng'))}"/></span></li>
         </c:forEach></ul>
     </section>
 </div>

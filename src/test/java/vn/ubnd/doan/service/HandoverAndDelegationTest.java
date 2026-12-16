@@ -172,6 +172,106 @@ final class HandoverAndDelegationTest {
         assertEquals("u1", J.s(updatedTask, "approver"));
     }
 
+    /** Mời một cán bộ rồi kích hoạt bằng mật khẩu chung của dữ liệu kiểm thử, trả về mã tài khoản. */
+    private static String join(WorkspaceService svc, JsonObject inviter, String email, String dept) throws Exception {
+        JsonObject invited = cmd(svc, inviter, "inviteUser", J.obj("name", "Cán bộ mới", "email", email,
+            "title", "Chuyên viên", "dept", dept)).getAsJsonObject("result");
+        svc.activate(J.obj("token", J.s(J.o(invited, "activation"), "token"), "password", "DemoNamDan!2026"));
+        return J.s(invited, "id");
+    }
+
+    /** Chọn cùng một người nhận cho mọi việc đang mở của người nghỉ. */
+    private static JsonObject choices(WorkspaceService svc, JsonObject viewer, String uid, String to) throws Exception {
+        JsonObject result = J.obj();
+        for (JsonElement raw : J.a(ws(svc, viewer), "tasks")) {
+            JsonObject t = raw.getAsJsonObject();
+            if (!List.of("done", "draft").contains(J.s(t, "st"))
+                    && (J.s(t, "owner").equals(uid) || J.contains(J.a(t, "collab"), uid))) result.addProperty(J.s(t, "id"), to);
+        }
+        return result;
+    }
+
+    @Test
+    void cancelledEmailCanBeInvitedAgainAndLogIn(@TempDir Path dir) throws Exception {
+        WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
+        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        long before = J.n(J.a(ws(svc, u1), "communes").get(0).getAsJsonObject(), "accounts");
+
+        JsonObject first = cmd(svc, u1, "inviteUser", J.obj("name", "Cán bộ mới", "email", "moi.nt@namdan.example",
+            "title", "Chuyên viên", "dept", "vhxh")).getAsJsonObject("result");
+        cmd(svc, u1, "cancelInvitation", J.s(first, "id"));
+        assertEquals(before, J.n(J.a(ws(svc, u1), "communes").get(0).getAsJsonObject(), "accounts"));
+
+        String uid = join(svc, u1, "moi.nt@namdan.example", "vhxh");
+        assertEquals(uid, J.s(login(svc, "moi.nt@namdan.example"), "uid"));
+        assertEquals(before + 1, J.n(J.a(ws(svc, u1), "communes").get(0).getAsJsonObject(), "accounts"));
+    }
+
+    @Test
+    void reviewTaskGoesToLeaderWhenOnlyPeerIsItsAssigner(@TempDir Path dir) throws Exception {
+        WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
+        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        String peer = join(svc, u1, "truong.phong@namdan.example", "kt"); // phòng kt chỉ có u8 và người này
+        cmd(svc, u1, "createGrant", J.obj("to", peer, "dept", "kt", "perms", List.of("view", "assign"),
+            "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Phụ trách phòng"));
+        String taskId = J.s(cmd(svc, login(svc, "truong.phong@namdan.example"), "createTask", J.obj("title", "Việc chờ duyệt",
+            "dept", "kt", "owner", "u8", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
+        String email = null;
+        for (JsonElement raw : J.a(ws(svc, u1), "users")) if (J.s(raw.getAsJsonObject(), "id").equals("u8")) email = J.s(raw.getAsJsonObject(), "email");
+        cmd(svc, login(svc, email), "submitResult", taskId, J.obj("note", "Xin duyệt"));
+
+        // Việc u8 phối hợp ở phòng khác thì giao cho người của phòng đó.
+        JsonObject choices = choices(svc, u1, "u8", peer);
+        for (JsonElement raw : J.a(ws(svc, u1), "tasks")) {
+            JsonObject t = raw.getAsJsonObject();
+            if (choices.has(J.s(t, "id")) && J.s(t, "dept").equals("vhxh")) choices.addProperty(J.s(t, "id"), "u4");
+        }
+        choices.addProperty(taskId, "u2");
+        cmd(svc, u1, "confirmHandover", J.obj("uid", "u8", "choices", choices, "reason", "Nghỉ phép"));
+        JsonObject moved = J.o(svc.workspaceResult(u1), "workspace");
+        for (JsonElement raw : J.a(moved, "tasks")) if (J.s(raw.getAsJsonObject(), "id").equals(taskId)) assertEquals("u2", J.s(raw.getAsJsonObject(), "owner"));
+    }
+
+    @Test
+    void openTasksOfLeavingAssignerCanStillBeApproved(@TempDir Path dir) throws Exception {
+        WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
+        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        String taskId = J.s(cmd(svc, login(svc, "huy.lq@namdan.example"), "createTask", J.obj("title", "Việc đang làm",
+            "dept", "vhxh", "owner", "u5", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
+        cmd(svc, u1, "confirmHandover", J.obj("uid", "u3", "choices", choices(svc, u1, "u3", "u4"), "reason", "Đi công tác"));
+        cmd(svc, login(svc, "duc.hm@namdan.example"), "submitResult", taskId, J.obj("note", "Xong"));
+        cmd(svc, u1, "approve", taskId, J.obj());
+    }
+
+    @Test
+    void leaderMustPickAnotherApproverForOwnWork(@TempDir Path dir) throws Exception {
+        WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
+        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        cmd(svc, u1, "createGrant", J.obj("to", "u2", "dept", "ld", "perms", List.of("view", "assign", "approve"),
+            "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Giúp việc lãnh đạo"));
+        String taskId = J.s(cmd(svc, login(svc, "lan.ttm@namdan.example"), "createTask", J.obj("title", "Việc của Chủ tịch",
+            "dept", "ld", "owner", "u1", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
+        String docId = J.s(cmd(svc, u1, "saveOutgoing", J.obj("title", "Văn bản của Chủ tịch", "type", "Công văn", "date", "2026-10-29",
+            "to", "UBND tỉnh", "summary", "Tóm tắt", "body", "Nội dung", "dept", "ld", "approver", "u2")).getAsJsonObject("result"), "id");
+        cmd(svc, u1, "transitionOutgoing", docId, "submit", "");
+        JsonObject choices = choices(svc, u1, "u2", "u1");
+
+        for (String approver : List.of("", "u1", "u2", "u5")) {
+            ApiError denied = assertThrows(ApiError.class, () -> cmd(svc, u1, "confirmHandover",
+                J.obj("uid", "u2", "choices", choices, "approver", approver, "reason", "Nghỉ phép")), approver);
+            assertEquals(400, denied.status, approver);
+        }
+        String substitute = join(svc, u1, "duyet.thay@namdan.example", "vhxh");
+        cmd(svc, u1, "createGrant", J.obj("to", substitute, "dept", "*", "perms", List.of("view", "approve"),
+            "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Duyệt thay"));
+        cmd(svc, u1, "confirmHandover", J.obj("uid", "u2", "choices", choices, "approver", substitute, "reason", "Nghỉ phép"));
+
+        cmd(svc, u1, "submitResult", taskId, J.obj("note", "Xong"));
+        JsonObject reviewer = login(svc, "duyet.thay@namdan.example");
+        cmd(svc, reviewer, "approve", taskId, J.obj());
+        cmd(svc, reviewer, "transitionOutgoing", docId, "approve", "");
+    }
+
     @Test
     void regrantConsistencyDoubleRevokeAndSupportDataViewer(@TempDir Path dir) throws Exception {
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);

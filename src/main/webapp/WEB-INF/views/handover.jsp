@@ -43,6 +43,11 @@
                     </select></div></li>
         </c:forEach>
         </ul>
+        <div class="fld"><label for="ho-approver">Người duyệt thay cho việc của bạn</label>
+            <select id="ho-approver" name="approver" aria-describedby="ho-approver-help">
+                <option value="">Không cần</option>
+                <c:forEach var="c" items="${approverCandidates}"><option value="<c:out value='${c.id}'/>"><c:out value="${c.name}"/>, <c:out value="${c.title}"/></option></c:forEach>
+            </select><p class="hint" id="ho-approver-help">Bạn sẽ duyệt thay cán bộ này. Chỉ chọn người khác khi cán bộ này đang duyệt việc hoặc văn bản do chính bạn thực hiện.</p></div>
         <div class="fld"><label for="ho-reason">Lý do</label><input id="ho-reason" name="reason" maxlength="300" placeholder="Ví dụ: nghỉ thai sản từ 01/12/2026" required></div>
         <div class="form-foot"><button class="btn btn-p" type="submit">Xác nhận bàn giao và tạm ngưng</button></div>
     </form>
