@@ -74,8 +74,8 @@
         <dt>Mốc tính hạn</dt><dd>Việc chờ duyệt so mốc nộp gần nhất; việc đã duyệt so mốc duyệt cuối; việc đang làm so thời điểm hiện tại.</dd>
         <dt>Xếp loại</dt><dd>Từ 90 điểm: hoàn thành xuất sắc. Từ 70: hoàn thành tốt. Từ 50: hoàn thành. Dưới 50: không hoàn thành. Số xuất sắc không quá 20% số hoàn thành tốt trong cùng cơ quan.</dd>
         <dt>Kỳ theo dõi</dt><dd>Nghị định theo dõi theo tháng hoặc quý; điểm năm là trung bình cộng các kỳ. Kết quả quý dùng để chi thu nhập tăng thêm và tiền thưởng. Trang này tính trên mọi việc trong phạm vi, chưa chia theo kỳ.</dd>
-        <dt>Khác với nghị định</dt><dd>Nghị định lấy trung bình cộng ba tiêu chí số lượng, chất lượng, tiến độ (mỗi tiêu chí ngang nhau). Phần mềm dùng trọng số 50/30/20 theo yêu cầu của dự án để nhấn mạnh tiến độ.</dd>
-        <dt>Phần hệ thống không chấm</dt><dd>Tiêu chí chung (phẩm chất, kỷ luật, thái độ phục vụ) do lãnh đạo nhận xét. Cán bộ bị kỷ luật trong năm xếp không hoàn thành nhiệm vụ dù điểm cao.</dd>
+        <dt>Khác với nghị định</dt><dd>Nghị định lấy trung bình cộng ba tiêu chí số lượng, chất lượng, tiến độ (mỗi tiêu chí ngang nhau). Bảng này dùng trọng số 50/30/20 để nhấn mạnh tiến độ.</dd>
+        <dt>Phần không chấm ở đây</dt><dd>Tiêu chí chung (phẩm chất, kỷ luật, thái độ phục vụ) do lãnh đạo nhận xét. Cán bộ bị kỷ luật trong năm xếp không hoàn thành nhiệm vụ dù điểm cao.</dd>
         <dt>Ai chốt xếp loại</dt><dd>Cán bộ tự đánh giá, trưởng phòng nhận xét, Chủ tịch UBND xã quyết định. Xếp loại của người đứng đầu không cao hơn xếp loại của cơ quan.</dd>
     </dl>
 </section>

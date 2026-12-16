@@ -4,8 +4,7 @@
         <p class="eyebrow"><c:out value="${document.dir eq 'in' ? 'Văn bản đến' : 'Văn bản đi'}"/> · <span class="code"><c:out value="${document.no}"/></span></p>
         <h1><c:out value="${document.title}"/></h1>
         <div class="row-m"><t:docstatus status="${document.status}"/>
-            <c:if test="${not empty document.urgency and document.urgency ne 'Thường'}"><span class="stp st-bad"><c:out value="${document.urgency}"/></span></c:if>
-            <c:if test="${document.simulated or document.source eq 'iOffice'}"><span class="tag tag-sim">Dữ liệu mô phỏng</span></c:if></div>
+            <c:if test="${not empty document.urgency and document.urgency ne 'Thường'}"><span class="stp st-bad"><c:out value="${document.urgency}"/></span></c:if></div>
     </div>
     <c:if test="${document.dir eq 'in'}">
     <div class="actions">
@@ -64,13 +63,15 @@
             <c:if test="${empty document.summary and empty document.body}"><p class="muted">Chưa có nội dung tóm tắt.</p></c:if>
         </div>
         <c:if test="${not empty document.files}"><div class="card-f"><ul class="cl">
-            <c:forEach var="file" items="${document.files}"><li><svg class="ic"><use href="#i-clip"/></svg><span class="cl-t"><c:out value="${file.name}"/></span><span class="meta"><c:out value="${file.size}"/></span><span class="tag tag-sim">Tệp mẫu</span></li></c:forEach>
+            <c:forEach var="file" items="${document.files}"><li><svg class="ic"><use href="#i-clip"/></svg><span class="cl-t"><c:choose><c:when test="${file.stored}">
+                <c:url value="/tep" var="download"><c:param name="id" value="${file.id}"/></c:url><a href="<c:out value='${download}'/>"><c:out value="${file.name}"/></a>
+            </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span><span class="meta"><c:out value="${file.size}"/></span></li></c:forEach>
         </ul></div></c:if>
     </section>
 
     <c:if test="${document.dir eq 'in'}">
     <section class="card">
-        <div class="card-h"><h2>Đề xuất xử lý</h2><span class="tag tag-sim">Phân tích mô phỏng</span></div>
+        <div class="card-h"><h2>Đề xuất xử lý</h2></div>
         <div class="card-b">
             <c:choose>
             <c:when test="${not empty document.suggestion}">
@@ -82,9 +83,9 @@
                 </dl>
                 <c:if test="${document.suggestion.needsReview}"><p class="callout"><svg class="ic"><use href="#i-alert"/></svg><span>Văn bản chưa ghi rõ mốc tính hạn. Người giao việc cần xác nhận hạn trước khi giao.</span></p></c:if>
                 <c:url value="/van-ban/mau" var="source"><c:param name="sample" value="${document.suggestion.sample}"/></c:url>
-                <p class="meta"><a href="<c:out value='${source}'/>"><svg class="ic ic-sm"><use href="#i-download"/></svg> Tải công văn mẫu để đối chiếu</a></p>
+                <p class="meta"><a href="<c:out value='${source}'/>"><svg class="ic ic-sm"><use href="#i-download"/></svg> Tải nội dung công văn để đối chiếu</a></p>
             </c:when>
-            <c:otherwise><p class="muted">Chưa có bản phân tích. Hãy đối chiếu yêu cầu và hạn xử lý trong văn bản gốc.</p></c:otherwise>
+            <c:otherwise><p class="muted">Chưa có đề xuất. Hãy đối chiếu yêu cầu và hạn xử lý trong văn bản gốc.</p></c:otherwise>
             </c:choose>
         </div>
     </section>
@@ -106,14 +107,14 @@
 
     <c:if test="${document.dir eq 'out'}">
     <section class="card">
-        <div class="card-h"><h2>Trình duyệt và phát hành</h2><span class="tag tag-sim">Ký số mô phỏng</span></div>
+        <div class="card-h"><h2>Trình duyệt và phát hành</h2></div>
         <div class="card-b form">
             <ol class="lg-steps">
                 <c:set var="s" value="${document.status}"/>
                 <li><i class="d-done"></i>Dự thảo</li>
                 <li><i class="${s eq 'Dự thảo' ? '' : 'd-done'}"></i>Trình duyệt</li>
                 <li><i class="${s eq 'Đã duyệt nội dung' or fn:startsWith(s, 'Đã ký') or fn:startsWith(s, 'Đã ban hành') ? 'd-done' : ''}"></i>Duyệt nội dung</li>
-                <li><i class="${fn:startsWith(s, 'Đã ký') or fn:startsWith(s, 'Đã ban hành') ? 'd-done' : ''}"></i>Ký số (mô phỏng)</li>
+                <li><i class="${fn:startsWith(s, 'Đã ký') or fn:startsWith(s, 'Đã ban hành') ? 'd-done' : ''}"></i>Ký duyệt</li>
                 <li><i class="${fn:startsWith(s, 'Đã ban hành') ? 'd-done' : ''}"></i>Cấp số và phát hành</li>
             </ol>
             <div class="actions">
@@ -124,7 +125,7 @@
                     <input type="hidden" name="id" value="<c:out value='${document.id}'/>">
                     <button class="btn btn-p" type="submit" name="transition" value="submit">Trình duyệt</button></form>
                 </c:if>
-                <c:if test="${(mayIssue or mayReview) and document.status eq 'Đã ký số (mô phỏng)'}">
+                <c:if test="${(mayIssue or mayReview) and fn:startsWith(document.status, 'Đã ký')}">
                     <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="transitionOutgoing">
                     <input type="hidden" name="id" value="<c:out value='${document.id}'/>">
                     <button class="btn btn-p" type="submit" name="transition" value="issue-simulated">Cấp số và phát hành</button></form>
@@ -132,7 +133,7 @@
                 <c:if test="${mayReview and document.status eq 'Đã duyệt nội dung'}">
                     <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="transitionOutgoing">
                     <input type="hidden" name="id" value="<c:out value='${document.id}'/>">
-                    <button class="btn btn-p" type="submit" name="transition" value="sign-simulated">Ký số mô phỏng</button></form>
+                    <button class="btn btn-p" type="submit" name="transition" value="sign-simulated">Ký duyệt</button></form>
                 </c:if>
             </div>
             <c:if test="${mayReview and document.status eq 'Chờ trình duyệt'}">

@@ -11,7 +11,7 @@
 <p class="callout bad" role="alert"><svg class="ic"><use href="#i-alert"/></svg><span><b>Cảnh báo trùng giờ:</b>
     lịch này (<c:out value="${event.time}"/>, <c:out value="${ui:d(event.start)}"/>) trùng khung giờ với
     <c:forEach var="w" items="${event.conflictWith}" varStatus="st"><b><c:out value="${w}"/></b><c:if test="${not st.last}">; </c:if></c:forEach>.
-    Hệ thống chỉ cảnh báo, bạn quyết định giữ nguyên hay đổi giờ<c:if test="${event.organiser}"> ở mục Cập nhật lịch bên dưới</c:if>.</span></p>
+    Đây chỉ là cảnh báo, bạn quyết định giữ nguyên hay đổi giờ<c:if test="${event.organiser}"> ở mục Cập nhật lịch bên dưới</c:if>.</span></p>
 </c:if>
 <div class="grid-2">
 <div class="col">

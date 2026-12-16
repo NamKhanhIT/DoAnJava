@@ -70,7 +70,7 @@
     </dl></div>
 </section>
 <section class="card" aria-labelledby="ht-h">
-    <div class="card-h"><h2 id="ht-h">Tình trạng hệ thống</h2></div>
+    <div class="card-h"><h2 id="ht-h">Tình trạng vận hành</h2></div>
     <div class="card-b"><dl class="facts">
         <dt>Phiên bản</dt><dd><c:out value="${c.version}"/></dd>
         <dt>Dung lượng</dt><dd><c:out value="${c.storage}"/></dd>
