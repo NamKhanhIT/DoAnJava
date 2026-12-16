@@ -23,11 +23,11 @@
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026121508'/>">
     <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121508'/>"></c:if>
     <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121508'/>"></c:if>
-    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=6'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=8'/>">
     <c:if test="${requestScope.prefs ne null}"><link rel="stylesheet" href="<c:url value='/assets/css/cai-dat.css?v=3'/>"></c:if>
     <%-- Nền tối, cỡ chữ chỉ dành cho trang sau đăng nhập; trang công khai và đăng nhập có bảng màu riêng. --%>
     <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=2026121508'/>"></script></c:if>
-    <script src="<c:url value='/assets/tien-ich.js?v=5'/>" defer></script>
+    <script src="<c:url value='/assets/tien-ich.js?v=8'/>" defer></script>
     <script src="<c:url value='/assets/app.js?v=2026121508'/>" defer></script>
 </head>
 <body>

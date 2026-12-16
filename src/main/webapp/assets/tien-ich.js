@@ -1,86 +1,78 @@
 (() => {
   const code = document.querySelector('[data-otp]');
   if (code) {
-    // Giữ trường gốc cho trình duyệt không chạy JS và cho hợp đồng POST của Servlet.
+    // Bộ gõ có thể giữ nhiều chữ số trong một lần soạn. Chỉ chia ô hiển thị.
     const group = document.createElement('div');
     group.className = 'otp-boxes';
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Mã xác thực gồm 6 chữ số');
-    const cells = [];
-    const sync = () => { code.value = cells.map(cell => cell.value).join(''); };
-    const digits = text => text.replace(/[^0-9]/g, '');
-    function put(start, raw) {
-      const value = digits(raw);
-      if (!value) return;
-      if (value.length >= 6) start = 0;
-      const part = value.slice(0, 6 - start);
-      for (let i = 0; i < part.length; i++) cells[start + i].value = part[i];
-      sync();
-      const last = cells[start + part.length - 1];
-      last.focus({preventScroll: true});
-      last.setSelectionRange(1, 1);
-    }
-    for (let i = 0; i < 6; i++) {
-      const cell = document.createElement('input');
-      cell.type = 'text';
-      cell.id = 'otp-' + i;
-      cell.inputMode = 'numeric';
-      cell.autocomplete = i ? 'off' : 'one-time-code';
-      cell.required = true;
-      cell.pattern = '[0-9]';
-      cell.maxLength = 6;
-      cell.setAttribute('aria-label', 'Chữ số ' + (i + 1) + ' trên 6');
-      cell.setAttribute('aria-describedby', 'code-hint');
-      cell.addEventListener('focus', () => cell.select());
-      cell.addEventListener('click', () => cell.select());
-      cell.addEventListener('beforeinput', event => {
-        if (!event.cancelable || event.inputType !== 'insertText' || !event.data) return;
-        event.preventDefault();
-        // Chỉ chuyển khi nhận số tiếp theo. Chọn lại ô để sửa tại chỗ.
-        const append = cell.value && cell.selectionStart === 1 && event.data.length === 1;
-        if (append && (!cells[i + 1] || cells[i + 1].value)) return;
-        put(append ? i + 1 : i, event.data);
-      });
-      cell.addEventListener('input', event => {
-        // Dự phòng cho tự điền và bàn phím không cho hủy beforeinput.
-        const value = digits(cell.value);
-        if (value.length === 2 && event.data?.length === 1) {
-          cell.value = value[0];
-          if (cells[i + 1] && !cells[i + 1].value) put(i + 1, value[1]);
-          return;
-        }
-        cell.value = '';
-        if (value) put(i, value);
-        else sync();
-      });
-      cell.addEventListener('paste', event => {
-        event.preventDefault();
-        put(i, event.clipboardData.getData('text'));
-      });
-      cell.addEventListener('keydown', event => {
-        if (event.repeat && /^[0-9]$/.test(event.key)) {
-          event.preventDefault();
-        } else if (event.key === 'Backspace' && !cell.value && i) {
-          event.preventDefault();
-          cells[i - 1].value = '';
-          cells[i - 1].focus();
-          sync();
-        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          event.preventDefault();
-          cells[i + (event.key === 'ArrowLeft' ? -1 : 1)]?.select();
-        }
-      });
+    code.before(group);
+    group.append(code);
+    const cells = Array.from({length: 6}, () => {
+      const cell = document.createElement('span');
+      cell.setAttribute('aria-hidden', 'true');
       group.append(cell);
-      cells.push(cell);
+      return cell;
+    });
+    const digits = text => text.replace(/[^0-9]/g, '').slice(0, cells.length);
+    function render() {
+      const value = digits(code.value);
+      const active = Math.min(code.selectionStart, value.length, cells.length - 1);
+      cells.forEach((cell, i) => {
+        cell.textContent = value[i] || '';
+        cell.classList.toggle('current', i === active);
+        cell.classList.toggle('selected', i >= code.selectionStart && i < code.selectionEnd);
+      });
     }
-    document.querySelector('label[for="code"]').htmlFor = cells[0].id;
-    code.type = 'hidden';
-    code.after(group);
+    function normalize() {
+      const value = digits(code.value);
+      if (value !== code.value) {
+        const pos = digits(code.value.slice(0, code.selectionStart)).length;
+        code.value = value;
+        code.setSelectionRange(pos, pos);
+      }
+      render();
+    }
+    let held = null;
+    code.addEventListener('keydown', event => {
+      if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (/^[0-9]$/.test(event.key)) {
+        if (event.repeat) event.preventDefault();
+        else held = {digit: event.key, received: false};
+      }
+    });
+    code.addEventListener('keyup', () => { held = null; });
+    code.addEventListener('blur', () => { held = null; });
+    code.addEventListener('beforeinput', event => {
+      if (event.isComposing || event.inputType !== 'insertText') return;
+      if (held?.received && event.data === held.digit) event.preventDefault();
+    });
+    code.addEventListener('input', event => {
+      if (event.isComposing) {
+        render();
+        return;
+      }
+      if (held && event.data === held.digit) held.received = true;
+      normalize();
+    });
+    code.addEventListener('compositionend', normalize);
+    code.addEventListener('selectionchange', render);
+    code.addEventListener('click', event => {
+      const index = cells.findIndex(cell => event.clientX <= cell.getBoundingClientRect().right);
+      const pos = Math.min(index < 0 ? cells.length - 1 : index, code.value.length);
+      code.setSelectionRange(pos, Math.min(pos + 1, code.value.length));
+      render();
+    });
+    code.addEventListener('paste', event => {
+      event.preventDefault();
+      const value = digits(event.clipboardData.getData('text'));
+      if (!value) return;
+      if (value.length === cells.length) code.value = value;
+      else code.setRangeText(value, code.selectionStart, code.selectionEnd, 'end');
+      normalize();
+    });
     document.getElementById('code-hint').textContent =
-      'Nhập liên tiếp hoặc dán cả 6 số. Chọn một ô để sửa số trong ô đó.';
-    code.form.addEventListener('submit', sync);
-    if (code.value) put(0, code.value);
-    else cells[0].focus();
+      'Gõ từng số để tự chuyển sang ô tiếp theo hoặc dán cả 6 số.';
+    normalize();
+    code.focus();
   }
 
   const copyBrief = document.querySelector('[data-copy-brief]');

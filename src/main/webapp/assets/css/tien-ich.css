@@ -1,9 +1,22 @@
 .otp-boxes {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: clamp(5px, 1vw, 10px);
 }
-.lg .otp-boxes input {
+.lg .otp-boxes #code {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  z-index: 1;
+  cursor: text;
+}
+.lg .otp-boxes > span {
+  display: grid;
+  place-items: center;
+  position: relative;
   min-width: 0;
   width: 100%;
   height: 54px;
@@ -16,8 +29,18 @@
   font-variant-numeric: tabular-nums;
   padding: 0;
 }
-.otp-boxes input:focus { outline: 3px solid #cddafa; border-color: #234894; }
-.otp-boxes input:user-invalid:not(:focus) { border-color: #ae3125; }
+.lg .otp-boxes:focus-within .current { outline: 3px solid #cddafa; border-color: #234894; }
+.lg .otp-boxes:focus-within .selected { background: #e2ebff; }
+.otp-boxes:focus-within .current:not(.selected)::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 1em;
+  background: currentColor;
+  left: calc(50% + .35em);
+}
+.otp-boxes:focus-within .current:empty::after { left: 50%; }
+.lg .otp-boxes input:user-invalid:not(:focus) ~ span { border-color: #ae3125; }
 
 .list-card { overflow: hidden; }
 .list-controls { padding: 18px; border-bottom: 1px solid var(--line); }
