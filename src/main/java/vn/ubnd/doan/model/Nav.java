@@ -32,7 +32,7 @@ public final class Nav {
             LocalDateTime now) {
         String uid = J.s(account, "id");
         if (J.s(account, "role").equals("admin")) {
-            return new Menu(List.of(group("qt", "Quản trị nền tảng", "i-shield", current, List.of(
+            return new Menu(List.of(group("qt", "Quản trị các xã", "i-shield", current, List.of(
                 item("qt-xa", "Các xã", "/quan-tri", "i-home", 0, false),
                 item("qt-hotro", "Yêu cầu hỗ trợ", "/quan-tri/ho-tro", "i-chat", 0, false),
                 item("qt-nhatky", "Nhật ký", "/quan-tri/nhat-ky", "i-list", 0, false)))), List.of());

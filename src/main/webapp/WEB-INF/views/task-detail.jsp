@@ -80,7 +80,7 @@
                         <c:url value="/tep" var="download"><c:param name="id" value="${file.id}"/></c:url>
                         <a href="<c:out value='${download}'/>"><c:out value="${file.name}"/></a>
                     </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span>
-                    <span class="meta"><c:out value="${file.size}"/></span><c:if test="${not file.stored}"><span class="tag tag-sim">Tệp mẫu</span></c:if></li>
+                    <span class="meta"><c:out value="${file.size}"/></span></li>
                 </c:forEach>
             </ul></c:if>
             <c:if test="${actions.mayUpload}">

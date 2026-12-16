@@ -40,8 +40,8 @@
     <div class="card-b"><dl class="facts">
         <dt>Thư điện tử công vụ</dt><dd><c:out value="${me.email}"/></dd>
         <dt>Ngày tham gia</dt><dd><c:out value="${me.joined}" default="Chưa ghi"/></dd>
-        <dt>Xác thực</dt><dd><c:out value="${me.twofa}" default="Mật khẩu và mã OTP"/></dd>
-        <dt>Chữ ký số</dt><dd><c:out value="${me.sign}" default="Chưa đăng ký"/></dd>
+        <dt>Xác thực</dt><dd><c:out value="${me.twofa}" default="Mật khẩu và mã xác minh"/></dd>
+        <dt>Chữ ký</dt><dd><c:out value="${me.sign}" default="Chưa đăng ký"/></dd>
         <c:forEach var="f" items="${me.cf}"><dt><c:out value="${f.key}"/></dt><dd><c:out value="${f.value}"/></dd></c:forEach>
     </dl></div></section>
 

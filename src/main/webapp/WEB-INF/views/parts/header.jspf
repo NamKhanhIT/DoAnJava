@@ -90,7 +90,7 @@
         <header class="topline">
             <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-expanded="false" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
             <form class="find" role="search" method="get" action="<c:url value='/tim-kiem'/>">
-                <label class="sr-only" for="global-q">Tìm trong phần mềm</label>
+                <label class="sr-only" for="global-q">Tìm việc, văn bản, lịch</label>
                 <input id="global-q" name="q" type="search" placeholder="Tìm công việc, văn bản, lịch" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
             </form>
             <div class="tools">

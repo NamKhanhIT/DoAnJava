@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
     <div class="phead-t"><h1>Trợ lý hỏi nhanh</h1>
-        <p class="psub">Trả lời từ chính dữ liệu bạn được xem trong hệ thống. Bản đồ án không gửi gì ra dịch vụ AI bên ngoài.</p></div>
+        <p class="psub">Trả lời từ chính công việc, văn bản và lịch bạn được xem. Không gửi thông tin cho bên nào khác.</p></div>
 </div>
 
 <div class="asst">
@@ -45,7 +45,7 @@
             <li>Liệt kê kết quả chờ bạn duyệt, văn bản chưa đọc.</li>
             <li>Tìm theo từ khóa trong việc, văn bản, lịch.</li>
         </ul>
-        <p class="callout info sec-gap"><svg class="ic"><use href="#i-alert"/></svg><span>Tóm tắt văn bản bằng AI, gợi ý giao việc và cảnh báo có thể trễ hạn sẽ bật khi đơn vị chốt nơi xử lý AI. Tài liệu mật không bao giờ được gửi AI.</span></p></div>
+        <p class="callout info sec-gap"><svg class="ic"><use href="#i-alert"/></svg><span>Trợ lý chỉ tìm và liệt kê, không tự giao việc hay sửa văn bản. Tài liệu mật không đưa vào đây.</span></p></div>
     </aside>
 </div>
 <%@ include file="parts/footer.jspf" %>

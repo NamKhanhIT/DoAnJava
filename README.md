@@ -1,6 +1,6 @@
 # Đồ án Văn phòng thông minh UBND cấp xã
 
-Ứng dụng Java Servlet/JSP độc lập cho học phần. Bản demo dùng dữ liệu mô phỏng, chạy trong VS Code để kiểm thử tại chỗ và có thể đóng gói WAR để nhóm thử qua tên miền HTTPS.
+Ứng dụng Java Servlet/JSP độc lập cho học phần. Bản chạy sẵn dùng dữ liệu minh họa lấy bối cảnh xã Nam Đàn (xem [Dữ liệu có sẵn](#dữ-liệu-có-sẵn)), chạy trong VS Code để kiểm thử tại chỗ và có thể đóng gói WAR để nhóm thử qua tên miền HTTPS.
 
 ## Chạy trên máy Windows đã chuẩn bị
 
@@ -53,10 +53,10 @@ Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\Un
 
 Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
 
-1. Văn thư vào **Văn bản → Tiếp nhận văn bản**, chọn mẫu có hạn hoặc mẫu cần xác nhận hạn, kiểm tra và ghi sổ.
+1. Văn thư vào **Văn bản → Tiếp nhận văn bản**, chọn văn bản có hạn hoặc văn bản cần xác nhận hạn, kiểm tra và ghi sổ.
 2. Lãnh đạo mở văn bản, chọn **Xác nhận đề xuất và giao việc**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
-3. Cán bộ làm checklist, đặt nhắc việc, thử đính kèm tệp mẫu và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
-4. Kiểm tra **Lịch công tác**, **Thông báo**, **Báo cáo** và luồng văn bản đi mô phỏng.
+3. Cán bộ làm checklist, đặt nhắc việc, mở tệp Word có sẵn, đính kèm tệp và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
+4. Kiểm tra **Lịch công tác**, **Thông báo**, **Báo cáo** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
 
 ## Chức năng và giao diện
 
@@ -67,7 +67,7 @@ Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu tron
 | Tổng quan | Lời chào theo giờ, câu tóm tắt, việc nên làm trước, chỉ số trễ hạn/chờ duyệt, lịch hôm nay, việc chờ bạn duyệt, kết quả đã nộp hoặc bị trả, văn bản đến chưa đọc. |
 | Công việc | Tab Tất cả/Việc của tôi/Tôi giao/Chờ tôi duyệt/Quá hạn, lọc theo trạng thái và ưu tiên, sắp xếp theo hạn/ưu tiên/mới giao, chế độ **Danh sách** và **Kanban**. Hạn hiển thị tương đối (“Trễ 17 giờ”, “Còn 2 ngày”). |
 | Chi tiết việc | Checklist dạng ô đánh dấu có thanh tiến độ, phần phối hợp, nộp/duyệt/trả bổ sung, **trao đổi (bình luận)**, dòng thời gian các lần nộp, lịch sử đổi hạn, nhắc việc cá nhân. |
-| Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có bản phân tích mô phỏng, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
+| Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có đề xuất xử lý, tệp Word tải được, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
 | Lịch công tác | Bốn kiểu xem **Ngày, Tuần, Tháng, Danh sách**; **Lịch của tôi** hoặc **Lịch chung**; bật tắt sự kiện và hạn công việc trên lịch; lưới giờ 15 phút có vạch giờ hiện tại; cảnh báo trùng giờ; lời mời chờ phản hồi trả lời ngay tại chỗ; lịch nhỏ; xem nhanh chi tiết bên cạnh. |
 | Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), tổng hợp theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
 | Chờ tôi duyệt | Kết quả chờ duyệt có nút duyệt nhanh, việc đã trả đang bổ sung, kết quả của mình đang chờ người khác. |
@@ -81,6 +81,14 @@ Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu tron
 | Tìm kiếm | Tìm chung trong công việc, văn bản và lịch trong phạm vi quyền của người đăng nhập. |
 
 Bản VPS dùng tài khoản nhóm được cấp riêng. Thành viên chỉ kiểm thử bản VPS cần trình duyệt và tài khoản thử. [Hướng dẫn VPS](docs/huong-dan-vps.md)
+
+## Dữ liệu có sẵn
+
+- `src/main/resources/demo/seed.json`: 24 cán bộ ở 6 phòng, đơn vị; 70 văn bản; 46 công việc; 15 lịch. Ngày tháng tự dời theo ngày khởi tạo kho.
+- `src/main/resources/demo/files/`: 33 tệp Word soạn theo thể thức Nghị định 30/2020/NĐ-CP, để dạng dự thảo, chưa ký, chưa đóng dấu.
+- Cùng thư mục có 3 tệp nguyên bản tải từ `datafiles.chinhphu.vn`: Phụ lục II Thông tư 25/2026/TT-BNNMT, Văn bản hợp nhất 15/2026 về trợ cấp hưu trí xã hội, và dự thảo tờ trình năm 2023 về sửa Nghị định 20/2021 (chỉ để tham khảo, Nghị định 20 đã hết hiệu lực từ 05/10/2026).
+- **Tên cán bộ, số hiệu văn bản và tình tiết công việc là hư cấu.** Địa danh, số liệu nền và căn cứ pháp lý lấy từ văn bản công khai của UBND xã Nam Đàn và Chính phủ; đây không phải hồ sơ của xã.
+- Kho đã tạo trước đây giữ nguyên dữ liệu cũ. Để xem bộ mới, chạy với một thư mục trống: `.\scripts\Start-Doan.ps1 -Port 8080 -DataDirectory .\data\nam-dan`.
 
 ## Build và kiểm thử riêng
 

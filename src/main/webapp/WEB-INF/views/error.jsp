@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <%-- Lỗi do máy chủ chuyển tới (404, 500) chưa có status, errorMessage: lấy mã từ thuộc tính lỗi của Servlet. --%>
 <c:if test="${empty status}"><c:set var="status" value="${requestScope['jakarta.servlet.error.status_code']}"/></c:if>
-<c:if test="${empty errorMessage}"><c:set var="errorMessage" value="${status eq 404 ? 'Không tìm thấy trang này.' : 'Máy chủ gặp lỗi, chưa xử lý được yêu cầu.'}"/></c:if>
+<c:if test="${empty errorMessage}"><c:set var="errorMessage" value="${status eq 404 ? 'Không tìm thấy trang này.' : 'Trang đang gặp lỗi, chưa xử lý được yêu cầu.'}"/></c:if>
 <c:if test="${empty account}"><div class="standalone"></c:if>
 <section class="err-card">
     <p class="eyebrow">Mã lỗi <c:out value="${status}"/></p>

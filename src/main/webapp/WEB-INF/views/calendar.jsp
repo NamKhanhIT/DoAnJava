@@ -30,7 +30,7 @@
 <c:if test="${fn:length(cal.conflictsToday) gt 1}">
 <p class="callout" role="status"><svg class="ic"><use href="#i-alert"/></svg><span><b>Hôm nay bạn có <c:out value="${fn:length(cal.conflictsToday)}"/> sự kiện trùng giờ:</b>
     <c:forEach var="c" items="${cal.conflictsToday}" varStatus="st"><c:out value="${c}"/><c:if test="${not st.last}">; </c:if></c:forEach>.
-    Hệ thống chỉ cảnh báo, bạn quyết định giữ hay đổi.</span></p>
+    Đây chỉ là cảnh báo, bạn quyết định giữ hay đổi.</span></p>
 </c:if>
 
 <div class="cal-layout">

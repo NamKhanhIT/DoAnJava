@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
-    <div class="phead-t"><h1>Khu quản trị nền tảng</h1>
-        <p class="psub">Dành cho đội vận hành phần mềm. Không xem được dữ liệu nghiệp vụ của xã, trừ phạm vi lãnh đạo xã cho phép trong thời gian giới hạn.</p></div>
+    <div class="phead-t"><h1>Khu quản trị các xã</h1>
+        <p class="psub">Dành cho bộ phận vận hành. Không xem được dữ liệu nghiệp vụ của xã, trừ phạm vi lãnh đạo xã cho phép trong thời gian giới hạn.</p></div>
 </div>
 <nav class="tabs" aria-label="Khu quản trị">
     <a class="tab" href="<c:url value='/quan-tri'/>" <c:if test="${adminTab eq 'communes'}">aria-current="page"</c:if>>Các xã</a>

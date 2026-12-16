@@ -4,9 +4,9 @@
 </div>
 
 <section class="card" aria-labelledby="flow-h">
-    <div class="card-h"><h2 id="flow-h">Một công văn đi qua hệ thống</h2></div>
+    <div class="card-h"><h2 id="flow-h">Đường đi của một công văn</h2></div>
     <ol class="guide-flow">
-        <li><b>Văn thư tiếp nhận</b><span>Ghi sổ đến, kiểm tra bản nháp đọc từ tệp, lưu đề xuất giao việc.</span><c:if test="${canImport}"><a href="<c:url value='/van-ban/tiep-nhan'/>">Tiếp nhận văn bản</a></c:if></li>
+        <li><b>Văn thư tiếp nhận</b><span>Ghi sổ đến, kiểm tra thông tin trên văn bản, lưu đề xuất giao việc.</span><c:if test="${canImport}"><a href="<c:url value='/van-ban/tiep-nhan'/>">Tiếp nhận văn bản</a></c:if></li>
         <li><b>Lãnh đạo giao việc</b><span>Mở văn bản, xác nhận đề xuất, chọn người phụ trách, người phối hợp và hạn.</span><c:if test="${canAssign}"><a href="<c:url value='/cong-viec/giao'/>">Giao công việc</a></c:if></li>
         <li><b>Cán bộ thực hiện</b><span>Làm theo danh sách đầu việc, trao đổi trong việc, đặt nhắc việc cho mình.</span><a href="<c:url value='/cong-viec'><c:param name='pham-vi' value='mine'/></c:url>">Việc của tôi</a></li>
         <li><b>Nộp và duyệt</b><span>Cán bộ nộp kết quả. Người duyệt chấp nhận hoặc trả bổ sung có lý do.</span><a href="<c:url value='/cho-duyet'/>">Chờ tôi duyệt</a></li>
@@ -36,7 +36,7 @@
         <dt><kbd>Esc</kbd></dt><dd>Đóng thanh điều hướng trên điện thoại</dd>
         <dt>Lịch công tác</dt><dd>Chọn Ngày, Tuần, Tháng hoặc Danh sách; viền đỏ bên trái là trùng giờ</dd>
         <dt>Trợ lý hỏi nhanh</dt><dd>Hỏi “việc nào đang trễ hạn”, “tuần này có lịch gì”; trả lời từ dữ liệu bạn được xem</dd>
-        <dt>Dữ liệu mô phỏng</dt><dd>Bản đồ án không dùng văn bản thật; tích hợp iOffice, ký số, Zalo đang ở chế độ mô phỏng</dd>
+        <dt>Văn bản đi</dt><dd>Sau khi ký duyệt và cấp số ở đây, bản chính thức vẫn được ký, đóng dấu và lưu tại văn thư</dd>
     </dl></div>
 </section>
 <%@ include file="parts/footer.jspf" %>

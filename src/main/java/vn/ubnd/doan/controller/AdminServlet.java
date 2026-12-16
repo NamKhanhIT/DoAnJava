@@ -25,7 +25,7 @@ public final class AdminServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
-            J.check(ctx.admin(), 403, "FORBIDDEN", "Khu này chỉ dành cho đội vận hành nền tảng.");
+            J.check(ctx.admin(), 403, "FORBIDDEN", "Khu này chỉ dành cho bộ phận vận hành.");
             switch (request.getServletPath()) {
                 case "/quan-tri/xa" -> showCommune(request, response, ctx);
                 case "/quan-tri/ho-tro" -> showTab(request, response, ctx, "support");
@@ -45,7 +45,7 @@ public final class AdminServlet extends HttpServlet {
         request.setAttribute("supportRequests", Views.of(J.a(ctx.workspace(), "support")));
         request.setAttribute("logs", logs.stream().map(Views::map).toList());
         request.setAttribute("adminTab", tab);
-        WorkspacePage.page(request, response, "admin", "Khu quản trị nền tảng", "admin");
+        WorkspacePage.page(request, response, "admin", "Khu quản trị các xã", "admin");
     }
 
     /** Chi tiết một xã: thông tin, trạng thái, tạo tài khoản lãnh đạo và các yêu cầu hỗ trợ gửi cho xã đó. */
