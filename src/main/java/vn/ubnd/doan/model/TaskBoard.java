@@ -78,8 +78,9 @@ public final class TaskBoard {
         return switch (scope) {
             case "mine" -> J.s(task, "owner").equals(uid) || J.contains(J.a(task, "collab"), uid);
             case "assigned" -> J.s(task, "assigner").equals(uid);
-            case "review" -> status.equals("review") && !J.s(task, "owner").equals(uid)
-                && (J.s(task, "assigner").equals(uid) || J.s(task, "approver").equals(uid));
+            case "review" -> status.equals("review") && (task.has("canApprove")
+                ? J.b(task, "canApprove")
+                : !J.s(task, "owner").equals(uid) && (J.s(task, "assigner").equals(uid) || J.s(task, "approver").equals(uid)));
             case "late" -> dueState(task, now).equals("late");
             default -> true;
         };

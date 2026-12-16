@@ -54,16 +54,16 @@ public final class UserDAO {
         String sql = "UPDATE dbo.users SET tenant_id=?, dept_id=?, ho_ten=?, chuc_vu=?, vai_tro=?, email=?, dien_thoai=?, trang_thai=?, mau_avatar=? WHERE user_id=?";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setNString(1, u.getTenantId());
-            ps.setNString(2, u.getDeptId());
-            ps.setNString(3, u.getName());
-            ps.setNString(4, u.getTitle());
-            ps.setNString(5, u.getRole());
-            ps.setNString(6, u.getEmail());
-            ps.setNString(7, u.getPhone());
-            ps.setNString(8, u.getStatus());
+            ps.setNString(1, cut(u.getTenantId(), 64));
+            ps.setNString(2, cut(u.getDeptId(), 64));
+            ps.setNString(3, cut(u.getName(), 255));
+            ps.setNString(4, cut(u.getTitle(), 255));
+            ps.setNString(5, cut(u.getRole(), 64));
+            ps.setNString(6, cut(u.getEmail(), 255));
+            ps.setNString(7, cut(u.getPhone(), 64));
+            ps.setNString(8, cut(u.getStatus(), 64));
             ps.setInt(9, u.getColor());
-            ps.setNString(10, u.getId());
+            ps.setNString(10, cut(u.getId(), 64));
             ps.executeUpdate();
         }
     }
@@ -91,16 +91,21 @@ public final class UserDAO {
     }
 
     private static void bindInsert(PreparedStatement ps, UserAccount u) throws SQLException {
-        ps.setNString(1, u.getId());
-        ps.setNString(2, u.getTenantId());
-        ps.setNString(3, u.getDeptId());
-        ps.setNString(4, u.getName());
-        ps.setNString(5, u.getTitle());
-        ps.setNString(6, u.getRole());
-        ps.setNString(7, u.getEmail());
-        ps.setNString(8, u.getPhone());
-        ps.setNString(9, u.getStatus());
+        ps.setNString(1, cut(u.getId(), 64));
+        ps.setNString(2, cut(u.getTenantId(), 64));
+        ps.setNString(3, cut(u.getDeptId(), 64));
+        ps.setNString(4, cut(u.getName(), 255));
+        ps.setNString(5, cut(u.getTitle(), 255));
+        ps.setNString(6, cut(u.getRole(), 64));
+        ps.setNString(7, cut(u.getEmail(), 255));
+        ps.setNString(8, cut(u.getPhone(), 64));
+        ps.setNString(9, cut(u.getStatus(), 64));
         ps.setInt(10, u.getColor());
+    }
+
+    private static String cut(String value, int max) {
+        if (value == null) return "";
+        return value.length() <= max ? value : value.substring(0, max);
     }
 
     private static UserAccount map(ResultSet rs) throws SQLException {

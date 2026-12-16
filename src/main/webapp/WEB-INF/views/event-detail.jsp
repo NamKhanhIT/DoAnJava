@@ -2,7 +2,7 @@
 <div class="phead">
     <div class="phead-t"><p class="eyebrow">Lịch công tác</p><h1><c:out value="${event.title}"/></h1>
         <div class="row-m"><span class="stp ${event.status eq 'cancelled' ? 'st-bad' : (event.status eq 'changed' ? 'st-review' : 'st-info')}"><c:out value="${eventStatuses[event.status]}" default="Đã lên lịch"/></span>
-            <span><svg class="ic ic-sm"><use href="#i-clock"/></svg> <c:out value="${ui:dt(event.start)}"/> – <c:out value="${ui:hm(event.end)}"/></span>
+            <span><svg class="ic ic-sm"><use href="#i-clock"/></svg> <c:out value="${ui:dt(event.start)}"/> – <c:out value="${fn:substring(event.start, 0, 10) eq fn:substring(event.end, 0, 10) ? ui:hm(event.end) : ui:dt(event.end)}"/></span>
             <c:if test="${not empty event.place}"><span><svg class="ic ic-sm"><use href="#i-pin"/></svg> <c:out value="${event.place}"/></span></c:if>
             <span class="tag"><c:out value="${event.scope eq 'personal' ? 'Cá nhân (chỉ bạn xem được)' : 'Lịch chung'}"/></span></div></div>
     <a class="btn btn-g" href="<c:url value='/lich'/>">Lịch công tác</a>

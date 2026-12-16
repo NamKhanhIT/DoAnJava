@@ -15,7 +15,7 @@
             <input type="hidden" name="back" value="/quan-tri/xa?id=${c.id}">
             <input type="hidden" name="status" value="${paused ? 'active' : 'paused'}">
             <button class="btn ${paused ? 'btn-p' : ''}" type="submit"
-                <c:if test="${not paused}">data-confirm="Tạm dừng xã này? Cán bộ của xã sẽ không tạo được tài khoản lãnh đạo mới cho đến khi mở lại."</c:if>><c:out value="${paused ? 'Mở lại xã' : 'Tạm dừng xã'}"/></button>
+                <c:if test="${not paused}">data-confirm="Tạm dừng xã này? Cán bộ của xã sẽ không đăng nhập được cho đến khi mở lại."</c:if>><c:out value="${paused ? 'Mở lại xã' : 'Tạm dừng xã'}"/></button>
         </form>
     </div>
 </div>
@@ -52,7 +52,7 @@
         <li class="row"><div class="row-t"><b><c:out value="${sr.reason}"/></b>
             <span class="row-m"><span><c:out value="${ui:dt(sr.at)}"/></span><span>Xin <c:out value="${sr.durReq}"/></span>
                 <c:if test="${sr.status eq 'granted'}"><span>Được xem đến <c:out value="${ui:dt(sr.expiresAt)}"/></span></c:if></span></div>
-            <span class="stp ${sr.status eq 'granted' ? 'st-done' : (sr.status eq 'pending' ? 'st-review' : 'st-bad')}"><c:out value="${sr.status eq 'granted' ? 'Được cho phép' : (sr.status eq 'pending' ? 'Chờ lãnh đạo xã' : (sr.status eq 'rejected' ? 'Bị từ chối' : 'Đã thu hồi'))}"/></span></li>
+            <span class="stp ${sr.status eq 'granted' ? 'st-done' : (sr.status eq 'pending' ? 'st-review' : 'st-bad')}"><c:out value="${sr.status eq 'granted' ? 'Được cho phép' : (sr.status eq 'pending' ? 'Chờ lãnh đạo xã' : (sr.status eq 'rejected' ? 'Bị từ chối' : (sr.status eq 'expired' ? 'Hết hạn' : 'Đã thu hồi')))}"/></span></li>
     </c:forEach></ul>
 </section>
 </div>

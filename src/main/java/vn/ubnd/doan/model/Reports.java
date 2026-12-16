@@ -153,11 +153,13 @@ public final class Reports {
         }
         LocalDateTime due = Views.parse(J.s(task, "due"), LocalTime.MAX);
         boolean late = reference != null && due != null && reference.isAfter(due);
-        String timing = late ? "late" : status.equals("done") ? "ok" : "wait";
+        // Việc đã duyệt có hạn mà thiếu giờ duyệt thì không đủ căn cứ để tính đúng hạn.
+        boolean onTime = status.equals("done") && (due == null || reference != null);
+        String timing = late ? "late" : onTime ? "ok" : "wait";
         String timingLabel = switch (timing) {
             case "late" -> (status.equals("todo") || status.equals("doing") ? "Đang quá hạn " : "Trễ ") + overdue(due, reference);
             case "ok" -> "Đúng hạn";
-            default -> status.equals("review") ? "Chờ duyệt mới tính" : "Chưa đến hạn";
+            default -> status.equals("review") ? "Chờ duyệt mới tính" : status.equals("done") ? "Thiếu giờ duyệt" : "Chưa đến hạn";
         };
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", J.s(task, "id"));

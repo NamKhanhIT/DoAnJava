@@ -27,6 +27,7 @@ public final class TaskServlet extends HttpServlet {
                     if (!documentId.isBlank()) {
                         request.setAttribute("sourceDoc", Views.of(WorkspacePage.find(ctx.workspace(), "docs", documentId)));
                     }
+                    request.setAttribute("assignDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "assign", false)));
                     WorkspacePage.page(request, response, "task-form", "Giao công việc", "tasks");
                 }
                 case "/cong-viec/chi-tiet" -> {
@@ -34,6 +35,8 @@ public final class TaskServlet extends HttpServlet {
                     request.setAttribute("task", TaskBoard.decorate(task, ctx.time()));
                     request.setAttribute("actions", Views.of(ctx.service().taskActions(ctx.session(), id)));
                     request.setAttribute("reminder", Views.of(J.o(J.o(J.o(ctx.workspace(), "prefs"), "taskReminders"), id)));
+                    request.setAttribute("dueMuted", Views.rows(J.a(J.o(ctx.workspace(), "prefs"), "types")).stream()
+                        .anyMatch(type -> J.s(type, "key").equals("due") && !J.b(type, "app")));
                     String docId = J.s(task, "doc");
                     if (!docId.isBlank()) {
                         Views.rows(J.a(ctx.workspace(), "docs")).stream()
@@ -45,6 +48,7 @@ public final class TaskServlet extends HttpServlet {
                 case "/cho-duyet" -> {
                     request.setAttribute("reviewTasks", ctx.tasks().stream()
                         .filter(task -> TaskBoard.inScope(task, "review", ctx.uid(), ctx.time()))
+                        .sorted(java.util.Comparator.comparing(task -> J.s(task, "due").isBlank() ? "9999" : J.s(task, "due")))
                         .map(task -> TaskBoard.decorate(task, ctx.time())).toList());
                     request.setAttribute("myWaiting", ctx.tasks().stream()
                         .filter(task -> J.s(task, "st").equals("review") && ctx.uid().equals(J.s(task, "owner")))

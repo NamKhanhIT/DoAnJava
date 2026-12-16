@@ -26,6 +26,7 @@ public final class StaffServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
+            J.check(!ctx.admin(), 403, "FORBIDDEN", "Khu nghiệp vụ chỉ dành cho cán bộ đơn vị.");
             switch (request.getServletPath()) {
                 case "/can-bo" -> showStaff(request, response, ctx);
                 case "/ban-giao" -> showHandover(request, response, ctx);
@@ -43,6 +44,7 @@ public final class StaffServlet extends HttpServlet {
         List<JsonObject> users = users(ctx);
         List<JsonObject> departments = Views.rows(J.a(ctx.workspace(), "depts"));
         request.setAttribute("depts", People.departments(departments, users, ctx.tasks(), ctx.time()));
+        request.setAttribute("inviteDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "regrant", false)));
         request.setAttribute("userStatuses", People.STATUS);
         WorkspacePage.page(request, response, "staff", "Cán bộ và phòng ban", "staff");
     }
@@ -56,18 +58,20 @@ public final class StaffServlet extends HttpServlet {
         J.check(ctx.leader(), 403, "FORBIDDEN", "Chỉ lãnh đạo xã được quyết định bàn giao.");
         List<JsonObject> users = users(ctx);
 
-        // Người có thể bàn giao: đang hoạt động, không phải chính mình, không phải quản trị.
+        // Người có thể bàn giao: đang hoạt động, không phải chính mình, không phải cấp trên đang ủy quyền cho mình, trong phạm vi được giao.
         List<Map<String, Object>> staff = users.stream()
-            .filter(user -> J.s(user, "status").equals("active"))
-            .filter(user -> !J.s(user, "id").equals(ctx.uid()))
-            .filter(user -> !J.s(user, "role").equals("admin"))
+            .filter(user -> ctx.service().canHandoverTarget(ctx.session(), J.s(user, "id")))
             .map(Views::map).toList();
         request.setAttribute("staffList", staff);
 
         String leavingId = Web.text(request, "cb");
         if (!leavingId.isBlank()) {
+            J.check(ctx.service().canHandoverTarget(ctx.session(), leavingId), 403, "FORBIDDEN",
+                "Không thể bàn giao tài khoản này.");
             request.setAttribute("leaving", Views.of(WorkspacePage.find(ctx.workspace(), "users", leavingId)));
             request.setAttribute("handoverItems", People.handover(leavingId, users, ctx.tasks()));
+            request.setAttribute("approverCandidates", Views.rows(ctx.service().approverCandidates(ctx.session())).stream()
+                .filter(user -> !J.s(user, "id").equals(leavingId)).map(Views::map).toList());
         }
         request.setAttribute("lastHandover", Views.of(ctx.workspace().get("handover")));
         WorkspacePage.page(request, response, "handover", "Bàn giao khi tạm ngưng", "handover");
@@ -79,6 +83,8 @@ public final class StaffServlet extends HttpServlet {
         List<JsonObject> grants = Views.rows(J.a(ctx.workspace(), "grants"));
         request.setAttribute("grants", Access.grants(grants, ctx.uid(), ctx.time().toLocalDate()));
         request.setAttribute("perms", Access.PERMS);
+        request.setAttribute("canRegrantAll", ctx.service().may(ctx.session(), "regrant", "*"));
+        request.setAttribute("grantDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "regrant", false)));
         request.setAttribute("sessions", WorkspacePage.sessions(ctx.workspace()));
 
         // Người nhận ủy quyền: đang hoạt động và không phải chính mình.
@@ -110,7 +116,25 @@ public final class StaffServlet extends HttpServlet {
             throws IOException, ServletException {
         request.setAttribute("prefs", Views.of(J.o(ctx.workspace(), "prefs")));
         request.setAttribute("org", Views.of(J.o(ctx.workspace(), "org")));
-        request.setAttribute("supportRequests", Views.of(J.a(ctx.workspace(), "support")));
+        List<Map<String, Object>> supports = new java.util.ArrayList<>();
+        String nowStr = ctx.time().withNano(0).toString();
+        for (JsonObject sr : Views.rows(J.a(ctx.workspace(), "support"))) {
+            Map<String, Object> row = Views.map(sr);
+            String st = J.s(sr, "status");
+            String exp = J.s(sr, "expiresAt");
+            if (st.equals("granted") && !exp.isBlank() && exp.compareTo(nowStr) <= 0) {
+                st = "expired";
+                row.put("status", "expired");
+            }
+            double reqHours = 1.0;
+            try {
+                reqHours = Math.min(24.0, Math.max(0.5, Double.parseDouble(J.s(sr, "durReq").replace("giờ", "").trim().replace(',', '.'))));
+            } catch (RuntimeException ignored) { }
+            row.put("maxHours", reqHours);
+            row.put("defaultHours", Math.min(1.0, reqHours));
+            supports.add(row);
+        }
+        request.setAttribute("supportRequests", supports);
         WorkspacePage.page(request, response, "settings", "Cấu hình và tùy chọn", "settings");
     }
 

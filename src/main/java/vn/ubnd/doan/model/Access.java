@@ -28,6 +28,7 @@ public final class Access {
             if (grant.has("revoked") && grant.get("revoked").isJsonObject()) state = "revoked";
             else if (start != null && start.isAfter(today)) state = "upcoming";
             else if (end != null && end.isBefore(today)) state = "expired";
+            else if (grant.has("effective") && !J.b(grant, "effective")) state = "expired";
             else state = "active";
             row.put("state", state);
             row.put("stateLabel", switch (state) {

@@ -80,6 +80,7 @@ public final class SqlServerStore implements StateStore {
         try (Connection conn = db.openConnection()) {
             conn.setAutoCommit(false);
             try {
+                acquireAppLock(conn);
                 upsertSnapshot(conn, version, json);
                 communeDAO.replaceAll(conn, communes, departments);
                 userDAO.replaceAll(conn, users);
@@ -87,12 +88,37 @@ public final class SqlServerStore implements StateStore {
                 taskDAO.replaceAll(conn, tasks);
                 calendarEventDAO.replaceAll(conn, events);
                 conn.commit();
-            } catch (SQLException failure) {
-                conn.rollback();
-                throw failure;
+            } catch (Exception failure) {
+                try {
+                    conn.rollback();
+                } catch (SQLException rollbackError) {
+                    failure.addSuppressed(rollbackError);
+                }
+                if (failure instanceof SQLException sqlEx) {
+                    throw sqlEx;
+                }
+                throw new SQLException(failure.getMessage(), failure);
             }
         } catch (SQLException error) {
             throw new IOException("Không lưu được dữ liệu vào SQL Server: " + error.getMessage(), error);
+        }
+    }
+
+    private static void acquireAppLock(Connection conn) {
+        try {
+            String product = conn.getMetaData().getDatabaseProductName();
+            if (product != null && product.toLowerCase(java.util.Locale.ROOT).contains("sql server")) {
+                try (java.sql.CallableStatement cs = conn.prepareCall("{call sp_getapplock(?, ?, ?, ?, ?)}")) {
+                    cs.setString(1, "ubnd_doan_snapshot");
+                    cs.setString(2, "Exclusive");
+                    cs.setString(3, "Transaction");
+                    cs.setInt(4, 15000);
+                    cs.setString(5, "dbo");
+                    cs.execute();
+                }
+            }
+        } catch (SQLException ignored) {
+            // Best-effort: trên H2 hoặc tài khoản không có quyền sp_getapplock thì vẫn tiếp tục giao dịch bình thường.
         }
     }
 

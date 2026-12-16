@@ -74,7 +74,7 @@
                     <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
                     <li><span class="when"><c:out value="${ev.time}"/></span>
                         <span><a href="<c:out value='${evUrl}'/>"><c:out value="${ev.title}"/></a>
-                        <small class="meta"> · <c:out value="${ev.place}"/><c:if test="${ev.status eq 'cancelled'}"> · Đã hủy</c:if></small></span></li>
+                        <small class="meta"><c:if test="${not empty ev.place}"> · <c:out value="${ev.place}"/></c:if><c:if test="${ev.status eq 'cancelled'}"> · Đã hủy</c:if></small></span></li>
                 </c:forEach>
             </ul></c:otherwise>
         </c:choose>

@@ -20,7 +20,7 @@
     </c:if>
 </div>
 
-<c:if test="${not empty follow}">
+<c:if test="${document.dir eq 'in'}">
     <section class="card doc-follow" aria-labelledby="next-action">
         <div>
             <div class="doc-follow-head">
@@ -89,6 +89,8 @@
             </c:choose>
         </div>
     </section>
+    </c:if>
+    <c:if test="${document.dir eq 'in' or not empty document.tasks or not empty document.events}">
     <section class="card">
         <div class="card-h"><h2 id="linked-work">Công việc và lịch liên quan</h2></div>
         <c:if test="${empty follow.tasks() and empty follow.events()}"><p class="empty">Chưa có công việc hoặc lịch liên quan trong phạm vi bạn được xem.</p></c:if>
@@ -145,7 +147,7 @@
             </c:if>
             <c:if test="${not empty document.history}">
                 <ol class="timeline"><c:forEach var="item" items="${document.history}">
-                    <li><div class="tl-c"><b><c:out value="${people[item.by]}"/></b> · <c:out value="${item.text}"/><br><span class="tl-m"><c:out value="${ui:dt(item.at)}"/></span></div></li>
+                    <li><div class="tl-c"><b><c:out value="${people[item.by]}"/></b> · <c:out value="${empty item.text ? item.action : item.text}"/><br><span class="tl-m"><c:out value="${ui:dt(item.at)}"/></span></div></li>
                 </c:forEach></ol>
             </c:if>
         </div>

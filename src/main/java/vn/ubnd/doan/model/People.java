@@ -15,7 +15,7 @@ import vn.ubnd.doan.service.J;
  */
 public final class People {
     public static final Map<String, String> STATUS = Map.of("active", "Đang làm việc", "invited", "Chờ kích hoạt",
-        "suspended", "Tạm ngưng");
+        "suspended", "Tạm ngưng", "cancelled", "Đã hủy lời mời");
     private static final Set<String> CLOSED = Set.of("done", "draft");
 
     private People() {}
@@ -84,14 +84,24 @@ public final class People {
     public static List<Map<String, Object>> handover(String uid, List<JsonObject> users, List<JsonObject> tasks) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (JsonObject task : tasks) {
-            if (CLOSED.contains(J.s(task, "st"))) continue;
+            String status = J.s(task, "st");
+            if (CLOSED.contains(status)) continue;
             boolean owner = uid.equals(J.s(task, "owner"));
             if (!owner && !J.contains(J.a(task, "collab"), uid)) continue;
             List<Map<String, Object>> candidates = new ArrayList<>();
             for (JsonObject user : users) {
                 if (J.s(user, "id").equals(uid) || !J.s(user, "status").equals("active")
                     || !J.s(user, "dept").equals(J.s(task, "dept"))) continue;
+                if (status.equals("review") && owner && J.s(user, "id").equals(J.s(task, "assigner"))) continue;
                 candidates.add(Map.of("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title")));
+            }
+            if (candidates.isEmpty()) {
+                for (JsonObject user : users) {
+                    if (J.s(user, "id").equals(uid) || !J.s(user, "status").equals("active")
+                        || !Set.of("ct", "pct").contains(J.s(user, "role"))) continue;
+                    if (status.equals("review") && owner && J.s(user, "id").equals(J.s(task, "assigner"))) continue;
+                    candidates.add(Map.of("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title") + " (lãnh đạo)"));
+                }
             }
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", J.s(task, "id"));

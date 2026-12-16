@@ -66,11 +66,11 @@ public final class CommuneDAO {
         String insertCommune = "INSERT INTO dbo.communes (commune_id, ten_don_vi, ten_ngan, tinh_thanh, trang_thai) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(insertCommune)) {
             for (Commune c : communes) {
-                ps.setNString(1, c.getId());
-                ps.setNString(2, c.getName());
-                ps.setNString(3, c.getShortName());
-                ps.setNString(4, c.getProvince());
-                ps.setNString(5, c.getStatus());
+                ps.setNString(1, cut(c.getId(), 64));
+                ps.setNString(2, cut(c.getName(), 255));
+                ps.setNString(3, cut(c.getShortName(), 120));
+                ps.setNString(4, cut(c.getProvince(), 120));
+                ps.setNString(5, cut(c.getStatus(), 64));
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -79,12 +79,17 @@ public final class CommuneDAO {
         String insertDept = "INSERT INTO dbo.departments (dept_id, tenant_id, ten_phong) VALUES (?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(insertDept)) {
             for (Department d : departments) {
-                ps.setNString(1, d.getId());
-                ps.setNString(2, d.getTenantId());
-                ps.setNString(3, d.getName());
+                ps.setNString(1, cut(d.getId(), 64));
+                ps.setNString(2, cut(d.getTenantId(), 64));
+                ps.setNString(3, cut(d.getName(), 255));
                 ps.addBatch();
             }
             ps.executeBatch();
         }
+    }
+
+    private static String cut(String value, int max) {
+        if (value == null) return "";
+        return value.length() <= max ? value : value.substring(0, max);
     }
 }

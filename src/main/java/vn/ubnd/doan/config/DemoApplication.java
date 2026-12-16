@@ -46,7 +46,8 @@ public final class DemoApplication implements ServletContextListener {
             if (profile.equals("vps") && (data == null || data.isBlank())) {
                 throw new IllegalArgumentException("Cần cấu hình UBND_DATA_DIR khi chạy trên VPS.");
             }
-            Path catalinaBase = Path.of(System.getProperty("catalina.base")).toAbsolutePath().normalize();
+            String baseProp = System.getProperty("catalina.base");
+            Path catalinaBase = Path.of(baseProp == null || baseProp.isBlank() ? "." : baseProp).toAbsolutePath().normalize();
             Path directory = data == null || data.isBlank()
                 ? catalinaBase.resolve("data") : Path.of(data).toAbsolutePath().normalize();
             if (directory.startsWith(catalinaBase.resolve("webapps"))) {
@@ -71,6 +72,7 @@ public final class DemoApplication implements ServletContextListener {
             scheduler.scheduleAtFixedRate(() -> {
                 try {
                     service.processReminders();
+                    service.processAutomaticAlerts();
                 } catch (Exception failure) {
                     context.log("Không thể cập nhật nhắc việc.", failure);
                 }

@@ -26,6 +26,7 @@ public final class DashboardServlet extends HttpServlet {
         WorkspacePage.handle(request, response, ctx -> {
             switch (request.getServletPath()) {
                 case "/tim-kiem" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Khu tìm kiếm nghiệp vụ chỉ dành cho cán bộ đơn vị.");
                     List<Hit> hits = new ArrayList<>();
                     if (Web.text(request, "q").length() >= 2) {
                         for (var t : ctx.tasks()) {
@@ -34,26 +35,33 @@ public final class DashboardServlet extends HttpServlet {
                         }
                         for (var d : Views.rows(J.a(ctx.workspace(), "docs"))) {
                             hits.add(new Hit("van-ban", J.s(d, "no") + " " + J.s(d, "title") + " "
-                                + J.s(d, "issuer") + " " + J.s(d, "summary"), Views.map(d)));
+                                + J.s(d, "issuer") + " " + J.s(d, "to") + " " + J.s(d, "summary"), Views.map(d)));
                         }
                         for (var e : Views.rows(J.a(ctx.workspace(), "events"))) {
                             if (!Agenda.visible(e, ctx.uid())) continue;   // lịch cá nhân của người khác không hiện khi tìm
                             hits.add(new Hit("lich", J.s(e, "title") + " " + J.s(e, "place") + " " + J.s(e, "desc"),
                                 Views.map(e)));
                         }
+                        for (var p : Views.rows(J.a(ctx.workspace(), "users"))) {
+                            if (J.s(p, "role").equals("admin")) continue;
+                            hits.add(new Hit("can-bo", J.s(p, "name") + " " + J.s(p, "title") + " " + J.s(p, "email"),
+                                Views.map(p)));
+                        }
                     }
                     var listing = ListPage.from(request, hits, Hit::text, List.of(
                         new ListPage.Choice<>("viec", "Công việc", h -> h.kind().equals("viec")),
                         new ListPage.Choice<>("van-ban", "Văn bản", h -> h.kind().equals("van-ban")),
-                        new ListPage.Choice<>("lich", "Lịch công tác", h -> h.kind().equals("lich"))), 10, 2);
+                        new ListPage.Choice<>("lich", "Lịch công tác", h -> h.kind().equals("lich")),
+                        new ListPage.Choice<>("can-bo", "Cán bộ", h -> h.kind().equals("can-bo"))), 10, 2);
                     request.setAttribute("listing", listing);
                     request.setAttribute("query", listing.query());
                     WorkspacePage.page(request, response, "search", "Tìm kiếm", "search");
                 }
                 case "/tro-ly" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
                     request.setAttribute("questions", Assistant.QUESTIONS);
                     request.setAttribute("asked", Web.text(request, "hoi"));
-                    request.setAttribute("query", Web.text(request, "q"));
+                    request.setAttribute("assistantQuery", Web.text(request, "q"));
                     request.setAttribute("answer", Assistant.answer(
                         Web.text(request, "hoi"), Web.text(request, "q"), ctx.workspace(), ctx.uid(), ctx.time()));
                     WorkspacePage.page(request, response, "assistant", "Trợ lý hỏi nhanh", "assistant");

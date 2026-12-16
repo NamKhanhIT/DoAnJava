@@ -32,26 +32,26 @@ public final class DocumentServlet extends HttpServlet {
                 case "/van-ban/chi-tiet" -> {
                     JsonObject document = WorkspacePage.find(ctx.workspace(), "docs", id);
                     request.setAttribute("document", Views.of(document));
-                    if ("in".equals(J.s(document, "dir"))) {
-                        request.setAttribute("follow", DocumentFollowUp.build(document, ctx.tasks(),
-                            Views.rows(J.a(ctx.workspace(), "events")), ctx.uid(), ctx.time(),
-                            Boolean.TRUE.equals(request.getAttribute("canAssign"))));
-                    }
-                    String dept = J.s(document, "dept");
-                    boolean author = ctx.uid().equals(J.s(document, "author"));
-                    request.setAttribute("author", author);
-                    request.setAttribute("mayReview", !author && ctx.service().may(ctx.session(), "approve", dept));
-                    request.setAttribute("mayIssue", ctx.service().may(ctx.session(), "docImport", dept));
+                    request.setAttribute("follow", DocumentFollowUp.build(document, ctx.tasks(),
+                        Views.rows(J.a(ctx.workspace(), "events")), ctx.uid(), ctx.time(),
+                        Boolean.TRUE.equals(request.getAttribute("canAssign"))));
+                    JsonObject actions = ctx.service().documentActions(ctx.session(), document);
+                    request.setAttribute("author", J.b(actions, "author"));
+                    request.setAttribute("mayReview", J.b(actions, "mayReview"));
+                    request.setAttribute("mayIssue", J.b(actions, "mayIssue"));
                     request.setAttribute("unseen", WorkspacePage.unseen(document, ctx.uid()));
                     WorkspacePage.page(request, response, "document-detail", "Chi tiết văn bản", "docs");
                 }
                 case "/van-ban/soan" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Tài khoản nền tảng không được soạn văn bản nghiệp vụ.");
                     if (!id.isBlank()) {
                         JsonObject draft = WorkspacePage.find(ctx.workspace(), "docs", id);
                         J.check(J.s(draft, "dir").equals("out") && J.s(draft, "author").equals(ctx.uid())
                             && J.s(draft, "status").equals("Dự thảo"), 403, "FORBIDDEN", "Chỉ người soạn được sửa bản dự thảo.");
                         request.setAttribute("draft", Views.of(draft));
                     }
+                    request.setAttribute("assignDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "assign", true)));
+                    request.setAttribute("approverCandidates", Views.of(ctx.service().approverCandidates(ctx.session())));
                     WorkspacePage.page(request, response, "outgoing", "Soạn văn bản đi", "docs");
                 }
                 default -> {
@@ -68,7 +68,7 @@ public final class DocumentServlet extends HttpServlet {
                         .filter(doc -> direction.isBlank() || J.s(doc, "dir").equals(direction))
                         .filter(doc -> !unseen || WorkspacePage.unseen(doc, ctx.uid()))
                         .filter(doc -> query.isBlank() || (J.s(doc, "no") + " " + J.s(doc, "title") + " "
-                            + J.s(doc, "issuer") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(query))
+                            + J.s(doc, "issuer") + " " + J.s(doc, "to") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(query))
                         .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "date")).reversed())
                         .map(doc -> {
                             Map<String, Object> row = Views.map(doc);

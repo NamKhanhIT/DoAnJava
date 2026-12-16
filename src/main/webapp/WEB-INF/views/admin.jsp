@@ -42,15 +42,47 @@
 </c:when>
 
 <c:when test="${adminTab eq 'support'}">
+<c:if test="${not empty supportViewError}"><p class="callout bad" role="alert"><svg class="ic"><use href="#i-alert"/></svg><span><c:out value="${supportViewError}"/></span></p></c:if>
+<c:if test="${not empty supportView}">
+<section class="card" aria-labelledby="sv-h">
+    <div class="card-h"><h2 id="sv-h">Dữ liệu hỗ trợ chỉ đọc: <c:out value="${supportView.scope}"/></h2>
+        <a class="btn btn-sm btn-g" href="<c:url value='/quan-tri/ho-tro'/>">Đóng</a></div>
+    <div class="card-b">
+        <c:if test="${not empty supportView.report}">
+            <dl class="facts">
+                <dt>Việc đã giao</dt><dd class="num"><c:out value="${supportView.report.assigned}"/></dd>
+                <dt>Đang mở</dt><dd class="num"><c:out value="${supportView.report.open}"/></dd>
+                <dt>Chờ duyệt</dt><dd class="num"><c:out value="${supportView.report.review}"/></dd>
+                <dt>Đã hoàn thành</dt><dd class="num"><c:out value="${supportView.report.approved}"/></dd>
+            </dl>
+        </c:if>
+        <c:if test="${not empty supportView.configuration}">
+            <dl class="facts">
+                <c:if test="${not empty supportView.configuration.clock}"><dt>Đồng hồ đơn vị</dt><dd><c:out value="${supportView.configuration.clock}"/></dd></c:if>
+                <c:if test="${not empty supportView.configuration.workFrom}"><dt>Giờ làm việc</dt><dd><c:out value="${supportView.configuration.workFrom}"/> – <c:out value="${supportView.configuration.workTo}"/></dd></c:if>
+                <c:if test="${not empty supportView.configuration.delivery}"><dt>Trạng thái gửi email</dt><dd><c:out value="${supportView.configuration.delivery}"/> (<c:out value="${supportView.configuration.mode}"/>)</dd></c:if>
+            </dl>
+        </c:if>
+    </div>
+</section>
+</c:if>
 <section class="card" aria-labelledby="sr-h">
     <div class="card-h"><h2 id="sr-h">Yêu cầu hỗ trợ đã gửi</h2></div>
     <c:if test="${empty supportRequests}"><p class="empty">Chưa gửi yêu cầu nào.</p></c:if>
     <ul class="rows"><c:forEach var="sr" items="${supportRequests}">
         <li class="row"><div class="row-t"><b><c:out value="${sr.reason}"/></b>
-            <span class="row-m"><span><c:out value="${sr.commune}"/></span><span><c:out value="${ui:dt(sr.at)}"/></span><span>Xin <c:out value="${sr.durReq}"/></span>
+            <span class="row-m"><span><c:out value="${not empty communeNames[sr.commune] ? communeNames[sr.commune] : sr.commune}"/></span><span><c:out value="${ui:dt(sr.at)}"/></span><span>Xin <c:out value="${sr.durReq}"/></span>
                 <c:if test="${sr.status eq 'granted'}"><span>Được xem đến <c:out value="${ui:dt(sr.expiresAt)}"/></span></c:if></span>
-            <span class="perm-list"><c:forEach var="sc" items="${empty sr.scopeGranted ? sr.scopeReq : sr.scopeGranted}"><span class="perm"><c:out value="${sc}"/></span></c:forEach></span></div>
-            <span class="stp ${sr.status eq 'granted' ? 'st-done' : (sr.status eq 'pending' ? 'st-review' : 'st-bad')}"><c:out value="${sr.status eq 'granted' ? 'Được cho phép' : (sr.status eq 'pending' ? 'Chờ lãnh đạo xã' : (sr.status eq 'rejected' ? 'Bị từ chối' : 'Đã thu hồi'))}"/></span></li>
+            <span class="perm-list"><c:forEach var="sc" items="${empty sr.scopeGranted ? sr.scopeReq : sr.scopeGranted}"><span class="perm"><c:out value="${sc}"/></span></c:forEach></span>
+            <c:if test="${sr.status eq 'granted'}">
+                <div class="actions">
+                    <c:forEach var="sc" items="${sr.scopeGranted}">
+                        <c:url value="/quan-tri/ho-tro" var="viewUrl"><c:param name="xem" value="${sr.id}"/><c:param name="pham-vi" value="${sc}"/></c:url>
+                        <a class="btn btn-sm" href="<c:out value='${viewUrl}'/>">Xem: <c:out value="${sc}"/></a>
+                    </c:forEach>
+                </div>
+            </c:if></div>
+            <span class="stp ${sr.status eq 'granted' ? 'st-done' : (sr.status eq 'pending' ? 'st-review' : 'st-bad')}"><c:out value="${sr.status eq 'granted' ? 'Được cho phép' : (sr.status eq 'pending' ? 'Chờ lãnh đạo xã' : (sr.status eq 'rejected' ? 'Bị từ chối' : (sr.status eq 'expired' ? 'Hết hạn' : 'Đã thu hồi')))}"/></span></li>
     </c:forEach></ul>
 </section>
 <section class="card" aria-labelledby="ns-h">

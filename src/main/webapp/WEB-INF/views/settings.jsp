@@ -34,14 +34,14 @@
             <tr><th scope="row"><c:out value="${ty.label}"/></th>
             <c:forEach var="ch" items="${['app','email','push','zalo']}">
                 <td><c:choose>
-                    <c:when test="${ch eq 'zalo' or ch eq 'push'}"><span class="hint">Chưa kết nối</span></c:when>
+                    <c:when test="${ch ne 'app'}"><span class="hint">Chưa kết nối</span></c:when>
                     <c:when test="${ty.locked}"><span class="stp st-done">Luôn bật</span></c:when>
                     <c:otherwise>
                     <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                         <input type="hidden" name="action" value="setPref"><input type="hidden" name="group" value="types"><input type="hidden" name="key" value="<c:out value='${ty.key}'/>">
                         <input type="hidden" name="kind" value="channel"><input type="hidden" name="channel" value="${ch}"><input type="hidden" name="value" value="${not ty[ch]}">
                         <input type="hidden" name="back" value="/cai-dat">
-                        <button class="tgl ${ty[ch] ? 'on' : ''}" type="submit" aria-pressed="${ty[ch]}" aria-label="${fn:escapeXml(ty.label)}: ${ch eq 'app' ? 'trong ứng dụng' : 'email'}"><span></span><c:out value="${ty[ch] ? 'Bật' : 'Tắt'}"/></button>
+                        <button class="tgl ${ty[ch] ? 'on' : ''}" type="submit" aria-pressed="${ty[ch]}" aria-label="${fn:escapeXml(ty.label)}: trong ứng dụng"><span></span><c:out value="${ty[ch] ? 'Bật' : 'Tắt'}"/></button>
                     </form></c:otherwise>
                 </c:choose></td>
             </c:forEach></tr>
@@ -109,7 +109,7 @@
                     <form class="form sr-form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                         <input type="hidden" name="action" value="communeDecide"><input type="hidden" name="id" value="<c:out value='${sr.id}'/>">
                         <c:forEach var="sc" items="${sr.scopeReq}"><label class="check"><input type="checkbox" name="scope" value="<c:out value='${sc}'/>" checked> <c:out value="${sc}"/></label></c:forEach>
-                        <span class="pref-inline"><label for="h-${sr.id}">Số giờ</label><input id="h-${sr.id}" name="hours" type="number" min="0.5" max="24" step="0.5" value="1" required></span>
+                        <span class="pref-inline"><label for="h-${sr.id}">Số giờ</label><input id="h-${sr.id}" name="hours" type="number" min="0.5" max="<c:out value='${sr.maxHours}'/>" step="0.5" value="<c:out value='${sr.defaultHours}'/>" required></span>
                         <span class="pref-inline"><button class="btn btn-sm btn-p" type="submit" name="decision" value="grant">Cho phép</button>
                             <button class="btn btn-sm btn-do" type="submit" name="decision" value="reject" formnovalidate>Từ chối</button></span></form>
                 </c:when>
@@ -119,7 +119,7 @@
                         <input type="hidden" name="action" value="revokeSupport"><input type="hidden" name="id" value="<c:out value='${sr.id}'/>">
                         <button class="btn btn-sm btn-g" type="submit">Thu hồi ngay</button></form>
                 </c:when>
-                <c:otherwise><span class="stp ${sr.status eq 'rejected' ? 'st-bad' : 'st-todo'}"><c:out value="${sr.status eq 'rejected' ? 'Đã từ chối' : 'Đã thu hồi'}"/></span></c:otherwise>
+                <c:otherwise><span class="stp ${sr.status eq 'rejected' ? 'st-bad' : 'st-todo'}"><c:out value="${sr.status eq 'rejected' ? 'Đã từ chối' : (sr.status eq 'expired' ? 'Hết hạn' : 'Đã thu hồi')}"/></span></c:otherwise>
             </c:choose></div></li>
     </c:forEach></ul>
 </section>

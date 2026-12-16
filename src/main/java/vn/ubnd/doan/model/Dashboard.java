@@ -57,7 +57,10 @@ public final class Dashboard {
         result.put("review", review);
         result.put("submitted", submitted);
         result.put("returned", returned);
-        result.put("today", Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid));
+        // Lịch đã hủy hoặc mình đã từ chối không còn tính là lịch hôm nay.
+        result.put("today", Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid).stream()
+            .filter(ev -> !"cancelled".equals(ev.get("status")) && !"declined".equals(ev.get("mine")))
+            .toList());
         var unread = Views.rows(J.a(workspace, "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("in") && !J.contains(J.a(doc, "seenBy"), uid))
             .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "received")).reversed())

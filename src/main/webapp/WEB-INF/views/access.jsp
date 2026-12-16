@@ -23,7 +23,7 @@
             </div>
             <div class="row-a">
                 <span class="stp ${g.state eq 'active' ? 'st-done' : (g.state eq 'upcoming' ? 'st-info' : 'st-bad')}"><c:out value="${g.stateLabel}"/></span>
-                <c:if test="${canRegrant and g.state eq 'active' and g.from ne 'platform' and g.to ne account.id}">
+                <c:if test="${g.canRevoke and (g.state eq 'active' or g.state eq 'upcoming')}">
                 <details class="revoke"><summary class="btn btn-sm btn-g">Thu hồi</summary>
                     <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                         <input type="hidden" name="action" value="revokeGrant"><input type="hidden" name="id" value="<c:out value='${g.id}'/>">
@@ -47,7 +47,8 @@
             <div class="fld"><label for="g-to">Người nhận</label><select id="g-to" name="to" required>
                 <c:forEach var="u" items="${staffList}"><option value="<c:out value='${u.id}'/>"><c:out value="${u.name}"/>, <c:out value="${u.title}"/></option></c:forEach></select></div>
             <div class="fld"><label for="g-dept">Phạm vi phòng</label><select id="g-dept" name="dept" required>
-                <c:forEach var="d" items="${departments}"><option value="<c:out value='${d.key}'/>"><c:out value="${d.value}"/></option></c:forEach></select></div>
+                <c:if test="${canRegrantAll}"><option value="*">Toàn xã</option></c:if>
+                <c:forEach var="d" items="${not empty grantDepts ? grantDepts : workspace.depts}"><option value="<c:out value='${d.id}'/>"><c:out value="${d.name}"/></option></c:forEach></select></div>
             <div class="fld"><label for="g-start">Từ ngày</label><input id="g-start" name="start" type="date" value="<c:out value='${today}'/>" required></div>
             <div class="fld"><label for="g-end">Đến ngày</label><input id="g-end" name="end" type="date" required></div>
         </div>

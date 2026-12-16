@@ -12,13 +12,18 @@ $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).ProviderPath
 
 function Resolve-DoanTool([string]$variable, [string]$portable, [string]$marker) {
-    $homeDir = [Environment]::GetEnvironmentVariable($variable)
-    if (!$homeDir) { $homeDir = [Environment]::GetEnvironmentVariable($variable, 'User') }
-    if (!$homeDir) { $homeDir = Join-Path $projectDir ".tools\$portable" }
-    if (!(Test-Path -LiteralPath (Join-Path $homeDir $marker) -PathType Leaf)) {
-        throw "Không tìm thấy $marker. Kiểm tra biến $variable theo README."
+    $candidates = @(
+        [Environment]::GetEnvironmentVariable($variable),
+        [Environment]::GetEnvironmentVariable($variable, 'User'),
+        (Join-Path $projectDir ".tools\$portable"),
+        (Join-Path 'C:\' $portable)
+    )
+    foreach ($homeDir in $candidates) {
+        if ($homeDir -and (Test-Path -LiteralPath (Join-Path $homeDir $marker) -PathType Leaf)) {
+            return (Resolve-Path -LiteralPath $homeDir).ProviderPath
+        }
     }
-    return (Resolve-Path -LiteralPath $homeDir).ProviderPath
+    throw "Không tìm thấy $marker. Kiểm tra biến $variable theo README."
 }
 
 $env:JAVA_HOME = Resolve-DoanTool 'UBND_JAVA_HOME' 'jdk-25.0.5.1+2' 'bin\javac.exe'
@@ -81,7 +86,17 @@ Push-Location -LiteralPath $projectDir
 try {
     if (!$NoBuild) {
         $portableMaven = Join-Path $projectDir '.tools\apache-maven-3.10.2\bin\mvn.cmd'
-        $maven = if (Test-Path -LiteralPath $portableMaven) { $portableMaven } else { Join-Path $projectDir 'mvnw.cmd' }
+        $wrapperMaven = Join-Path $projectDir 'mvnw.cmd'
+        $mavenCmd = Get-Command mvn -ErrorAction SilentlyContinue
+        $maven = if (Test-Path -LiteralPath $portableMaven -PathType Leaf) {
+            $portableMaven
+        } elseif (Test-Path -LiteralPath $wrapperMaven -PathType Leaf) {
+            $wrapperMaven
+        } elseif ($mavenCmd) {
+            $mavenCmd.Source
+        } else {
+            throw 'Không tìm thấy Maven (.tools\apache-maven-3.10.2, mvnw.cmd hoặc mvn trên PATH).'
+        }
         $repository = Join-Path $projectDir '.tools\maven-repository'
         $env:MAVEN_USER_HOME = Join-Path $projectDir '.tools\maven-home'
         & $maven -B -ntp "-Dmaven.repo.local=$repository" verify
