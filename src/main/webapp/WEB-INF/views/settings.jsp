@@ -5,9 +5,23 @@
 </div>
 
 <nav class="tabs" aria-label="Nhóm cấu hình">
-    <a class="tab" href="#thong-bao">Thông báo</a><a class="tab" href="#nhac-viec">Nhắc việc và giờ yên lặng</a>
+    <a class="tab" href="#giao-dien">Giao diện</a><a class="tab" href="#thong-bao">Thông báo</a><a class="tab" href="#nhac-viec">Nhắc việc và giờ yên lặng</a>
     <c:if test="${isLeader}"><a class="tab" href="#to-chuc">Cấu hình UBND xã</a><a class="tab" href="#ho-tro">Yêu cầu hỗ trợ</a></c:if>
 </nav>
+
+<section class="card" id="giao-dien" aria-labelledby="gd-h">
+    <div class="card-h"><h2 id="gd-h">Giao diện</h2><span class="meta">Lưu trên máy và trình duyệt này, đổi là thấy ngay</span></div>
+    <form class="card-b form disp-grid" data-display>
+        <c:forEach var="grp" items="${[['theme','Màu nền',[['sang','Sáng'],['toi','Tối'],['he-thong','Theo máy']]],['co','Cỡ chữ',[['nho','Nhỏ'],['vua','Vừa'],['lon','Lớn'],['rat-lon','Rất lớn']]],['font','Phông chữ',[['mac-dinh','Không chân (mặc định)'],['chan','Có chân'],['he-thong','Phông của máy']]]]}">
+            <fieldset><legend><c:out value="${grp[1]}"/></legend>
+                <div class="disp-opts"><c:forEach var="op" items="${grp[2]}">
+                    <label class="disp-op"><input type="radio" name="${grp[0]}" value="${op[0]}"> <c:out value="${op[1]}"/></label>
+                </c:forEach></div>
+            </fieldset>
+        </c:forEach>
+        <p class="hint">Các tùy chọn này chỉ lưu trên máy đang dùng, vì mỗi máy (điện thoại, máy tính cơ quan) có thể cần cỡ chữ khác nhau.</p>
+    </form>
+</section>
 
 <section class="card" id="thong-bao" aria-labelledby="nt-h">
     <div class="card-h"><h2 id="nt-h">Nhận thông báo qua kênh nào</h2><span class="meta">Thông báo bảo mật luôn bật</span></div>
@@ -74,8 +88,8 @@
             <dt>Hạn mặc định</dt><dd>Khẩn <c:out value="${org.dueDefault.urgent}"/> ngày, cao <c:out value="${org.dueDefault.high}"/>, trung bình <c:out value="${org.dueDefault.med}"/>, thấp <c:out value="${org.dueDefault.low}"/></dd>
             <dt>Sổ văn bản</dt><dd><c:forEach var="b" items="${org.books}" varStatus="st"><c:out value="${b.name}"/> (số tiếp theo <c:out value="${b.next}"/>)<c:if test="${not st.last}">; </c:if></c:forEach></dd>
             <dt>Quy tắc duyệt</dt><dd>Trả lại phải có lý do; không ai được tự duyệt việc của mình</dd>
-            <dt>Tích hợp</dt><dd>iOffice <c:out value="${org.integ.ioffice}"/>, ký số <c:out value="${org.integ.sign}"/>, email <c:out value="${org.integ.email}"/>, Zalo <c:out value="${org.integ.zalo}"/>, SMS <c:out value="${org.integ.sms}"/></dd>
-            <dt>Trợ lý AI</dt><dd>Tài liệu mật không gửi AI. Nơi xử lý: <c:out value="${org.ai.host}"/></dd>
+            <dt>Kết nối</dt><dd>Trục văn bản <c:out value="${org.integ.ioffice}"/>, ký số <c:out value="${org.integ.sign}"/>, email <c:out value="${org.integ.email}"/>, Zalo <c:out value="${org.integ.zalo}"/>, SMS <c:out value="${org.integ.sms}"/></dd>
+            <dt>Trợ lý</dt><dd>Không đưa tài liệu mật vào trợ lý. Nơi xử lý: <c:out value="${org.ai.host}"/></dd>
         </dl>
         <div class="form-foot"><button class="btn btn-p" type="submit">Lưu cấu hình</button></div>
     </form>

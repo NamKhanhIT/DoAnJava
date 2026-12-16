@@ -17,6 +17,27 @@ class EntityMappingTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
 
     @Test
+    void preservesVietnameseNamesAndTenantOutsideDemo() {
+        Commune unit = Commune.fromJson(J.obj("id", "xa2", "name", "Xã Hòa Bình", "short", "Hòa Bình",
+            "province", "Nghệ An", "status", "inactive"));
+        Department dept = Department.fromJson(J.obj("id", "p2", "tenantId", "xa2", "name", "Văn phòng"));
+        assertEquals("Xã Hòa Bình", unit.getName());
+        assertEquals("Hòa Bình", unit.getShortName());
+        assertEquals("Nghệ An", unit.getProvince());
+        assertEquals("inactive", unit.getStatus());
+        assertEquals("xa2", unit.getId());
+        assertEquals(unit.getId(), dept.getTenantId());
+        assertEquals("p2", dept.getId());
+        assertEquals("Văn phòng", dept.getName());
+    }
+
+    @Test
+    void supportsLegacySeedWithoutStatusOrTenant() {
+        assertEquals("active", Commune.fromJson(new JsonObject()).getStatus());
+        assertEquals("namdan", Department.fromJson(J.obj("tenantId", "  ")).getTenantId());
+    }
+
+    @Test
     void mapsAllCoreEntitiesFromSeedWithoutLoss() throws Exception {
         JsonObject seed = J.GSON.fromJson(Files.readString(SEED, StandardCharsets.UTF_8), JsonObject.class);
 

@@ -18,9 +18,10 @@ public class Department {
     }
 
     public static Department fromJson(JsonObject row) {
+        String tenantId = J.s(row, "tenantId");
         return new Department(
             J.s(row, "id"),
-            J.s(row, "tenantId").isBlank() ? "namdan" : J.s(row, "tenantId"),
+            tenantId.isBlank() ? "namdan" : tenantId,
             J.s(row, "name")
         );
     }

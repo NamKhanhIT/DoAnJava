@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
     <div class="phead-t"><p class="eyebrow">Văn bản đi</p><h1><c:out value="${empty draft ? 'Soạn văn bản đi' : 'Sửa bản dự thảo'}"/></h1>
-        <p class="psub">Người duyệt phải khác người soạn. Ký số và cấp số phát hành là bước mô phỏng, có ghi lịch sử.</p></div>
+        <p class="psub">Người duyệt phải khác người soạn. Bản chính thức vẫn ký, đóng dấu và lưu tại văn thư.</p></div>
     <a class="btn btn-g" href="<c:url value='/van-ban'/>">Sổ văn bản</a>
 </div>
 <form class="card page-narrow" method="post" action="<c:url value='/thao-tac'/>">
@@ -13,7 +13,7 @@
         <div class="form-grid">
             <div class="fld"><label for="type">Loại văn bản</label><select id="type" name="type" required>
                 <c:set var="docType" value="${empty draft.type ? 'Công văn' : draft.type}"/>
-                <c:forEach var="t" items="${fn:split('Công văn,Báo cáo,Tờ trình,Thông báo,Giấy mời,Quyết định', ',')}">
+                <c:forEach var="t" items="${fn:split('Công văn,Báo cáo,Kế hoạch,Phương án,Tờ trình,Thông báo,Giấy mời,Quyết định', ',')}">
                     <option value="<c:out value='${t}'/>" <c:if test="${docType eq t}">selected</c:if>><c:out value="${t}"/></option>
                 </c:forEach>
             </select></div>

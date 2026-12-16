@@ -18,7 +18,7 @@
 </div></div>
 </c:when><c:otherwise>
 <div class="lg"><div class="wrap">
-  <section class="art" aria-label="Giới thiệu phần mềm">
+  <section class="art" aria-label="Giới thiệu">
     <img class="drum-img" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" width="1200" height="1200">
     <div class="intro">
       <h1>Phần mềm<br>Quản lý công vụ</h1>

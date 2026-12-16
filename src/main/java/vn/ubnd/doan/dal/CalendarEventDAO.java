@@ -48,16 +48,17 @@ public final class CalendarEventDAO {
         String sql = "INSERT INTO dbo.calendar_events (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (CalendarEvent e : events) {
+                // Cắt theo đúng độ dài cột trong database.sql: một chuỗi quá dài sẽ làm hỏng cả lô ghi.
                 ps.setNString(1, trim(e.getId(), 64));
                 ps.setNString(2, trim(e.getTenantId(), 64));
                 ps.setNString(3, trim(e.getTitle(), 500));
                 ps.setNString(4, trim(e.getDescription(), 2000));
                 ps.setNString(5, trim(e.getPlace(), 255));
                 ps.setNString(6, trim(e.getHostId(), 64));
-                ps.setNString(7, trim(e.getStartTime(), 64));
-                ps.setNString(8, trim(e.getEndTime(), 64));
-                ps.setNString(9, trim(e.getStatus(), 64));
-                ps.setNString(10, trim(e.getScope(), 64));
+                ps.setNString(7, trim(e.getStartTime(), 32));
+                ps.setNString(8, trim(e.getEndTime(), 32));
+                ps.setNString(9, trim(orDefault(e.getStatus(), "scheduled"), 32));
+                ps.setNString(10, e.isPersonal() ? "personal" : "shared");
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -77,6 +78,10 @@ public final class CalendarEventDAO {
             rs.getString("trang_thai"),
             rs.getString("pham_vi")
         );
+    }
+
+    private static String orDefault(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private static String trim(String value, int max) {

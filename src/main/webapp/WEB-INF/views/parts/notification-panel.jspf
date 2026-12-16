@@ -1,0 +1,31 @@
+<details class="bell-panel">
+    <summary class="icon-btn" aria-label="Thông báo, ${unread} chưa đọc">
+        <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+        <c:if test="${unread gt 0}"><span class="c">${unread}</span></c:if>
+    </summary>
+    <section aria-label="Thông báo gần đây">
+        <div class="bell-head"><strong>Thông báo</strong><span>${unread} chưa đọc</span></div>
+        <c:if test="${unread gt 0}">
+            <form method="post" action="<c:url value='/thao-tac'/>">
+                <%@ include file="command.jspf" %>
+                <input type="hidden" name="action" value="markAllRead">
+                <c:choose>
+                    <c:when test="${not empty listing}"><input type="hidden" name="back" value="<c:out value='${listing.currentUrl()}'/>"></c:when>
+                    <c:otherwise><input type="hidden" name="back" value="<c:out value='${notificationBack}'/>"></c:otherwise>
+                </c:choose>
+                <button class="btn btn-g btn-sm" type="submit">Đánh dấu tất cả đã đọc</button>
+            </form>
+        </c:if>
+        <c:if test="${empty recentNotes}"><p class="empty">Bạn chưa có thông báo.</p></c:if>
+        <c:forEach var="recent" items="${recentNotes}">
+            <c:set var="kind" value="${recent.target.kind}"/>
+            <c:set var="route" value="${kind eq 'task' ? '/cong-viec/chi-tiet' : kind eq 'event' ? '/lich/chi-tiet' : (kind eq 'doc' or kind eq 'document') ? '/van-ban/chi-tiet' : '/thong-bao'}"/>
+            <c:url var="recentLink" value="${route}"><c:if test="${route ne '/thong-bao'}"><c:param name="id" value="${recent.target.id}"/></c:if></c:url>
+            <a class="recent-link ${recent.read ? '' : 'is-new'}" href="<c:out value='${recentLink}'/>">
+                <c:if test="${not recent.read}"><span class="sr-only">Chưa đọc</span></c:if>
+                <c:out value="${recent.title}"/><small><c:out value="${ui:dt(recent.at)}"/></small>
+            </a>
+        </c:forEach>
+        <a class="all-link" href="<c:url value='/thong-bao'/>">Xem tất cả thông báo →</a>
+    </section>
+</details>

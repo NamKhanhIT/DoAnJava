@@ -1,6 +1,6 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
-    <div class="phead-t"><h1>Văn bản</h1><p class="psub">Sổ văn bản đến từ iOffice (mô phỏng) và văn bản đi do xã soạn thảo.</p></div>
+    <div class="phead-t"><h1>Văn bản</h1><p class="psub">Sổ văn bản đến do văn thư tiếp nhận và văn bản đi do xã soạn thảo.</p></div>
     <div class="actions">
         <c:if test="${canImport}"><a class="btn btn-p" href="<c:url value='/van-ban/tiep-nhan'/>"><svg class="ic"><use href="#i-inbox"/></svg>Tiếp nhận văn bản</a></c:if>
         <a class="btn" href="<c:url value='/van-ban/soan'/>"><svg class="ic"><use href="#i-send"/></svg>Soạn văn bản đi</a>

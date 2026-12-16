@@ -2,7 +2,11 @@
 param([string]$Test = '')
 $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot
-$env:JAVA_HOME = Join-Path $projectDir '.tools\jdk-25.0.5.1+2'
+# JDK: biến UBND_JAVA_HOME (như README) nếu có, không thì bản trong .tools.
+$javaHome = [Environment]::GetEnvironmentVariable('UBND_JAVA_HOME')
+if (!$javaHome) { $javaHome = [Environment]::GetEnvironmentVariable('UBND_JAVA_HOME', 'User') }
+if (!$javaHome) { $javaHome = Join-Path $projectDir '.tools\jdk-25.0.5.1+2' }
+$env:JAVA_HOME = $javaHome
 $env:MAVEN_USER_HOME = Join-Path $projectDir '.tools\maven-home'
 $portableMaven = Join-Path $projectDir '.tools\apache-maven-3.10.2\bin\mvn.cmd'
 $wrapperMaven = Join-Path $projectDir 'mvnw.cmd'

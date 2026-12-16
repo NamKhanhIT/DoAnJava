@@ -77,7 +77,7 @@ public final class AuthServlet extends HttpServlet {
             JsonObject result;
             if (step.equals("verify") && !service.isShared()) {
                 Object ch = browser.getAttribute("challenge");
-                J.check(ch != null, 401, "INVALID_OTP", "Phiên xác thực OTP đã hết hạn. Vui lòng đăng nhập lại.");
+                J.check(ch != null, 401, "INVALID_OTP", "Phiên xác minh đã hết hạn. Vui lòng đăng nhập lại.");
                 try {
                     result = service.verify(J.obj("challengeId", ch, "code", Web.text(request, "code")));
                 } catch (ApiError failure) {

@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
     <div class="phead-t"><h1>Bàn giao khi tạm ngưng</h1>
-        <p class="psub">Khi một cán bộ nghỉ hoặc chuyển công tác: chọn người nhận cho từng việc đang mở, xác nhận, hệ thống chuyển việc và tạm ngưng tài khoản. Dữ liệu cũ vẫn được giữ.</p></div>
+        <p class="psub">Khi một cán bộ nghỉ hoặc chuyển công tác: chọn người nhận cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. Dữ liệu cũ vẫn được giữ.</p></div>
 </div>
 
 <ol class="steps" aria-label="Các bước bàn giao">

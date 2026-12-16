@@ -24,11 +24,11 @@ public final class FilesServlet extends HttpServlet {
         try {
             if (request.getServletPath().equals("/van-ban/mau")) {
                 IncomingSample sample = IncomingSample.fromKey(Web.text(request, "sample"));
-                J.check(sample != null, 404, "NOT_FOUND", "Không tìm thấy công văn mẫu.");
-                String content = "CÔNG VĂN DÙNG ĐỂ MÔ PHỎNG\n\n"
+                J.check(sample != null, 404, "NOT_FOUND", "Không tìm thấy công văn.");
+                String content = "NỘI DUNG CÔNG VĂN ĐẾN (bản ghi nội dung, không thay bản gốc)\n\n"
                     + sample.getReference() + " — " + sample.getTitle() + "\n\n"
                     + sample.getSummary() + "\n\nKết quả cần nộp: " + sample.getResult() + "\n";
-                send(response, "text/plain; charset=UTF-8", "cong-van-mau.txt", content.getBytes(StandardCharsets.UTF_8));
+                send(response, "text/plain; charset=UTF-8", "noi-dung-cong-van.txt", content.getBytes(StandardCharsets.UTF_8));
                 return;
             }
             WorkspaceService.Download file = Web.service(request).download(Web.session(request), Web.text(request, "id"));
@@ -48,7 +48,7 @@ public final class FilesServlet extends HttpServlet {
         try {
             Part part = request.getPart("file");
             J.check(part != null && part.getSubmittedFileName() != null && part.getSize() > 0,
-                400, "VALIDATION", "Chọn một tệp mẫu cần đính kèm.");
+                400, "VALIDATION", "Chọn một tệp cần đính kèm.");
             String id = Web.text(request, "id");
             String version = Web.text(request, "version");
             J.check(version.matches("[0-9]{1,18}"), 400, "VALIDATION", "Thiếu phiên bản dữ liệu.");
@@ -58,6 +58,7 @@ public final class FilesServlet extends HttpServlet {
                     "contextType", "task", "contextId", id, "name", part.getSubmittedFileName(),
                     "expectedVersion", version, "contentBase64", encoded));
             }
+            Web.success(request, "attachTaskFile");
             Web.redirect(request, response, "/cong-viec/chi-tiet?id=" + Web.urlPart(id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);

@@ -9,6 +9,33 @@ import org.junit.jupiter.api.Test;
 /** Kiểm tra phân loại đường dẫn công khai, đường dẫn gốc và Cache-Control. */
 class PublicRouteTest {
     @Test
+    void businessRoutesAndLookalikesRequireSession() {
+        for (String path : new String[]{"/ho-so", "/thong-bao", "/tim-kiem", "/huong-dan", "/quan-tri",
+                "/thao-tac", "/lich", "/cong-viec", "/van-ban", "/gioi-thieu/khac", "/api/healthz"}) {
+            assertFalse(PublicRoutes.isPublicContent(path), path);
+            assertFalse(PublicRoutes.isAuthOrHealth(path), path);
+            assertFalse(PublicRoutes.isStaticAsset(path), path);
+            assertFalse(PublicRoutes.isRoot(path), path);
+            assertEquals("no-store", PublicRoutes.cacheControl(path, true), path);
+        }
+    }
+
+    @Test
+    void servletMappingsMatchGuestRoutes() {
+        var publicPages = vn.ubnd.doan.controller.PublicServlet.class
+            .getAnnotation(jakarta.servlet.annotation.WebServlet.class);
+        assertEquals(java.util.Set.of("/gioi-thieu", "/chinh-sach"), java.util.Set.of(publicPages.value()));
+        for (String path : publicPages.value()) {
+            assertTrue(PublicRoutes.isPublicContent(path));
+            assertEquals("no-store", PublicRoutes.cacheControl(path, false, false));
+        }
+        var health = vn.ubnd.doan.controller.HealthServlet.class
+            .getAnnotation(jakarta.servlet.annotation.WebServlet.class);
+        assertEquals(java.util.Set.of("/api/health"), java.util.Set.of(health.value()));
+        assertTrue(PublicRoutes.isAuthOrHealth(health.value()[0]));
+    }
+
+    @Test
     void classifiesPublicAndStaticPaths() {
         assertTrue(PublicRoutes.isStaticAsset("/assets/css/cong-khai.css"));
         assertFalse(PublicRoutes.isStaticAsset("/gioi-thieu"));

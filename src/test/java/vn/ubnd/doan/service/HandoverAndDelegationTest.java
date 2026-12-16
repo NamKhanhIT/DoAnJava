@@ -211,23 +211,21 @@ final class HandoverAndDelegationTest {
     void reviewTaskGoesToLeaderWhenOnlyPeerIsItsAssigner(@TempDir Path dir) throws Exception {
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
         JsonObject u1 = login(svc, "hoa.nv@namdan.example");
-        String peer = join(svc, u1, "truong.phong@namdan.example", "kt"); // phòng kt chỉ có u8 và người này
-        cmd(svc, u1, "createGrant", J.obj("to", peer, "dept", "kt", "perms", List.of("view", "assign"),
+        // Phòng hcc chỉ có u20 và u21: u20 giao việc, u21 đã nộp và chờ u20 duyệt.
+        cmd(svc, u1, "createGrant", J.obj("to", "u20", "dept", "hcc", "perms", List.of("view", "assign"),
             "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Phụ trách phòng"));
-        String taskId = J.s(cmd(svc, login(svc, "truong.phong@namdan.example"), "createTask", J.obj("title", "Việc chờ duyệt",
-            "dept", "kt", "owner", "u8", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
-        String email = null;
-        for (JsonElement raw : J.a(ws(svc, u1), "users")) if (J.s(raw.getAsJsonObject(), "id").equals("u8")) email = J.s(raw.getAsJsonObject(), "email");
-        cmd(svc, login(svc, email), "submitResult", taskId, J.obj("note", "Xin duyệt"));
+        String taskId = J.s(cmd(svc, login(svc, "yen.dth@namdan.example"), "createTask", J.obj("title", "Việc chờ duyệt",
+            "dept", "hcc", "owner", "u21", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
+        cmd(svc, login(svc, "duong.nc@namdan.example"), "submitResult", taskId, J.obj("note", "Xin duyệt"));
 
-        // Việc u8 phối hợp ở phòng khác thì giao cho người của phòng đó.
-        JsonObject choices = choices(svc, u1, "u8", peer);
+        // Việc u21 phối hợp ở phòng kt thì giao cho người của phòng đó.
+        JsonObject choices = choices(svc, u1, "u21", "u20");
         for (JsonElement raw : J.a(ws(svc, u1), "tasks")) {
             JsonObject t = raw.getAsJsonObject();
-            if (choices.has(J.s(t, "id")) && J.s(t, "dept").equals("vhxh")) choices.addProperty(J.s(t, "id"), "u4");
+            if (choices.has(J.s(t, "id")) && J.s(t, "dept").equals("kt")) choices.addProperty(J.s(t, "id"), "u17");
         }
         choices.addProperty(taskId, "u2");
-        cmd(svc, u1, "confirmHandover", J.obj("uid", "u8", "choices", choices, "reason", "Nghỉ phép"));
+        cmd(svc, u1, "confirmHandover", J.obj("uid", "u21", "choices", choices, "reason", "Nghỉ phép"));
         JsonObject moved = J.o(svc.workspaceResult(u1), "workspace");
         for (JsonElement raw : J.a(moved, "tasks")) if (J.s(raw.getAsJsonObject(), "id").equals(taskId)) assertEquals("u2", J.s(raw.getAsJsonObject(), "owner"));
     }

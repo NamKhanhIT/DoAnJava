@@ -39,6 +39,15 @@ public final class Dashboard {
                 && List.of("todo", "doing").contains(J.s(task, "st")))
             .map(task -> TaskBoard.decorate(task, now)).toList();
 
+        var assigned = tasks.stream()
+            .filter(t -> TaskBoard.inScope(t, "assigned", uid, now))
+            .filter(t -> List.of("todo", "doing", "review").contains(J.s(t, "st")))
+            .sorted(Comparator.comparing(Dashboard::due)).toList();
+        result.put("assignedCount", assigned.size());
+        result.put("assigned", assigned.stream().limit(8).map(t -> TaskBoard.decorate(t, now)).toList());
+        var counts = tasks.stream().collect(java.util.stream.Collectors.groupingBy(
+            t -> J.s(t, "st"), java.util.stream.Collectors.counting()));
+        result.put("statusCounts", counts);
         result.put("greeting", greeting(now));
         result.put("myOpen", mine.stream().limit(6).map(task -> TaskBoard.decorate(task, now)).toList());
         result.put("myOpenCount", mine.size());
@@ -48,16 +57,16 @@ public final class Dashboard {
         result.put("review", review);
         result.put("submitted", submitted);
         result.put("returned", returned);
-        List<Map<String, Object>> todayEvents = Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid).stream()
+        // Lịch đã hủy hoặc mình đã từ chối không còn tính là lịch hôm nay.
+        result.put("today", Agenda.on(Views.rows(J.a(workspace, "events")), now.toLocalDate(), uid).stream()
             .filter(ev -> !"cancelled".equals(ev.get("status")) && !"declined".equals(ev.get("mine")))
-            .toList();
-        List<JsonObject> unreadIncoming = Views.rows(J.a(workspace, "docs")).stream()
+            .toList());
+        var unread = Views.rows(J.a(workspace, "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("in") && !J.contains(J.a(doc, "seenBy"), uid))
             .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "received")).reversed())
             .toList();
-        result.put("today", todayEvents);
-        result.put("unreadDocs", unreadIncoming.stream().limit(5).map(Views::map).toList());
-        result.put("unreadDocsCount", unreadIncoming.size());
+        result.put("unreadCount", unread.size());
+        result.put("unreadDocs", unread.stream().limit(3).map(Views::map).toList());
         result.put("summary", summary(mine.size(), late, soon, review.size()));
         return result;
     }
@@ -72,6 +81,7 @@ public final class Dashboard {
 
     static String summary(long open, long late, long soon, long review) {
         if (open == 0 && review == 0) return "Bạn không còn việc mở nào. Có thể xem văn bản mới hoặc lịch công tác.";
+        if (open == 0) return "Bạn có " + review + " kết quả chờ duyệt.";
         StringBuilder text = new StringBuilder("Bạn có ").append(open).append(" việc đang mở");
         if (late > 0) text.append(", ").append(late).append(" việc đã trễ hạn");
         if (soon > 0) text.append(", ").append(soon).append(" việc đến hạn trong 48 giờ");

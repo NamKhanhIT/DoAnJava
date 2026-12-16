@@ -12,7 +12,7 @@
         <li class="row gr-row ${g.state ne 'active' ? 'is-off' : ''}">
             <div class="row-t"><b><c:out value="${g.title}"/></b>
                 <span class="row-m">
-                    <c:choose><c:when test="${g.from eq 'platform'}"><span>Đội cung cấp phần mềm</span></c:when><c:otherwise><t:av uid="${g.from}" name="${true}"/></c:otherwise></c:choose>
+                    <c:choose><c:when test="${g.from eq 'platform'}"><span>Bộ phận vận hành</span></c:when><c:otherwise><t:av uid="${g.from}" name="${true}"/></c:otherwise></c:choose>
                     <span aria-hidden="true">cấp cho</span><span class="sr-only">cấp cho</span><t:av uid="${g.to}" name="${true}"/>
                     <span class="tag"><c:out value="${g.dept eq '*' ? 'Toàn xã' : departments[g.dept]}"/></span>
                     <span><c:out value="${ui:d(g.start)}"/> đến <c:out value="${empty g.end ? 'không thời hạn' : ui:d(g.end)}"/></span></span>

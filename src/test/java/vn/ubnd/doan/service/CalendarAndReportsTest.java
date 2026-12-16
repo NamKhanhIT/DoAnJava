@@ -88,16 +88,16 @@ final class CalendarAndReportsTest {
             cmd(svc, u1, "respond", evId, "declined"));
         assertEquals(400, hostDecline.status);
 
-        // maybe được chuẩn hóa sang tentative
+        // Lịch cá nhân: người được mời không xem, không phản hồi được cho đến khi chuyển sang lịch chung
         JsonObject u5 = login(svc, "duc.hm@namdan.example");
-        JsonObject respRes = cmd(svc, u5, "respond", evId, "maybe");
-        assertTrue(J.b(respRes, "result"));
+        assertEquals(404, assertThrows(ApiError.class, () -> cmd(svc, u5, "respond", evId, "accepted")).status);
+        cmd(svc, u1, "updateEvent", evId, J.obj("scope", "shared"), "");
+
+        // Chỉ còn Tham dự hoặc Từ chối có lý do
+        assertEquals(400, assertThrows(ApiError.class, () -> cmd(svc, u5, "respond", evId, "maybe")).status);
+        assertEquals(400, assertThrows(ApiError.class, () -> cmd(svc, u5, "respond", evId, "declined")).status);
+        assertTrue(J.b(cmd(svc, u5, "respond", evId, "accepted"), "result"));
         JsonObject wsU5 = ws(svc, u5);
-        JsonObject updatedEv = J.a(wsU5, "events").asList().stream()
-            .map(JsonElement::getAsJsonObject)
-            .filter(e -> J.s(e, "id").equals(evId))
-            .findFirst().orElseThrow();
-        assertEquals("tentative", J.s(J.o(updatedEv, "resp"), "u5"));
 
         // Multi-day event không bị lặp trên trang tuần của Assistant
         Map<String, Object> weekAns = Assistant.answer("tuan-nay", "", wsU5, "u5", LocalDateTime.of(2026, 10, 29, 9, 0));
@@ -119,12 +119,12 @@ final class CalendarAndReportsTest {
             LocalDateTime.of(2026, 10, 29, 9, 0));
         Map<String, Object> rowA = rows.stream().filter(r -> "u_open".equals(r.get("id"))).findFirst().orElseThrow();
         assertEquals(0, ((Number) rowA.get("score")).intValue());
-        assertEquals("Chưa đủ dữ liệu", rowA.get("rating"));
+        assertEquals("Chưa có dữ liệu", rowA.get("rating"));
 
         Map<String, Object> rowB = rows.stream().filter(r -> "u_nots".equals(r.get("id"))).findFirst().orElseThrow();
         assertEquals(0L, ((Number) rowB.get("onTime")).longValue(), "done không có completedAt nhưng có due không được tính đúng hạn.");
 
-        // Dashboard đếm đủ tổng văn bản chưa đọc (>8) trong unreadDocsCount
+        // Dashboard đếm đủ tổng văn bản chưa đọc (>8) trong unreadCount
         WorkspaceService svc = start(dir);
         JsonObject u1 = login(svc, "hoa.nv@namdan.example");
         JsonObject ws = ws(svc, u1);
@@ -140,7 +140,7 @@ final class CalendarAndReportsTest {
         long totalUnseen = Views.rows(J.a(ws, "docs")).stream()
             .filter(d -> J.s(d, "dir").equals("in") && !J.contains(J.a(d, "seenBy"), "u1"))
             .count();
-        assertEquals(totalUnseen, ((Number) dash.get("unreadDocsCount")).longValue());
+        assertEquals(totalUnseen, ((Number) dash.get("unreadCount")).longValue());
         assertTrue(((List<?>) dash.get("unreadDocs")).size() <= 8);
     }
 }

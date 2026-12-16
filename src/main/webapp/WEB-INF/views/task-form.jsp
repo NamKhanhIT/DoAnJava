@@ -57,7 +57,7 @@
     <c:choose>
     <c:when test="${not empty sourceDoc}">
         <section class="card">
-            <div class="card-h"><h2>Văn bản nguồn</h2><span class="tag tag-sim">Phân tích mô phỏng</span></div>
+            <div class="card-h"><h2>Văn bản nguồn</h2></div>
             <div class="card-b">
                 <dl class="facts">
                     <dt>Số/ký hiệu</dt><dd class="mono"><c:out value="${sourceDoc.no}"/></dd>
@@ -73,7 +73,7 @@
     </c:when>
     <c:otherwise>
         <section class="card"><div class="card-h"><h2>Gợi ý</h2></div>
-            <div class="card-b"><p class="muted">Để giao việc từ công văn, mở văn bản đến và chọn <b>Xác nhận đề xuất và giao việc</b>. Thông tin trích xuất sẽ được điền sẵn.</p></div></section>
+            <div class="card-b"><p class="muted">Để giao việc từ công văn, mở văn bản đến và chọn <b>Xác nhận đề xuất và giao việc</b>. Thông tin trên văn bản sẽ được điền sẵn.</p></div></section>
     </c:otherwise>
     </c:choose>
 </aside>

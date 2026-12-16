@@ -12,7 +12,7 @@
           Giải pháp quản lý văn bản, giao việc, lịch công tác và báo cáo điều hành do Nguyễn Nam Khánh xây dựng, định hướng hoàn thiện để triển khai phục vụ các đơn vị cấp xã trong tương lai.
         </p>
         <div class="pub-actions">
-          <a class="pub-btn pub-btn-primary pub-btn-lg" href="<c:url value='/dang-nhap'/>">Đăng nhập hệ thống</a>
+          <a class="pub-btn pub-btn-primary pub-btn-lg" href="<c:url value='/dang-nhap'/>">Đăng nhập</a>
           <a class="pub-btn pub-btn-policy pub-btn-lg" href="<c:url value='/chinh-sach'/>">Chính sách và Minh bạch</a>
         </div>
         <button class="motion-btn" type="button" data-toggle-motion>Tạm dừng nền xoay</button>
@@ -23,8 +23,8 @@
         <dl>
           <div><dt>Tên miền</dt><dd><code>phanmemcongvu.com</code></dd></div>
           <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
-          <div><dt>Phạm vi áp dụng</dt><dd>Phần mềm quản lý độc lập, không phải cổng dịch vụ công của cơ quan nhà nước</dd></div>
-          <div><dt>Dữ liệu vận hành</dt><dd>Chỉ phục vụ tài khoản được cấp và dữ liệu thử nghiệm, không thu thập giấy tờ cá nhân hay thông tin ngân hàng</dd></div>
+          <div><dt>Phạm vi áp dụng</dt><dd>Sản phẩm quản lý độc lập, không phải cổng dịch vụ công của cơ quan nhà nước</dd></div>
+          <div><dt>Dữ liệu vận hành</dt><dd>Chỉ phục vụ tài khoản được cấp; danh sách cán bộ, văn bản là thông tin minh họa, không thu thập giấy tờ cá nhân hay thông tin ngân hàng</dd></div>
         </dl>
         <a class="pub-text-link" href="<c:url value='/chinh-sach'/>">Xem đầy đủ Chính sách và Minh bạch<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </aside>
@@ -67,22 +67,22 @@
       <div>
         <div class="pub-sec-head">
           <h2 id="about-title">Nguyên tắc vận hành và định hướng triển khai</h2>
-          <p>Phần mềm được hoàn thiện theo hướng gọn nhẹ, rõ trách nhiệm và đảm bảo an toàn thông tin trước khi đưa vào áp dụng thực tế tại các đơn vị.</p>
+          <p>Sản phẩm được hoàn thiện theo hướng gọn nhẹ, rõ trách nhiệm và đảm bảo an toàn thông tin trước khi đưa vào áp dụng thực tế tại các đơn vị.</p>
         </div>
         <ul class="pub-spec-list">
           <li><b>Phân quyền rõ ràng</b><span>Mỗi vai trò như lãnh đạo, văn thư hay cán bộ chuyên môn chỉ truy cập và thao tác đúng trong phạm vi công việc được giao.</span></li>
           <li><b>Bảo vệ thông tin tài khoản</b><span>Mọi phiên làm việc đi qua kết nối bảo mật; trang web không chèn quảng cáo, không gắn công cụ theo dõi và không chia sẻ thông tin cho bên thứ ba.</span></li>
-          <li><b>Dữ liệu rành mạch</b><span>Môi trường hiện tại chỉ dùng dữ liệu mô phỏng để kiểm tra nghiệp vụ và sẵn sàng cấu hình riêng theo yêu cầu từng địa phương khi triển khai.</span></li>
+          <li><b>Dữ liệu rành mạch</b><span>Cán bộ, văn bản và công việc đang hiển thị là thông tin minh họa; mỗi địa phương có kho dữ liệu riêng khi triển khai.</span></li>
         </ul>
       </div>
 
       <aside class="pub-contact" id="lien-he" aria-labelledby="contact-title">
         <h3 id="contact-title">Liên hệ đơn vị phát triển</h3>
-        <p class="pub-contact-sub">Mọi câu hỏi về phần mềm, tài khoản thử nghiệm hoặc xác minh thông tin xin liên hệ trực tiếp:</p>
+        <p class="pub-contact-sub">Mọi câu hỏi về cách dùng, cấp tài khoản hoặc xác minh thông tin xin liên hệ trực tiếp:</p>
         <dl class="pub-contact-dl">
           <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
           <div><dt>Zalo</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd></div>
-          <div><dt>Email</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></dd></div>
+          <div><dt>Thư điện tử</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@<wbr>gmail.com</a></dd></div>
         </dl>
         <div class="pub-contact-actions">
           <a class="pub-btn pub-btn-policy" href="<c:url value='/chinh-sach'/>">Chính sách và Minh bạch</a>

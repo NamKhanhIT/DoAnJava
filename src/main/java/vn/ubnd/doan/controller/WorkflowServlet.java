@@ -28,6 +28,7 @@ public final class WorkflowServlet extends HttpServlet {
             List<?> args = arguments(form, action);
             JsonObject responseData = Web.service(request).command(Web.session(request), J.obj(
                 "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
+            Web.success(request, action);
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
             // Lời mời (cán bộ hoặc lãnh đạo xã): hiện liên kết kích hoạt một lần để người mời tự gửi.
@@ -52,8 +53,8 @@ public final class WorkflowServlet extends HttpServlet {
             }
             // Chỉ nhận đường dẫn nội bộ dạng /trang?tham-so để quay lại đúng màn đang xem.
             String back = form.text("back");
-            boolean safeBack = back.matches("/[a-z0-9][a-z0-9/-]{0,60}(\\?[A-Za-z0-9=&%._-]{0,300})?");
-            Web.redirect(request, response, safeBack ? back : destination(action, form.text("id"), id));
+            boolean safeBack = back.matches("/[a-z0-9][a-z0-9/-]{0,60}(\\?[A-Za-z0-9=&%._-]{0,1200})?");
+            Web.redirect(request, response, (safeBack || back.equals("/")) ? back : destination(action, form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (Exception failure) {
@@ -82,7 +83,7 @@ public final class WorkflowServlet extends HttpServlet {
             case "markAllRead" -> List.of();
             case "createEvent" -> List.of(form.event());
             case "updateEvent" -> List.of(id, form.event(), form.text("reason"));
-            case "respond" -> List.of(id, form.text("response"));
+            case "respond" -> List.of(id, form.text("response"), form.text("reason"));
             case "cancelEvent" -> List.of(id, form.text("reason"));
             case "saveOutgoing" -> List.of(form.outgoing());
             case "transitionOutgoing" -> List.of(id, form.text("transition"), form.text("reason"));
@@ -178,10 +179,9 @@ public final class WorkflowServlet extends HttpServlet {
 
         JsonObject event() {
             String doc = text("doc");
-            String scope = text("scope");
             return J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
                 "host", text("host"), "att", values("att"), "start", text("start"), "end", text("end"),
-                "scope", scope.isBlank() ? "shared" : scope, "docs", doc.isBlank() ? List.of() : List.of(doc));
+                "scope", text("scope").equals("personal") ? "personal" : "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
         }
 
         String number(String field) {

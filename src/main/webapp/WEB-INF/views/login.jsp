@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <%-- Đăng nhập tài khoản đã cấp: giữ nền ngà + trống đồng xoay gốc của bf-login, bỏ Quốc huy, không dùng hộp/pill thừa. --%>
 <div class="lg"><div class="wrap">
-  <section class="art" aria-label="Giới thiệu phần mềm">
+  <section class="art" aria-label="Giới thiệu">
     <img class="drum-img" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" width="1200" height="1200">
     <div class="intro">
       <h1>Phần mềm<br>Quản lý công vụ</h1>
@@ -36,20 +36,20 @@
         <c:when test="${otpStep}">
           <input type="hidden" name="step" value="verify">
           <c:if test="${not empty demoOtp}">
-            <p class="note">Mã mô phỏng trên máy này: <output class="code-out" data-demo-otp><c:out value="${demoOtp}"/></output></p>
+            <p class="demo otp">Mã xác thực của bạn: <output class="code-out" data-demo-otp><c:out value="${demoOtp}"/></output></p>
           </c:if>
           <div class="fields">
             <div class="field">
               <label for="code">Mã xác thực</label>
               <span class="hint" id="code-hint">Gồm 6 chữ số, không có khoảng trắng.</span>
-              <input class="inp" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+              <input class="inp" id="code" data-otp name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
                      enterkeyhint="done" pattern="[0-9]{6}" maxlength="6" required autofocus
                      aria-describedby="code-hint" data-error="code-client-err">
               <p class="err field-err" id="code-client-err"><svg class="ic" aria-hidden="true"><use href="#i-x-circle"/></svg><span>Nhập đủ 6 chữ số của mã xác thực.</span></p>
             </div>
           </div>
-          <button class="btn btn-primary go" type="submit">Xác nhận và vào hệ thống</button>
-          <p class="note"><a class="tl" href="<c:url value='/dang-nhap?khac=1'/>">Đổi tài khoản</a></p>
+          <button class="btn btn-primary go" type="submit">Xác nhận và đăng nhập</button>
+          <p class="form-links"><a class="tl" href="<c:url value='/dang-nhap?khac=1'/>">Đổi tài khoản</a></p>
         </c:when>
         <c:otherwise>
           <input type="hidden" name="step" value="login">
@@ -94,17 +94,17 @@
           <div class="row"><label><input type="checkbox" name="remember" value="true">Ghi nhớ đăng nhập 14 ngày trên máy này</label>
             <a class="tl" href="#ho-tro">Quên mật khẩu</a></div>
           <button class="btn btn-primary go" type="submit">Đăng nhập</button>
-          <c:if test="${not shared}"><p class="otp">Sau bước này, hệ thống hỏi mã 6 số để xác nhận.</p></c:if>
+          <c:if test="${not shared}"><p class="otp">Sau bước này, bạn nhập mã 6 số để xác nhận.</p></c:if>
           <c:if test="${not shared}">
             <details class="demo">
-              <summary>Tài khoản kiểm thử trên máy này</summary>
+              <summary>Tài khoản dùng trên máy này</summary>
               <ul>
                 <li><span>Văn thư</span><code>tam.ntt@namdan.example</code></li>
                 <li><span>Lãnh đạo</span><code>lan.ttm@namdan.example</code></li>
                 <li><span>Cán bộ</span><code>duc.hm@namdan.example</code></li>
-                <li><span>Quản trị nền tảng</span><code>bao.tq@dev.example</code></li>
+                <li><span>Bộ phận vận hành</span><code>bao.tq@dev.example</code></li>
               </ul>
-              <p>Mật khẩu mẫu <code>DemoNamDan!2026</code>. Mở cửa sổ riêng tư để thử song song nhiều vai trò.</p>
+              <p>Mật khẩu chung <code>DemoNamDan!2026</code>. Mở cửa sổ riêng tư để dùng cùng lúc nhiều tài khoản.</p>
             </details>
           </c:if>
         </c:otherwise>

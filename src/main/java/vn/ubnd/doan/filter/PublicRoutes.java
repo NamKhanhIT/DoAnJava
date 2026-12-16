@@ -5,6 +5,10 @@ package vn.ubnd.doan.filter;
  * Tách thành hàm thuần để dễ kiểm thử độc lập và tránh rò rỉ dữ liệu phiên qua cache.
  */
 public final class PublicRoutes {
+    public static final String LANDING = "/gioi-thieu";
+    public static final String POLICY = "/chinh-sach";
+    public static final String HEALTH = "/api/health";
+
     private PublicRoutes() {}
 
     public static boolean isStaticAsset(String path) {
@@ -13,12 +17,12 @@ public final class PublicRoutes {
 
     /** Trang và tệp công khai thuần, không phụ thuộc phiên đăng nhập. */
     public static boolean isPublicContent(String path) {
-        return "/gioi-thieu".equals(path) || "/chinh-sach".equals(path) || "/robots.txt".equals(path);
+        return LANDING.equals(path) || POLICY.equals(path) || "/robots.txt".equals(path);
     }
 
     /** Điểm xác thực và kiểm tra trạng thái không yêu cầu phiên trước. */
     public static boolean isAuthOrHealth(String path) {
-        return "/dang-nhap".equals(path) || "/kich-hoat".equals(path) || "/api/health".equals(path);
+        return "/dang-nhap".equals(path) || "/kich-hoat".equals(path) || HEALTH.equals(path);
     }
 
     /** Đường dẫn gốc "/": khách chưa đăng nhập xem trang giới thiệu (200), người đã đăng nhập vào Tổng quan. */

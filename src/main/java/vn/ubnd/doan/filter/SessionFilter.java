@@ -33,11 +33,11 @@ public final class SessionFilter implements Filter {
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
         WorkspaceService service = Web.service(request);
         if (service == null) {
-            Web.error(request, response, 503, "Bản demo đang khởi động.");
+            Web.error(request, response, 503, "Trang đang khởi động, vui lòng đợi ít phút.");
             return;
         }
         if (service.isShared() && !request.isSecure()) {
-            Web.error(request, response, 403, "Bản demo của nhóm cần dùng địa chỉ HTTPS.");
+            Web.error(request, response, 403, "Hãy dùng địa chỉ bắt đầu bằng https://.");
             return;
         }
         if (!service.isShared()
