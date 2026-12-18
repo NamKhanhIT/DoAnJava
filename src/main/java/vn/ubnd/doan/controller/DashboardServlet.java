@@ -17,7 +17,7 @@ import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
 /** Màn hình tổng quan, tìm kiếm toàn hệ thống, trợ lý hỏi nhanh và hướng dẫn sử dụng. */
-@WebServlet({"", "/tim-kiem", "/tro-ly", "/huong-dan"})
+@WebServlet({"", "/tim-kiem", "/tro-ly", "/tro-ly/hoi", "/huong-dan"})
 public final class DashboardServlet extends HttpServlet {
     public record Hit(String kind, String text, Map<String, Object> row) {}
 
@@ -51,12 +51,23 @@ public final class DashboardServlet extends HttpServlet {
                     WorkspacePage.page(request, response, "search", "Tìm kiếm", "search");
                 }
                 case "/tro-ly" -> {
-                    request.setAttribute("questions", Assistant.QUESTIONS);
+                    // Trang sổ hỏi đáp: assets/tro-ly.js gọi /tro-ly/hoi để lấy câu trả lời, giờ hỏi lấy theo đồng hồ máy người dùng.
+                    request.setAttribute("cards", Assistant.CARDS);
+                    request.setAttribute("groups", Assistant.GROUPS);
+                    request.setAttribute("counts", Assistant.counts(ctx.workspace(), ctx.uid(), ctx.time()));
                     request.setAttribute("asked", Web.text(request, "hoi"));
-                    request.setAttribute("query", Web.text(request, "q"));
-                    request.setAttribute("answer", Assistant.answer(
-                        Web.text(request, "hoi"), Web.text(request, "q"), ctx.workspace(), ctx.uid(), ctx.time()));
+                    request.setAttribute("group", Assistant.group(Web.text(request, "nhom")));
+                    request.setAttribute("astQuery", Web.text(request, "q"));
                     WorkspacePage.page(request, response, "assistant", "Trợ lý hỏi nhanh", "assistant");
+                }
+                case "/tro-ly/hoi" -> {
+                    Map<String, Object> answer = Assistant.answer(Web.text(request, "hoi"), Web.text(request, "q"),
+                        Assistant.group(Web.text(request, "nhom")), ctx.workspace(), ctx.uid(), ctx.time());
+                    response.setContentType("application/json; charset=UTF-8");
+                    response.setHeader("Cache-Control", "no-store");
+                    if (answer == null) response.setStatus(400);
+                    response.getWriter().write(J.GSON.toJson(answer == null
+                        ? Map.of("error", "Câu hỏi cần ít nhất 2 ký tự.") : answer));
                 }
                 case "/huong-dan" -> WorkspacePage.page(request, response, "guide", "Hướng dẫn sử dụng", "guide");
                 default -> {
