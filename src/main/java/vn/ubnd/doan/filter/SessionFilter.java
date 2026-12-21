@@ -30,7 +30,7 @@ public final class SessionFilter implements Filter {
         response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader("Referrer-Policy", "same-origin");
         response.setHeader("Content-Security-Policy",
-            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+            "default-src 'self'; img-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
         WorkspaceService service = Web.service(request);
         if (service == null) {
             Web.error(request, response, 503, "Trang đang khởi động, vui lòng đợi ít phút.");
