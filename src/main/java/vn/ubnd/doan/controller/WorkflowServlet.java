@@ -102,7 +102,7 @@ public final class WorkflowServlet extends HttpServlet {
             case "saveProfile" -> List.of(form.text("uid"), J.obj("name", form.text("name"), "phone", form.text("phone"),
                 "skills", form.list("skills")));
             case "setPref" -> List.of(form.text("group"), form.text("key"), form.prefValue());
-            case "saveOrgSettings" -> List.of(J.obj("workFrom", form.text("workFrom"), "workTo", form.text("workTo"),
+            case "saveOrgSettings" -> List.of(J.obj("workFrom", form.time("workFrom"), "workTo", form.time("workTo"),
                 "remindBefore", form.text("remindBefore"), "escalateLate", form.text("escalateLate").equals("true")));
             case "adminRequest" -> List.of(J.obj("commune", form.text("commune"), "reason", form.text("reason"),
                 "scopeReq", form.values("scope"), "durReq", form.number("hours") + " giờ"));
@@ -141,6 +141,15 @@ public final class WorkflowServlet extends HttpServlet {
             String value = Web.text(request, field);
             J.check(value.length() <= 10_000, 400, "VALIDATION", "Nội dung quá dài.");
             return value;
+        }
+
+        String time(String field) {
+            String hour = text(field + "Hour");
+            String minute = text(field + "Minute");
+            if (hour.isEmpty() && minute.isEmpty()) return text(field);
+            J.check(hour.matches("[01][0-9]|2[0-3]") && minute.matches("[0-5][0-9]"),
+                400, "VALIDATION", "Giờ hoặc phút không hợp lệ.");
+            return hour + ":" + minute;
         }
 
         String version() {
@@ -209,6 +218,7 @@ public final class WorkflowServlet extends HttpServlet {
         JsonElement prefValue() {
             String raw = text("value");
             return switch (text("kind")) {
+                case "text" -> new JsonPrimitive(time("value"));
                 case "bool" -> new JsonPrimitive(raw.equals("true"));
                 case "int" -> new JsonPrimitive(Integer.parseInt(number("value").split("\\.")[0]));
                 case "channel" -> J.obj(text("channel"), raw.equals("true"));
