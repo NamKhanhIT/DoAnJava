@@ -1,160 +1,153 @@
 <%@ include file="parts/header.jspf" %>
+<%-- Tổng quan. Dữ liệu lấy từ Dashboard.build.
+     scope = all: người có quyền giao, số liệu gồm mọi việc được xem. scope = mine: chỉ việc của chính mình. --%>
 <c:set var="b" value="${board}"/>
-<section class="today" aria-labelledby="today-h">
-    <div class="today-l">
-        <p class="eyebrow"><c:out value="${ui:d(today)}"/> · Giờ Việt Nam</p>
-        <h1 id="today-h"><c:out value="${b.greeting}"/>, <c:out value="${ui:given(account.name)}"/></h1>
-        <p class="today-sum"><c:out value="${b.summary}"/></p>
-        <div class="quick">
-            <c:url value="/cong-viec" var="qAssigned"><c:param name="pham-vi" value="assigned"/></c:url>
-            <c:url value="/cong-viec" var="qMine"><c:param name="pham-vi" value="mine"/></c:url>
-            <c:url value="/cong-viec" var="qLate"><c:param name="pham-vi" value="late"/></c:url>
-            <c:url value="/cong-viec" var="qReview"><c:param name="pham-vi" value="review"/></c:url>
-            <c:url value="/van-ban" var="qDocs"><c:param name="chua-doc" value="1"/></c:url>
-            <a class="chip" href="<c:out value='${qMine}'/>">Việc của tôi <b><c:out value="${b.myOpenCount}"/></b></a>
-            <c:if test="${b.assignedCount gt 0}"><a class="chip" href="<c:out value='${qAssigned}'/>">Đã giao đang mở <b>${b.assignedCount}</b></a></c:if>
-            <a class="chip" href="<c:out value='${qReview}'/>">Chờ tôi duyệt <b><c:out value="${fn:length(b.review)}"/></b></a>
-            <a class="chip" href="<c:out value='${qDocs}'/>">Văn bản chưa đọc <b><c:out value="${b.unreadCount}"/></b></a>
-        </div>
-        <c:choose>
-            <c:when test="${not empty b.focus}">
-                <c:url value="/cong-viec/chi-tiet" var="focusUrl"><c:param name="id" value="${b.focus.id}"/></c:url>
-                <div class="focus">
-                    <span class="focus-k">Nên làm trước</span>
-                    <a class="focus-t" href="<c:out value='${focusUrl}'/>"><c:out value="${b.focus.title}"/></a>
-                    <div class="focus-row">
-                        <span class="row-m"><t:due row="${b.focus}"/><span>Đầu việc <c:out value="${b.focus.clDone}"/>/<c:out value="${b.focus.clTotal}"/></span></span>
-                        <a class="btn btn-p btn-sm" href="<c:out value='${focusUrl}'/>">Mở việc<svg class="ic"><use href="#i-arrow"/></svg></a>
-                    </div>
-                    <t:bar pct="${b.focus.pct}" tone="${b.focus.dueState eq 'late' ? 'bad' : ''}" label="${true}"/>
-                </div>
-            </c:when>
-            <c:otherwise>
-                <div class="focus">
-                    <c:choose>
-                        <c:when test="${not empty b.review}">
-                            <c:url value="/cong-viec/chi-tiet" var="reviewUrl"><c:param name="id" value="${b.review[0].id}"/></c:url>
-                            <span class="focus-k">Ưu tiên duyệt</span>
-                            <a class="focus-t" href="<c:out value='${reviewUrl}'/>#duyet"><c:out value="${b.review[0].title}"/></a>
-                            <div class="focus-row"><t:due row="${b.review[0]}"/>
-                                <a class="btn btn-p btn-sm" href="<c:out value='${reviewUrl}'/>#duyet">Xem và duyệt →</a>
-                            </div>
-                        </c:when>
-                        <c:when test="${not empty b.assigned}">
-                            <span class="focus-k">Việc đã giao cần theo dõi</span>
-                            <c:url value="/cong-viec/chi-tiet" var="trackUrl"><c:param name="id" value="${b.assigned[0].id}"/></c:url>
-                            <a class="focus-t" href="<c:out value='${trackUrl}'/>"><c:out value="${b.assigned[0].title}"/></a>
-                            <t:due row="${b.assigned[0]}"/>
-                        </c:when>
-                        <c:when test="${not empty b.unreadDocs}">
-                            <span class="focus-k">Văn bản mới nhận</span>
-                            <c:url value="/van-ban/chi-tiet" var="latestUrl"><c:param name="id" value="${b.unreadDocs[0].id}"/></c:url>
-                            <a class="focus-t" href="<c:out value='${latestUrl}'/>"><c:out value="${b.unreadDocs[0].title}"/></a>
-                        </c:when>
-                        <c:otherwise><a class="focus-t" href="<c:url value='/lich'/>">Xem lịch công tác tuần này →</a></c:otherwise>
-                    </c:choose>
-                </div>
-            </c:otherwise>
+<c:set var="cuaMinh" value="${b.scope eq 'mine'}"/>
+<c:url value="/cong-viec" var="uMo"><c:param name="pham-vi" value="${b.scope}"/></c:url>
+<c:url value="/cong-viec" var="uTre"><c:param name="pham-vi" value="late"/></c:url>
+<c:url value="/cong-viec" var="uCuaToi"><c:param name="pham-vi" value="mine"/></c:url>
+<c:url value="/viec-can-xu-ly" var="uXuLy"/>
+<c:url value="/cho-duyet" var="uDuyet"/>
+<c:url value="/van-ban" var="uVanBan"><c:param name="huong" value="in"/></c:url>
+<c:url value="/van-ban" var="uChuaDoc"><c:param name="huong" value="in"/><c:param name="chua-doc" value="1"/></c:url>
+
+<section class="chao" aria-labelledby="chao-h">
+    <svg class="nen" viewBox="0 0 460 176" preserveAspectRatio="none" aria-hidden="true"><path d="M0 176C70 120 150 118 230 134S390 128 460 92V176z"/></svg>
+    <img class="may" src="<c:url value='/assets/img/dam-may.svg'/>" alt="" width="84" height="34">
+    <img class="nguoi" src="<c:url value='/assets/img/can-bo-chao.svg'/>" alt="" width="232" height="136">
+    <div class="loi">
+        <h1 id="chao-h"><c:out value="${b.greeting}"/>, <c:out value="${ui:given(account.name)}"/></h1>
+        <p><c:choose>
+            <c:when test="${b.openTotal eq 0}">${cuaMinh ? 'Bạn không có việc nào đang mở.' : 'Hiện không có việc nào đang mở.'}</c:when>
+            <c:otherwise>${cuaMinh ? 'Bạn có' : 'Bạn đang theo dõi'} <a href="<c:out value='${uMo}'/>">${b.openTotal} việc đang mở</a><c:if test="${b.lateTotal gt 0}">, trong đó <a class="tre" href="<c:out value='${cuaMinh ? uXuLy : uTre}'/>">${b.lateTotal} việc trễ hạn</a></c:if>.</c:otherwise>
         </c:choose>
-    </div>
-    <div class="today-r">
-        <h2>Nhịp công việc trong phạm vi của bạn</h2>
-        <div class="stats">
-            <c:url value="/cong-viec" var="sAll"><c:param name="pham-vi" value="all"/></c:url>
-            <a class="stat" href="<c:out value='${sAll}'/>"><span class="stat-v"><c:out value="${navCounts.all}"/></span><span class="stat-l">việc trong phạm vi</span></a>
-            <a class="stat bad" href="<c:out value='${qLate}'/>"><span class="stat-v"><c:out value="${navCounts.late}"/></span><span class="stat-l">việc trễ hạn</span></a>
-            <a class="stat warn" href="<c:out value='${qReview}'/>"><span class="stat-v"><c:out value="${navCounts.review}"/></span><span class="stat-l">kết quả chờ duyệt</span></a>
-            <a class="stat ok" href="<c:url value='/lich'/>"><span class="stat-v"><c:out value="${fn:length(b.today)}"/></span><span class="stat-l">lịch hôm nay</span></a>
+        <c:if test="${b.reviewTotal gt 0 or b.unreadCount gt 0}"> Có <c:if test="${b.reviewTotal gt 0}"><a href="<c:out value='${uDuyet}'/>">${b.reviewTotal} kết quả chờ duyệt</a></c:if><c:if test="${b.reviewTotal gt 0 and b.unreadCount gt 0}"> và </c:if><c:if test="${b.unreadCount gt 0}"><a href="<c:out value='${uChuaDoc}'/>">${b.unreadCount} văn bản chưa đọc</a></c:if>.</c:if></p>
+        <div class="actions">
+            <a class="btn" href="<c:out value='${uXuLy}'/>">Xem việc cần xử lý</a>
+            <c:choose>
+                <c:when test="${canAssign}"><a class="btn btn-p" href="<c:url value='/cong-viec/giao'/>"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Giao việc</a></c:when>
+                <c:when test="${canImport}"><a class="btn btn-p" href="<c:url value='/van-ban/tiep-nhan'/>"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Tiếp nhận văn bản</a></c:when>
+                <c:otherwise><a class="btn btn-p" href="<c:out value='${uCuaToi}'/>">Việc của tôi</a></c:otherwise>
+            </c:choose>
         </div>
-        <h2>Lịch hôm nay</h2>
-        <c:choose>
-            <c:when test="${empty b.today}"><p class="muted">Hôm nay chưa có lịch công tác.</p></c:when>
-            <c:otherwise><ul class="agenda">
-                <c:forEach var="ev" items="${b.today}">
-                    <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
-                    <li><span class="when"><c:out value="${ev.time}"/></span>
-                        <span><a href="<c:out value='${evUrl}'/>"><c:out value="${ev.title}"/></a>
-                        <small class="meta"><c:if test="${not empty ev.place}"> · <c:out value="${ev.place}"/></c:if><c:if test="${ev.status eq 'cancelled'}"> · Đã hủy</c:if></small></span></li>
-                </c:forEach>
-            </ul></c:otherwise>
-        </c:choose>
     </div>
+    <%-- todayLabel: "Thứ Ba, ngày 22 tháng 12 năm 2026" --%>
+    <c:set var="ngay" value="${fn:substringAfter(b.todayLabel, ', ')}"/>
+    <time class="gio" datetime="${fn:substring(now, 0, 19)}" data-dong-ho>
+        <b data-gio>${fn:substring(now, 11, 16)}</b>
+        <span><strong>${fn:substringBefore(b.todayLabel, ', ')}</strong>, ${fn:substringBefore(ngay, ' tháng')}<br>tháng ${fn:substringAfter(ngay, 'tháng ')}</span>
+    </time>
 </section>
 
-<div class="grid-2">
-    <div class="col">
-        <c:if test="${not empty b.myOpen}">
-        <section class="card" aria-labelledby="mine-h">
-            <div class="card-h"><h2 id="mine-h">Việc của tôi</h2><a href="<c:out value='${qMine}'/>">Xem tất cả <c:out value="${b.myOpenCount}"/> việc</a></div>
-            <ul class="rows">
-                <c:forEach var="row" items="${b.myOpen}">
-                    <c:url value="/cong-viec/chi-tiet" var="detail"><c:param name="id" value="${row.id}"/></c:url>
-                    <li class="row">
-                        <div class="row-t"><a href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
-                            <span class="row-m"><span class="code"><c:out value="${row.code}"/></span><t:pri pr="${row.pr}"/><t:status st="${row.st}"/>
-                                <c:if test="${not empty row.returned}"><span class="stp st-bad">Bị trả bổ sung</span></c:if></span></div>
-                        <div class="row-a"><t:due row="${row}"/></div>
-                    </li>
+<div class="hang">
+    <section class="the rong" aria-labelledby="han-h">
+        <c:choose>
+        <c:when test="${b.openTotal eq 0}">
+            <div class="dau"><h2 id="han-h">Hạn của việc đang mở</h2></div>
+            <p class="muted">${cuaMinh ? 'Việc được giao cho bạn sẽ hiện ở đây theo ngày đến hạn.' : 'Việc đã giao sẽ hiện ở đây theo ngày đến hạn.'}</p>
+        </c:when>
+        <c:otherwise>
+            <div class="dau"><h2 id="han-h">Hạn của ${b.openTotal} việc đang mở</h2>
+                <ul class="chu-thich">
+                    <li><span class="o mau-todo"></span>Chưa thực hiện</li><li><span class="o mau-doing"></span>Đang thực hiện</li>
+                    <li><span class="o mau-review"></span>Chờ duyệt</li><li><span class="o mau-late"></span>Trễ hạn</li>
+                </ul></div>
+            <%-- <wbr>: cột quá hẹp thì ngày tháng xuống dòng thay vì đè lên nhau.
+                 Ngày nào có quá 6 việc thì vẽ ô nhỏ, ba ô một hàng, để biểu đồ không cao quá. --%>
+            <c:set var="day" value=""/>
+            <c:forEach var="d" items="${b.dueDays}"><c:if test="${d.count gt 6}"><c:set var="day" value=" day"/></c:if></c:forEach>
+            <ul class="han${day}">
+                <c:forEach var="d" items="${b.dueDays}">
+                    <li class="${d.key}"><b><span class="sr-only"><c:out value="${d.longLabel}"/>: </span>${d.count}<span class="sr-only"> việc</span></b>
+                        <span class="chong"><c:forEach var="sq" items="${d.squares}"><c:url value="/cong-viec/chi-tiet" var="u"><c:param name="id" value="${sq.id}"/></c:url><c:set var="ten"><c:out value="${sq.title}"/>, ${sq.tone eq 'late' ? 'trễ hạn, ' : ''}${fn:toLowerCase(statuses[sq.st])}</c:set><a class="mau-${sq.tone}" href="<c:out value='${u}'/>" title="${ten}" aria-label="${ten}"></a></c:forEach></span>
+                        <span class="ngay" aria-hidden="true"><c:out value="${d.label}"/><c:if test="${not empty d.date}"><br>${fn:replace(d.date, '/', '/<wbr>')}</c:if></span></li>
                 </c:forEach>
             </ul>
-        </section>
-        </c:if>
-        <%@ include file="parts/home-tracking.jspf" %>
-        <c:if test="${not empty b.submitted or not empty b.returned}">
-        <section class="card" aria-labelledby="sub-h">
-            <div class="card-h"><h2 id="sub-h">Kết quả đã nộp của tôi</h2></div>
-            <ul class="rows">
-                <c:forEach var="row" items="${b.returned}">
-                    <c:url value="/cong-viec/chi-tiet" var="detail"><c:param name="id" value="${row.id}"/></c:url>
-                    <li class="row"><div class="row-t"><a href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
-                        <span class="row-m">Lý do trả: <c:out value="${row.returned.reason}"/></span></div>
-                        <span class="stp st-bad">Cần bổ sung</span></li>
-                </c:forEach>
-                <c:forEach var="row" items="${b.submitted}">
-                    <c:url value="/cong-viec/chi-tiet" var="detail"><c:param name="id" value="${row.id}"/></c:url>
-                    <li class="row"><div class="row-t"><a href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
-                        <span class="row-m">Nộp lần <c:out value="${row.subCount}"/> · chờ <c:out value="${people[row.assigner]}"/> duyệt</span></div>
-                        <t:status st="${row.st}"/></li>
-                </c:forEach>
-            </ul>
-        </section>
-        </c:if>
-    </div>
-    <div class="col">
-        <section class="card" aria-labelledby="shortcut-h">
-            <div class="card-h"><h2 id="shortcut-h">Thao tác nhanh</h2></div>
-            <div class="home-shortcuts">
-                <c:if test="${canAssign}"><a href="<c:url value='/cong-viec/giao'/>"><svg class="ic"><use href="#i-plus"/></svg>Giao việc</a></c:if>
-                <a href="<c:url value='/lich'/>#tao-lich"><svg class="ic"><use href="#i-cal"/></svg>Tạo lịch</a>
-                <c:if test="${canImport}"><a href="<c:url value='/van-ban/tiep-nhan'/>"><svg class="ic"><use href="#i-upload"/></svg>Tiếp nhận văn bản</a></c:if>
-                <a href="<c:url value='/bao-cao'/>"><svg class="ic"><use href="#i-chart"/></svg>Xem báo cáo</a>
-            </div>
-        </section>
-        <c:if test="${not empty b.review}">
-        <section class="card" aria-labelledby="rv-h">
-            <div class="card-h"><h2 id="rv-h">Chờ bạn duyệt</h2><a href="<c:out value='${qReview}'/>">Danh sách</a></div>
-            <ul class="rows">
-                <c:forEach var="row" items="${b.review}">
-                    <c:url value="/cong-viec/chi-tiet" var="detail"><c:param name="id" value="${row.id}"/></c:url>
-                    <li class="row"><div class="row-t"><a href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
-                        <span class="row-m"><t:av uid="${row.owner}" name="${true}"/> · nộp lần <c:out value="${row.subCount}"/></span></div>
-                        <a class="btn btn-sm" href="<c:out value='${detail}'/>#duyet">Xem và duyệt</a></li>
-                </c:forEach>
-            </ul>
-        </section>
-        </c:if>
-        <section class="card" aria-labelledby="doc-h">
-            <div class="card-h"><h2 id="doc-h">Văn bản đến chưa đọc</h2><a href="<c:out value='${qDocs}'/>">Sổ văn bản</a></div>
-            <c:if test="${empty b.unreadDocs}"><p class="empty"><svg class="ic"><use href="#i-check"/></svg>Bạn đã đọc hết văn bản đến.</p></c:if>
-            <ul class="rows">
-                <c:forEach var="doc" items="${b.unreadDocs}">
-                    <c:url value="/van-ban/chi-tiet" var="docUrl"><c:param name="id" value="${doc.id}"/></c:url>
-                    <li class="row"><div class="row-t"><a href="<c:out value='${docUrl}'/>"><c:out value="${doc.title}"/></a>
-                        <span class="row-m"><span class="code"><c:out value="${doc.no}"/></span><span><c:out value="${doc.issuer}"/></span></span></div>
-                        <c:if test="${not empty doc.due}"><span class="due">Hạn <c:out value="${ui:d(doc.due)}"/></span></c:if></li>
-                </c:forEach>
-            </ul>
-        </section>
-    </div>
+            <p class="ghi">Mỗi ô là một việc. <c:out value="${b.dueNote}"/></p>
+        </c:otherwise>
+        </c:choose>
+    </section>
+    <section class="the" aria-labelledby="lich-h"><%@ include file="parts/lich-hom-nay.jspf" %></section>
 </div>
+
+<c:if test="${b.status.total gt 0}">
+<div class="hang">
+    <section class="the" aria-labelledby="tt-h">
+        <div class="dau"><h2 id="tt-h">${cuaMinh ? 'Trạng thái việc của bạn' : 'Trạng thái công việc'}</h2></div>
+        <div class="vong">
+            <svg width="168" height="168" viewBox="0 0 160 160" aria-hidden="true">
+                <c:forEach var="p" items="${b.status.parts}"><c:if test="${p.count gt 0}"><circle class="cung mau-${p.key}" cx="80" cy="80" r="62" stroke-width="24" pathLength="100" stroke-dasharray="${p.dash}" stroke-dashoffset="${p.offset}"/></c:if></c:forEach>
+                <text class="so" x="80" y="84" text-anchor="middle">${b.status.total}</text>
+                <text x="80" y="104" text-anchor="middle">công việc</text>
+            </svg>
+            <ul><c:forEach var="p" items="${b.status.parts}"><li><span class="o mau-${p.key}"></span><span><c:out value="${statuses[p.key]}"/></span><b>${p.count}</b></li></c:forEach></ul>
+        </div>
+    </section>
+    <section class="the vua" aria-labelledby="tuan-h">
+        <div class="dau"><h2 id="tuan-h">${cuaMinh ? 'Việc được giao và hoàn thành theo tuần' : 'Giao mới và hoàn thành theo tuần'}</h2>
+            <ul class="chu-thich"><li><span class="o mau-doing"></span>${cuaMinh ? 'Được giao' : 'Giao mới'}</li><li><span class="o mau-done"></span>Hoàn thành</li></ul></div>
+        <ul class="tuan"><c:forEach var="t" items="${b.weekly.columns}">
+            <li title="Tuần từ ${t.label}: giao ${t.assigned}, hoàn thành ${t.done}">
+                <span class="sr-only">Tuần từ ${t.label}: giao ${t.assigned}, hoàn thành ${t.done}</span>
+                <span class="cap" aria-hidden="true">
+                    <span><c:if test="${t.assigned gt 0}">${t.assigned}<svg class="mau-doing" height="${t.assignedH}"></svg></c:if></span>
+                    <span><c:if test="${t.done gt 0}">${t.done}<svg class="mau-done" height="${t.doneH}"></svg></c:if></span>
+                </span>
+                <span class="ngay" aria-hidden="true">${fn:replace(t.label, '/', '/<wbr>')}</span></li>
+        </c:forEach></ul>
+    </section>
+</div>
+</c:if>
+
+<%-- Danh sách nào rỗng thì không hiện. --%>
+<div class="hang">
+    <c:if test="${not empty b.myOpen}">
+    <section class="the" aria-labelledby="toi-h">
+        <div class="dau"><h2 id="toi-h">Việc bạn cần làm</h2><a class="link" href="<c:out value='${uCuaToi}'/>">Xem tất cả</a></div>
+        <ul class="ds"><c:forEach var="row" items="${b.myOpen}">
+            <c:url value="/cong-viec/chi-tiet" var="u"><c:param name="id" value="${row.id}"/></c:url>
+            <li><t:glyph st="${row.st}" late="${row.dueState eq 'late'}"/><div><a href="<c:out value='${u}'/>"><c:out value="${row.title}"/></a>
+                <small class="${row.dueState eq 'late' ? 'do' : ''}"><c:out value="${row.dueLabel}"/></small>
+                <c:if test="${not empty row.returned}"><small><span class="do">Bị trả lại:</span> <c:out value="${row.returned.reason}"/></small></c:if></div></li>
+        </c:forEach></ul>
+    </section>
+    </c:if>
+    <c:if test="${not empty b.unassignedDocs}">
+    <section class="the" aria-labelledby="vb-h">
+        <div class="dau"><h2 id="vb-h">Văn bản đến chưa giao</h2>
+            <c:choose><c:when test="${fn:length(b.unassignedDocs) gt 4}"><a class="link" href="<c:out value='${uXuLy}'/>#chua-giao">Xem cả ${fn:length(b.unassignedDocs)} văn bản</a></c:when>
+            <c:otherwise><a class="link" href="<c:out value='${uVanBan}'/>">Mở kho văn bản</a></c:otherwise></c:choose></div>
+        <ul class="ds"><c:forEach var="doc" items="${b.unassignedDocs}" end="3">
+            <c:url value="/van-ban/chi-tiet" var="u"><c:param name="id" value="${doc.id}"/></c:url>
+            <li><div><a href="<c:out value='${u}'/>"><c:out value="${doc.title}"/></a>
+                <small><c:out value="${doc.no}"/>, <c:out value="${doc.issuer}"/></small></div></li>
+        </c:forEach></ul>
+    </section>
+    </c:if>
+    <%-- Người chỉ xem việc của mình: hai danh sách ngắn xếp chồng bên phải. --%>
+    <c:if test="${cuaMinh}"><div class="cot"></c:if>
+    <c:if test="${not empty b.recentSubs}">
+    <section class="the" aria-labelledby="nop-h">
+        <div class="dau"><h2 id="nop-h">${cuaMinh ? 'Kết quả đang chờ duyệt' : 'Vừa nộp kết quả'}</h2>
+            <c:if test="${b.reviewTotal gt 0}"><a class="link" href="<c:out value='${uDuyet}'/>">Duyệt</a></c:if></div>
+        <ul class="ds"><c:forEach var="row" items="${b.recentSubs}">
+            <c:url value="/cong-viec/chi-tiet" var="u"><c:param name="id" value="${row.id}"/></c:url>
+            <li><t:glyph st="review"/><div><a href="<c:out value='${u}'/>"><c:out value="${row.title}"/></a>
+                <small><c:out value="${row.owner eq account.id ? 'Bạn' : people[row.owner]}"/> ${row.again ? 'nộp lại' : 'nộp'} lúc <c:out value="${row.when}"/></small></div></li>
+        </c:forEach></ul>
+    </section>
+    </c:if>
+    <c:if test="${cuaMinh and not empty b.unreadDocs}">
+    <section class="the" aria-labelledby="doc-h">
+        <div class="dau"><h2 id="doc-h">Văn bản đến chưa đọc</h2><a class="link" href="<c:out value='${uChuaDoc}'/>">Xem tất cả</a></div>
+        <ul class="ds"><c:forEach var="doc" items="${b.unreadDocs}">
+            <c:url value="/van-ban/chi-tiet" var="u"><c:param name="id" value="${doc.id}"/></c:url>
+            <li><div><a href="<c:out value='${u}'/>"><c:out value="${doc.title}"/></a>
+                <small><c:out value="${doc.no}"/>, <c:out value="${doc.issuer}"/></small></div></li>
+        </c:forEach></ul>
+    </section>
+    </c:if>
+    <c:if test="${cuaMinh}"></div></c:if>
+</div>
+<script src="<c:url value='/assets/dong-ho.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>

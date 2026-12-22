@@ -1,0 +1,19 @@
+<%-- Lịch hôm nay vẽ trên lưới giờ, dùng ở Tổng quan và Việc cần xử lý. Dữ liệu: board.agenda. --%>
+<div class="dau"><h2 id="lich-h">Lịch hôm nay</h2><a class="link" href="<c:url value='/lich'/>">Xem cả tuần</a></div>
+<c:choose>
+    <c:when test="${empty b.agenda.events}"><p class="muted">Hôm nay bạn không có lịch.</p></c:when>
+    <c:otherwise>
+        <div class="luoi-cuon"><div class="luoi">
+            <c:forEach var="h" items="${b.agenda.hours}"><span class="moc gs-${h.row}" aria-hidden="true"><i>${h.label}</i></span></c:forEach>
+            <c:forEach var="ev" items="${b.agenda.events}">
+                <c:url value="/lich/chi-tiet" var="evUrl"><c:param name="id" value="${ev.id}"/></c:url>
+                <a class="cuoc gs-${ev.row} gl-${ev.span} ${ev.lane}${ev.conflict ? ' trung' : ''}${ev.past ? ' qua' : ''}" href="<c:out value='${evUrl}'/>"
+                   title="<c:out value='${ev.time} ${ev.title}'/><c:if test="${not empty ev.place}">, <c:out value='${ev.place}'/></c:if>"><span><b><c:out value="${ev.start}"/></b> <c:out value="${ev.title}"/></span></a>
+            </c:forEach>
+        </div></div>
+        <c:forEach var="cl" items="${b.agenda.clashes}">
+            <c:url value="/lich/chi-tiet" var="clUrl"><c:param name="id" value="${cl.id}"/></c:url>
+            <p class="bao-trung"><c:out value="${cl.text}"/> <a href="<c:out value='${clUrl}'/>">Xem lịch</a></p>
+        </c:forEach>
+    </c:otherwise>
+</c:choose>
