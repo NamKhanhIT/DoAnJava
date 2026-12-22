@@ -28,6 +28,9 @@ public final class CalendarServlet extends HttpServlet {
                     Views.rows(J.a(ctx.workspace(), "events")), Web.text(request, "id"), ctx.uid());
                 J.check(event != null, 404, "NOT_FOUND", "Không tìm thấy lịch trong phạm vi của bạn.");
                 request.setAttribute("event", event);
+                String id = Web.text(request, "id");
+                ConclusionPage.prepare(request, ctx, ctx.service().eventActions(ctx.session(),
+                    WorkspacePage.find(ctx.workspace(), "events", id)), "event", id);
                 WorkspacePage.page(request, response, "event-detail", "Chi tiết lịch", "calendar");
                 return;
             }

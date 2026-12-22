@@ -39,6 +39,11 @@ public final class DocumentServlet extends HttpServlet {
                     request.setAttribute("author", J.b(actions, "author"));
                     request.setAttribute("mayReview", J.b(actions, "mayReview"));
                     request.setAttribute("mayIssue", J.b(actions, "mayIssue"));
+                    request.setAttribute("mayRoute", J.b(actions, "mayRoute"));
+                    request.setAttribute("mayClose", J.b(actions, "mayClose"));
+                    request.setAttribute("mayUpload", J.b(actions, "mayUpload"));
+                    request.setAttribute("openTasks", J.n(actions, "openTasks"));
+                    ConclusionPage.prepare(request, ctx, actions, "doc", id);
                     request.setAttribute("unseen", WorkspacePage.unseen(document, ctx.uid()));
                     WorkspacePage.page(request, response, "document-detail", "Chi tiết văn bản", "docs");
                 }

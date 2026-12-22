@@ -52,12 +52,21 @@ public final class Web {
             case "cancelEvent" -> "Đã hủy lịch công tác.";
             case "revokeGrant", "revokeSession", "revokeSupport" -> "Đã thu hồi thành công.";
             case "saveProfile" -> "Đã lưu hồ sơ cá nhân.";
+            case "saveConclusion" -> "Đã lưu bản nháp.";
+            case "assignConclusion" -> "Đã giao các công việc.";
+            case "routeDocument" -> "Đã chuyển văn bản.";
+            case "closeDocument" -> "Đã kết thúc văn bản.";
+            case "rejectTask" -> "Đã báo lại người giao.";
             default -> "Đã lưu thay đổi.";
         };
     }
 
     static void success(HttpServletRequest request, String action) {
-        request.getSession().setAttribute("successMessage", successMessage(action));
+        message(request, successMessage(action));
+    }
+
+    static void message(HttpServletRequest request, String text) {
+        request.getSession().setAttribute("successMessage", text);
     }
 
     public static void view(HttpServletRequest request, HttpServletResponse response, String page)

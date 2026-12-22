@@ -25,6 +25,10 @@ public final class WorkflowServlet extends HttpServlet {
         try {
             Form form = new Form(request);
             String action = form.text("action");
+            if (action.equals("assignConclusion")) {
+                assignConclusion(request, response, form);
+                return;
+            }
             List<?> args = arguments(form, action);
             JsonObject responseData = Web.service(request).command(Web.session(request), J.obj(
                 "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
@@ -54,7 +58,7 @@ public final class WorkflowServlet extends HttpServlet {
             // Chỉ nhận đường dẫn nội bộ dạng /trang?tham-so để quay lại đúng màn đang xem.
             String back = form.text("back");
             boolean safeBack = back.matches("/[a-z0-9][a-z0-9/-]{0,60}(\\?[A-Za-z0-9=&%._-]{0,1200})?");
-            Web.redirect(request, response, (safeBack || back.equals("/")) ? back : destination(action, form.text("id"), id));
+            Web.redirect(request, response, (safeBack || back.equals("/")) ? back : destination(action, form.text("kind"), form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (Exception failure) {
@@ -63,12 +67,32 @@ public final class WorkflowServlet extends HttpServlet {
         }
     }
 
+    /** Lưu nháp trước rồi mới giao: giao bị lỗi thì các ô vừa sửa vẫn còn, lỗi hiện ngay cạnh bảng nháp. */
+    private static void assignConclusion(HttpServletRequest request, HttpServletResponse response, Form form) throws Exception {
+        String kind = form.text("kind"), id = form.text("id"), commandId = form.text("commandId");
+        JsonObject saved = Web.service(request).command(Web.session(request), J.obj("action", "saveConclusion",
+            "args", List.of(kind, id, form.conclusion()), "expectedVersion", form.version(), "commandId", commandId + "-luu"));
+        try {
+            JsonObject done = Web.service(request).command(Web.session(request), J.obj("action", "assignConclusion",
+                "args", List.of(kind, id), "expectedVersion", J.n(saved, "version"), "commandId", commandId));
+            Web.message(request, "Đã giao " + J.n(J.o(done, "result"), "count") + " công việc.");
+        } catch (ApiError failure) {
+            request.getSession().setAttribute(ConclusionPage.ERROR, failure.getMessage());
+        }
+        Web.redirect(request, response, destination("assignConclusion", kind, id, id));
+    }
+
     private static List<?> arguments(Form form, String action) {
         String id = form.text("id");
         return switch (action) {
             case "registerIncoming" -> List.of(J.obj("variant", form.text("variant"), "no", form.text("no"),
                 "issuer", form.text("issuer"), "issued", form.text("issued"), "title", form.text("title"),
-                "due", form.text("due")));
+                "due", form.text("due"), "summary", form.text("summary")));
+            case "saveConclusion" -> List.of(form.text("kind"), id, form.conclusion());
+            case "routeDocument" -> List.of(id, J.obj("lead", form.text("lead"), "collab", form.values("collab"),
+                "inform", form.values("inform"), "note", form.text("note")));
+            case "closeDocument" -> List.of(id, J.obj("result", form.text("result")));
+            case "rejectTask" -> List.of(id, form.text("reason"));
             case "createTask" -> List.of(form.task());
             case "updateTask" -> List.of(id, form.taskPatch(), form.text("reason"));
             case "moveTask" -> List.of(id, form.text("target"));
@@ -117,10 +141,12 @@ public final class WorkflowServlet extends HttpServlet {
         };
     }
 
-    private static String destination(String action, String oldId, String newId) {
+    private static String destination(String action, String kind, String oldId, String newId) {
         String id = newId.isBlank() ? oldId : newId;
         return switch (action) {
-            case "registerIncoming", "markDocSeen", "saveOutgoing", "transitionOutgoing" ->
+            case "saveConclusion", "assignConclusion" ->
+                (kind.equals("doc") ? "/van-ban" : "/lich") + "/chi-tiet?id=" + Web.urlPart(id) + "#ket-luan";
+            case "registerIncoming", "markDocSeen", "saveOutgoing", "transitionOutgoing", "routeDocument", "closeDocument" ->
                 "/van-ban/chi-tiet?id=" + Web.urlPart(id);
             case "createEvent", "updateEvent", "eventRead", "respond", "cancelEvent" ->
                 "/lich/chi-tiet?id=" + Web.urlPart(id);
@@ -170,13 +196,34 @@ public final class WorkflowServlet extends HttpServlet {
                 .filter(value -> !value.isBlank()).distinct().toList();
             return J.obj("title", text("title"), "desc", text("description"), "dept", text("dept"),
                 "owner", text("owner"), "collab", values("collab"), "due", text("due"),
-                "pr", text("priority"), "cl", checklist, "doc", text("doc"), "draft", text("save").equals("draft"));
+                "pr", text("priority"), "cl", checklist, "doc", text("doc"), "event", text("event"), "draft", text("save").equals("draft"));
         }
 
+        boolean sent(String field) { return request.getParameter(field) != null; }
+
+        /** Chỉ sửa những ô có trên form. Muốn bỏ hết người phối hợp thì form gửi collab trống. */
         JsonObject taskPatch() {
-            JsonObject patch = J.obj("due", text("due"));
-            if (request.getParameter("owner") != null) patch.addProperty("owner", text("owner"));
+            JsonObject patch = new JsonObject();
+            for (String field : List.of("title", "desc", "dept", "owner", "due")) {
+                if (sent(field)) patch.addProperty(field, text(field));
+            }
+            if (sent("collab")) patch.add("collab", J.GSON.toJsonTree(values("collab")));
             return patch;
+        }
+
+        /** Bảng nháp: dòng i (từ 0) có các ô on_i, title_i, dept_i, owner_i, collab_i, due_i, product_i; tổng số dòng ở rowCount. */
+        JsonObject conclusion() {
+            JsonObject form = J.obj("split", text("split").equals("1"), "addRow", text("addRow").equals("1"));
+            for (String field : List.of("text", "noticeNo", "noticeDate")) if (sent(field)) form.addProperty(field, text(field));
+            if (text("rowCount").isBlank()) return form;
+            J.check(text("rowCount").matches("[0-9]{1,2}"), 400, "VALIDATION", "Số dòng nháp không hợp lệ.");
+            JsonArray rows = new JsonArray();
+            for (int i = 0; i < Integer.parseInt(text("rowCount")); i++) {
+                rows.add(J.obj("on", !text("on_" + i).isBlank(), "title", text("title_" + i), "dept", text("dept_" + i),
+                    "owner", text("owner_" + i), "collab", values("collab_" + i), "due", text("due_" + i), "product", text("product_" + i)));
+            }
+            form.add("items", rows);
+            return form;
         }
 
         JsonObject reminder() {
@@ -187,10 +234,12 @@ public final class WorkflowServlet extends HttpServlet {
         }
 
         JsonObject event() {
-            String doc = text("doc");
-            return J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
+            JsonObject event = J.obj("title", text("title"), "desc", text("description"), "place", text("place"),
                 "host", text("host"), "att", values("att"), "start", text("start"), "end", text("end"),
-                "scope", text("scope").equals("personal") ? "personal" : "shared", "docs", doc.isBlank() ? List.of() : List.of(doc));
+                "scope", text("scope").equals("personal") ? "personal" : "shared");
+            // Ô doc nhận nhiều văn bản. Form không có ô này thì giữ nguyên; muốn bỏ hết thì gửi doc trống.
+            if (sent("doc")) event.add("docs", J.GSON.toJsonTree(values("doc")));
+            return event;
         }
 
         String number(String field) {
