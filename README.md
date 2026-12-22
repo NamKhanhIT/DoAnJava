@@ -53,31 +53,33 @@ Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\Un
 
 Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
 
-1. Văn thư vào **Văn bản → Tiếp nhận văn bản**, chọn văn bản có hạn hoặc văn bản cần xác nhận hạn, kiểm tra và ghi sổ.
-2. Lãnh đạo mở văn bản, chọn **Xác nhận đề xuất và giao việc**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
+1. Văn thư vào **Kho văn bản → Tiếp nhận văn bản**, chọn văn bản có hạn hoặc văn bản cần xác nhận hạn, kiểm tra và ghi sổ.
+2. Lãnh đạo mở văn bản, chọn **Giao việc từ văn bản này**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
 3. Cán bộ làm checklist, đặt nhắc việc, mở tệp Word có sẵn, đính kèm tệp và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
-4. Kiểm tra **Lịch công tác**, **Thông báo**, **Báo cáo** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
+4. Kiểm tra **Lịch công tác**, **Thông báo**, **Thống kê, báo cáo** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
 
 ## Chức năng và giao diện
 
-Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu trong `assets/fonts`, không tải từ mạng), nền xám dịu, một màu nhấn đất nung, nhãn trạng thái luôn có chữ đi kèm màu. Bố cục có sidebar, thanh trên cùng có ô tìm kiếm (phím `/`), và chạy được trên màn hình điện thoại.
+Phần mềm mang tên **Hành chính số**. Giao diện dùng chữ Radio Canada (tự lưu trong `assets/fonts`, không tải từ mạng), nền sáng, menu trái xanh có họa tiết trống đồng, nhãn trạng thái luôn có chữ đi kèm màu, có nền tối. Menu xếp theo năm nhóm: Tổng quan, Công việc, Kho văn bản, Lịch công tác, Điều hành. Chạy được trên màn hình điện thoại.
 
 | Màn hình | Chức năng |
 | --- | --- |
-| Tổng quan | Lời chào theo giờ, câu tóm tắt, việc nên làm trước, chỉ số trễ hạn/chờ duyệt, lịch hôm nay, việc chờ bạn duyệt, kết quả đã nộp hoặc bị trả, văn bản đến chưa đọc. |
+| Tổng quan | Lời chào kèm ngày giờ và câu tóm tắt, biểu đồ hạn của việc đang mở, trạng thái công việc, giao mới và hoàn thành theo tuần, lịch hôm nay, văn bản đến chưa giao. |
+| Việc cần xử lý | Gom kết quả chờ duyệt, việc trễ hạn và văn bản chưa giao vào một trang, xử lý từng dòng. |
 | Công việc | Tab Tất cả/Việc của tôi/Tôi giao/Chờ tôi duyệt/Quá hạn, lọc theo trạng thái và ưu tiên, sắp xếp theo hạn/ưu tiên/mới giao, chế độ **Danh sách** và **Kanban**. Hạn hiển thị tương đối (“Trễ 17 giờ”, “Còn 2 ngày”). |
 | Chi tiết việc | Checklist dạng ô đánh dấu có thanh tiến độ, phần phối hợp, nộp/duyệt/trả bổ sung, **trao đổi (bình luận)**, dòng thời gian các lần nộp, lịch sử đổi hạn, nhắc việc cá nhân. |
-| Văn bản | Tab đến/đi/chưa đọc, tìm theo số ký hiệu, trích yếu, cơ quan; chi tiết có đề xuất xử lý, tệp Word tải được, việc và lịch liên quan, tiến trình trình duyệt – ký – phát hành. |
+| Kho văn bản | Tab đến, đi, chưa đọc; tìm theo số ký hiệu, trích yếu, cơ quan; chuyển xử lý cho người chủ trì, phối hợp và nhận để biết; giao việc hoặc tách nội dung chỉ đạo thành nhiều việc; kết thúc văn bản; tiến trình trình duyệt, ký, phát hành văn bản đi. |
 | Lịch công tác | Bốn kiểu xem **Ngày, Tuần, Tháng, Danh sách**; **Lịch của tôi** hoặc **Lịch chung**; bật tắt sự kiện và hạn công việc trên lịch; lưới giờ 15 phút có vạch giờ hiện tại; cảnh báo trùng giờ; lời mời chờ phản hồi trả lời ngay tại chỗ; lịch nhỏ; xem nhanh chi tiết bên cạnh. |
-| Báo cáo và KPI | Điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), tổng hợp theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
-| Chờ tôi duyệt | Kết quả chờ duyệt có nút duyệt nhanh, việc đã trả đang bổ sung, kết quả của mình đang chờ người khác. |
+| Kết luận cuộc họp | Dán nội dung kết luận vào lịch họp, phần mềm tách từng dòng thành việc nháp và gợi ý phòng, người, hạn theo quy tắc (không dùng AI); người chủ trì kiểm tra rồi giao tất cả một lần. |
+| Thống kê, báo cáo | Chọn kỳ tháng, quý, năm hoặc tự chọn ngày; biểu đồ; điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
+| Duyệt kết quả | Danh sách bên trái, nội dung đã nộp bên phải; duyệt hoặc trả lại kèm nhận xét, đánh dấu đầu việc cần làm lại. |
 | Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
 | Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
 | Tài khoản và ủy quyền | Chuỗi ủy quyền có trạng thái hiệu lực, cấp mới trong phạm vi mình có, thu hồi có lý do, đăng xuất phiên khác. |
 | Hồ sơ, cấu hình, hướng dẫn | Sửa thông tin cá nhân; bật tắt kênh thông báo, nhắc việc, giờ yên lặng; lãnh đạo sửa giờ làm việc và quyết định yêu cầu hỗ trợ; trang hướng dẫn theo vai trò. |
-| Trợ lý hỏi nhanh | Trả lời câu hỏi thường gặp (hôm nay làm gì, việc trễ, chờ duyệt, văn bản chưa đọc, lịch tuần) và tìm theo từ khóa, chỉ trên dữ liệu được xem, không gọi AI bên ngoài. |
+| Trợ lý hỏi nhanh | Nút robot ở góc phải mọi trang, kéo được; trả lời câu hỏi thường gặp (hôm nay làm gì, việc trễ, chờ duyệt, văn bản chưa đọc, lịch tuần) và tìm theo từ khóa, chỉ trên dữ liệu được xem, không gọi AI bên ngoài. |
 | Khu quản trị nền tảng | Tài khoản vận hành xem các xã, đổi trạng thái dịch vụ, gửi yêu cầu hỗ trợ có thời hạn, xem nhật ký của mình. |
-| Đăng nhập, kích hoạt | Thiết kế ubnd-admin: thẻ viền vàng đồng trên mặt trống đồng xoay chậm; trang `/kich-hoat` để cán bộ được mời đặt mật khẩu. |
+| Đăng nhập, kích hoạt | Đăng nhập bằng mật khẩu và mã xác minh; trang `/kich-hoat` để cán bộ được mời đặt mật khẩu. |
 | Tìm kiếm | Tìm chung trong công việc, văn bản và lịch trong phạm vi quyền của người đăng nhập. |
 
 Bản VPS dùng tài khoản nhóm được cấp riêng. Thành viên chỉ kiểm thử bản VPS cần trình duyệt và tài khoản thử. [Hướng dẫn VPS](docs/huong-dan-vps.md)
