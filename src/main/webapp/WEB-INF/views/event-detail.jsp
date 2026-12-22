@@ -1,80 +1,88 @@
 <%@ include file="parts/header.jspf" %>
+<%-- Chi tiết lịch: thông tin, trả lời lời mời, văn bản kèm, người tham dự và khối kết luận cuộc họp. --%>
+<c:set var="daHuy" value="${event.status eq 'cancelled'}"/><c:set var="suaDuoc" value="${event.organiser and not daHuy}"/>
 <div class="phead">
-    <div class="phead-t"><p class="eyebrow">Lịch công tác</p><h1><c:out value="${event.title}"/></h1>
-        <div class="row-m"><span class="stp ${event.status eq 'cancelled' ? 'st-bad' : (event.status eq 'changed' ? 'st-review' : 'st-info')}"><c:out value="${eventStatuses[event.status]}" default="Đã lên lịch"/></span>
-            <span><svg class="ic ic-sm"><use href="#i-clock"/></svg> <c:out value="${ui:dt(event.start)}"/> – <c:out value="${fn:substring(event.start, 0, 10) eq fn:substring(event.end, 0, 10) ? ui:hm(event.end) : ui:dt(event.end)}"/></span>
-            <c:if test="${not empty event.place}"><span><svg class="ic ic-sm"><use href="#i-pin"/></svg> <c:out value="${event.place}"/></span></c:if>
-            <span class="tag"><c:out value="${event.scope eq 'personal' ? 'Cá nhân (chỉ bạn xem được)' : 'Lịch chung'}"/></span></div></div>
-    <a class="btn btn-g" href="<c:url value='/lich'/>">Lịch công tác</a>
+    <div class="phead-t"><h1><c:out value="${event.title}"/></h1>
+        <p class="psub"><c:out value="${event.multiDay ? '' : ui:d(event.start)}"/><c:if test="${not event.multiDay}">, </c:if><c:out value="${event.time}"/><c:if test="${not empty event.place}">, <c:out value="${event.place}"/></c:if></p></div>
+    <div class="actions">
+        <a class="btn btn-g" href="<c:url value='/lich?ngay=${fn:substring(event.start, 0, 10)}'/>">Xem trên lịch</a>
+        <c:if test="${suaDuoc}"><a class="btn" href="#sua-lich">Sửa lịch</a><a class="btn btn-do" href="#huy-lich">Hủy lịch</a></c:if>
+    </div>
 </div>
-<c:if test="${not empty event.conflictWith}">
-<p class="callout bad" role="alert"><svg class="ic"><use href="#i-alert"/></svg><span><b>Cảnh báo trùng giờ:</b>
-    lịch này (<c:out value="${event.time}"/>, <c:out value="${ui:d(event.start)}"/>) trùng khung giờ với
-    <c:forEach var="w" items="${event.conflictWith}" varStatus="st"><b><c:out value="${w}"/></b><c:if test="${not st.last}">; </c:if></c:forEach>.
-    Đây chỉ là cảnh báo, bạn quyết định giữ nguyên hay đổi giờ<c:if test="${event.organiser}"> ở mục Cập nhật lịch bên dưới</c:if>.</span></p>
+<c:if test="${daHuy}"><p class="callout bad"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Lịch này đã hủy.</span></p></c:if>
+<c:if test="${not empty event.conflictWith}"><p class="callout bad" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Trùng giờ với <c:forEach var="w" items="${event.conflictWith}" varStatus="st"><b><c:out value="${w}"/></b>${st.last ? '.' : '; '}</c:forEach>
+    <c:if test="${suaDuoc}"><a href="#sua-lich">Đổi giờ</a></c:if></span></p></c:if>
+
+<c:if test="${suaDuoc}">
+<section class="card mo-khi-goi" id="sua-lich" aria-labelledby="sua-h">
+    <div class="card-h"><h2 id="sua-h">Sửa lịch</h2><a class="btn btn-g btn-ic" href="#noi-dung" aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
+    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
+        <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="updateEvent"><input type="hidden" name="id" value="<c:out value='${event.id}'/>">
+        <%@ include file="parts/event-fields.jspf" %>
+        <div class="fld"><label for="edit-reason">Lý do thay đổi (bắt buộc khi đổi giờ)</label><input id="edit-reason" name="reason" maxlength="500"></div>
+        <div class="form-foot"><button class="btn btn-p" type="submit">Lưu thay đổi</button><span class="hint">Đổi giờ thì mọi người phải trả lời lại.</span></div>
+    </form>
+</section>
+<section class="card mo-khi-goi" id="huy-lich" aria-labelledby="huy-h">
+    <div class="card-h"><h2 id="huy-h">Hủy lịch</h2><a class="btn btn-g btn-ic" href="#noi-dung" aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
+    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>" data-confirm="Hủy lịch này? Người tham dự sẽ nhận thông báo.">
+        <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="cancelEvent"><input type="hidden" name="id" value="<c:out value='${event.id}'/>">
+        <div class="fld"><label for="cancel-reason">Lý do hủy</label><input id="cancel-reason" name="reason" maxlength="500" required></div>
+        <div class="form-foot"><button class="btn btn-do" type="submit">Hủy lịch</button></div></form>
+</section>
 </c:if>
+
 <div class="grid-2">
 <div class="col">
-    <section class="card">
-        <div class="card-h"><h2>Phản hồi lời mời</h2></div>
-        <div class="card-b">
-        <c:choose>
-            <c:when test="${event.status eq 'cancelled'}"><p class="callout bad"><svg class="ic"><use href="#i-alert"/></svg><span>Lịch đã hủy.</span></p></c:when>
-            <c:when test="${event.canRespond}">
-                <c:set var="mine" value="${event.myResponse}"/>
-                <p>Phản hồi của bạn: <b><c:out value="${rsvp[mine]}" default="Chưa phản hồi"/></b></p>
-                <c:set var="rid" value="${event.id}"/><c:set var="note" value="${event.respNote[account.id]}"/><c:set var="back" value=""/>
-                <%@ include file="parts/rsvp-form.jspf" %>
-                <p class="hint">Lịch bạn đã từ chối không còn tính vào cảnh báo trùng giờ.</p>
-            </c:when>
-            <c:when test="${event.organiser}"><p>Bạn là người tổ chức lịch này, không cần phản hồi tham dự.</p></c:when>
-            <c:otherwise><p>Bạn không có trong danh sách tham dự nên không phản hồi được.</p></c:otherwise>
-        </c:choose>
-        <c:if test="${not empty event.desc}"><p class="prose sec-gap"><c:out value="${event.desc}"/></p></c:if>
-        </div>
+    <section class="card" aria-labelledby="tt-h">
+        <div class="card-h"><h2 id="tt-h">Thông tin</h2><c:if test="${event.status eq 'changed'}"><span class="stp st-review">Đã đổi giờ<c:if test="${not empty event.origStart}">, trước là <c:out value="${ui:dt(event.origStart)}"/></c:if></span></c:if></div>
+        <div class="card-b"><dl class="facts">
+            <dt>Thời gian</dt><dd><c:out value="${event.time}"/><c:if test="${not event.multiDay}">, <c:out value="${ui:d(event.start)}"/></c:if></dd>
+            <dt>Địa điểm</dt><dd><c:out value="${event.place}" default="Chưa có"/></dd>
+            <dt>Chủ trì</dt><dd><c:out value="${people[event.host]}"/></dd>
+            <dt>Ai xem được</dt><dd>${event.scope eq 'personal' ? 'Chỉ chủ trì và người tạo' : 'Người được mời cùng xem'}</dd>
+            <c:if test="${not empty event.desc}"><dt>Ghi chú</dt><dd class="prose"><c:out value="${event.desc}"/></dd></c:if>
+        </dl></div>
     </section>
-    <c:if test="${event.status ne 'cancelled' and event.organiser}">
-    <section class="card">
-        <div class="card-h"><h2>Cập nhật lịch</h2></div>
-        <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
-            <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="updateEvent">
-            <input type="hidden" name="id" value="<c:out value='${event.id}'/>">
-            <%@ include file="parts/event-fields.jspf" %>
-            <div class="fld"><label for="edit-reason">Lý do thay đổi</label><input id="edit-reason" name="reason"></div>
-            <div class="form-foot"><button class="btn btn-p" type="submit">Lưu chỉnh sửa</button></div>
-        </form>
+    <c:if test="${event.canRespond}">
+    <section class="card" aria-labelledby="tl-h">
+        <div class="card-h"><h2 id="tl-h">Bạn có tham dự không?</h2></div>
+        <div class="card-b"><c:set var="rid" value="${event.id}"/><c:set var="mine" value="${event.myResponse}"/><c:set var="note" value="${event.respNote[account.id]}"/><c:set var="back" value=""/>
+            <%@ include file="parts/rsvp-form.jspf" %></div>
     </section>
-    <section class="card">
-        <div class="card-h"><h2>Hủy lịch</h2></div>
-        <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>" data-confirm="Hủy lịch này? Người tham dự sẽ nhận thông báo."><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="cancelEvent">
-            <input type="hidden" name="id" value="<c:out value='${event.id}'/>">
-            <div class="fld"><label for="cancel-reason">Lý do hủy</label><input id="cancel-reason" name="reason" required></div>
-            <div class="form-foot"><button class="btn btn-do" type="submit">Hủy lịch</button></div></form>
+    </c:if>
+    <c:if test="${not empty event.docs or not empty event.files}">
+    <section class="card" aria-labelledby="vb-h">
+        <div class="card-h"><h2 id="vb-h">Giấy mời và văn bản kèm theo</h2></div>
+        <ul class="rows"><c:set var="soThay" value="0"/>
+            <c:forEach var="x" items="${workspace.docs}"><c:if test="${event.docs.contains(x.id)}"><c:set var="soThay" value="${soThay + 1}"/><c:url value="/van-ban/chi-tiet" var="vbUrl"><c:param name="id" value="${x.id}"/></c:url>
+                <li class="row"><div class="row-t"><a href="<c:out value='${vbUrl}'/>"><c:out value="${x.title}"/></a><span class="row-m"><span><c:out value="${x.type}" default="Văn bản"/><c:if test="${not empty x.no}"> <c:out value="${x.no}"/></c:if></span><c:if test="${x.dir eq 'in' and not empty x.issuer}"><span><c:out value="${x.issuer}"/></span></c:if></span></div></li></c:if></c:forEach>
+            <c:forEach var="tepLich" items="${event.files}"><c:url value="/tep" var="tepUrl"><c:param name="id" value="${tepLich.id}"/></c:url>
+                <li class="row"><div class="row-t"><c:choose><c:when test="${tepLich.stored}"><a href="<c:out value='${tepUrl}'/>"><c:out value="${tepLich.name}"/></a></c:when><c:otherwise><c:out value="${tepLich.name}"/></c:otherwise></c:choose></div></li></c:forEach>
+        </ul>
+        <c:if test="${fn:length(event.docs) gt soThay}"><p class="card-f muted">${fn:length(event.docs) - soThay} văn bản nằm ngoài phạm vi bạn được xem.</p></c:if>
     </section>
     </c:if>
 </div>
 <aside class="col">
-    <section class="card">
-        <div class="card-h"><h2>Thành phần</h2><span class="meta"><c:out value="${fn:length(event.att)}"/> người</span></div>
-        <div class="card-b">
-            <dl class="facts"><dt>Chủ trì</dt><dd><t:av uid="${event.host}" name="${true}"/></dd></dl>
-            <ul class="cl sec-gap">
-                <c:forEach var="aid" items="${event.att}">
-                    <li><t:av uid="${aid}" name="${true}"/><span class="cl-t"></span>
-                        <c:set var="r" value="${event.resp[aid]}"/>
-                        <span class="stp ${r eq 'accepted' ? 'st-done' : (r eq 'declined' ? 'st-bad' : 'st-todo')}"><c:out value="${rsvp[r]}" default="Chưa phản hồi"/></span>
-                        <c:if test="${r eq 'declined' and not empty event.respNote[aid]}"><span class="rsvp-why">Lý do: <c:out value="${event.respNote[aid]}"/></span></c:if></li>
-                </c:forEach>
-            </ul>
-        </div>
+    <section class="card" aria-labelledby="nd-h">
+        <div class="card-h"><h2 id="nd-h">Người tham dự</h2><span class="meta">${fn:length(event.att)} người</span></div>
+        <div class="card-b"><c:set var="lich" value="${event}"/><%@ include file="parts/nguoi-du.jspf" %></div>
     </section>
     <c:if test="${not empty event.history}">
-    <section class="card"><div class="card-h"><h2>Lịch sử điều chỉnh</h2></div>
+    <section class="card" aria-labelledby="ls-h"><div class="card-h"><h2 id="ls-h">Lịch sử</h2></div>
         <div class="card-b"><ol class="timeline"><c:forEach var="h" items="${event.history}">
-            <li><div class="tl-c"><c:choose><c:when test="${h.type eq 'respond'}">Phản hồi: <c:out value="${rsvp[h.text]}" default="${h.text}"/></c:when>
-                <c:otherwise><c:out value="${h.text}" default="${h.reason}"/></c:otherwise></c:choose> · <c:out value="${people[h.by]}"/><br><span class="tl-m"><c:out value="${ui:dt(h.at)}"/></span></div></li>
-        </c:forEach></ol></div></section>
+            <li><div class="tl-c"><c:choose><c:when test="${h.type eq 'respond'}">Trả lời: <c:out value="${rsvp[h.text]}" default="${h.text}"/></c:when><c:otherwise><c:out value="${h.text}" default="${h.reason}"/></c:otherwise></c:choose>
+                <div class="tl-m"><c:out value="${people[h.by]}"/>, <c:out value="${ui:dt(h.at)}"/></div></div></li></c:forEach></ol></div></section>
     </c:if>
 </aside>
 </div>
+
+<c:set var="ketLuanLoai" value="event"/><c:set var="ketLuanMa" value="${event.id}"/><c:set var="ketLuan" value="${event.conclusion}"/>
+<%@ include file="parts/bang-nhap.jspf" %>
+<c:if test="${suaDuoc}">
+    <%-- Bảng nháp đang mở đã tự nạp chon-nguoi.js. --%>
+    <c:if test="${bnDaGiao or not maySplit}"><script src="<c:url value='/assets/chon-nguoi.js?v=${v}'/>" defer></script></c:if>
+    <script src="<c:url value='/assets/lich.js?v=${v}'/>" defer></script>
+</c:if>
 <%@ include file="parts/footer.jspf" %>

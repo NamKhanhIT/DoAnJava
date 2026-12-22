@@ -1,0 +1,4 @@
+<%-- Danh sách người tham dự kèm câu trả lời và lý do từ chối (biến lich). --%>
+<ul class="nguoi-du"><c:forEach var="aid" items="${lich.att}"><c:set var="r" value="${lich.resp[aid]}"/>
+    <li><span><c:out value="${people[aid]}" default="Người đã chuyển đơn vị"/><c:if test="${r eq 'declined' and not empty lich.respNote[aid]}"><small>Lý do: <c:out value="${lich.respNote[aid]}"/></small></c:if></span>
+        <span class="${r eq 'declined' ? 'do' : 'muted'}"><c:out value="${aid eq lich.host ? 'Chủ trì' : rsvp[r]}" default="Chưa phản hồi"/></span></li></c:forEach></ul>

@@ -1,28 +1,35 @@
+<%-- Các ô của biểu mẫu tạo và sửa lịch. Có biến event là đang sửa: mọi ô phải điền sẵn, ô thiếu sẽ bị ghi trống. --%>
+<%-- Hộp chọn người (tags/chonNguoi.tag) cần staffByDept; trang lịch chưa có thì tự nhóm theo phòng ở đây. --%>
+<c:if test="${empty staffByDept}">
+    <jsp:useBean id="nhomPhong" class="java.util.LinkedHashMap"/>
+    <c:forEach var="d" items="${departments}"><c:set target="${nhomPhong}" property="${d.key}" value="${workspace.users.stream().filter(u -> u.dept eq d.key and u.status eq 'active').toList()}"/></c:forEach>
+    <c:set var="staffByDept" value="${nhomPhong}" scope="request"/>
+</c:if>
 <div class="fld"><label for="event-title">Nội dung</label><input id="event-title" name="title" maxlength="300" value="<c:out value='${event.title}'/>" required></div>
 <div class="form-grid">
     <div class="fld"><label for="event-start">Bắt đầu</label><input id="event-start" name="start" type="datetime-local" value="<c:out value='${empty event.start ? now : event.start}'/>" required></div>
     <div class="fld"><label for="event-end">Kết thúc</label><input id="event-end" name="end" type="datetime-local" value="<c:out value='${empty event.end ? soon : event.end}'/>" required></div>
-    <div class="fld"><label for="event-place">Địa điểm</label><input id="event-place" name="place" maxlength="255" value="<c:out value='${event.place}'/>" placeholder="Phòng họp tầng 2"></div>
-    <div class="fld"><label for="event-host">Người chủ trì</label><select id="event-host" name="host" required>
-        <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
-            <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq (empty event.host ? account.id : event.host)}">selected</c:if>><c:out value="${person.name}"/></option>
-        </c:if></c:forEach>
-    </select></div>
+    <div class="fld"><label for="event-place">Địa điểm</label><input id="event-place" name="place" maxlength="255" value="<c:out value='${event.place}'/>" placeholder="Ví dụ: Phòng họp tầng 2"></div>
 </div>
-<div class="fld"><label for="event-scope">Phạm vi</label><select id="event-scope" name="scope" aria-describedby="scope-help">
-    <option value="shared" <c:if test="${event.scope ne 'personal'}">selected</c:if>>Lịch chung (người được mời cùng xem)</option>
-    <option value="personal" <c:if test="${event.scope eq 'personal'}">selected</c:if>>Cá nhân (chỉ chủ lịch xem được)</option>
-</select><span class="hint" id="scope-help">Lịch cá nhân không hiển thị sang tài khoản đồng nghiệp, kể cả khi có tên trong danh sách tham dự.</span></div>
-<div class="fld"><label for="event-att">Người tham dự</label><select id="event-att" name="att" multiple size="5" aria-describedby="att-help">
-    <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active'}">
-        <c:set var="selectedAttendee" value="${false}"/><c:forEach var="member" items="${event.att}"><c:if test="${member eq person.id}"><c:set var="selectedAttendee" value="${true}"/></c:if></c:forEach>
-        <option value="<c:out value='${person.id}'/>" <c:if test="${selectedAttendee}">selected</c:if>><c:out value="${person.name}"/></option>
-    </c:if></c:forEach>
-</select><span class="hint" id="att-help">Giữ Ctrl để chọn nhiều người.</span></div>
-<div class="fld"><label for="event-doc">Văn bản liên quan</label><select id="event-doc" name="doc">
-    <option value="">Không gắn văn bản</option>
-    <c:forEach var="record" items="${workspace.docs}">
-        <option value="<c:out value='${record.id}'/>" <c:if test="${record.id eq param.doc or record.id eq event.docs[0]}">selected</c:if>><c:out value="${record.no}"/> · <c:out value="${record.title}"/></option>
-    </c:forEach>
-</select></div>
+<div class="form-grid">
+    <div class="fld"><label for="event-host">Người chủ trì</label><select id="event-host" name="host" required>
+        <c:forEach var="person" items="${workspace.users}"><c:if test="${person.status eq 'active' or person.id eq event.host}">
+            <option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq (empty event.host ? account.id : event.host)}">selected</c:if>><c:out value="${person.name}"/></option></c:if></c:forEach></select></div>
+    <t:chonNguoi field="att" label="Người tham dự" chosen="${event.att}"/>
+    <div class="fld"><label for="event-scope">Ai xem được</label><select id="event-scope" name="scope">
+        <option value="shared">Người được mời cùng xem</option>
+        <option value="personal" <c:if test="${event.scope eq 'personal'}">selected</c:if>>Chỉ chủ trì và người tạo</option></select></div>
+</div>
+<%-- Ô doc trống gửi kèm để bỏ hết văn bản vẫn lưu được. Văn bản đã gắn mà người sửa không xem được vẫn hiện một dòng, không tự mất. --%>
+<fieldset class="fld chon-vb" data-chon-vb><legend>Văn bản kèm theo</legend><input type="hidden" name="doc" value="">
+    <c:set var="maVanBan" value="${workspace.docs.stream().map(x -> x.id).toList()}"/>
+    <input type="search" aria-label="Lọc văn bản" placeholder="Lọc theo số hiệu hoặc tên" data-loc hidden>
+    <div class="ds-vb" tabindex="0" role="group" aria-label="Danh sách văn bản">
+        <c:forEach var="x" items="${event.docs}"><c:if test="${not maVanBan.contains(x)}"><label class="check"><input type="checkbox" name="doc" value="<c:out value='${x}'/>" checked><span>Văn bản đã gắn, bạn không có quyền xem. Nếu không lưu được, hãy bỏ chọn dòng này.</span></label></c:if></c:forEach>
+        <%-- Văn bản đã gắn xếp lên đầu. --%>
+        <c:forEach var="luot" begin="1" end="2"><c:forEach var="x" items="${workspace.docs}"><c:set var="daGan" value="${x.id eq param.doc or (not empty event.docs and event.docs.contains(x.id))}"/>
+            <c:if test="${daGan eq (luot eq 1)}"><label class="check"><input type="checkbox" name="doc" value="<c:out value='${x.id}'/>" <c:if test="${daGan}">checked</c:if>><span><c:if test="${not empty x.no}"><b><c:out value="${x.no}"/></b> </c:if><c:out value="${x.title}"/></span></label></c:if></c:forEach></c:forEach>
+        <c:if test="${empty workspace.docs}"><p class="muted">Chưa có văn bản nào.</p></c:if>
+    </div>
+</fieldset>
 <div class="fld"><label for="event-desc">Ghi chú</label><textarea id="event-desc" name="description" rows="3"><c:out value="${event.desc}"/></textarea></div>
