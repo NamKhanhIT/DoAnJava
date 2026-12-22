@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Lịch công tác (bảng dbo.calendar_events). */
+/** Thực thể Lịch công tác (bảng calendar_events). */
 public class CalendarEvent {
     private String id;
     private String tenantId;

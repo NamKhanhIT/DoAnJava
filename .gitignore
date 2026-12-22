@@ -7,5 +7,5 @@
 .env
 .env.*
 !.env.example
-/db.local.properties
+/db.local.properties*
 *.dll

@@ -45,7 +45,7 @@ public final class WorkspaceService implements AutoCloseable {
         return withStore(new JsonFileStore(directory), bundledSeed, clock, teamPasswords);
     }
 
-    /** Khởi tạo WorkspaceService với bất kỳ adapter StateStore nào (JSON, SQL Server hoặc in-memory cho test). */
+    /** Khởi tạo WorkspaceService với bất kỳ adapter StateStore nào (JSON, PostgreSQL hoặc in-memory cho test). */
     public static WorkspaceService withStore(StateStore store, String bundledSeed, Clock clock,
             Map<String, String> teamPasswords) throws Exception {
         return new WorkspaceService(store, () -> bundledSeed, true, clock, true, teamPasswords);

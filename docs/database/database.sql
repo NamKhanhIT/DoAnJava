@@ -1,112 +1,91 @@
--- Cơ sở dữ liệu SQL Server cho Phần mềm Quản lý công vụ (Doan)
--- Chạy trong SSMS (F5) hoặc: sqlcmd -S localhost -E -C -f 65001 -i database.sql
-
-IF DB_ID(N'QuanLyCongVu') IS NULL
-    CREATE DATABASE QuanLyCongVu;
-GO
-
-USE QuanLyCongVu;
-GO
+-- Bảng dữ liệu PostgreSQL cho Phần mềm Quản lý công vụ (Doan), chạy được từ PostgreSQL 14.
+-- Tạo CSDL trước (một lần):  CREATE DATABASE quanlycongvu;
+-- Rồi chạy tệp này trong CSDL đó bằng Query Tool của pgAdmin, hoặc:
+--   psql -h localhost -U postgres -d quanlycongvu -f docs/database/database.sql
+-- Chạy lại nhiều lần không làm mất dữ liệu.
+-- Độ dài cột khớp với độ dài cắt chuỗi trong các lớp *DAO; sửa một bên thì sửa cả bên kia.
 
 -- 1. Đơn vị hành chính (xã, phường)
-IF OBJECT_ID(N'dbo.communes', N'U') IS NULL
-CREATE TABLE dbo.communes (
-    commune_id   NVARCHAR(64)  PRIMARY KEY,
-    ten_don_vi   NVARCHAR(255) NOT NULL,
-    ten_ngan     NVARCHAR(120) NULL,
-    tinh_thanh   NVARCHAR(120) NULL,
-    trang_thai   NVARCHAR(40)  NOT NULL DEFAULT N'active'
+CREATE TABLE IF NOT EXISTS communes (
+    commune_id   VARCHAR(64)  PRIMARY KEY,
+    ten_don_vi   VARCHAR(255) NOT NULL,
+    ten_ngan     VARCHAR(120),
+    tinh_thanh   VARCHAR(120),
+    trang_thai   VARCHAR(64)  NOT NULL DEFAULT 'active'
 );
-GO
 
 -- 2. Phòng ban chuyên môn
-IF OBJECT_ID(N'dbo.departments', N'U') IS NULL
-CREATE TABLE dbo.departments (
-    dept_id      NVARCHAR(64)  PRIMARY KEY,
-    tenant_id    NVARCHAR(64)  NOT NULL,
-    ten_phong    NVARCHAR(255) NOT NULL
+CREATE TABLE IF NOT EXISTS departments (
+    dept_id      VARCHAR(64)  PRIMARY KEY,
+    tenant_id    VARCHAR(64)  NOT NULL,
+    ten_phong    VARCHAR(255) NOT NULL
 );
-GO
 
 -- 3. Cán bộ và tài khoản sử dụng
-IF OBJECT_ID(N'dbo.users', N'U') IS NULL
-CREATE TABLE dbo.users (
-    user_id      NVARCHAR(64)  PRIMARY KEY,
-    tenant_id    NVARCHAR(64)  NOT NULL,
-    dept_id      NVARCHAR(64)  NULL,
-    ho_ten       NVARCHAR(255) NOT NULL,
-    chuc_vu      NVARCHAR(255) NULL,
-    vai_tro      NVARCHAR(40)  NOT NULL,
-    email        NVARCHAR(255) NOT NULL,
-    dien_thoai   NVARCHAR(40)  NULL,
-    trang_thai   NVARCHAR(40)  NOT NULL DEFAULT N'active',
-    mau_avatar   INT           NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS users (
+    user_id      VARCHAR(64)  PRIMARY KEY,
+    tenant_id    VARCHAR(64)  NOT NULL,
+    dept_id      VARCHAR(64),
+    ho_ten       VARCHAR(255) NOT NULL,
+    chuc_vu      VARCHAR(255),
+    vai_tro      VARCHAR(64)  NOT NULL,
+    email        VARCHAR(255) NOT NULL,
+    dien_thoai   VARCHAR(64),
+    trang_thai   VARCHAR(64)  NOT NULL DEFAULT 'active',
+    mau_avatar   INTEGER      NOT NULL DEFAULT 0
 );
-GO
 
 -- 4. Văn bản đến và văn bản đi
-IF OBJECT_ID(N'dbo.documents', N'U') IS NULL
-CREATE TABLE dbo.documents (
-    doc_id       NVARCHAR(64)   PRIMARY KEY,
-    tenant_id    NVARCHAR(64)   NOT NULL,
-    huong        NVARCHAR(16)   NOT NULL, -- in / out
-    so_ky_hieu   NVARCHAR(120)  NULL,
-    trich_yeu    NVARCHAR(500)  NOT NULL,
-    co_quan      NVARCHAR(255)  NULL,
-    ngay_vb      NVARCHAR(32)   NULL,
-    han_xu_ly    NVARCHAR(32)   NULL,
-    dept_id      NVARCHAR(64)   NULL,
-    author_id    NVARCHAR(64)   NULL,
-    approver_id  NVARCHAR(64)   NULL,
-    trang_thai   NVARCHAR(64)   NULL,
-    tom_tat      NVARCHAR(2000) NULL
+CREATE TABLE IF NOT EXISTS documents (
+    doc_id       VARCHAR(64)   PRIMARY KEY,
+    tenant_id    VARCHAR(64)   NOT NULL,
+    huong        VARCHAR(64)   NOT NULL, -- in / out
+    so_ky_hieu   VARCHAR(120),
+    trich_yeu    VARCHAR(500)  NOT NULL,
+    co_quan      VARCHAR(255),
+    ngay_vb      VARCHAR(64),
+    han_xu_ly    VARCHAR(64),
+    dept_id      VARCHAR(64),
+    author_id    VARCHAR(64),
+    approver_id  VARCHAR(64),
+    trang_thai   VARCHAR(64),
+    tom_tat      VARCHAR(2000)
 );
-GO
 
 -- 5. Công việc và tiến độ xử lý
-IF OBJECT_ID(N'dbo.tasks', N'U') IS NULL
-CREATE TABLE dbo.tasks (
-    task_id      NVARCHAR(64)   PRIMARY KEY,
-    tenant_id    NVARCHAR(64)   NOT NULL,
-    ma_viec      NVARCHAR(64)   NULL,
-    tieu_de      NVARCHAR(500)  NOT NULL,
-    mo_ta        NVARCHAR(2000) NULL,
-    dept_id      NVARCHAR(64)   NULL,
-    owner_id     NVARCHAR(64)   NULL,
-    assigner_id  NVARCHAR(64)   NULL,
-    doc_id       NVARCHAR(64)   NULL,
-    trang_thai   NVARCHAR(32)   NOT NULL, -- draft / todo / doing / review / done
-    uu_tien      NVARCHAR(32)   NOT NULL, -- urgent / high / med / low
-    han_hoan_thanh NVARCHAR(32) NULL
+CREATE TABLE IF NOT EXISTS tasks (
+    task_id        VARCHAR(64)   PRIMARY KEY,
+    tenant_id      VARCHAR(64)   NOT NULL,
+    ma_viec        VARCHAR(64),
+    tieu_de        VARCHAR(500)  NOT NULL,
+    mo_ta          VARCHAR(2000),
+    dept_id        VARCHAR(64),
+    owner_id       VARCHAR(64),
+    assigner_id    VARCHAR(64),
+    doc_id         VARCHAR(64),
+    trang_thai     VARCHAR(64)   NOT NULL, -- draft / todo / doing / review / done
+    uu_tien        VARCHAR(64)   NOT NULL, -- urgent / high / med / low
+    han_hoan_thanh VARCHAR(64)
 );
-GO
 
 -- 6. Lịch công tác
-IF OBJECT_ID(N'dbo.calendar_events', N'U') IS NULL
-CREATE TABLE dbo.calendar_events (
-    event_id     NVARCHAR(64)   PRIMARY KEY,
-    tenant_id    NVARCHAR(64)   NOT NULL,
-    tieu_de      NVARCHAR(500)  NOT NULL,
-    mo_ta        NVARCHAR(2000) NULL,
-    dia_diem     NVARCHAR(255)  NULL,
-    host_id      NVARCHAR(64)   NULL,
-    bat_dau      NVARCHAR(32)   NULL,
-    ket_thuc     NVARCHAR(32)   NULL,
-    trang_thai   NVARCHAR(32)   NOT NULL DEFAULT N'scheduled',
-    pham_vi      NVARCHAR(32)   NOT NULL DEFAULT N'shared'
+CREATE TABLE IF NOT EXISTS calendar_events (
+    event_id     VARCHAR(64)   PRIMARY KEY,
+    tenant_id    VARCHAR(64)   NOT NULL,
+    tieu_de      VARCHAR(500)  NOT NULL,
+    mo_ta        VARCHAR(2000),
+    dia_diem     VARCHAR(255),
+    host_id      VARCHAR(64),
+    bat_dau      VARCHAR(32),
+    ket_thuc     VARCHAR(32),
+    trang_thai   VARCHAR(32)   NOT NULL DEFAULT 'scheduled',
+    pham_vi      VARCHAR(32)   NOT NULL DEFAULT 'shared'
 );
-GO
 
 -- 7. Bản chụp trạng thái đầy đủ (giữ nguyên checklist, lịch sử nộp, ủy quyền, phiên đăng nhập và nhật ký)
-IF OBJECT_ID(N'dbo.app_snapshot', N'U') IS NULL
-CREATE TABLE dbo.app_snapshot (
-    snapshot_key NVARCHAR(64)   PRIMARY KEY,
-    version_no   BIGINT         NOT NULL DEFAULT 1,
-    payload_json NVARCHAR(MAX)  NOT NULL,
-    updated_at   DATETIME2      NOT NULL DEFAULT SYSUTCDATETIME()
+CREATE TABLE IF NOT EXISTS app_snapshot (
+    snapshot_key VARCHAR(64)  PRIMARY KEY,
+    version_no   BIGINT       NOT NULL DEFAULT 1,
+    payload_json TEXT         NOT NULL,
+    updated_at   TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
-GO
-
--- Kiểm tra nhanh các bảng đã tạo
-SELECT name AS bang_du_lieu FROM sys.tables ORDER BY name;
-GO

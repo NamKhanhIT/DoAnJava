@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import vn.ubnd.doan.model.CalendarEvent;
 import vn.ubnd.doan.model.Commune;
@@ -19,11 +20,11 @@ import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
 /**
- * Adapter lưu trữ SQL Server cho seam StateStore.
- * Lưu bản chụp đầy đủ vào dbo.app_snapshot và đồng thời đồng bộ nguyên tử (1 giao dịch)
+ * Adapter lưu trữ PostgreSQL cho seam StateStore.
+ * Lưu bản chụp đầy đủ vào app_snapshot và đồng thời đồng bộ nguyên tử (1 giao dịch)
  * sang 6 bảng quan hệ (communes, departments, users, documents, tasks, calendar_events) qua bộ *DAO.
  */
-public final class SqlServerStore implements StateStore {
+public final class PostgresStore implements StateStore {
     private static final String SNAPSHOT_KEY = "primary";
 
     private final Path attachmentDirectory;
@@ -34,7 +35,7 @@ public final class SqlServerStore implements StateStore {
     private final TaskDAO taskDAO;
     private final CalendarEventDAO calendarEventDAO;
 
-    public SqlServerStore(Path attachmentDirectory, DBContext db) throws IOException {
+    public PostgresStore(Path attachmentDirectory, DBContext db) throws IOException {
         this.attachmentDirectory = attachmentDirectory.toAbsolutePath().normalize();
         Files.createDirectories(this.attachmentDirectory);
         this.db = db;
@@ -52,15 +53,15 @@ public final class SqlServerStore implements StateStore {
 
     @Override
     public String load() throws IOException {
-        String sql = "SELECT payload_json FROM dbo.app_snapshot WHERE snapshot_key = ?";
+        String sql = "SELECT payload_json FROM app_snapshot WHERE snapshot_key = ?";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setNString(1, SNAPSHOT_KEY);
+            ps.setString(1, SNAPSHOT_KEY);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? rs.getString("payload_json") : null;
             }
         } catch (SQLException error) {
-            throw new IOException("Không đọc được dữ liệu từ SQL Server: " + error.getMessage(), error);
+            throw new IOException("Không đọc được dữ liệu từ PostgreSQL: " + error.getMessage(), error);
         }
     }
 
@@ -100,41 +101,26 @@ public final class SqlServerStore implements StateStore {
                 throw new SQLException(failure.getMessage(), failure);
             }
         } catch (SQLException error) {
-            throw new IOException("Không lưu được dữ liệu vào SQL Server: " + error.getMessage(), error);
+            throw new IOException("Không lưu được dữ liệu vào PostgreSQL: " + error.getMessage(), error);
         }
     }
 
-    private static void acquireAppLock(Connection conn) {
-        try {
-            String product = conn.getMetaData().getDatabaseProductName();
-            if (product != null && product.toLowerCase(java.util.Locale.ROOT).contains("sql server")) {
-                try (java.sql.CallableStatement cs = conn.prepareCall("{call sp_getapplock(?, ?, ?, ?, ?)}")) {
-                    cs.setString(1, "ubnd_doan_snapshot");
-                    cs.setString(2, "Exclusive");
-                    cs.setString(3, "Transaction");
-                    cs.setInt(4, 15000);
-                    cs.setString(5, "dbo");
-                    cs.execute();
-                }
-            }
-        } catch (SQLException ignored) {
-            // Best-effort: trên H2 hoặc tài khoản không có quyền sp_getapplock thì vẫn tiếp tục giao dịch bình thường.
+    /** Chỉ một lần ghi được chạy tại một thời điểm; khóa tự nhả khi giao dịch kết thúc. */
+    private static void acquireAppLock(Connection conn) throws SQLException {
+        try (Statement st = conn.createStatement()) {
+            st.execute("SET LOCAL lock_timeout = '15s'");
+            st.execute("SELECT pg_advisory_xact_lock(hashtext('ubnd_doan_snapshot'))");
         }
     }
 
     private static void upsertSnapshot(Connection conn, long version, String json) throws SQLException {
-        String updateSql = "UPDATE dbo.app_snapshot SET version_no = ?, payload_json = ?, updated_at = SYSUTCDATETIME() WHERE snapshot_key = ?";
-        try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
-            ps.setLong(1, version);
-            ps.setNString(2, json);
-            ps.setNString(3, SNAPSHOT_KEY);
-            if (ps.executeUpdate() > 0) return;
-        }
-        String insertSql = "INSERT INTO dbo.app_snapshot (snapshot_key, version_no, payload_json) VALUES (?, ?, ?)";
-        try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
-            ps.setNString(1, SNAPSHOT_KEY);
+        String sql = "INSERT INTO app_snapshot (snapshot_key, version_no, payload_json) VALUES (?, ?, ?) "
+            + "ON CONFLICT (snapshot_key) DO UPDATE SET version_no = EXCLUDED.version_no, "
+            + "payload_json = EXCLUDED.payload_json, updated_at = now()";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, SNAPSHOT_KEY);
             ps.setLong(2, version);
-            ps.setNString(3, json);
+            ps.setString(3, json);
             ps.executeUpdate();
         }
     }

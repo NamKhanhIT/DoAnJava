@@ -5,7 +5,7 @@ import java.nio.file.Path;
 
 /**
  * Seam lưu trữ trạng thái của ứng dụng.
- * Cho phép thay thế adapter (file JSON cục bộ cho test/VPS hoặc SQL Server qua JDBC)
+ * Cho phép thay thế adapter (file JSON cục bộ cho test hoặc PostgreSQL qua JDBC)
  * mà không phải sửa logic nghiệp vụ trong WorkspaceService.
  */
 public interface StateStore extends AutoCloseable {
@@ -15,7 +15,7 @@ public interface StateStore extends AutoCloseable {
     /** Đọc bản chụp JSON hiện tại, trả null nếu kho chưa có dữ liệu. */
     String load() throws IOException;
 
-    /** Lưu bản chụp JSON mới (kèm đồng bộ sang các bảng quan hệ nếu dùng adapter SQL Server). */
+    /** Lưu bản chụp JSON mới (kèm đồng bộ sang các bảng quan hệ nếu dùng adapter PostgreSQL). */
     void save(String json) throws IOException;
 
     @Override

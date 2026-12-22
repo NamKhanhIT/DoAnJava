@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Văn bản đến và văn bản đi (bảng dbo.documents). */
+/** Thực thể Văn bản đến và văn bản đi (bảng documents). */
 public class DocumentRecord {
     private String id;
     private String tenantId;
