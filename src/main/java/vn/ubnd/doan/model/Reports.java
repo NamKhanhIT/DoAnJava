@@ -51,6 +51,22 @@ public final class Reports {
         GRADES.put("d", "Không hoàn thành nhiệm vụ");
     }
 
+    /**
+     * Lấy các việc cần báo cáo: thuộc kỳ (xem {@link KyBaoCao#coViec}), đúng phòng, đúng người phụ trách.
+     * Phòng hoặc người để trống là lấy tất cả. Bản nháp chưa giao nên không tính.
+     */
+    public static JsonArray filter(JsonArray tasks, JsonArray users, KyBaoCao period, String dept, String owner) {
+        Map<String, String> userDept = userDepts(users);
+        JsonArray result = new JsonArray();
+        for (JsonObject task : Views.rows(tasks)) {
+            if (J.s(task, "st").equals("draft") || !period.coViec(task)) continue;
+            if (!dept.isBlank() && !dept.equals(deptOf(task, userDept))) continue;
+            if (!owner.isBlank() && !owner.equals(J.s(task, "owner"))) continue;
+            result.add(task);
+        }
+        return result;
+    }
+
     public static List<Map<String, Object>> rows(JsonArray tasks, Map<String, String> people, LocalDateTime now) {
         Map<String, Counts> owners = new LinkedHashMap<>();
         for (JsonElement element : tasks) {
@@ -72,20 +88,28 @@ public final class Reports {
     public static List<Map<String, Object>> departments(JsonArray tasks, JsonArray depts, JsonArray users, LocalDateTime now) {
         Map<String, String> deptNames = new LinkedHashMap<>();
         for (JsonElement dept : depts) deptNames.put(J.s(dept.getAsJsonObject(), "id"), J.s(dept.getAsJsonObject(), "name"));
-        Map<String, String> userDept = new LinkedHashMap<>();
-        for (JsonElement user : users) userDept.put(J.s(user.getAsJsonObject(), "id"), J.s(user.getAsJsonObject(), "dept"));
+        Map<String, String> userDept = userDepts(users);
         Map<String, Counts> groups = new LinkedHashMap<>();
         for (JsonElement element : tasks) {
             JsonObject task = element.getAsJsonObject();
             if (J.s(task, "st").equals("draft")) continue;
-            String dept = J.s(task, "dept");
-            if (dept.isBlank()) dept = userDept.getOrDefault(J.s(task, "owner"), "");
-            groups.computeIfAbsent(dept, key -> new Counts()).record(task, now);
+            groups.computeIfAbsent(deptOf(task, userDept), key -> new Counts()).record(task, now);
         }
         List<Map<String, Object>> result = new ArrayList<>();
         groups.forEach((dept, counts) -> result.add(counts.asRow(dept, deptNames.getOrDefault(dept, "Chưa xác định phòng ban"))));
         result.sort(Comparator.comparing((Map<String, Object> row) -> (Integer) row.get("score")).reversed());
         return result;
+    }
+
+    private static Map<String, String> userDepts(JsonArray users) {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (JsonObject user : Views.rows(users)) result.put(J.s(user, "id"), J.s(user, "dept"));
+        return result;
+    }
+
+    private static String deptOf(JsonObject task, Map<String, String> userDept) {
+        String dept = J.s(task, "dept");
+        return dept.isBlank() ? userDept.getOrDefault(J.s(task, "owner"), "") : dept;
     }
 
     /** Dòng tổng cộng của toàn bộ phạm vi đang xem (cả cơ quan nếu người xem là lãnh đạo). */
@@ -98,11 +122,56 @@ public final class Reports {
             sum.approved += (Integer) row.get("approved");
             sum.onTime += (Integer) row.get("onTime");
             sum.late += (Integer) row.get("late");
+            sum.doneLate += (Integer) row.get("doneLate");
             sum.returned += (Integer) row.get("returned");
             sum.submitted += (Integer) row.get("submitted");
             sum.owners.add(String.valueOf(row.get("id")));
         }
         return sum.asRow("", "Toàn bộ phạm vi");
+    }
+
+    /** Các con số trong câu tóm tắt đầu trang báo cáo. {@code judged}: số việc đã đến lúc xét hạn. */
+    public static Map<String, Object> summary(Map<String, Object> total) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("done", total.get("approved"));
+        result.put("judged", (Integer) total.get("onTime") + (Integer) total.get("late"));
+        for (String key : List.of("total", "onTime", "onTimePct", "late", "doneLate", "openLate", "submitted", "returned")) {
+            result.put(key, total.get(key));
+        }
+        return result;
+    }
+
+    /** Số việc theo mức ưu tiên từ cao xuống thấp, mỗi việc một ô vuông. Mức không có việc thì bỏ qua. */
+    public static List<Map<String, Object>> priorities(JsonArray tasks, LocalDateTime now) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String priority : List.of("urgent", "high", "med", "low")) {
+            List<Map<String, Object>> checks = Views.rows(tasks).stream()
+                .filter(task -> J.s(task, "pr").equals(priority)).map(task -> check(task, now)).toList();
+            if (!checks.isEmpty()) {
+                result.add(Map.of("key", priority, "count", checks.size(), "squares", Charts.squares(checks, Reports::openLate)));
+            }
+        }
+        return result;
+    }
+
+    /** Văn bản đến theo nơi gửi: 5 nơi gửi nhiều nhất, còn lại gộp vào "Cơ quan khác". {@code pct} so với dòng dài nhất. */
+    public static Map<String, Object> senders(List<JsonObject> docs) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        int other = 0;
+        for (JsonObject doc : docs) {
+            if (J.s(doc, "issuer").isBlank()) other++;
+            else counts.merge(J.s(doc, "issuer"), 1, Integer::sum);
+        }
+        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(counts.entrySet());
+        sorted.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
+        for (int i = 5; i < sorted.size(); i++) other += sorted.get(i).getValue();
+        int max = Math.max(other, sorted.isEmpty() ? 0 : sorted.getFirst().getValue());
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (var entry : sorted.subList(0, Math.min(5, sorted.size()))) {
+            rows.add(Map.of("name", entry.getKey(), "count", entry.getValue(), "pct", 100 * entry.getValue() / max, "other", false));
+        }
+        if (other > 0) rows.add(Map.of("name", "Cơ quan khác", "count", other, "pct", 100 * other / max, "other", true));
+        return Map.of("total", docs.size(), "rows", rows);
     }
 
     /**
@@ -116,7 +185,8 @@ public final class Reports {
         List<Map<String, Object>> levels = new ArrayList<>();
         GRADES.forEach((key, label) -> levels.add(Map.of("key", key, "label", label, "count", count.get(key))));
         int excellentCap = count.get("b") / 5;   // 20% số "tốt", làm tròn xuống
-        return Map.of("levels", levels, "excellentCap", excellentCap, "overCap", count.get("a") > excellentCap);
+        long ungraded = rows.stream().filter(row -> "".equals(row.get("grade"))).count();
+        return Map.of("levels", levels, "ungraded", ungraded, "excellentCap", excellentCap, "overCap", count.get("a") > excellentCap);
     }
 
     public static int score(int total, int approved, int onTime, int late, int submitted, int returned) {
@@ -178,6 +248,11 @@ public final class Reports {
         return row;
     }
 
+    /** Việc chưa xong mà đã trễ. */
+    private static boolean openLate(Map<String, Object> check) {
+        return check.get("timing").equals("late") && !(Boolean) check.get("done");
+    }
+
     /** Khoảng trễ dễ đọc: "5 giờ" dưới một ngày, còn lại tính theo ngày. */
     private static String overdue(LocalDateTime due, LocalDateTime reference) {
         long hours = Math.max(1, Duration.between(due, reference).toHours());
@@ -202,7 +277,8 @@ public final class Reports {
     private static final String[][] COLUMNS = {
         {"Tên", "person"}, {"Điểm KPI", "score"}, {"Xếp loại tham khảo", "rating"}, {"Số cán bộ", "people"},
         {"Được giao", "total"}, {"Đã duyệt", "approved"}, {"Tỷ lệ hoàn thành (%)", "donePct"},
-        {"Đúng hạn", "onTime"}, {"Trễ hạn", "late"}, {"Tỷ lệ đúng hạn (%)", "onTimePct"},
+        {"Xong đúng hạn", "onTime"}, {"Xong trễ", "doneLate"}, {"Còn mở, đã trễ", "openLate"}, {"Tổng trễ hạn", "late"},
+        {"Tỷ lệ đúng hạn (%)", "onTimePct"},
         {"Số lần nộp", "submitted"}, {"Số lần bị trả", "returned"}, {"Chất lượng (%)", "qualityPct"},
         {"Đang mở", "open"}, {"Chờ duyệt", "review"}};
 
@@ -277,7 +353,7 @@ public final class Reports {
         out.append("</row>");
     }
 
-    /** Một ô: số ghi thẳng, chữ ghi dạng inlineStr đã thoát ký tự XML. Ô A1..O99 (không quá 26 cột). */
+    /** Một ô: số ghi thẳng, chữ ghi dạng inlineStr đã thoát ký tự XML. Dùng được đến cột Z (26 cột). */
     private static void cell(StringBuilder out, int c, int r, Object value, int style) {
         out.append("<c r=\"").append((char) ('A' + c)).append(r).append('"');
         if (style > 0) out.append(" s=\"").append(style).append('"');
@@ -308,6 +384,7 @@ public final class Reports {
         private int approved;
         private int onTime;
         private int late;
+        private int doneLate;   // phần của late: việc đã xong nhưng xong sau hạn
         private int returned;
         private int submitted;
         private final Set<String> owners = new HashSet<>();
@@ -327,8 +404,10 @@ public final class Reports {
                 case "done" -> approved++;
                 default -> { }
             }
-            if (check.get("timing").equals("late")) late++;
-            else if (check.get("timing").equals("ok")) onTime++;
+            if (check.get("timing").equals("late")) {
+                late++;
+                if ((Boolean) check.get("done")) doneLate++;
+            } else if (check.get("timing").equals("ok")) onTime++;
         }
 
         Map<String, Object> asRow(String id, String person) {
@@ -345,6 +424,8 @@ public final class Reports {
             row.put("approved", approved);
             row.put("onTime", onTime);
             row.put("late", late);
+            row.put("doneLate", doneLate);
+            row.put("openLate", late - doneLate);
             row.put("submitted", submitted);
             row.put("returned", returned);
             row.put("score", score);
@@ -355,6 +436,7 @@ public final class Reports {
             row.put("qualityPct", submitted == 0 ? 100 : Math.round((submitted - returned) * 100f / submitted));
             tasks.sort(Comparator.comparing((Map<String, Object> task) -> String.valueOf(task.get("due"))));
             row.put("tasks", tasks);
+            row.put("squares", Charts.squares(tasks, Reports::openLate));
             return row;
         }
     }

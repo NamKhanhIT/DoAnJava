@@ -37,13 +37,17 @@ public record KyBaoCao(String khoa, LocalDate tu, LocalDate den, String nhan) {
         return List.of("thang", "quy", "nam", "tat-ca").stream().map(khoa -> doc(khoa, "", "", homNay)).toList();
     }
 
+    public boolean khongGioiHan() {
+        return tu == null && den == null;
+    }
+
     public boolean chua(LocalDate ngay) {
         return ngay != null && (tu == null || !ngay.isBefore(tu)) && (den == null || !ngay.isAfter(den));
     }
 
     /** Việc thuộc kỳ khi ngày giao, hạn hoặc ngày hoàn thành nằm trong kỳ. */
     public boolean coViec(JsonObject viec) {
-        return tu == null && den == null || chua(Views.day(J.s(viec, "created")))
+        return khongGioiHan() || chua(Views.day(J.s(viec, "created")))
             || chua(Views.day(J.s(viec, "due"))) || chua(Views.day(J.s(viec, "completedAt")));
     }
 
