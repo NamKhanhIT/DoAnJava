@@ -8,30 +8,30 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
 /**
- * Cấu hình và cấp kết nối JDBC tới SQL Server (theo mẫu dal/DBContext, mở-đóng an toàn qua try-with-resources).
+ * Cấu hình và cấp kết nối JDBC tới PostgreSQL (theo mẫu dal/DBContext, mở-đóng an toàn qua try-with-resources).
  *
  * Thứ tự ưu tiên đọc cấu hình:
  * 1. Biến môi trường: UBND_STORAGE, UBND_DB_URL, UBND_DB_USER, UBND_DB_PASSWORD
  * 2. Tệp cục bộ db.local.properties (không commit Git; trỏ qua UBND_DB_CONFIG / -Dubnd.db.config / thư mục gốc)
- * 3. Mặc định: SQL Server localhost:1433, CSDL QuanLyCongVu, Windows Authentication
+ * 3. Mặc định: localhost:5432, CSDL quanlycongvu, tài khoản postgres
  */
 public class DBContext {
-    public static final String DRIVER = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+    public static final String DRIVER = "org.postgresql.Driver";
     public static final String LOCAL_CONFIG_FILE = "db.local.properties";
-    public static final String DEFAULT_URL =
-        "jdbc:sqlserver://localhost:1433;databaseName=QuanLyCongVu;"
-        + "integratedSecurity=true;encrypt=true;trustServerCertificate=true";
+    public static final String DEFAULT_USER = "postgres";
+    public static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/quanlycongvu";
 
     private final String url;
     private final String user;
     private final String password;
 
     public DBContext() {
-        this(DEFAULT_URL, "", "");
+        this(DEFAULT_URL, DEFAULT_USER, "");
     }
 
     public DBContext(String url, String user, String password) {
@@ -52,15 +52,20 @@ public class DBContext {
         return Files.isRegularFile(candidate) ? candidate.toAbsolutePath().normalize() : null;
     }
 
-    public static boolean isSqlServerEnabled(Map<String, String> env) {
-        return isSqlServerEnabled(env, null);
+    public static boolean isDatabaseEnabled(Map<String, String> env) {
+        return isDatabaseEnabled(env, null);
     }
 
-    public static boolean isSqlServerEnabled(Map<String, String> env, Path localConfig) {
+    /** Có dùng PostgreSQL không; false nghĩa là lưu bằng tệp JSON. */
+    public static boolean isDatabaseEnabled(Map<String, String> env, Path localConfig) {
         if (env != null) {
-            String storage = env.getOrDefault("UBND_STORAGE", "").trim().toLowerCase();
-            if (storage.equals("json")) return false;
-            if (storage.equals("sqlserver") || storage.equals("mssql")) return true;
+            String storage = env.getOrDefault("UBND_STORAGE", "").trim().toLowerCase(Locale.ROOT);
+            switch (storage) {
+                case "json" -> { return false; }
+                case "postgres", "postgresql" -> { return true; }
+                case "" -> { }
+                default -> throw new IllegalArgumentException("UBND_STORAGE phải là json hoặc postgres.");
+            }
             String url = env.get("UBND_DB_URL");
             if (url != null && !url.isBlank()) return true;
         }
@@ -74,59 +79,22 @@ public class DBContext {
 
     public static DBContext fromEnvironment(Map<String, String> env, Path localConfig) {
         Properties props = loadProperties(localConfig);
-        String envUrl = env == null ? null : env.get("UBND_DB_URL");
-        String envUser = env == null ? null : env.get("UBND_DB_USER");
         String envPassword = env == null ? null : env.get("UBND_DB_PASSWORD");
-
-        String resolvedUrl = firstNonBlank(envUrl, props.getProperty("db.url"), null);
-        boolean integrated = resolvedUrl != null && resolvedUrl.toLowerCase(java.util.Locale.ROOT).contains("integratedsecurity=true");
-        String user = integrated && (envUser == null || envUser.isBlank()) ? "" : firstNonBlank(envUser, props.getProperty("db.user"), "");
-        String password = integrated && (envPassword == null || envPassword.isEmpty())
-            ? ""
-            : ((envPassword != null && !envPassword.isEmpty())
-                ? envPassword
-                : props.getProperty("db.password", ""));
-        if (resolvedUrl == null) {
-            resolvedUrl = hasStructuredKeys(props)
-                ? buildUrlFromProperties(props, user)
-                : DEFAULT_URL;
-        }
-        return new DBContext(resolvedUrl, user, password);
+        String url = firstNonBlank(env == null ? null : env.get("UBND_DB_URL"), props.getProperty("db.url"), null);
+        String user = firstNonBlank(env == null ? null : env.get("UBND_DB_USER"), props.getProperty("db.user"), DEFAULT_USER);
+        String password = envPassword != null && !envPassword.isEmpty() ? envPassword : props.getProperty("db.password", "");
+        return new DBContext(url == null ? buildUrlFromProperties(props) : url, user, password);
     }
 
-    static String buildUrlFromProperties(Properties props, String resolvedUser) {
-        String server = firstNonBlank(props.getProperty("db.server"), null, "localhost");
-        String instance = props.getProperty("db.instance", "").trim();
-        String port = props.getProperty("db.port", "").trim();
-        String database = firstNonBlank(props.getProperty("db.database"), null, "QuanLyCongVu");
-        String auth = props.getProperty("db.auth", "").trim().toLowerCase();
-
-        boolean windowsAuth = auth.isEmpty()
-            ? (resolvedUser == null || resolvedUser.isBlank())
-            : (auth.equals("windows") || auth.equals("integrated"));
-
-        StringBuilder jdbc = new StringBuilder("jdbc:sqlserver://").append(server);
-        if (!port.isEmpty()) {
-            jdbc.append(':').append(port);
-        } else if (!instance.isEmpty()) {
-            jdbc.append(";instanceName=").append(instance);
-        } else {
-            jdbc.append(":1433");
+    static String buildUrlFromProperties(Properties props) {
+        // Hai khóa này chỉ có trong tệp mẫu cũ của SQL Server; cổng trong tệp đó cũng không dùng được.
+        if (props.containsKey("db.auth") || props.containsKey("db.instance")) {
+            throw new IllegalArgumentException(
+                "db.local.properties còn theo mẫu SQL Server. Chạy .\\scripts\\Setup-MemberDb.ps1 để tạo lại.");
         }
-        jdbc.append(";databaseName=").append(database);
-        if (windowsAuth) {
-            jdbc.append(";integratedSecurity=true");
-        }
-        jdbc.append(";encrypt=true;trustServerCertificate=true");
-        return jdbc.toString();
-    }
-
-    private static boolean hasStructuredKeys(Properties props) {
-        return !props.getProperty("db.server", "").isBlank()
-            || !props.getProperty("db.instance", "").isBlank()
-            || !props.getProperty("db.port", "").isBlank()
-            || !props.getProperty("db.database", "").isBlank()
-            || !props.getProperty("db.auth", "").isBlank();
+        return "jdbc:postgresql://" + firstNonBlank(props.getProperty("db.server"), null, "localhost")
+            + ":" + firstNonBlank(props.getProperty("db.port"), null, "5432")
+            + "/" + firstNonBlank(props.getProperty("db.database"), null, "quanlycongvu");
     }
 
     private static Properties loadProperties(Path file) {
@@ -150,8 +118,8 @@ public class DBContext {
         return url;
     }
 
-    public boolean usesCredentials() {
-        return !user.isEmpty();
+    public String user() {
+        return user;
     }
 
     /** Mở kết nối mới để caller quản lý đóng tự động bằng try-with-resources. */
@@ -159,15 +127,13 @@ public class DBContext {
         try {
             Class.forName(DRIVER);
         } catch (ClassNotFoundException missing) {
-            throw new SQLException("Thiếu driver SQL Server JDBC (" + DRIVER + ").", missing);
+            throw new SQLException("Thiếu driver PostgreSQL JDBC (" + DRIVER + ").", missing);
         }
         DriverManager.setLoginTimeout(10);
-        return usesCredentials()
-            ? DriverManager.getConnection(url, user, password)
-            : DriverManager.getConnection(url);
+        return DriverManager.getConnection(url, user, password);
     }
 
-    /** Chạy nhanh trong VS Code hoặc qua scripts/Setup-MemberDb.ps1 để kiểm tra kết nối SQL Server. */
+    /** Chạy nhanh trong VS Code hoặc qua scripts/Setup-MemberDb.ps1 để kiểm tra kết nối PostgreSQL. */
     public static void main(String[] args) {
         Map<String, String> env = System.getenv();
         Path localConfig = resolveLocalConfig(env);

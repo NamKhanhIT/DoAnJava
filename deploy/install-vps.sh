@@ -1,8 +1,8 @@
-
+#!/usr/bin/env bash
 set -euo pipefail
 
 DOMAIN="${DOMAIN:?Cần DOMAIN, ví dụ phanmemcongvu.com}"
-UPLOAD="${1:?Cần thư mục chứa doan.war và team-accounts.json}"
+UPLOAD="${1:?Cần thư mục chứa doan.war, database.sql và team-accounts.json}"
 JDK_VERSION="25.0.5.1+2"
 JDK_FILE="OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz"
 JDK_URL="https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/${JDK_FILE}"
@@ -14,14 +14,22 @@ TOMCAT_HOME=/opt/tomcat/apache-tomcat-${TOMCAT_VERSION}
 BASE=/opt/doan/base
 DATA=/var/lib/doan/data
 CONF=/etc/doan
+BACKUPS=/var/backups/doan
+DB=doan   # tên CSDL và cũng là tài khoản PostgreSQL của ứng dụng
 PORT=18080
 
 log() { printf '\n== %s\n' "$*"; }
 
+free_mb=$(df -Pm / | awk 'NR==2{print $4}')
+if [ "${free_mb}" -lt 2048 ]; then
+  echo "Ổ đĩa / chỉ còn ${free_mb} MB, cần ít nhất 2048 MB. Xem docs/huong-dan-vps.md, mục Ổ đĩa đầy."
+  exit 1
+fi
+
 log "Gói hệ thống"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq nginx certbot python3-certbot-nginx ufw curl ca-certificates >/dev/null
+apt-get install -y -qq nginx certbot python3-certbot-nginx ufw curl ca-certificates openssl postgresql >/dev/null
 
 log "Tường lửa: chỉ mở SSH, HTTP, HTTPS"
 ufw allow OpenSSH >/dev/null
@@ -80,6 +88,65 @@ cat > "${BASE}/conf/server.xml" <<XML
 </Server>
 XML
 
+log "PostgreSQL: tài khoản, CSDL và bảng"
+systemctl enable --now postgresql >/dev/null 2>&1
+as_postgres() { (cd / && runuser -u postgres -- "$@"); }
+chown root:doan "${CONF}" && chmod 750 "${CONF}"
+# Mật khẩu sinh một lần rồi dùng lại ở các lần cập nhật sau.
+[ -s "${CONF}/db-password" ] || (umask 077 && openssl rand -hex 24 > "${CONF}/db-password")
+DB_PASSWORD=$(cat "${CONF}/db-password")
+if [ "$(as_postgres psql -XAtc "SELECT 1 FROM pg_roles WHERE rolname = '${DB}'")" != 1 ]; then
+  as_postgres createuser --no-superuser --no-createdb --no-createrole "${DB}"
+fi
+as_postgres psql -Xq -v ON_ERROR_STOP=1 <<SQL
+ALTER ROLE ${DB} LOGIN PASSWORD '${DB_PASSWORD}';
+SQL
+if [ "$(as_postgres psql -XAtc "SELECT 1 FROM pg_database WHERE datname = '${DB}'")" != 1 ]; then
+  as_postgres createdb --owner="${DB}" --encoding=UTF8 --locale=C.UTF-8 --template=template0 "${DB}"
+fi
+# Tạo bảng bằng chính tài khoản và đường kết nối mà ứng dụng sẽ dùng.
+PGPASSWORD="${DB_PASSWORD}" PGOPTIONS='-c client_min_messages=warning' \
+  psql -Xq -v ON_ERROR_STOP=1 -h 127.0.0.1 -U "${DB}" -d "${DB}" -f "${UPLOAD}/database.sql"
+as_postgres psql -XAtc "SELECT 'PostgreSQL ' || current_setting('server_version') || ', nghe tại ' || current_setting('listen_addresses')"
+
+log "Sao lưu hằng ngày vào ${BACKUPS}"
+install -d -m 700 "${BACKUPS}"
+cat > /usr/local/sbin/doan-backup <<BACKUP
+#!/usr/bin/env bash
+# Sao lưu CSDL và tệp đính kèm của Doan, giữ 14 ngày.
+set -euo pipefail
+umask 077
+stamp=\$(date +%Y%m%d-%H%M%S)
+cd /
+runuser -u postgres -- pg_dump -Fc ${DB} > "${BACKUPS}/.db.tmp"
+mv "${BACKUPS}/.db.tmp" "${BACKUPS}/doan-\${stamp}.dump"
+tar -czf "${BACKUPS}/.files.tmp" -C "${DATA}" . || [ \$? -eq 1 ]   # mã 1: có tệp đang được ghi, vẫn dùng được
+mv "${BACKUPS}/.files.tmp" "${BACKUPS}/doan-\${stamp}.files.tar.gz"
+find "${BACKUPS}" -maxdepth 1 -name 'doan-*' -mtime +14 -delete
+echo "Đã sao lưu: ${BACKUPS}/doan-\${stamp}.dump"
+BACKUP
+chmod 700 /usr/local/sbin/doan-backup
+cat > /etc/systemd/system/doan-backup.service <<UNIT
+[Unit]
+Description=Sao luu CSDL va tep dinh kem cua Doan
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/doan-backup
+UNIT
+cat > /etc/systemd/system/doan-backup.timer <<UNIT
+[Unit]
+Description=Sao luu Doan hang ngay
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+
 log "Tài khoản nhóm và bản WAR"
 install -m 640 -o root -g doan "${UPLOAD}/team-accounts.json" "${CONF}/team-accounts.json"
 stamp=$(date +%Y%m%d-%H%M%S)
@@ -95,12 +162,18 @@ CATALINA_OPTS=-Xms256m -Xmx1024m -Duser.timezone=Asia/Ho_Chi_Minh -Dfile.encodin
 UBND_DEMO_PROFILE=vps
 UBND_DATA_DIR=${DATA}
 UBND_TEAM_ACCOUNTS=${CONF}/team-accounts.json
+UBND_STORAGE=postgres
+UBND_DB_URL=jdbc:postgresql://127.0.0.1:5432/${DB}
+UBND_DB_USER=${DB}
+UBND_DB_PASSWORD=${DB_PASSWORD}
 ENV
+chown root:doan "${CONF}/doan.env" && chmod 640 "${CONF}/doan.env"   # có mật khẩu CSDL
 
 cat > /etc/systemd/system/doan.service <<UNIT
 [Unit]
 Description=Doan - Van phong thong minh UBND xa (Tomcat)
-After=network.target
+After=network.target postgresql.service
+Wants=postgresql.service
 
 [Service]
 Type=forking
@@ -123,17 +196,20 @@ UNIT
 
 systemctl daemon-reload
 systemctl stop doan 2>/dev/null || true
-if [ "${RESET_DATA:-0}" = "1" ] && [ -f "${DATA}/state.json" ]; then
-  backup="${DATA}/state.$(date +%Y%m%d-%H%M%S).bak.json"
-  mv "${DATA}/state.json" "${backup}"
-  rm -f "${DATA}/store.lock"
-  log "Đã sao lưu dữ liệu cũ: ${backup}; sẽ nạp lại dữ liệu mẫu"
+/usr/local/sbin/doan-backup   # luôn sao lưu trước khi thay bản mới
+if [ "${RESET_DATA:-0}" = "1" ]; then
+  as_postgres psql -Xq -v ON_ERROR_STOP=1 -d "${DB}" -c "DELETE FROM app_snapshot"
+  log "Sẽ nạp lại dữ liệu mẫu; dữ liệu cũ nằm trong bản sao lưu ở trên"
+fi
+if [ -f "${DATA}/state.json" ]; then
+  log "Lưu ý: ${DATA}/state.json là kho JSON cũ, ứng dụng không còn đọc tệp này"
 fi
 rm -rf "${BASE}/webapps/ROOT" "${BASE}/work/Catalina"
 cp "/opt/doan/releases/doan-${stamp}.war" "${BASE}/webapps/ROOT.war"
 chown -R doan:doan /opt/doan "${DATA}"
 chmod 750 "${DATA}"
 systemctl enable --now doan
+systemctl enable --now doan-backup.timer >/dev/null 2>&1
 for i in $(seq 1 60); do
   curl -fs "http://127.0.0.1:${PORT}/api/health" >/dev/null 2>&1 && break
   sleep 2
@@ -161,18 +237,16 @@ server {
     return 301 https://${DOMAIN}\$request_uri;
 }
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name www.${DOMAIN};
     ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
     return 301 https://${DOMAIN}\$request_uri;
 }
 server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    http2 on;
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
     server_name ${DOMAIN};
     ssl_certificate /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;

@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Đơn vị hành chính (bảng dbo.communes). */
+/** Thực thể Đơn vị hành chính (bảng communes). */
 public class Commune {
     private String id;
     private String name;

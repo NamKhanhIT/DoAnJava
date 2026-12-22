@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.DocumentRecord;
 
-/** DAO CRUD bảng dbo.documents trên SQL Server. */
+/** DAO CRUD bảng documents trên PostgreSQL. */
 public final class DocumentDAO {
     private static final String COLUMNS =
         "doc_id, tenant_id, huong, so_ky_hieu, trich_yeu, co_quan, ngay_vb, han_xu_ly, dept_id, author_id, approver_id, trang_thai, tom_tat";
@@ -21,7 +21,7 @@ public final class DocumentDAO {
 
     public List<DocumentRecord> getAllDocuments() throws SQLException {
         List<DocumentRecord> list = new ArrayList<>();
-        String sql = "SELECT " + COLUMNS + " FROM dbo.documents ORDER BY ngay_vb DESC, doc_id";
+        String sql = "SELECT " + COLUMNS + " FROM documents ORDER BY ngay_vb DESC, doc_id";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -31,10 +31,10 @@ public final class DocumentDAO {
     }
 
     public DocumentRecord getDocumentById(String id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM dbo.documents WHERE doc_id = ?";
+        String sql = "SELECT " + COLUMNS + " FROM documents WHERE doc_id = ?";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setNString(1, id);
+            ps.setString(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? map(rs) : null;
             }
@@ -42,7 +42,7 @@ public final class DocumentDAO {
     }
 
     public void insertDocument(DocumentRecord d) throws SQLException {
-        String sql = "INSERT INTO dbo.documents (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO documents (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             bindInsert(ps, d);
@@ -52,17 +52,17 @@ public final class DocumentDAO {
 
     public void deleteDocumentById(String id) throws SQLException {
         try (Connection conn = db.openConnection();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM dbo.documents WHERE doc_id = ?")) {
-            ps.setNString(1, id);
+             PreparedStatement ps = conn.prepareStatement("DELETE FROM documents WHERE doc_id = ?")) {
+            ps.setString(1, id);
             ps.executeUpdate();
         }
     }
 
     void replaceAll(Connection conn, List<DocumentRecord> docs) throws SQLException {
-        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.documents")) {
+        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM documents")) {
             clear.executeUpdate();
         }
-        String sql = "INSERT INTO dbo.documents (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO documents (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (DocumentRecord d : docs) {
                 bindInsert(ps, d);
@@ -73,19 +73,19 @@ public final class DocumentDAO {
     }
 
     private static void bindInsert(PreparedStatement ps, DocumentRecord d) throws SQLException {
-        ps.setNString(1, trim(d.getId(), 64));
-        ps.setNString(2, trim(d.getTenantId(), 64));
-        ps.setNString(3, trim(d.getDirection(), 64));
-        ps.setNString(4, trim(d.getDocNo(), 120));
-        ps.setNString(5, trim(d.getTitle(), 500));
-        ps.setNString(6, trim(d.getIssuer(), 255));
-        ps.setNString(7, trim(d.getIssuedDate(), 64));
-        ps.setNString(8, trim(d.getDueDate(), 64));
-        ps.setNString(9, trim(d.getDeptId(), 64));
-        ps.setNString(10, trim(d.getAuthorId(), 64));
-        ps.setNString(11, trim(d.getApproverId(), 64));
-        ps.setNString(12, trim(d.getStatus(), 64));
-        ps.setNString(13, trim(d.getSummary(), 2000));
+        ps.setString(1, SqlText.cut(d.getId(), 64));
+        ps.setString(2, SqlText.cut(d.getTenantId(), 64));
+        ps.setString(3, SqlText.cut(d.getDirection(), 64));
+        ps.setString(4, SqlText.cut(d.getDocNo(), 120));
+        ps.setString(5, SqlText.cut(d.getTitle(), 500));
+        ps.setString(6, SqlText.cut(d.getIssuer(), 255));
+        ps.setString(7, SqlText.cut(d.getIssuedDate(), 64));
+        ps.setString(8, SqlText.cut(d.getDueDate(), 64));
+        ps.setString(9, SqlText.cut(d.getDeptId(), 64));
+        ps.setString(10, SqlText.cut(d.getAuthorId(), 64));
+        ps.setString(11, SqlText.cut(d.getApproverId(), 64));
+        ps.setString(12, SqlText.cut(d.getStatus(), 64));
+        ps.setString(13, SqlText.cut(d.getSummary(), 2000));
     }
 
     private static DocumentRecord map(ResultSet rs) throws SQLException {
@@ -104,10 +104,5 @@ public final class DocumentDAO {
             rs.getString("trang_thai"),
             rs.getString("tom_tat")
         );
-    }
-
-    private static String trim(String value, int max) {
-        if (value == null) return "";
-        return value.length() <= max ? value : value.substring(0, max);
     }
 }

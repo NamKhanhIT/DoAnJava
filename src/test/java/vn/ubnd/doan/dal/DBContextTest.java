@@ -3,6 +3,7 @@ package vn.ubnd.doan.dal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
@@ -28,28 +29,34 @@ class DBContextTest {
     Path tempDir;
 
     @Test
-    void detectsSqlServerToggleFromEnvironment() {
-        assertFalse(DBContext.isSqlServerEnabled(Map.of()));
-        assertTrue(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "sqlserver")));
-        assertTrue(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "mssql")));
-        assertTrue(DBContext.isSqlServerEnabled(Map.of("UBND_DB_URL", "jdbc:sqlserver://localhost:1433;databaseName=QuanLyCongVu")));
-        assertFalse(DBContext.isSqlServerEnabled(Map.of(
+    void detectsDatabaseToggleFromEnvironment() {
+        assertFalse(DBContext.isDatabaseEnabled(Map.of()));
+        assertTrue(DBContext.isDatabaseEnabled(Map.of("UBND_STORAGE", "postgres")));
+        assertTrue(DBContext.isDatabaseEnabled(Map.of("UBND_STORAGE", "PostgreSQL")));
+        assertTrue(DBContext.isDatabaseEnabled(Map.of("UBND_DB_URL", "jdbc:postgresql://localhost:5432/quanlycongvu")));
+        assertFalse(DBContext.isDatabaseEnabled(Map.of(
             "UBND_STORAGE", "json",
-            "UBND_DB_URL", "jdbc:sqlserver://localhost:1433;databaseName=QuanLyCongVu")));
+            "UBND_DB_URL", "jdbc:postgresql://localhost:5432/quanlycongvu")));
     }
 
     @Test
-    void resolvesDefaultAndCredentialedDbConfig() {
+    void rejectsUnknownStorageInsteadOfSilentlyUsingJson() {
+        assertThrows(IllegalArgumentException.class,
+            () -> DBContext.isDatabaseEnabled(Map.of("UBND_STORAGE", "sqlserver")));
+    }
+
+    @Test
+    void resolvesDefaultAndEnvironmentConfig() {
         DBContext local = DBContext.fromEnvironment(Map.of());
-        assertEquals(DBContext.DEFAULT_URL, local.url());
-        assertFalse(local.usesCredentials());
+        assertEquals("jdbc:postgresql://localhost:5432/quanlycongvu", local.url());
+        assertEquals("postgres", local.user());
 
         DBContext remote = DBContext.fromEnvironment(Map.of(
-            "UBND_DB_URL", "jdbc:sqlserver://db.internal:1433;databaseName=QuanLyCongVu;encrypt=true",
-            "UBND_DB_USER", "doan_app",
+            "UBND_DB_URL", "jdbc:postgresql://127.0.0.1:5432/doan",
+            "UBND_DB_USER", "doan",
             "UBND_DB_PASSWORD", "secret"));
-        assertEquals("jdbc:sqlserver://db.internal:1433;databaseName=QuanLyCongVu;encrypt=true", remote.url());
-        assertTrue(remote.usesCredentials());
+        assertEquals("jdbc:postgresql://127.0.0.1:5432/doan", remote.url());
+        assertEquals("doan", remote.user());
     }
 
     @Test
@@ -58,49 +65,39 @@ class DBContextTest {
         Files.writeString(config, """
             db.enabled=true
             db.server=127.0.0.1
-            db.port=1434
-            db.database=QuanLyCongVu_TV1
-            db.auth=sql
-            db.user=sa
+            db.port=5433
+            db.database=quanlycongvu_tv1
+            db.user=tv1
             db.password=LocalPass!1
             """, StandardCharsets.UTF_8);
 
-        assertTrue(DBContext.isSqlServerEnabled(Map.of(), config));
-        assertFalse(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "json"), config));
+        assertTrue(DBContext.isDatabaseEnabled(Map.of(), config));
+        assertFalse(DBContext.isDatabaseEnabled(Map.of("UBND_STORAGE", "json"), config));
 
         DBContext fromFile = DBContext.fromEnvironment(Map.of(), config);
-        assertEquals(
-            "jdbc:sqlserver://127.0.0.1:1434;databaseName=QuanLyCongVu_TV1;encrypt=true;trustServerCertificate=true",
-            fromFile.url());
-        assertTrue(fromFile.usesCredentials());
+        assertEquals("jdbc:postgresql://127.0.0.1:5433/quanlycongvu_tv1", fromFile.url());
+        assertEquals("tv1", fromFile.user());
 
         // Biến môi trường phải ghi đè được db.local.properties
         DBContext envOverride = DBContext.fromEnvironment(
-            Map.of("UBND_DB_URL", "jdbc:sqlserver://override:1433;databaseName=OverrideDb"),
-            config);
-        assertEquals("jdbc:sqlserver://override:1433;databaseName=OverrideDb", envOverride.url());
+            Map.of("UBND_DB_URL", "jdbc:postgresql://override:5432/khac"), config);
+        assertEquals("jdbc:postgresql://override:5432/khac", envOverride.url());
     }
 
     @Test
-    void buildsNamedInstanceWindowsAuthUrlFromLocalProperties() throws Exception {
-        Path config = tempDir.resolve("db.express.properties");
+    void explainsHowToReplaceOldSqlServerConfig() throws Exception {
+        Path config = tempDir.resolve("db.old.properties");
         Files.writeString(config, """
-            db.enabled=false
+            db.enabled=true
             db.server=localhost
-            db.instance=SQLEXPRESS
-            db.port=
-            db.database=QuanLyCongVu
+            db.instance=
+            db.port=1433
             db.auth=windows
             """, StandardCharsets.UTF_8);
 
-        assertFalse(DBContext.isSqlServerEnabled(Map.of(), config));
-        assertTrue(DBContext.isSqlServerEnabled(Map.of("UBND_STORAGE", "sqlserver"), config));
-
-        DBContext express = DBContext.fromEnvironment(Map.of(), config);
-        assertEquals(
-            "jdbc:sqlserver://localhost;instanceName=SQLEXPRESS;databaseName=QuanLyCongVu;integratedSecurity=true;encrypt=true;trustServerCertificate=true",
-            express.url());
-        assertFalse(express.usesCredentials());
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+            () -> DBContext.fromEnvironment(Map.of(), config));
+        assertTrue(error.getMessage().contains("Setup-MemberDb.ps1"));
     }
 
     @Test

@@ -18,7 +18,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import vn.ubnd.doan.dal.DBContext;
 import vn.ubnd.doan.dal.JsonFileStore;
-import vn.ubnd.doan.dal.SqlServerStore;
+import vn.ubnd.doan.dal.PostgresStore;
 import vn.ubnd.doan.dal.StateStore;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
@@ -58,8 +58,8 @@ public final class DemoApplication implements ServletContextListener {
                 String seed = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
                 Map<String, String> env = System.getenv();
                 Path localDbConfig = profile.equals("local") ? DBContext.resolveLocalConfig(env) : null;
-                StateStore store = DBContext.isSqlServerEnabled(env, localDbConfig)
-                    ? new SqlServerStore(directory, DBContext.fromEnvironment(env, localDbConfig))
+                StateStore store = DBContext.isDatabaseEnabled(env, localDbConfig)
+                    ? new PostgresStore(directory, DBContext.fromEnvironment(env, localDbConfig))
                     : new JsonFileStore(directory);
                 service = WorkspaceService.withStore(store, seed, Clock.systemUTC(), accounts);
             }

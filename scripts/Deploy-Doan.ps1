@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-    [string]$HostName = '160.250.181.201',
+    [Parameter(Mandatory = $true)][string]$HostName,
     [string]$Domain = 'phanmemcongvu.com',
     [string]$User = 'root',
     [string]$KeyFile = (Join-Path $env:USERPROFILE '.ssh\doan_vps_ed25519'),
@@ -9,13 +9,26 @@ param(
     [switch]$ResetData
 )
 # Build WAR, đẩy WAR + tệp tài khoản nhóm lên VPS rồi chạy deploy/install-vps.sh.
-# Chạy lại để cập nhật bản mới; dữ liệu trong /var/lib/doan/data được giữ nguyên, trừ khi có -ResetData.
+# Chạy lại để cập nhật bản mới; dữ liệu trong PostgreSQL và tệp đính kèm được giữ nguyên, trừ khi có -ResetData.
 
 $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).ProviderPath
 if (!$Accounts) { $Accounts = Join-Path $projectDir '.runtime\vps\team-accounts.json' }
 foreach ($required in @($KeyFile, $Accounts)) {
     if (!(Test-Path -LiteralPath $required -PathType Leaf)) { throw "Thiếu tệp $required. Xem docs/huong-dan-vps.md." }
+}
+
+# Thử cổng SSH trước khi build, để không chờ build xong mới biết VPS không trả lời.
+$probe = New-Object System.Net.Sockets.TcpClient
+try {
+    $open = $probe.ConnectAsync($HostName, 22).Wait(8000)
+} catch {
+    $open = $false
+} finally {
+    $probe.Close()
+}
+if (!$open) {
+    throw "Không mở được cổng 22 của $HostName. Đây không phải lỗi khóa SSH: VPS chưa bật xong, tường lửa đang chặn, hoặc sai IP. Xem docs/huong-dan-vps.md, bước 1."
 }
 
 Push-Location -LiteralPath $projectDir
@@ -33,7 +46,8 @@ try {
     $target = "$User@$HostName"
     $ssh = @('-i', $KeyFile, '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=accept-new')
     & ssh @ssh $target 'rm -rf /tmp/doan-upload && mkdir -m 700 /tmp/doan-upload'
-    & scp @ssh 'target\doan.war' 'deploy\install-vps.sh' $Accounts "${target}:/tmp/doan-upload/"
+    if ($LASTEXITCODE -ne 0) { throw "Không SSH được vào $target bằng khóa $KeyFile. Xem docs/huong-dan-vps.md, bước 2." }
+    & scp @ssh 'target\doan.war' 'deploy\install-vps.sh' 'docs\database\database.sql' $Accounts "${target}:/tmp/doan-upload/"
     if ($LASTEXITCODE -ne 0) { throw 'Không tải được tệp lên VPS.' }
     $reset = if ($ResetData) { '1' } else { '0' }
     $accountsName = Split-Path -Leaf $Accounts

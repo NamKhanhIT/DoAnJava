@@ -6,7 +6,7 @@ import vn.ubnd.doan.repository.SnapshotRepository;
 
 /**
  * Adapter lưu trữ bằng file state.json có khóa tiến trình.
- * Mặc định dùng cho unit test, bản chạy local không bật SQL Server và VPS Ubuntu.
+ * Mặc định dùng cho unit test, bản chạy local không bật PostgreSQL.
  */
 public final class JsonFileStore implements StateStore {
     private final SnapshotRepository repository;

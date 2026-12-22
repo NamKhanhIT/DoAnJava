@@ -82,6 +82,8 @@ Giao diện dùng design system của QuanLyDuAn: chữ Literata (tự lưu tron
 
 Bản VPS dùng tài khoản nhóm được cấp riêng. Thành viên chỉ kiểm thử bản VPS cần trình duyệt và tài khoản thử. [Hướng dẫn VPS](docs/huong-dan-vps.md)
 
+Mặc định bản local lưu vào tệp JSON trong `data/`. Để lưu vào PostgreSQL, chạy `.\scripts\Setup-MemberDb.ps1` một lần rồi `.\scripts\Start-Doan.ps1 -Postgres`. [Hướng dẫn PostgreSQL](docs/huong-dan-postgresql.md)
+
 ## Dữ liệu có sẵn
 
 - `src/main/resources/demo/seed.json`: 24 cán bộ ở 6 phòng, đơn vị; 70 văn bản; 46 công việc; 15 lịch. Ngày tháng tự dời theo ngày khởi tạo kho.

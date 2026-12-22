@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.CalendarEvent;
 
-/** DAO CRUD bảng dbo.calendar_events trên SQL Server. */
+/** DAO CRUD bảng calendar_events trên PostgreSQL. */
 public final class CalendarEventDAO {
     private static final String COLUMNS =
         "event_id, tenant_id, tieu_de, mo_ta, dia_diem, host_id, bat_dau, ket_thuc, trang_thai, pham_vi";
@@ -21,7 +21,7 @@ public final class CalendarEventDAO {
 
     public List<CalendarEvent> getAllEvents() throws SQLException {
         List<CalendarEvent> list = new ArrayList<>();
-        String sql = "SELECT " + COLUMNS + " FROM dbo.calendar_events ORDER BY bat_dau, event_id";
+        String sql = "SELECT " + COLUMNS + " FROM calendar_events ORDER BY bat_dau, event_id";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -31,10 +31,10 @@ public final class CalendarEventDAO {
     }
 
     public CalendarEvent getEventById(String id) throws SQLException {
-        String sql = "SELECT " + COLUMNS + " FROM dbo.calendar_events WHERE event_id = ?";
+        String sql = "SELECT " + COLUMNS + " FROM calendar_events WHERE event_id = ?";
         try (Connection conn = db.openConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setNString(1, id);
+            ps.setString(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? map(rs) : null;
             }
@@ -42,23 +42,23 @@ public final class CalendarEventDAO {
     }
 
     void replaceAll(Connection conn, List<CalendarEvent> events) throws SQLException {
-        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM dbo.calendar_events")) {
+        try (PreparedStatement clear = conn.prepareStatement("DELETE FROM calendar_events")) {
             clear.executeUpdate();
         }
-        String sql = "INSERT INTO dbo.calendar_events (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO calendar_events (" + COLUMNS + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             for (CalendarEvent e : events) {
                 // Cắt theo đúng độ dài cột trong database.sql: một chuỗi quá dài sẽ làm hỏng cả lô ghi.
-                ps.setNString(1, trim(e.getId(), 64));
-                ps.setNString(2, trim(e.getTenantId(), 64));
-                ps.setNString(3, trim(e.getTitle(), 500));
-                ps.setNString(4, trim(e.getDescription(), 2000));
-                ps.setNString(5, trim(e.getPlace(), 255));
-                ps.setNString(6, trim(e.getHostId(), 64));
-                ps.setNString(7, trim(e.getStartTime(), 32));
-                ps.setNString(8, trim(e.getEndTime(), 32));
-                ps.setNString(9, trim(orDefault(e.getStatus(), "scheduled"), 32));
-                ps.setNString(10, e.isPersonal() ? "personal" : "shared");
+                ps.setString(1, SqlText.cut(e.getId(), 64));
+                ps.setString(2, SqlText.cut(e.getTenantId(), 64));
+                ps.setString(3, SqlText.cut(e.getTitle(), 500));
+                ps.setString(4, SqlText.cut(e.getDescription(), 2000));
+                ps.setString(5, SqlText.cut(e.getPlace(), 255));
+                ps.setString(6, SqlText.cut(e.getHostId(), 64));
+                ps.setString(7, SqlText.cut(e.getStartTime(), 32));
+                ps.setString(8, SqlText.cut(e.getEndTime(), 32));
+                ps.setString(9, SqlText.cut(orDefault(e.getStatus(), "scheduled"), 32));
+                ps.setString(10, e.isPersonal() ? "personal" : "shared");
                 ps.addBatch();
             }
             ps.executeBatch();
@@ -82,10 +82,5 @@ public final class CalendarEventDAO {
 
     private static String orDefault(String value, String fallback) {
         return value == null || value.isBlank() ? fallback : value;
-    }
-
-    private static String trim(String value, int max) {
-        if (value == null) return "";
-        return value.length() <= max ? value : value.substring(0, max);
     }
 }
