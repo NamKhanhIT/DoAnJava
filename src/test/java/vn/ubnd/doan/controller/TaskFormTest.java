@@ -1,6 +1,7 @@
 package vn.ubnd.doan.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
+import com.google.gson.JsonArray;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -55,5 +56,14 @@ class TaskFormTest {
         assertEquals("a", TaskServlet.selected(rows, "").get("id"));
         assertEquals("a", TaskServlet.selected(rows, "da-duyet").get("id"));   // vừa duyệt xong thì sang việc kế tiếp
         assertNull(TaskServlet.selected(List.of(), "a"));
+    }
+
+    @Test void showsSourceMeetingOnlyWhenItIsInTheViewersWorkspace() {
+        var events = new JsonArray();
+        events.add(J.obj("id", "e16", "title", "Họp giao ban"));
+        var workspace = J.obj("events", events);   // workspace đã bỏ các lịch người xem không được phép xem
+        assertEquals("Họp giao ban", TaskServlet.source(workspace, "events", "e16").get("title"));
+        assertNull(TaskServlet.source(workspace, "events", "e8"));
+        assertNull(TaskServlet.source(workspace, "events", ""));
     }
 }

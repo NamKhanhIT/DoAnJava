@@ -58,12 +58,8 @@ public final class TaskServlet extends HttpServlet {
                     request.setAttribute("reminder", Views.of(J.o(J.o(J.o(ctx.workspace(), "prefs"), "taskReminders"), id)));
                     request.setAttribute("dueMuted", Views.rows(J.a(J.o(ctx.workspace(), "prefs"), "types")).stream()
                         .anyMatch(type -> J.s(type, "key").equals("due") && !J.b(type, "app")));
-                    String docId = J.s(task, "doc");
-                    if (!docId.isBlank()) {
-                        Views.rows(J.a(ctx.workspace(), "docs")).stream()
-                            .filter(doc -> J.s(doc, "id").equals(docId)).findFirst()
-                            .ifPresent(doc -> request.setAttribute("sourceDoc", Views.of(doc)));
-                    }
+                    request.setAttribute("sourceDoc", source(ctx.workspace(), "docs", J.s(task, "doc")));
+                    request.setAttribute("sourceEvent", source(ctx.workspace(), "events", J.s(task, "event")));
                     WorkspacePage.page(request, response, "task-detail", "Chi tiết công việc", "tasks");
                 }
                 case "/cho-duyet" -> {
@@ -100,6 +96,12 @@ public final class TaskServlet extends HttpServlet {
                 }
             }
         });
+    }
+
+    /** Văn bản hoặc cuộc họp sinh ra việc. Workspace đã lọc theo quyền, nên null nghĩa là không có hoặc không được xem. */
+    static Map<String, Object> source(JsonObject workspace, String collection, String id) {
+        return Views.rows(J.a(workspace, collection)).stream()
+            .filter(row -> !id.isBlank() && J.s(row, "id").equals(id)).findFirst().map(Views::map).orElse(null);
     }
 
     /** Hạn gợi ý lúc 17 giờ. Bỏ gợi ý đã qua; {@code off} là true khi hạn rơi vào ngày nghỉ. */

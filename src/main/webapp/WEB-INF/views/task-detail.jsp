@@ -1,254 +1,284 @@
 <%@ include file="parts/header.jspf" %>
+<c:set var="cuaToi" value="${actions.owner}"/>
+<c:set var="toiGiao" value="${task.assigner eq account.id}"/>
+<c:set var="nguoiDuyet" value="${people[empty task.approver ? task.assigner : task.approver]}"/>
+<c:set var="nop" value="${task.submission}"/>
+<c:url value="/cong-viec" var="veUrl"><c:param name="pham-vi" value="${cuaToi ? 'mine' : toiGiao ? 'assigned' : 'all'}"/></c:url>
+
+<a class="ve" href="<c:out value='${veUrl}'/>"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-left"/></svg>${cuaToi ? 'Việc của tôi' : toiGiao ? 'Việc tôi giao' : 'Công việc của phòng ban'}</a>
 <div class="phead">
-    <div class="phead-t">
-        <p class="eyebrow"><span class="code"><c:out value="${task.code}"/></span> · <c:out value="${departments[task.dept]}"/></p>
-        <h1><c:out value="${task.title}"/></h1>
-        <div class="row-m"><t:status st="${task.st}"/><t:pri pr="${task.pr}" label="${true}"/><t:due row="${task}"/>
-            <c:if test="${not empty sourceDoc}"><c:url value="/van-ban/chi-tiet" var="docUrl"><c:param name="id" value="${sourceDoc.id}"/></c:url>
-                <a class="tag" href="<c:out value='${docUrl}'/>">Văn bản nguồn <c:out value="${sourceDoc.no}"/></a></c:if></div>
+    <h1><c:out value="${task.title}"/></h1>
+    <div class="actions">
+        <c:if test="${not empty sourceDoc}"><c:url value="/van-ban/chi-tiet" var="docUrl"><c:param name="id" value="${sourceDoc.id}"/></c:url>
+            <a class="btn" href="<c:out value='${docUrl}'/>"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Văn bản nguồn <c:out value="${sourceDoc.no}"/></a></c:if>
+        <c:if test="${not empty sourceEvent}"><c:url value="/lich/chi-tiet" var="eventUrl"><c:param name="id" value="${sourceEvent.id}"/></c:url>
+            <a class="btn" href="<c:out value='${eventUrl}'/>#ket-luan"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Cuộc họp nguồn</a></c:if>
     </div>
-    <c:if test="${actions.move}">
-        <form class="actions" method="post" action="<c:url value='/thao-tac'/>">
-            <%@ include file="parts/command.jspf" %>
-            <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="moveTask">
-            <button class="btn ${task.st eq 'todo' ? 'btn-p' : ''}" type="submit" name="target" value="${task.st eq 'todo' ? 'doing' : 'todo'}">
-                <c:out value="${task.st eq 'todo' ? 'Bắt đầu thực hiện' : 'Đưa về chưa thực hiện'}"/></button>
-        </form>
-    </c:if>
+</div>
+<div class="viec-tt">
+    <t:status st="${task.st}" late="${task.dueState eq 'late'}"/>
+    <b>Ưu tiên <c:out value="${fn:toLowerCase(priorities[task.pr])}"/></b>
+    <span class="muted"><c:choose>
+        <c:when test="${empty task.due}">Chưa có hạn</c:when>
+        <c:when test="${task.st eq 'done'}">Xong lúc <c:out value="${ui:dt(task.completedAt)}"/>, hạn <c:out value="${ui:dt(task.due)}"/></c:when>
+        <c:otherwise>Hạn <c:out value="${ui:dt(task.due)}"/>, <span class="${task.dueState eq 'late' ? 'do' : ''}"><c:out value="${fn:toLowerCase(task.dueLabel)}"/></span></c:otherwise>
+    </c:choose></span>
 </div>
 
+<c:if test="${not empty task.wrong}">
+    <div class="callout bad"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span><b><c:out value="${people[task.wrong.by]}"/> báo giao chưa đúng:</b> <c:out value="${task.wrong.reason}"/>
+            <span class="meta"><c:out value="${ui:dt(task.wrong.at)}"/>. <c:choose>
+                <c:when test="${actions.mayEdit}">Bạn sửa lại việc ở dưới. Nếu giao đã đúng, ghi trả lời rồi bấm Lưu.</c:when>
+                <c:otherwise>Đang đợi người giao xem lại.</c:otherwise></c:choose></span></span></div>
+</c:if>
 <c:if test="${not empty task.returned}">
-    <p class="callout bad" role="status"><svg class="ic"><use href="#i-return"/></svg><span><b>Yêu cầu bổ sung:</b> <c:out value="${task.returned.reason}"/></span></p>
+    <div class="callout bad"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg>
+        <span><b><c:out value="${people[task.returned.by]}"/> trả lại để bổ sung:</b> <c:out value="${task.returned.reason}"/></span></div>
 </c:if>
 
-<div class="grid-2">
+<div class="grid-2 viec-ct">
 <div class="col">
-    <section class="card">
-        <div class="card-h"><h2>Nội dung và kết quả cần nộp</h2></div>
-        <div class="card-b"><p class="prose"><c:out value="${task.desc}" default="Chưa có mô tả."/></p></div>
-    </section>
-
-    <section class="card">
-        <div class="card-h"><h2>Checklist</h2><span class="meta"><c:out value="${task.clDone}"/>/<c:out value="${task.clTotal}"/> mục đã xong</span></div>
-        <div class="card-b">
-            <c:if test="${task.clTotal gt 0}"><t:bar pct="${task.pct}" tone="${task.pct eq 100 ? 'ok' : ''}" label="${true}"/></c:if>
-            <c:if test="${empty task.cl}"><p class="muted">Việc này chưa có mục checklist.</p></c:if>
-            <ul class="cl">
-                <c:forEach var="item" items="${task.cl}">
-                    <li class="${item.done ? 'done' : ''}">
-                        <c:choose><c:when test="${actions.submit}">
-                            <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="toggleCheck">
-                                <input type="hidden" name="item" value="<c:out value='${item.id}'/>">
-                                <button class="cbox ${item.done ? 'on' : ''}" type="submit" aria-pressed="${item.done}" aria-label="<c:out value='${item.done ? "Bỏ đánh dấu" : "Đánh dấu xong"}'/>: <c:out value='${item.text}'/>"><svg class="ic"><use href="#i-check"/></svg></button>
-                            </form>
-                        </c:when><c:otherwise>
-                            <span class="cbox ${item.done ? 'on' : ''}" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
-                        </c:otherwise></c:choose>
-                        <span class="cl-t"><c:out value="${item.text}"/><span class="sr-only"> · <c:out value="${item.done ? 'đã xong' : 'chưa xong'}"/></span></span>
-                        <c:if test="${item.verified eq true}"><span class="tag">Đã xác nhận</span></c:if>
-                    </li>
-                </c:forEach>
-            </ul>
-            <c:if test="${not empty task.collabParts}">
-                <h3 class="sec-gap">Phần việc phối hợp</h3>
-                <ul class="cl">
-                    <c:forEach var="part" items="${task.collabParts}">
-                        <li class="${part.done ? 'done' : ''}">
-                            <c:choose><c:when test="${(actions.owner or account.id eq part.uid) and (task.st eq 'todo' or task.st eq 'doing')}">
-                                <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                                    <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="togglePart">
-                                    <input type="hidden" name="item" value="<c:out value='${part.uid}'/>">
-                                    <button class="cbox ${part.done ? 'on' : ''}" type="submit" aria-pressed="${part.done}" aria-label="Đổi trạng thái phần việc của <c:out value='${people[part.uid]}'/>"><svg class="ic"><use href="#i-check"/></svg></button>
-                                </form>
-                            </c:when><c:otherwise><span class="cbox ${part.done ? 'on' : ''}" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span></c:otherwise></c:choose>
-                            <span class="cl-t"><c:out value="${part.part}" default="Phần phối hợp"/></span><t:av uid="${part.uid}" name="${true}"/>
-                        </li>
-                    </c:forEach>
-                </ul>
-            </c:if>
-        </div>
-    </section>
-
-    <c:if test="${actions.submit or actions.mayUpload or not empty task.files}">
-    <section class="card">
-        <div class="card-h"><h2>Hồ sơ kết quả</h2></div>
-        <div class="card-b form">
-            <c:if test="${not empty task.files}"><ul class="cl">
-                <c:forEach var="file" items="${task.files}">
-                    <li><svg class="ic"><use href="#i-clip"/></svg><span class="cl-t"><c:choose><c:when test="${file.stored}">
-                        <c:url value="/tep" var="download"><c:param name="id" value="${file.id}"/></c:url>
-                        <a href="<c:out value='${download}'/>"><c:out value="${file.name}"/></a>
-                    </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span>
-                    <span class="meta"><c:out value="${file.size}"/></span></li>
-                </c:forEach>
-            </ul></c:if>
-            <c:if test="${actions.mayUpload}">
-                <form class="form-foot" method="post" enctype="multipart/form-data" action="<c:url value='/tep'/>">
-                    <%@ include file="parts/command.jspf" %><input type="hidden" name="id" value="<c:out value='${task.id}'/>">
-                    <div class="fld"><label for="file">Đính kèm tệp, tối đa 5 MiB</label><input id="file" name="file" type="file" required></div>
-                    <button class="btn btn-sm" type="submit"><svg class="ic"><use href="#i-clip"/></svg>Đính kèm</button>
-                </form>
-            </c:if>
-            <c:if test="${actions.submit}">
-                <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                    <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="submitResult">
-                    <div class="fld"><label for="note">Ghi chú kết quả</label><textarea id="note" name="note" rows="3" maxlength="4000"></textarea></div>
-                    <c:set var="hasStoredFiles" value="${false}"/><c:forEach var="file" items="${task.files}"><c:if test="${file.stored}"><c:set var="hasStoredFiles" value="${true}"/></c:if></c:forEach>
-                    <c:if test="${hasStoredFiles}">
-                        <fieldset><legend>Chọn tệp đã đính kèm để nộp</legend>
-                            <c:forEach var="file" items="${task.files}"><c:if test="${file.stored}">
-                                <label class="check"><input type="checkbox" name="fileId" value="<c:out value='${file.id}'/>"> <c:out value="${file.name}"/></label>
-                            </c:if></c:forEach>
-                        </fieldset>
-                    </c:if>
-                    <c:if test="${task.clDone lt task.clTotal}"><p class="hint">Cần hoàn thành đủ <c:out value="${task.clTotal}"/> mục checklist trước khi nộp.</p></c:if>
-                    <div class="form-foot"><button class="btn btn-p" type="submit">Nộp kết quả</button></div>
-                </form>
-            </c:if>
-        </div>
+    <c:if test="${not empty nop}">
+    <section class="card o-viec">
+        <div class="dau-muc"><h2>Kết quả nộp lần <c:out value="${nop.n}"/></h2>
+            <c:if test="${nop.review.result eq 'returned'}"><span class="stp st-bad">Bị trả lại</span></c:if>
+            <c:if test="${nop.review.result eq 'approved'}"><span class="stp st-done"><t:glyph st="done"/>Đã duyệt</span></c:if></div>
+        <c:if test="${not empty nop.note}"><p class="prose"><c:out value="${nop.note}"/></p></c:if>
+        <p class="meta"><c:out value="${people[nop.by]}"/> nộp lúc <c:out value="${ui:dt(nop.at)}"/></p>
+        <c:forEach var="tep" items="${nop.files}"><%@ include file="parts/tep.jspf" %></c:forEach>
+        <c:if test="${not empty nop.review and empty task.returned}"><p class="y-kien"><b><c:out value="${people[nop.review.by]}"/></b> ${nop.review.result eq 'approved' ? 'duyệt' : 'trả lại'} lúc <c:out value="${ui:dt(nop.review.at)}"/><c:if test="${not empty nop.review.reason}">: <c:out value="${nop.review.reason}"/></c:if></p></c:if>
+        <c:if test="${task.subCount gt 1}">
+            <details class="mo-them"><summary>Các lần nộp trước<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+            <c:forEach var="s" items="${task.subs}"><c:if test="${s.n ne nop.n}">
+                <div class="lan-nop"><b>Lần <c:out value="${s.n}"/></b> <span class="meta"><c:out value="${people[s.by]}"/> nộp lúc <c:out value="${ui:dt(s.at)}"/></span>
+                    <c:if test="${not empty s.note}"><p class="prose"><c:out value="${s.note}"/></p></c:if>
+                    <c:forEach var="tep" items="${s.files}"><%@ include file="parts/tep.jspf" %></c:forEach>
+                    <c:if test="${not empty s.review}"><p class="y-kien">${s.review.result eq 'approved' ? 'Đã duyệt' : 'Bị trả lại'}<c:if test="${not empty s.review.reason}">: <c:out value="${s.review.reason}"/></c:if></p></c:if></div>
+            </c:if></c:forEach></details>
+        </c:if>
     </section>
     </c:if>
 
-    <c:if test="${actions.review}">
-    <section class="card" id="duyet">
-        <div class="card-h"><h2>Duyệt kết quả lần <c:out value="${task.subCount}"/></h2></div>
-        <div class="card-b grid-eq">
-            <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="approve">
-                <div class="fld"><label for="approve-comment">Nhận xét khi duyệt</label><textarea id="approve-comment" name="comment" rows="3"></textarea></div>
-                <div class="form-foot"><button class="btn btn-ok" type="submit"><svg class="ic"><use href="#i-check"/></svg>Duyệt hoàn thành</button></div>
+    <section class="card o-viec">
+        <div class="dau-muc"><h2>${task.clTotal gt 0 ? 'Đầu việc cần có' : 'Yêu cầu'}</h2>
+            <c:if test="${task.clTotal gt 0}"><span class="muted">${task.clDone} trên ${task.clTotal} đã xong</span></c:if></div>
+        <p class="prose muted"><c:out value="${task.desc}" default="Người giao không ghi yêu cầu riêng."/></p>
+        <c:if test="${task.clTotal gt 0}">
+        <ul class="ds-muc">
+            <c:forEach var="item" items="${task.cl}">
+                <li><c:choose><c:when test="${actions.submit}">
+                        <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                            <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="toggleCheck">
+                            <input type="hidden" name="item" value="<c:out value='${item.id}'/>">
+                            <button class="o-tich ${item.done ? 'on' : ''}" type="submit" aria-pressed="${item.done}"><span class="cbox ${item.done ? 'on' : ''}"><c:if test="${item.done}"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></c:if></span><c:out value="${item.text}"/></button>
+                        </form>
+                    </c:when><c:otherwise>
+                        <span class="cbox ${item.done ? 'on' : ''}" aria-hidden="true"><c:if test="${item.done}"><svg class="ic"><use href="#i-check"/></svg></c:if></span><span><c:out value="${item.text}"/></span>
+                    </c:otherwise></c:choose>
+                    <span class="meta">${item.verified eq true ? 'Đã duyệt' : item.done ? 'Đã xong' : 'Chưa xong'}</span></li>
+            </c:forEach>
+        </ul></c:if>
+        <c:if test="${not empty task.collabParts}">
+        <h3>Người phối hợp</h3>
+        <ul class="ds-muc">
+            <c:forEach var="part" items="${task.collabParts}">
+                <li><c:choose><c:when test="${(actions.owner or account.id eq part.uid) and (task.st eq 'todo' or task.st eq 'doing')}">
+                        <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                            <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="togglePart">
+                            <input type="hidden" name="item" value="<c:out value='${part.uid}'/>">
+                            <button class="o-tich" type="submit" aria-pressed="${part.done}"><span class="cbox ${part.done ? 'on' : ''}"><c:if test="${part.done}"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></c:if></span>
+                                <span><c:out value="${people[part.uid]}"/><span class="meta"><c:out value="${part.part}"/></span></span></button>
+                        </form>
+                    </c:when><c:otherwise>
+                        <span class="cbox ${part.done ? 'on' : ''}" aria-hidden="true"><c:if test="${part.done}"><svg class="ic"><use href="#i-check"/></svg></c:if></span>
+                        <span><c:out value="${people[part.uid]}"/><span class="meta"><c:out value="${part.part}"/></span></span>
+                    </c:otherwise></c:choose>
+                    <span class="meta">${part.done ? 'Đã xong' : 'Chưa xong'}</span></li>
+            </c:forEach>
+        </ul></c:if>
+    </section>
+
+    <%-- Tệp đã nằm trong lần nộp ở trên thì không lặp lại khi việc hết sửa được. --%>
+    <c:set var="tepDaNop" value=" "/><c:forEach var="f" items="${nop.files}"><c:set var="tepDaNop" value="${tepDaNop}${f.id} "/></c:forEach>
+    <c:set var="conTep" value="${false}"/><c:forEach var="f" items="${task.files}"><c:if test="${not fn:contains(tepDaNop, f.id)}"><c:set var="conTep" value="${true}"/></c:if></c:forEach>
+    <c:if test="${actions.mayUpload or actions.submit or conTep}">
+    <section class="card o-viec" id="nop">
+        <h2>${actions.submit ? 'Nộp kết quả' : 'Tệp của công việc'}</h2>
+        <c:if test="${empty task.files and not actions.submit}"><p class="muted">Chưa có tệp nào.</p></c:if>
+        <c:forEach var="tep" items="${task.files}"><c:if test="${actions.mayUpload or not fn:contains(tepDaNop, tep.id)}"><%@ include file="parts/tep.jspf" %></c:if></c:forEach>
+        <c:if test="${actions.mayUpload}">
+            <form class="gui-tep" method="post" enctype="multipart/form-data" action="<c:url value='/tep'/>">
+                <%@ include file="parts/command.jspf" %><input type="hidden" name="id" value="<c:out value='${task.id}'/>">
+                <div class="fld"><label for="file">Đính kèm tệp, tối đa 5 MB</label><input id="file" name="file" type="file" required></div>
+                <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg>Đính kèm</button>
             </form>
+        </c:if>
+        <c:choose>
+        <c:when test="${actions.submit and task.clDone lt task.clTotal}">
+            <p class="mem">Còn ${task.clTotal - task.clDone} đầu việc chưa xong. Đánh dấu đủ ở mục trên rồi mới nộp được.</p>
+        </c:when>
+        <c:when test="${actions.submit}">
             <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="returnTask">
-                <div class="fld"><label for="return-reason">Lý do trả bổ sung</label><textarea id="return-reason" name="reason" rows="3" required></textarea></div>
-                <c:if test="${not empty task.cl}">
-                    <fieldset><legend>Checklist cần làm lại</legend>
-                        <c:forEach var="item" items="${task.cl}">
-                            <label class="check"><input type="checkbox" name="items" value="<c:out value='${item.id}'/>"> <c:out value="${item.text}"/></label>
-                        </c:forEach>
+                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="submitResult">
+                <c:set var="coTep" value="${false}"/><c:forEach var="file" items="${task.files}"><c:if test="${file.stored}"><c:set var="coTep" value="${true}"/></c:if></c:forEach>
+                <c:if test="${coTep}">
+                    <fieldset><legend>Tệp nộp kèm</legend>
+                        <c:forEach var="file" items="${task.files}"><c:if test="${file.stored}">
+                            <label class="check"><input type="checkbox" name="fileId" value="<c:out value='${file.id}'/>" checked><span><c:out value="${file.name}"/></span></label>
+                        </c:if></c:forEach>
                     </fieldset>
                 </c:if>
-                <div class="form-foot"><button class="btn btn-do" type="submit"><svg class="ic"><use href="#i-return"/></svg>Trả bổ sung</button></div>
+                <div class="fld"><label for="note">Ghi chú kết quả</label><textarea id="note" name="note" rows="3" maxlength="4000" <c:if test="${not coTep}">required</c:if>></textarea></div>
+                <div class="form-foot"><button class="btn btn-p" type="submit">Nộp kết quả</button><span class="meta"><c:out value="${nguoiDuyet}"/> sẽ nhận để duyệt.</span></div>
             </form>
-        </div>
+        </c:when>
+        </c:choose>
     </section>
     </c:if>
 
-    <section class="card">
-        <div class="card-h"><h2>Trao đổi</h2><span class="meta"><c:out value="${fn:length(task.comments)}"/> ý kiến</span></div>
-        <div class="card-b">
-            <c:forEach var="cm" items="${task.comments}">
-                <div class="comment"><t:av uid="${cm.by}"/>
-                    <div class="comment-b"><b><c:out value="${people[cm.by]}"/></b> <span class="meta"><c:out value="${ui:dt(cm.at)}"/></span>
-                        <p><c:out value="${cm.text}"/></p></div></div>
-            </c:forEach>
-            <c:if test="${actions.mayComment}">
-            <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="addComment">
-                <div class="fld"><label for="comment">Thêm ý kiến</label><textarea id="comment" name="comment" rows="2" maxlength="2000" required></textarea></div>
-                <div class="form-foot"><button class="btn btn-sm" type="submit"><svg class="ic"><use href="#i-chat"/></svg>Gửi ý kiến</button></div>
-            </form>
+    <c:if test="${actions.mayEdit or actions.changeDue}">
+    <details class="card sua-viec" <c:if test="${(not empty task.wrong and not cuaToi) or task.st eq 'draft'}">open</c:if>>
+        <summary><h2>${not actions.mayEdit ? 'Đổi hạn' : task.st eq 'draft' ? 'Hoàn thiện bản nháp' : 'Sửa việc đã giao'}</h2><svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+        <form class="form" id="form-sua" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+            <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="updateTask">
+            <c:if test="${actions.mayEdit}">
+                <div class="fld"><label for="sua-ten">Tên công việc</label><input id="sua-ten" name="title" value="<c:out value='${task.title}'/>" maxlength="300" required></div>
+                <div class="fld"><label for="sua-nd">Kết quả cần nộp</label><textarea id="sua-nd" name="desc" rows="3" maxlength="4000"><c:out value="${task.desc}"/></textarea></div>
             </c:if>
-        </div>
+            <%-- Người chỉ có quyền sửa nội dung thì không đổi được phòng và người làm. --%>
+            <c:if test="${toiGiao}">
+                <div class="form-grid">
+                    <div class="fld"><label for="sua-phong">Phòng</label><select id="sua-phong" name="dept" required>
+                        <c:forEach var="p" items="${workspace.depts}"><option value="<c:out value='${p.id}'/>" <c:if test="${p.id eq task.dept}">selected</c:if>><c:out value="${p.name}"/></option></c:forEach></select></div>
+                    <c:if test="${task.st ne 'review'}">
+                    <div class="fld"><label for="sua-nguoi">Người phụ trách</label><select id="sua-nguoi" name="owner" <c:if test="${task.st ne 'draft'}">required</c:if>>
+                        <option value="">Chọn cán bộ</option>
+                        <c:forEach var="p" items="${workspace.depts}"><optgroup label="<c:out value='${p.name}'/>" data-phong="<c:out value='${p.id}'/>">
+                            <c:forEach var="u" items="${workspace.users}"><c:if test="${u.dept eq p.id and u.status eq 'active'}"><option value="<c:out value='${u.id}'/>" <c:if test="${u.id eq task.owner}">selected</c:if>><c:out value="${u.name}"/></option></c:if></c:forEach>
+                        </optgroup></c:forEach></select></div>
+                    </c:if>
+                </div>
+                <%-- Ô ẩn trống để bỏ hết người phối hợp vẫn được lưu; người đang phối hợp đứng trước. --%>
+                <input type="hidden" name="collab" value="">
+                <c:set var="dangPhoiHop" value=" "/>
+                <details class="mo-them" <c:if test="${not empty task.collab}">open</c:if>><summary>Người phối hợp<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+                <div class="o-nhieu">
+                    <c:forEach var="cid" items="${task.collab}"><c:set var="dangPhoiHop" value="${dangPhoiHop}${cid} "/>
+                        <label class="check"><input type="checkbox" name="collab" value="<c:out value='${cid}'/>" checked><c:out value="${people[cid]}"/></label></c:forEach>
+                    <c:forEach var="u" items="${workspace.users}"><c:set var="ma" value=" ${u.id} "/>
+                        <c:if test="${u.status eq 'active' and u.id ne task.owner and not fn:contains(dangPhoiHop, ma)}">
+                            <label class="check"><input type="checkbox" name="collab" value="<c:out value='${u.id}'/>"><c:out value="${u.name}"/></label></c:if></c:forEach>
+                </div></details>
+            </c:if>
+            <div class="form-grid">
+                <c:if test="${actions.changeDue}"><div class="fld"><label for="sua-han">Hạn xử lý</label>
+                    <input id="sua-han" name="due" type="datetime-local" value="<c:out value='${task.due}'/>" <c:if test="${task.st ne 'draft'}">required</c:if>></div></c:if>
+                <div class="fld"><label for="sua-ly-do">${not empty task.wrong ? 'Trả lời hoặc lý do sửa' : actions.changeDue and not empty task.due ? 'Lý do (bắt buộc khi đổi hạn)' : 'Lý do sửa'}</label>
+                    <input id="sua-ly-do" name="reason" maxlength="500"></div>
+            </div>
+            <div class="form-foot"><button class="btn btn-p" type="submit">Lưu</button></div>
+        </form>
+    </details>
+    </c:if>
+
+    <section class="card o-viec">
+        <h2>Trao đổi</h2>
+        <c:if test="${empty task.comments}"><p class="muted">Chưa có ý kiến nào về việc này.</p></c:if>
+        <c:forEach var="cm" items="${task.comments}">
+            <div class="comment"><div class="comment-b"><b><c:out value="${people[cm.by]}"/></b> <span class="meta"><c:out value="${ui:dt(cm.at)}"/></span>
+                <p><c:out value="${cm.text}"/></p></div></div>
+        </c:forEach>
+        <c:if test="${actions.mayComment}">
+            <form class="gui-y" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="addComment">
+                <textarea name="comment" rows="1" maxlength="2000" required aria-label="Ý kiến của bạn" placeholder="Viết ý kiến"></textarea>
+                <button class="btn" type="submit">Gửi ý kiến</button>
+            </form>
+        </c:if>
     </section>
 
-    <section class="card">
-        <div class="card-h"><h2>Lịch sử và các lần nộp</h2></div>
-        <div class="card-b">
-            <ol class="timeline">
-                <c:forEach var="s" items="${task.subs}">
-                    <li class="${s.review.result eq 'returned' ? 'ret' : (s.review.result eq 'approved' ? 'ok' : 'sub')}"><div class="tl-c">
-                        <b>Nộp lần <c:out value="${s.n}"/></b> · <c:out value="${people[s.by]}"/>
-                        <c:if test="${s.review.result eq 'returned'}"><span class="stp st-bad">Bị trả</span></c:if>
-                        <c:if test="${s.review.result eq 'approved'}"><span class="stp st-done">Đã duyệt</span></c:if>
-                        <c:if test="${not empty s.note}"><p class="prose"><c:out value="${s.note}"/></p></c:if>
-                        <c:if test="${not empty s.files}"><ul class="cl">
-                            <c:forEach var="file" items="${s.files}">
-                                <li><svg class="ic ic-sm"><use href="#i-clip"/></svg><span class="cl-t"><c:choose><c:when test="${file.stored}">
-                                    <c:url value="/tep" var="subDl"><c:param name="id" value="${file.id}"/></c:url><a href="<c:out value='${subDl}'/>"><c:out value="${file.name}"/></a>
-                                </c:when><c:otherwise><c:out value="${file.name}"/></c:otherwise></c:choose></span></li>
-                            </c:forEach>
-                        </ul></c:if>
-                        <c:if test="${not empty s.review.reason}"><p class="meta"><c:out value="${s.review.result eq 'approved' ? 'Nhận xét' : 'Lý do'}"/>: <c:out value="${s.review.reason}"/></p></c:if>
-                        <c:if test="${not empty s.review.comment}"><p class="meta">Nhận xét: <c:out value="${s.review.comment}"/></p></c:if>
-                        <span class="tl-m"><c:out value="${ui:dt(s.at)}"/></span></div></li>
-                </c:forEach>
-                <c:forEach var="h" items="${task.history}">
-                    <li><div class="tl-c"><c:out value="${h.text}"/> · <c:out value="${people[h.by]}"/><br><span class="tl-m"><c:out value="${ui:dt(h.at)}"/></span></div></li>
-                </c:forEach>
-            </ol>
-            <c:if test="${empty task.subs and empty task.history}"><p class="muted">Chưa có lịch sử.</p></c:if>
-        </div>
+    <section class="card o-viec">
+        <h2>Lịch sử</h2>
+        <c:set var="soMuc" value="${fn:length(task.history)}"/>
+        <c:if test="${soMuc eq 0}"><p class="muted">Chưa có lịch sử.</p></c:if>
+        <ol class="nhat-ky"><c:forEach var="ignored" items="${task.history}" varStatus="s"><c:set var="h" value="${task.history[soMuc - s.count]}"/>
+            <li><b><c:out value="${h.text}"/></b><span class="meta"><c:out value="${people[h.by]}"/>, <c:out value="${ui:dt(h.at)}"/></span></li>
+        </c:forEach></ol>
     </section>
 </div>
 
 <div class="col">
-    <section class="card">
-        <div class="card-h"><h2>Thông tin</h2></div>
-        <div class="card-b">
-            <dl class="facts">
-                <dt>Phụ trách</dt><dd><t:av uid="${task.owner}" name="${true}"/></dd>
-                <dt>Người giao</dt><dd><t:av uid="${task.assigner}" name="${true}"/></dd>
-                <c:if test="${not empty task.approver and task.approver ne task.assigner}"><dt>Người duyệt</dt><dd><t:av uid="${task.approver}" name="${true}"/></dd></c:if>
-                <c:if test="${not empty task.collab}"><dt>Phối hợp</dt><dd><c:forEach var="cid" items="${task.collab}" varStatus="loop"><t:av uid="${cid}" name="${true}"/><c:if test="${not loop.last}"><br></c:if></c:forEach></dd></c:if>
-                <dt>Hạn xử lý</dt><dd><c:out value="${empty task.due ? 'Cần xác nhận' : ui:dt(task.due)}"/></dd>
-                <dt>Ngày giao</dt><dd><c:out value="${ui:dt(task.created)}"/></dd>
-                <c:if test="${not empty task.completedAt}"><dt>Hoàn thành</dt><dd><c:out value="${ui:dt(task.completedAt)}"/></dd></c:if>
-                <dt>Số lần nộp</dt><dd><c:out value="${task.subCount}"/></dd>
-            </dl>
-        </div>
-    </section>
-
-    <c:if test="${actions.changeDue}">
-    <section class="card">
-        <div class="card-h"><h2><c:out value="${actions.editDraft ? 'Hoàn thiện bản nháp' : 'Đổi hạn xử lý'}"/></h2></div>
-        <div class="card-b">
-            <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="updateTask">
-                <c:if test="${actions.editDraft}">
-                    <div class="fld"><label for="draft-owner">Người phụ trách</label><select id="draft-owner" name="owner">
-                        <option value="">Chưa phân công</option>
-                        <c:forEach var="person" items="${workspace.users}">
-                            <c:if test="${person.status eq 'active' and person.dept eq task.dept}"><option value="<c:out value='${person.id}'/>" <c:if test="${person.id eq task.owner}">selected</c:if>><c:out value="${person.name}"/></option></c:if>
-                        </c:forEach>
-                    </select></div>
-                </c:if>
-                <div class="fld"><label for="new-due">Hạn mới</label><input id="new-due" name="due" type="datetime-local" value="<c:out value='${task.due}'/>" required></div>
-                <div class="fld"><label for="due-reason">Lý do thay đổi</label><input id="due-reason" name="reason" required maxlength="500"></div>
-                <div class="form-foot"><button class="btn btn-sm" type="submit">Lưu thay đổi</button></div>
-            </form>
-            <c:if test="${actions.editDraft and not empty task.owner and not empty task.due}">
-                <form class="form-foot" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+    <c:choose>
+    <c:when test="${actions.review}">
+        <section class="card o-viec can-lam cho-ban"><h2>Đang chờ bạn duyệt</h2>
+            <p><c:out value="${people[task.owner]}"/> đã <c:if test="${task.clTotal gt 0}">làm đủ ${task.clTotal} đầu việc và </c:if>nộp kết quả.</p>
+            <c:url value="/cho-duyet" var="duyetUrl"><c:param name="id" value="${task.id}"/></c:url>
+            <a class="btn" href="<c:out value='${duyetUrl}'/>">Xem và duyệt</a></section>
+    </c:when>
+    <c:when test="${task.st eq 'review'}">
+        <section class="card o-viec can-lam"><h2>Đang chờ duyệt</h2><p><c:out value="${nguoiDuyet}"/> đang xem kết quả nộp lần <c:out value="${nop.n}"/>.</p></section>
+    </c:when>
+    <c:when test="${actions.editDraft}">
+        <section class="card o-viec can-lam"><h2>Bản nháp, chỉ bạn thấy</h2>
+            <c:choose><c:when test="${not empty task.owner and not empty task.due}">
+                <p>Đã đủ thông tin để giao cho <c:out value="${people[task.owner]}"/>.</p>
+                <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                     <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="moveTask"><input type="hidden" name="target" value="todo">
-                    <button class="btn btn-s" type="submit">Giao việc từ bản nháp</button></form>
-            </c:if>
-            <c:if test="${not empty task.dueHist}">
-                <h3 class="sec-gap">Lịch sử đổi hạn</h3>
-                <ul class="cl"><c:forEach var="dh" items="${task.dueHist}"><li><span class="cl-t meta"><c:out value="${ui:dt(dh.from)}"/> → <c:out value="${ui:dt(dh.to)}"/><br><c:out value="${dh.reason}"/> · <c:out value="${people[dh.by]}"/></span></li></c:forEach></ul>
-            </c:if>
-        </div>
+                    <button class="btn btn-p" type="submit">Giao việc</button></form>
+            </c:when><c:otherwise><p>Chọn người phụ trách và hạn ở ô Hoàn thiện bản nháp, rồi giao.</p></c:otherwise></c:choose></section>
+    </c:when>
+    <c:when test="${actions.move}">
+        <section class="card o-viec can-lam"><h2>${task.st eq 'todo' ? 'Chưa bắt đầu' : 'Đang thực hiện'}</h2>
+            <c:if test="${cuaToi}"><p>${task.st eq 'todo' ? 'Bấm nhận việc để người giao biết bạn đã bắt đầu.' : 'Xong các đầu việc thì nộp kết quả để duyệt.'}</p></c:if>
+            <c:if test="${cuaToi and task.st eq 'doing'}"><a class="btn btn-p" href="#nop">Nộp kết quả</a></c:if>
+            <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="moveTask">
+                <button class="btn ${task.st eq 'todo' and cuaToi ? 'btn-p' : ''}" type="submit" name="target" value="${task.st eq 'todo' ? 'doing' : 'todo'}">${task.st eq 'todo' ? 'Bắt đầu thực hiện' : 'Đưa về chưa thực hiện'}</button>
+            </form>
+            <c:if test="${actions.mayReject}">
+                <details class="mo-them"><summary>Việc này giao chưa đúng?<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+                <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+                    <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="rejectTask">
+                    <div class="fld"><label for="ly-do-sai">Vì sao chưa đúng</label><textarea id="ly-do-sai" name="reason" rows="3" maxlength="2000" required placeholder="Ví dụ: việc này thuộc phòng Kinh tế"></textarea></div>
+                    <button class="btn" type="submit">Báo người giao</button></form></details>
+            </c:if></section>
+    </c:when>
+    </c:choose>
+
+    <section class="card o-viec">
+        <h2>Thông tin</h2>
+        <dl class="tin">
+            <div><dt>Phụ trách</dt><dd><c:out value="${people[task.owner]}" default="Chưa phân công"/></dd></div>
+            <div><dt>Người giao</dt><dd><c:out value="${people[task.assigner]}"/></dd></div>
+            <c:if test="${not empty task.approver and task.approver ne task.assigner}"><div><dt>Người duyệt</dt><dd><c:out value="${nguoiDuyet}"/></dd></div></c:if>
+            <div><dt>Phòng</dt><dd><c:out value="${departments[task.dept]}"/></dd></div>
+            <c:if test="${not empty sourceEvent}"><div><dt>Từ cuộc họp</dt><dd><a href="<c:out value='${eventUrl}'/>#ket-luan"><c:out value="${sourceEvent.title}"/></a></dd></div></c:if>
+            <div><dt>Mã việc</dt><dd><c:out value="${task.code}"/></dd></div>
+            <div><dt>Ngày giao</dt><dd><c:out value="${ui:dt(task.created)}"/></dd></div>
+            <div><dt>Hạn xử lý</dt><dd><c:out value="${empty task.due ? 'Chưa có' : ui:dt(task.due)}"/><c:if test="${actions.changeDue}"><a href="#sua-han">Đổi hạn</a></c:if></dd></div>
+        </dl>
+        <c:if test="${not empty task.dueHist}">
+            <details class="mo-them"><summary>Đã đổi hạn ${fn:length(task.dueHist)} lần<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+            <c:forEach var="dh" items="${task.dueHist}"><p class="lan-nop">Từ <c:out value="${ui:dt(dh.from)}"/> sang <c:out value="${ui:dt(dh.to)}"/><span class="meta"><c:out value="${people[dh.by]}"/>: <c:out value="${dh.reason}"/></span></p></c:forEach></details>
+        </c:if>
     </section>
-    </c:if>
 
     <c:if test="${task.st ne 'done' and task.st ne 'draft' and not empty task.due}">
-    <section class="card">
-        <div class="card-h"><h2>Nhắc việc cá nhân</h2><c:if test="${reminder.enabled}"><span class="stp st-info">Đang bật</span></c:if></div>
-        <div class="card-b">
-            <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
-                <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="setTaskReminder">
-                <label class="check"><input name="enabled" type="checkbox" value="true" <c:if test="${reminder.enabled}">checked</c:if>> Bật nhắc việc trước hạn</label>
-                <div class="form-grid">
-                    <div class="fld"><label for="reminder-start">Bắt đầu nhắc</label><input id="reminder-start" name="start" type="datetime-local" value="<c:out value='${empty reminder.startAt ? now : reminder.startAt}'/>"></div>
-                    <div class="fld"><label for="reminder-interval">Chu kỳ (phút)</label><input id="reminder-interval" name="interval" type="number" min="15" max="10080" value="<c:out value='${empty reminder.intervalMinutes ? 60 : reminder.intervalMinutes}'/>"></div>
-                </div>
-                <p class="hint">Từ 15 phút đến 7 ngày. Nhắc dừng khi việc hoàn thành hoặc quá hạn.</p>
-                <c:if test="${dueMuted}"><p class="hint">Bạn đang tắt thông báo “Sắp đến hạn / quá hạn” nên sẽ không được nhắc. <a href="<c:url value='/cai-dat'/>#thong-bao">Bật lại trong Cấu hình</a></p></c:if>
-                <div class="form-foot"><button class="btn btn-sm" type="submit">Lưu nhắc việc</button></div>
-            </form>
-        </div>
-    </section>
+    <details class="card sua-viec">
+        <summary><h2>Nhắc tôi trước hạn</h2><span class="meta">${reminder.enabled ? 'Đang bật' : 'Đang tắt'}</span><svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+        <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+            <input type="hidden" name="id" value="<c:out value='${task.id}'/>"><input type="hidden" name="action" value="setTaskReminder">
+            <label class="check"><input name="enabled" type="checkbox" value="true" <c:if test="${reminder.enabled}">checked</c:if>>Bật nhắc việc này</label>
+            <div class="fld"><label for="reminder-start">Bắt đầu nhắc</label><input id="reminder-start" name="start" type="datetime-local" value="<c:out value='${empty reminder.startAt ? now : reminder.startAt}'/>"></div>
+            <div class="fld"><label for="reminder-interval">Nhắc lại sau (phút)</label><input id="reminder-interval" name="interval" type="number" min="15" max="10080" value="<c:out value='${empty reminder.intervalMinutes ? 60 : reminder.intervalMinutes}'/>">
+                <span class="hint">Từ 15 phút đến 7 ngày. Hết hạn hoặc xong việc thì dừng nhắc.</span></div>
+            <c:if test="${dueMuted}"><p class="hint">Bạn đang tắt thông báo hạn xử lý nên sẽ không được nhắc. <a href="<c:url value='/cai-dat'/>#thong-bao">Bật lại trong Cài đặt</a></p></c:if>
+            <div class="form-foot"><button class="btn" type="submit">Lưu nhắc việc</button></div>
+        </form>
+    </details>
     </c:if>
 </div>
 </div>
+<script src="<c:url value='/assets/giao-viec.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>
