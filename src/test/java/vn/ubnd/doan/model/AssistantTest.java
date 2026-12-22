@@ -37,14 +37,17 @@ class AssistantTest {
 
     @Test void approvalsIncludeTaskResultsAndOutgoingDocsForMe() {
         var ws = J.obj(
+            "users", List.of(J.obj("id","u5","name","Đức")),
             "tasks", List.of(J.obj("id","t1","title","Kết quả","st","review","owner","u5","assigner","me","due","2026-12-20"),
                 J.obj("id","t2","title","Không phải tôi","st","review","owner","u5","assigner","other")),
-            "docs", List.of(J.obj("id","d1","dir","out","status","Chờ trình duyệt","approver","me","type","Tờ trình","title","Xin kinh phí"),
+            "docs", List.of(J.obj("id","d1","dir","out","status","Chờ trình duyệt","approver","me","author","u5","type","Tờ trình","title","Xin kinh phí"),
                 J.obj("id","d2","dir","out","status","Chờ trình duyệt","approver","other","title","Của người khác"),
                 J.obj("id","d3","dir","out","status","Dự thảo","approver","me","title","Chưa trình")));
         var answer = Assistant.answer("cho-duyet", null, ws, "me", NOW);
         assertEquals(2, items(answer).size());
         assertEquals("Tờ trình · Xin kinh phí", field(answer, 1, "label"));
+        // Người soạn văn bản đi lưu ở trường author.
+        assertEquals("Tờ trình, soạn bởi Đức", field(answer, 1, "sub"));
     }
 
     @Test void citizenReceptionOnlyListsThisWeeksReceptionEvents() {

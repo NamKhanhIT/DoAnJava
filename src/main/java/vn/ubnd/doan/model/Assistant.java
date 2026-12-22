@@ -502,7 +502,7 @@ public final class Assistant {
             Map<String, Object> row = item(J.s(doc, "type") + " · " + J.s(doc, "title"), "Văn bản đi chờ trình duyệt",
                 "/van-ban/chi-tiet?id=" + enc(J.s(doc, "id")), "doc");
             view(row, "doc:" + J.s(doc, "id"), "Chờ duyệt", stripVv(J.s(doc, "title")),
-                J.s(doc, "type") + (J.s(doc, "createdBy").isBlank() ? "" : ", soạn bởi " + name(J.s(doc, "createdBy"))),
+                J.s(doc, "type") + (J.s(doc, "author").isBlank() ? "" : ", soạn bởi " + name(J.s(doc, "author"))),
                 "Văn bản đi", "", "", "Xem", docFacts(doc));
             return row;
         }
