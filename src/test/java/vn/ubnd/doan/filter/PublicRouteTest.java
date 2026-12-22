@@ -11,7 +11,7 @@ class PublicRouteTest {
     @Test
     void businessRoutesAndLookalikesRequireSession() {
         for (String path : new String[]{"/ho-so", "/thong-bao", "/tim-kiem", "/huong-dan", "/quan-tri",
-                "/thao-tac", "/lich", "/cong-viec", "/van-ban", "/gioi-thieu/khac", "/api/healthz"}) {
+                "/thao-tac", "/viec-can-xu-ly", "/lich", "/cong-viec", "/van-ban", "/gioi-thieu/khac", "/api/healthz"}) {
             assertFalse(PublicRoutes.isPublicContent(path), path);
             assertFalse(PublicRoutes.isAuthOrHealth(path), path);
             assertFalse(PublicRoutes.isStaticAsset(path), path);

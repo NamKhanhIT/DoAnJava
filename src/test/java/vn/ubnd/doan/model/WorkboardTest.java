@@ -111,12 +111,12 @@ class WorkboardTest {
         workspace.add("tasks", tasks);
         workspace.add("events", new JsonArray());
         workspace.add("docs", new JsonArray());
-        Map<String, Object> mine = Dashboard.build(workspace, "u5", NOW);
+        Map<String, Object> mine = Dashboard.build(workspace, "u5", false, NOW);
         assertEquals(2, mine.get("myOpenCount"));
         assertEquals(1L, mine.get("lateCount"));
         assertEquals("1", ((Map<?, ?>) mine.get("focus")).get("id"));
         assertEquals("Bạn có 2 việc đang mở, 1 việc đã trễ hạn, 1 việc đến hạn trong 48 giờ.", mine.get("summary"));
-        Map<String, Object> lead = Dashboard.build(workspace, "u2", NOW);
+        Map<String, Object> lead = Dashboard.build(workspace, "u2", true, NOW);
         assertEquals(1, ((List<?>) lead.get("review")).size());
         assertEquals("Chào buổi sáng", lead.get("greeting"));
     }

@@ -16,8 +16,8 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Màn hình tổng quan, tìm kiếm toàn hệ thống, trợ lý hỏi nhanh và hướng dẫn sử dụng. */
-@WebServlet({"", "/tim-kiem", "/tro-ly", "/tro-ly/hoi", "/huong-dan"})
+/** Màn hình tổng quan, việc cần xử lý, tìm kiếm toàn hệ thống, trợ lý hỏi nhanh và hướng dẫn sử dụng. */
+@WebServlet({"", "/viec-can-xu-ly", "/tim-kiem", "/tro-ly", "/tro-ly/hoi", "/huong-dan"})
 public final class DashboardServlet extends HttpServlet {
     public record Hit(String kind, String text, Map<String, Object> row) {}
 
@@ -25,6 +25,11 @@ public final class DashboardServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
             switch (request.getServletPath()) {
+                case "/viec-can-xu-ly" -> {
+                    J.check(!ctx.admin(), 403, "FORBIDDEN", "Trang này chỉ dành cho cán bộ đơn vị.");
+                    request.setAttribute("board", board(ctx));
+                    WorkspacePage.page(request, response, "can-xu-ly", "Việc cần xử lý", "home");
+                }
                 case "/tim-kiem" -> {
                     J.check(!ctx.admin(), 403, "FORBIDDEN", "Khu tìm kiếm nghiệp vụ chỉ dành cho cán bộ đơn vị.");
                     List<Hit> hits = new ArrayList<>();
@@ -84,10 +89,14 @@ public final class DashboardServlet extends HttpServlet {
                         Web.redirect(request, response, "/quan-tri");
                         return;
                     }
-                    request.setAttribute("board", Dashboard.build(ctx.workspace(), ctx.uid(), ctx.time()));
+                    request.setAttribute("board", board(ctx));
                     WorkspacePage.page(request, response, "home", "Tổng quan", "home");
                 }
             }
         });
+    }
+
+    private static Map<String, Object> board(WorkspacePage.Context ctx) {
+        return Dashboard.build(ctx.workspace(), ctx.uid(), ctx.service().may(ctx.session(), "assign", null), ctx.time());
     }
 }

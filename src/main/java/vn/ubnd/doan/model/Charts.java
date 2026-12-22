@@ -157,9 +157,12 @@ public final class Charts {
     static List<Map<String, Object>> squares(List<Map<String, Object>> tasks, Predicate<Map<String, Object>> openLate) {
         return tasks.stream()
             .sorted(Comparator.comparingInt((Map<String, Object> task) -> TaskBoard.COLUMNS.indexOf(task.get("st"))))
-            .map(task -> Map.of("id", task.get("id"), "title", task.get("title"), "st", task.get("st"),
-                "tone", openLate.test(task) ? "late" : task.get("st")))
-            .toList();
+            .map(task -> {
+                Map<String, Object> square = new LinkedHashMap<>();
+                for (String key : List.of("id", "title", "st")) square.put(key, task.get(key));
+                square.put("tone", openLate.test(task) ? "late" : task.get("st"));
+                return square;
+            }).toList();
     }
 
     /** Đếm việc có ngày {@code key} trong khoảng; {@code from} bằng null là không giới hạn đầu. */

@@ -136,7 +136,7 @@ final class CalendarAndReportsTest {
             copy.add("seenBy", new JsonArray());
             J.a(ws, "docs").add(copy);
         }
-        Map<String, Object> dash = Dashboard.build(ws, "u1", LocalDateTime.of(2026, 10, 29, 9, 0));
+        Map<String, Object> dash = Dashboard.build(ws, "u1", true, LocalDateTime.of(2026, 10, 29, 9, 0));
         long totalUnseen = Views.rows(J.a(ws, "docs")).stream()
             .filter(d -> J.s(d, "dir").equals("in") && !J.contains(J.a(d, "seenBy"), "u1"))
             .count();

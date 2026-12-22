@@ -31,8 +31,8 @@ public final class Agenda {
     /** Lưới giờ chia 96 hàng, mỗi hàng 15 phút. */
     public static final int SLOTS = 96;
     private static final int MAX_LANES = 4;
-    private static final String[] WEEKDAYS = {"Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"};
-    private static final String[] SHORT = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
+    static final String[] WEEKDAYS = {"Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"};
+    static final String[] SHORT = {"T2", "T3", "T4", "T5", "T6", "T7", "CN"};
     private static final DateTimeFormatter DM = DateTimeFormatter.ofPattern("dd/MM");
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Map<String, String> VIEWS = ordered("ngay", "Ngày", "tuan", "Tuần", "thang", "Tháng", "ds", "Danh sách");
