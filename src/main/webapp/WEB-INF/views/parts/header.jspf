@@ -21,7 +21,7 @@
     <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122205"/>
+    <c:set var="v" value="2026122206"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">

@@ -1671,19 +1671,20 @@ public final class WorkspaceService implements AutoCloseable {
     /** Người nhận thông báo của một lịch: lịch cá nhân không báo cho người tham dự để khỏi lộ tiêu đề. */
     private List<String> eventAudience(JsonObject e) { return J.s(e, "scope").equals("personal") ? List.of(J.s(e, "host"), J.s(e, "createdBy")) : strings(J.a(e, "att")); }
     private JsonObject event(JsonObject u, String id) { JsonObject e = tenantObject(u, "events", id); J.check(canSeeEvent(u, e), 404, "NOT_FOUND", "Không tìm thấy lịch trong phạm vi của bạn."); return e; }
-    private void validateEvent(JsonObject u, JsonObject f) {
+    /** {@code attached}: văn bản đã gắn từ trước, người sửa lịch không cần quyền xem lại. */
+    private void validateEvent(JsonObject u, JsonObject f, JsonArray attached) {
         J.required(f, "title"); participant(u, J.required(f, "host"));
         J.check(localMinute(J.required(f, "end")).isAfter(localMinute(J.required(f, "start"))), 400, "VALIDATION", "Giờ kết thúc phải sau giờ bắt đầu.");
         J.check(f.has("att") && f.get("att").isJsonArray(), 400, "VALIDATION", "Cần danh sách người tham dự.");
         for (String id : strings(J.a(f, "att"))) participant(u, id);
         if (!J.s(f, "scope").isBlank()) J.check(Set.of("shared", "personal").contains(J.s(f, "scope")), 400, "VALIDATION", "Phạm vi sự kiện không hợp lệ.");
-        for (String id : strings(J.a(f, "docs"))) document(u, id);
+        for (String id : strings(J.a(f, "docs"))) if (!J.contains(attached, id)) document(u, id);
         if (f.has("files")) J.check(f.get("files").isJsonArray(), 400, "VALIDATION", "Tệp sự kiện phải là danh sách tệp đã lưu.");
         if (f.has("requireRead")) J.check(f.get("requireRead").isJsonPrimitive() && f.getAsJsonPrimitive("requireRead").isBoolean(), 400, "VALIDATION", "Tùy chọn bắt buộc đọc phải là bật/tắt.");
         J.check(!J.b(f, "requireRead") || !J.a(f, "files").isEmpty(), 400, "VALIDATION", "Cần tải và đính kèm tài liệu trước khi bật bắt buộc đọc.");
     }
     private JsonObject createEvent(JsonObject u, JsonObject f, String clientId) {
-        J.allow(f, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, f);
+        J.allow(f, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, f, new JsonArray());
         String host = J.s(f, "host"), hostDept = J.s(user(host), "dept");
         J.check(host.equals(J.s(u, "id")) || has(u, "assign", hostDept), 403, "FORBIDDEN", "Không được tổ chức lịch thay người khác ngoài phạm vi phân công.");
         for (String id : strings(J.a(f, "att"))) J.check(id.equals(J.s(u, "id")) || has(u, "assign", J.s(user(id), "dept")) || host.equals(J.s(u, "id")) && J.s(user(id), "dept").equals(J.s(u, "dept")), 403, "FORBIDDEN", "Người tham dự ngoài phạm vi tổ chức.");
@@ -1706,7 +1707,7 @@ public final class WorkspaceService implements AutoCloseable {
             if (field.getKey().equals("scope") && J.s(patch, "scope").isBlank()) continue;
             candidate.add(field.getKey(), field.getValue());
         }
-        validateEvent(u, candidate);
+        validateEvent(u, candidate, J.a(e, "docs"));
         boolean timeChanged = !previousStart.equals(J.s(candidate, "start")) || !J.s(e, "end").equals(J.s(candidate, "end"));
         if (timeChanged) J.check(!reason.trim().isBlank(), 400, "VALIDATION", "Cần lý do thay đổi giờ.");
         for (String member : strings(J.a(candidate, "att"))) if (!J.contains(J.a(e, "att"), member)) J.check(has(u, "assign", J.s(user(member), "dept")) || J.s(user(member), "dept").equals(J.s(u, "dept")), 403, "FORBIDDEN", "Người tham dự mới nằm ngoài phạm vi.");
@@ -1767,7 +1768,7 @@ public final class WorkspaceService implements AutoCloseable {
         Set<String> signatures = new HashSet<>(); for (JsonElement raw : list("events")) { JsonObject existing = raw.getAsJsonObject(); if (tenant(u).equals(J.s(existing, "tenantId"))) signatures.add(eventSignature(existing)); }
         for (JsonElement raw : rawRows.getAsJsonArray()) {
             J.check(raw.isJsonObject(), 400, "VALIDATION", "Mỗi dòng lịch phải là một đối tượng."); JsonObject row = raw.getAsJsonObject();
-            J.allow(row, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, row);
+            J.allow(row, "title", "desc", "host", "att", "start", "end", "place", "scope", "docs", "remind", "files", "requireRead"); validateEvent(u, row, new JsonArray());
             J.check(signatures.add(eventSignature(row)), 409, "DUPLICATE_EVENT", "Có sự kiện trùng tiêu đề, thời gian và chủ trì trong đơn vị hoặc trong lô nhập.");
         }
         JsonArray events = new JsonArray(); for (JsonElement raw : rawRows.getAsJsonArray()) events.add(createEvent(u, raw.getAsJsonObject(), ""));
