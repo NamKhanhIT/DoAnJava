@@ -21,7 +21,7 @@
     <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122204"/>
+    <c:set var="v" value="2026122205"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">
@@ -82,7 +82,7 @@
         <div class="mhead">
             <a class="unit" href="<c:url value='/'/>">
                 <img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="${tenPhanMem}" width="52" height="35">
-                <span class="lbl"><b title="<c:out value='${tenant.name}'/>"><c:out value="${tenant.name}"/></b><small><c:if test="${not fn:startsWith(tenant.province, 'Đơn vị') and not fn:startsWith(tenant.province, 'Tỉnh')}">Tỉnh </c:if><c:out value="${tenant.province}"/></small></span>
+                <span class="lbl"><b title="<c:out value='${tenant.name}'/>"><c:out value="${tenant.name}"/></b><small><c:if test="${tenant.province ne '' and not fn:startsWith(tenant.province, 'Đơn vị') and not fn:startsWith(tenant.province, 'Tỉnh')}">${fn:contains('Cần Thơ,Đà Nẵng,Hà Nội,Hải Phòng,Hồ Chí Minh,Huế', tenant.province) ? 'Thành phố' : 'Tỉnh'} </c:if><c:out value="${tenant.province}"/></small></span>
             </a>
             <button class="close-btn" type="button" data-close-sidebar aria-label="Đóng menu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>

@@ -183,7 +183,8 @@ public final class Dashboard {
             Map<String, Object> column = new LinkedHashMap<>();
             column.put("key", late ? "late" : day.equals(today) ? "today" : "day");
             column.put("label", near.isEmpty() ? Agenda.SHORT[weekday] : near);
-            column.put("longLabel", near.isEmpty() ? Agenda.WEEKDAYS[weekday] + " " + day.getDayOfMonth() : near);
+            column.put("longLabel", near.isEmpty() ? Agenda.WEEKDAYS[weekday] + " " + day.getDayOfMonth()
+                + (day.getMonth() == today.getMonth() ? "" : "/" + day.getMonthValue()) : near);
             column.put("date", near.isEmpty() ? DateTimeFormatter.ofPattern("dd/MM").format(day) : "");
             column.put("count", entry.getValue().size());
             column.put("squares", Charts.squares(entry.getValue(), task -> "late".equals(task.get("dueState"))));
