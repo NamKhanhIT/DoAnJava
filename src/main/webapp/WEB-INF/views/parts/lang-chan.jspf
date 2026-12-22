@@ -1,0 +1,17 @@
+<%-- Cuối thẻ trắng: liên hệ hỗ trợ (hiện khi bấm liên kết #ho-tro), liên kết công khai, ghi rõ ai làm phần mềm. --%>
+    <section class="ho-tro" id="ho-tro" tabindex="-1" aria-labelledby="ho-tro-h">
+      <h2 id="ho-tro-h">Cần hỗ trợ đăng nhập</h2>
+      <p>Liên hệ kỹ sư Nguyễn Nam Khánh để được cấp lại mật khẩu hoặc liên kết kích hoạt.</p>
+      <dl>
+        <dt>Zalo</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd>
+        <dt>Email</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></dd>
+      </dl>
+    </section>
+    <nav class="the-nav" aria-label="Thông tin">
+      <c:if test="${canHoTro}"><a href="#ho-tro">Cần hỗ trợ</a></c:if>
+      <a href="<c:url value='/chinh-sach'/>">Chính sách bảo mật</a>
+      <a href="<c:url value='/gioi-thieu'/>">Giới thiệu</a>
+    </nav>
+    <p class="the-ghi">Phần mềm do Nguyễn Nam Khánh phát triển, không phải cổng dịch vụ công của cơ quan nhà nước.</p>
+  </div>
+</div>

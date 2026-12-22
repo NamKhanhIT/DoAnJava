@@ -1,0 +1,2 @@
+<%-- Trạng thái của một đơn vị: hình tròn kèm chữ. Cần biến c (một đơn vị). --%>
+<span class="tt"><t:glyph st="${c.status eq 'active' ? 'done' : 'todo'}" late="${c.status eq 'paused'}"/><c:out value="${c.status eq 'active' ? 'Đang dùng' : (c.status eq 'paused' ? 'Tạm dừng' : 'Đang chuẩn bị')}"/></span>

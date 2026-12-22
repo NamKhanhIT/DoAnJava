@@ -18,7 +18,7 @@ import vn.ubnd.doan.service.J;
 
 /**
  * Khu quản trị nền tảng (chỉ tài khoản quản trị vào được):
- * /quan-tri          danh sách các xã
+ * /quan-tri          danh sách các xã, tìm theo tên (?q=) và lọc theo tỉnh (?tinh=)
  * /quan-tri/xa?id=   chi tiết một xã, tạo tài khoản lãnh đạo xã
  * /quan-tri/ho-tro   yêu cầu hỗ trợ đã gửi
  * /quan-tri/nhat-ky  nhật ký thao tác của quản trị
@@ -26,6 +26,16 @@ import vn.ubnd.doan.service.J;
  */
 @WebServlet({"/quan-tri", "/quan-tri/xa", "/quan-tri/ho-tro", "/quan-tri/nhat-ky"})
 public final class AdminServlet extends HttpServlet {
+    private static final List<String> CITIES = List.of("Cần Thơ", "Đà Nẵng", "Hà Nội", "Hải Phòng", "Hồ Chí Minh", "Huế");
+    private static final List<String> PROVINCES = List.of("An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk",
+        "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Tĩnh", "Hưng Yên", "Khánh Hòa", "Lai Châu", "Lạng Sơn",
+        "Lào Cai", "Lâm Đồng", "Nghệ An", "Ninh Bình", "Phú Thọ", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sơn La",
+        "Tây Ninh", "Thái Nguyên", "Thanh Hóa", "Tuyên Quang", "Vĩnh Long");
+    /** Tên dễ đọc của các lệnh ghi trong nhật ký bằng mã. */
+    private static final Map<String, String> ACTION_NAMES = Map.of("createCommune", "Thêm đơn vị",
+        "updateCommune", "Đổi thông tin hoặc trạng thái đơn vị", "inviteLeader", "Tạo liên kết kích hoạt cho lãnh đạo",
+        "reinviteUser", "Tạo lại liên kết kích hoạt", "adminRequest", "Gửi yêu cầu hỗ trợ");
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
@@ -33,31 +43,35 @@ public final class AdminServlet extends HttpServlet {
             switch (request.getServletPath()) {
                 case "/quan-tri/xa" -> showCommune(request, response, ctx);
                 case "/quan-tri/ho-tro" -> showSupport(request, response, ctx);
-                case "/quan-tri/nhat-ky" -> showTab(request, response, ctx, "logs");
-                default -> showTab(request, response, ctx, "communes");
+                case "/quan-tri/nhat-ky" -> showLogs(request, response, ctx);
+                default -> showCommunes(request, response, ctx);
             }
         });
     }
 
-    /** Ba thẻ của trang admin.jsp: các xã, yêu cầu hỗ trợ, nhật ký. */
-    private static void showTab(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx,
-            String tab) throws IOException, ServletException {
-        List<JsonObject> logs = Views.rows(J.a(ctx.workspace(), "logs"));
-        logs.sort(Comparator.comparing((JsonObject log) -> J.s(log, "at")).reversed()); // mới nhất lên đầu
+    /** Danh sách xã sau khi tìm và lọc, kèm các yêu cầu hỗ trợ xã chưa trả lời. */
+    private static void showCommunes(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
+            throws IOException, ServletException {
+        List<JsonObject> all = Views.rows(J.a(ctx.workspace(), "communes"));
+        String query = ListPage.normalize(Web.text(request, "q"));
+        String province = Web.text(request, "tinh");
+        List<JsonObject> found = all.stream()
+            .filter(c -> ListPage.normalize(J.s(c, "name") + " " + J.s(c, "display")).contains(query))
+            .filter(c -> province.isEmpty() || J.s(c, "province").equals(province))
+            .toList();
 
-        List<JsonObject> communes = Views.rows(J.a(ctx.workspace(), "communes"));
-        Map<String, String> communeNames = new LinkedHashMap<>();
-        for (JsonObject c : communes) {
-            String cname = J.s(c, "display").isBlank() ? J.s(c, "name") : J.s(c, "display");
-            communeNames.put(J.s(c, "id"), cname);
-        }
+        // Đếm theo từng trạng thái của danh sách đang hiện.
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        for (JsonObject c : found) counts.merge(J.s(c, "status"), 1, Integer::sum);
 
-        request.setAttribute("communes", Views.of(J.a(ctx.workspace(), "communes")));
-        request.setAttribute("communeNames", communeNames);
-        request.setAttribute("supportRequests", enrichSupport(Views.rows(J.a(ctx.workspace(), "support")), ctx.time()));
-        request.setAttribute("logs", logs.stream().map(Views::map).toList());
-        request.setAttribute("adminTab", tab);
-        WorkspacePage.page(request, response, "admin", "Khu quản trị các xã", "admin");
+        request.setAttribute("communes", found.stream().map(Views::map).toList());
+        request.setAttribute("counts", counts);
+        request.setAttribute("filtering", !query.isEmpty() || !province.isEmpty());
+        request.setAttribute("usedProvinces", all.stream().map(c -> J.s(c, "province")).filter(p -> !p.isBlank()).distinct().sorted().toList());
+        request.setAttribute("cities", CITIES);
+        request.setAttribute("provinces", PROVINCES);
+        request.setAttribute("pendingSupport", supportRows(ctx, "").stream().filter(row -> "pending".equals(row.get("status"))).toList());
+        show(request, response, ctx, "communes", "Các xã, phường");
     }
 
     private static void showSupport(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
@@ -72,17 +86,50 @@ public final class AdminServlet extends HttpServlet {
                 request.setAttribute("supportViewError", failure.getMessage());
             }
         }
-        showTab(request, response, ctx, "support");
+        request.setAttribute("communes", Views.of(J.a(ctx.workspace(), "communes")));
+        request.setAttribute("supportRequests", supportRows(ctx, ""));
+        show(request, response, ctx, "support", "Yêu cầu hỗ trợ");
     }
 
-    private static List<Map<String, Object>> enrichSupport(List<JsonObject> rows, java.time.LocalDateTime time) {
-        String nowStr = time.withNano(0).toString();
+    private static void showLogs(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
+            throws IOException, ServletException {
+        List<Map<String, Object>> logs = Views.rows(J.a(ctx.workspace(), "logs")).stream()
+            .sorted(Comparator.comparing((JsonObject log) -> J.s(log, "at")).reversed()) // mới nhất lên đầu
+            .map(AdminServlet::logRow).toList();
+        request.setAttribute("listing", ListPage.from(request, logs, log -> "", List.of(), 30, 0));
+        show(request, response, ctx, "logs", "Nhật ký");
+    }
+
+    /** Một dòng nhật ký để hiện: đổi mã lệnh thành tên, bỏ mã phiên và mã lệnh ngẫu nhiên ở cột đối tượng. */
+    private static Map<String, Object> logRow(JsonObject log) {
+        String action = J.s(log, "action").isBlank() ? J.s(log, "text") : J.s(log, "action");
+        String object = J.s(log, "object");
+        boolean randomCode = object.length() >= 20 && !object.contains(" ");
+        return Map.of("at", J.s(log, "at"), "action", ACTION_NAMES.getOrDefault(action, action),
+            "object", randomCode ? "" : object.replace(" · ", ", "));
+    }
+
+    /** Ba trang dùng chung admin.jsp: các xã, yêu cầu hỗ trợ, nhật ký. */
+    private static void show(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx,
+            String tab, String title) throws IOException, ServletException {
+        Map<String, String> names = new LinkedHashMap<>();
+        for (JsonObject c : Views.rows(J.a(ctx.workspace(), "communes"))) names.put(J.s(c, "id"), nameOf(c));
+        request.setAttribute("communeNames", names);
+        request.setAttribute("adminTab", tab);
+        WorkspacePage.page(request, response, "admin", title, "admin");
+    }
+
+    /** Yêu cầu hỗ trợ, mới nhất lên đầu. communeId rỗng là lấy của mọi xã. Hết giờ được xem thì ghi là hết hạn. */
+    private static List<Map<String, Object>> supportRows(WorkspacePage.Context ctx, String communeId) {
+        String now = ctx.time().withNano(0).toString();
+        List<JsonObject> rows = new ArrayList<>(Views.rows(J.a(ctx.workspace(), "support")));
+        rows.sort(Comparator.comparing((JsonObject item) -> J.s(item, "at")).reversed());
         List<Map<String, Object>> out = new ArrayList<>();
-        for (JsonObject sr : rows) {
-            Map<String, Object> row = Views.map(sr);
-            String st = J.s(sr, "status");
-            String exp = J.s(sr, "expiresAt");
-            if (st.equals("granted") && !exp.isBlank() && exp.compareTo(nowStr) <= 0) {
+        for (JsonObject item : rows) {
+            if (!communeId.isEmpty() && !J.s(item, "commune").equals(communeId)) continue;
+            Map<String, Object> row = Views.map(item);
+            String expires = J.s(item, "expiresAt");
+            if (J.s(item, "status").equals("granted") && !expires.isBlank() && expires.compareTo(now) <= 0) {
                 row.put("status", "expired");
             }
             out.add(row);
@@ -94,15 +141,16 @@ public final class AdminServlet extends HttpServlet {
     private static void showCommune(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         JsonObject commune = WorkspacePage.find(ctx.workspace(), "communes", Web.text(request, "id"));
-
-        List<JsonObject> support = Views.rows(J.a(ctx.workspace(), "support")).stream()
-            .filter(item -> J.s(item, "commune").equals(J.s(commune, "id")))
-            .sorted(Comparator.comparing((JsonObject item) -> J.s(item, "at")).reversed())
-            .toList();
+        String province = J.s(commune, "province");
+        String prefix = CITIES.contains(province) ? "Thành phố " : PROVINCES.contains(province) ? "Tỉnh " : "";
 
         request.setAttribute("commune", Views.of(commune));
-        request.setAttribute("communeSupport", enrichSupport(support, ctx.time()));
-        String name = J.s(commune, "display").isBlank() ? J.s(commune, "name") : J.s(commune, "display");
-        WorkspacePage.page(request, response, "admin-commune", name, "admin");
+        request.setAttribute("provinceLabel", prefix + province);
+        request.setAttribute("communeSupport", supportRows(ctx, J.s(commune, "id")));
+        WorkspacePage.page(request, response, "admin-commune", nameOf(commune), "admin");
+    }
+
+    private static String nameOf(JsonObject commune) {
+        return J.s(commune, "display").isBlank() ? J.s(commune, "name") : J.s(commune, "display");
     }
 }

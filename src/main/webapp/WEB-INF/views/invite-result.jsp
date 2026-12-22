@@ -1,19 +1,17 @@
 <%@ include file="parts/header.jspf" %>
+<%-- Sau khi mời: hiện liên kết kích hoạt để người mời tự gửi. Nút sao chép chạy nhờ app.js (data-copy-brief). --%>
 <c:set var="activationPort" value="${(pageContext.request.scheme eq 'http' and pageContext.request.serverPort eq 80) or (pageContext.request.scheme eq 'https' and pageContext.request.serverPort eq 443) ? '' : ':'.concat(pageContext.request.serverPort)}"/>
 <c:set var="activationUrl" value="${pageContext.request.scheme}://${pageContext.request.serverName}${activationPort}${pageContext.request.contextPath}/kich-hoat?token=${invited.activation.token}"/>
-<div class="dl">
-    <img class="dl-drum" src="<c:url value='/assets/img/trong-dong.png'/>" alt="" aria-hidden="true" width="800" height="800">
-    <section class="dl-card" aria-labelledby="iv-title">
-        <header class="dl-head">
-            <p class="dl-auth"><c:out value="${invited.role eq 'ct' or invited.role eq 'pct' ? 'Tài khoản lãnh đạo xã' : 'Mời cán bộ mới'}"/></p>
-            <h1 id="iv-title">Đã tạo lời mời</h1>
-            <p class="dl-desc"><c:out value="${invited.name}"/> (<c:out value="${invited.email}"/>) đang chờ kích hoạt.</p>
-        </header>
-        <div class="dl-f"><label for="iv-link">Liên kết kích hoạt</label>
-            <input class="dl-in" id="iv-link" autocomplete="off" aria-describedby="iv-note" type="text" readonly value="<c:out value='${activationUrl}'/>"></div>
-        <p class="dl-note" id="iv-note">Sao chép liên kết trước khi rời trang. Gửi riêng liên kết này cho người được mời qua kênh nội bộ. Liên kết dùng một lần, hết hạn lúc
-            <b><c:out value="${not empty inviteExpiresVn ? inviteExpiresVn : ui:dt(fn:substring(invited.activation.expiresAt, 0, 16)).concat(' (giờ UTC)')}"/></b>.</p>
-        <a class="dl-btn dl-btn-link" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về Cán bộ và phòng ban' : 'Về trang của xã'}"/></a>
-    </section>
+<%@ include file="parts/lang-dau.jspf" %>
+<h1>Đã tạo lời mời</h1>
+<p class="mo-dau"><b><c:out value="${invited.name}"/></b> (<c:out value="${invited.email}"/>) đang chờ kích hoạt${invited.role eq 'ct' or invited.role eq 'pct' ? ' tài khoản lãnh đạo' : ''}.</p>
+<div class="fld doc-brief">
+  <label for="iv-link">Liên kết kích hoạt</label>
+  <textarea id="iv-link" rows="3" readonly autocomplete="off" spellcheck="false" aria-describedby="iv-note"><c:out value="${activationUrl}"/></textarea>
+  <div class="sao-chep"><button class="btn" type="button" data-copy-brief>Sao chép liên kết</button><span role="status"></span></div>
 </div>
+<p class="hint" id="iv-note">Gửi riêng liên kết này cho người được mời trước khi rời trang. Liên kết dùng một lần, hết hạn lúc
+  <b><c:out value="${not empty inviteExpiresVn ? inviteExpiresVn : ui:dt(fn:substring(invited.activation.expiresAt, 0, 16)).concat(' (giờ UTC)')}"/></b>.</p>
+<a class="btn btn-p to" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về trang Cán bộ' : 'Về trang của đơn vị'}"/></a>
+<%@ include file="parts/lang-chan.jspf" %>
 <%@ include file="parts/footer.jspf" %>

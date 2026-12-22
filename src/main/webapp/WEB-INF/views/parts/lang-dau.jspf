@@ -1,0 +1,13 @@
+<%-- Mở đầu trang có nền làng quê: hình nền, thẻ trắng giữa trang, logo. Đóng lại bằng lang-chan.jspf. --%>
+<div class="lang">
+  <div class="lang-nen" aria-hidden="true">
+    <img class="dong-co" src="<c:url value='/assets/img/dong-co.svg'/>" alt="" width="1440" height="200">
+    <div class="bui-co"></div>
+    <img class="lang-que" src="<c:url value='/assets/img/lang-que.svg'/>" alt="" width="470" height="360">
+    <img class="tru-so" src="<c:url value='/assets/img/tru-so.svg'/>" alt="" width="470" height="360">
+  </div>
+  <div class="the">
+    <div class="the-logo">
+      <img src="<c:url value='/assets/img/logo-chu.webp'/>" alt="${tenPhanMem}" width="640" height="460">
+      <span>Quản lý công việc, phục vụ người dân</span>
+    </div>

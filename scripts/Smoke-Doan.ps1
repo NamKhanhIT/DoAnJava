@@ -81,25 +81,25 @@ try {
     $health = Invoke-Page $anonymous '/api/health' $null
     if (!(($health.Html | ConvertFrom-Json).ok)) { throw 'Health endpoint chưa sẵn sàng.' }
     $landing = Invoke-Page $anonymous '/' $null
-    if (!$landing.Html.Contains('Phần mềm Quản lý công vụ') -or !$landing.Html.Contains('Nguyễn Nam Khánh') -or !$landing.Html.Contains('/chinh-sach') -or !$landing.Html.Contains('trong-dong.png')) {
-        throw 'Trang chủ công khai thiếu nội dung giới thiệu, đơn vị phát triển, nền trống đồng hoặc nút Chính sách và Minh bạch.'
+    if (!$landing.Html.Contains('Hành chính số') -or !$landing.Html.Contains('Nguyễn Nam Khánh') -or !$landing.Html.Contains('/chinh-sach') -or !$landing.Html.Contains('logo-nho.webp') -or !$landing.Html.Contains('không phải cổng dịch vụ công')) {
+        throw 'Trang chủ công khai thiếu tên phần mềm, người phát triển, logo, câu nói rõ không phải cổng của nhà nước hoặc liên kết Chính sách bảo mật.'
     }
     if ($landing.Html.Contains('quoc-huy') -or $landing.Html.Contains('startup') -or $landing.Html.Contains('HttpOnly') -or $landing.Html.Contains('CSP')) {
         throw 'Trang chủ công khai vẫn còn tham chiếu cũ hoặc thuật ngữ kỹ thuật.'
     }
     $null = Invoke-Page $anonymous '/gioi-thieu' $null
     $policy = Invoke-Page $anonymous '/chinh-sach' $null
-    if (!$policy.Html.Contains('phanmemcongvu.com') -or !$policy.Html.Contains('Nguyễn Nam Khánh') -or !$policy.Html.Contains('data-scrollspy')) {
-        throw 'Trang Chính sách và Minh bạch thiếu nội dung công bố hoặc mục lục cuộn.'
+    if (!$policy.Html.Contains('phanmemcongvu.com') -or !$policy.Html.Contains('Nguyễn Nam Khánh') -or !$policy.Html.Contains('data-scrollspy') -or !$policy.Html.Contains('không phải cổng dịch vụ công')) {
+        throw 'Trang Chính sách bảo mật thiếu nội dung công bố hoặc mục lục cuộn.'
     }
     if ($policy.Html.Contains('startup') -or $policy.Html.Contains('kinh phí') -or $policy.Html.Contains('HttpOnly') -or $policy.Html.Contains('HSTS') -or $policy.Html.Contains('CSP')) {
-        throw 'Trang Chính sách và Minh bạch vẫn còn lý do tên miền .com hoặc thuật ngữ kỹ thuật.'
+        throw 'Trang Chính sách bảo mật vẫn còn lý do tên miền .com hoặc thuật ngữ kỹ thuật.'
     }
     $null = Invoke-Page $anonymous '/chinh-sach' @{} 405
     $robots = Invoke-Page $anonymous '/robots.txt' $null
     if (!$robots.Html.Contains('Allow: /chinh-sach')) { throw 'robots.txt thiếu cấu hình trang công khai.' }
     $loginPage = Invoke-Page $anonymous '/dang-nhap' $null
-    if (!$loginPage.Html.Contains('trong-dong.png') -or !$loginPage.Html.Contains('Nguyễn Nam Khánh') -or $loginPage.Html.Contains('quoc-huy') -or $loginPage.Html.Contains('namdan.gov.vn') -or $loginPage.Html.Contains('startup')) {
+    if (!$loginPage.Html.Contains('logo-chu.webp') -or !$loginPage.Html.Contains('lang-que.svg') -or !$loginPage.Html.Contains('Hành chính số') -or !$loginPage.Html.Contains('/chinh-sach') -or !$loginPage.Html.Contains('Nguyễn Nam Khánh') -or $loginPage.Html.Contains('quoc-huy') -or $loginPage.Html.Contains('namdan.gov.vn') -or $loginPage.Html.Contains('startup')) {
         throw 'Trang đăng nhập chưa đạt yêu cầu nhận diện hoặc vẫn còn nội dung cũ.'
     }
     $null = Invoke-Page $anonymous '/cong-viec' $null 303

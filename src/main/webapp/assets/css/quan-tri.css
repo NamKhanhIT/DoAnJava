@@ -1,1 +1,77 @@
-/* Khu quản trị nền tảng: các xã, yêu cầu hỗ trợ, nhật ký. */
+/* Khu quản trị nền tảng: các xã, chi tiết một xã, yêu cầu hỗ trợ, nhật ký. */
+.qt-khung .page { gap: 22px; }
+.qt-khung .psub { max-width: 760px; }
+
+/* Cột chính bên trái, cột phụ bên phải; màn hẹp thì xếp chồng */
+.qt-cot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.qt-chinh { flex: 999 1 560px; min-width: 0; }
+.qt-phu { flex: 1 1 320px; min-width: 0; padding: 18px 20px; }
+.qt-phu-rong { flex-basis: 400px; }
+.qt-phu .form { margin-top: 14px; }
+.qt-the { padding: 18px 20px; }
+.qt-dau { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.qt-mo { max-width: 66ch; margin: 6px 0 18px; font-size: 14.5px; color: var(--chu-2); }
+.qt-mo:last-child { margin-bottom: 0; }
+.tt { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; white-space: nowrap; }
+
+/* Nhắc yêu cầu hỗ trợ chưa được trả lời */
+.cho-tra-loi { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; padding: 10px 10px 10px 16px; border-radius: 6px; background: var(--vang-nhat); }
+.cho-tra-loi p { flex: 1 1 280px; }
+
+/* Danh sách đơn vị */
+.qt-loc { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.qt-dem { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; list-style: none; font-size: 14.5px; }
+.qt-dem li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.qt-dem b, .qt-yc b { font-weight: 600; }
+.qt-loc form { display: flex; gap: 8px; margin: 0; }
+.qt-loc input { width: 190px; }
+.qt-loc select { width: 165px; }
+.qt-bang a.strong { font-weight: 600; }
+.qt-bang :is(th, td) { white-space: nowrap; }
+.qt-bang tbody th { min-width: 200px; white-space: normal; overflow-wrap: anywhere; }
+.qt-bang .mo { width: 64px; }
+.qt-bang .mo .btn { color: var(--chu); }
+
+/* Bốn thông tin chính của một đơn vị */
+.qt-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 40px; margin: 0; }
+.qt-so dt { font-size: 13.5px; color: var(--chu-2); }
+.qt-so dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.qt-so dd.meta { font-size: 13.5px; font-weight: 400; }
+.qt-lui { display: flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 32px; margin-bottom: -16px; }
+
+/* Yêu cầu hỗ trợ */
+.qt-yc { margin: 0; padding: 0; list-style: none; }
+.qt-yc li { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 16px 0; border-top: 1px solid var(--ke); }
+.qt-yc li:last-child { padding-bottom: 0; }
+.qt-yc li > div { flex: 1 1 260px; min-width: 0; }
+.qt-yc b { display: block; max-width: 62ch; overflow-wrap: anywhere; }
+.qt-yc p { margin-top: 8px; font-size: 14.5px; color: var(--chu-2); }
+.qt-yc .actions { margin-top: 10px; }
+.qt-yc .actions .btn { white-space: normal; }
+.qt-trong { color: var(--chu-2); font-size: 14.5px; }
+.qt-doi { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; }
+.qt-pham-vi .check { gap: 10px; min-height: 44px; font-size: 14.5px; }
+.qt-pham-vi input { width: 20px; height: 20px; }
+
+/* Thông tin đơn vị */
+.qt-tin { margin: 14px 0 0; font-size: 14.5px; }
+.qt-tin div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-top: 1px solid var(--ke); }
+.qt-tin dt { flex: none; color: var(--chu-2); }
+.qt-tin dd { min-width: 0; margin: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.qt-tin + p { padding-top: 14px; border-top: 1px solid var(--ke); }
+
+.qt-nhat-ky td:first-child { width: 170px; white-space: nowrap; color: var(--chu-2); }
+.qt-nhat-ky tbody th { font-weight: 500; }
+.qt-nhat-ky td:last-child { overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .qt-the, .qt-phu { padding: 16px; }
+  .qt-chinh, .qt-phu { flex-basis: 100%; }
+  .qt-loc form { width: 100%; }
+  .qt-loc :is(input, select) { flex: 1 1 0; width: auto; min-width: 0; }
+  .qt-so { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+  .qt-bang tbody tr { position: relative; padding-right: 64px; }
+  .qt-bang tbody .mo { position: absolute; top: 50%; right: 12px; width: auto; translate: 0 -50%; }
+  .qt-nhat-ky td:first-child { width: auto; }
+  .qt-nhat-ky td:empty { display: none; }
+}

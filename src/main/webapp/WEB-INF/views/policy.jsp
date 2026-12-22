@@ -1,136 +1,60 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Trang Chính sách và Minh bạch (/chinh-sach): bố cục 2 cột bất đối xứng, ngôn từ chính sách nghiêm túc và dễ hiểu. --%>
-<div class="pub">
-  <%@ include file="parts/public-header.jspf" %>
-
-  <section class="pol-head" aria-labelledby="pol-title">
-    <div class="pub-in">
-      <p class="pol-kicker">Chính sách công bố · phanmemcongvu.com</p>
-      <h1 id="pol-title">Chính sách bảo mật và Cam kết minh bạch</h1>
-      <p class="pub-lead">
-        Tài liệu này nêu rõ đơn vị phát triển Phần mềm Quản lý công vụ, tính độc lập của trang web, phạm vi tiếp nhận thông tin và các nguyên tắc bảo vệ dữ liệu đối với người sử dụng.
-      </p>
-    </div>
-  </section>
-
-  <div class="pub-in pol-layout">
-    <aside class="pol-rail" aria-label="Mục lục và thông tin chính sách">
-      <nav class="pol-toc" aria-label="Mục lục chính sách" data-scrollspy>
-        <p class="pol-rail-label">Nội dung chính sách</p>
-        <a href="#muc-1"><span>01</span>Giới thiệu sản phẩm và đơn vị phát triển</a>
-        <a href="#muc-2"><span>02</span>Xác nhận tính độc lập của trang web</a>
-        <a href="#muc-3"><span>03</span>Phạm vi hoạt động và cam kết an toàn</a>
-        <a href="#muc-4"><span>04</span>Bảo vệ dữ liệu và quyền riêng tư</a>
-        <a href="#muc-5"><span>05</span>Thông tin liên hệ và xác minh</a>
-      </nav>
-
-      <dl class="pol-meta">
-        <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
-        <div><dt>Tên miền áp dụng</dt><dd><code>phanmemcongvu.com</code></dd></div>
-        <div><dt>Tính chất</dt><dd>Sản phẩm độc lập, không thuộc cơ quan nhà nước</dd></div>
-        <div><dt>Dữ liệu hiện tại</dt><dd>Thông tin minh họa</dd></div>
-        <div><dt>Cập nhật gần nhất</dt><dd>16/12/2026</dd></div>
-      </dl>
-    </aside>
-
-    <div class="pol-body">
-      <article class="pol-clause" id="muc-1" tabindex="-1" aria-labelledby="h-muc-1">
-        <span class="pol-num" aria-hidden="true">01</span>
-        <h2 id="h-muc-1">Giới thiệu sản phẩm và đơn vị phát triển</h2>
-        <p>
-          <strong>Phần mềm Quản lý công vụ</strong> là sản phẩm quản lý điều hành công việc nội bộ do <strong>Nguyễn Nam Khánh</strong> phát triển và trực tiếp quản lý vận hành. Sản phẩm hỗ trợ các nghiệp vụ quản lý văn bản đến và đi, giao việc, theo dõi tiến độ, lịch công tác, báo cáo KPI, ủy quyền và bàn giao công việc, hướng tới triển khai phục vụ các đơn vị cấp xã trong tương lai.
-        </p>
-        <p>
-          Trang web tại địa chỉ <code>https://phanmemcongvu.com</code> được sử dụng để giới thiệu sản phẩm và phục vụ người được cấp tài khoản.
-        </p>
-      </article>
-
-      <article class="pol-clause" id="muc-2" tabindex="-1" aria-labelledby="h-muc-2">
-        <span class="pol-num" aria-hidden="true">02</span>
-        <h2 id="h-muc-2">Xác nhận tính độc lập của trang web</h2>
-        <p>
-          Trang web <code>phanmemcongvu.com</code> là địa chỉ vận hành sản phẩm độc lập do Nguyễn Nam Khánh sở hữu và quản trị. Trang web <strong>không thuộc, không đại diện và không phải là cổng thông tin điện tử hay cổng dịch vụ công của cơ quan nhà nước</strong> hoặc bất kỳ Ủy ban nhân dân xã, phường nào. Các cổng thông tin chính thức của cơ quan nhà nước Việt Nam sử dụng tên miền <code>.gov.vn</code>.
-        </p>
-        <p>
-          Toàn bộ tên đơn vị, danh sách cán bộ, văn bản và công việc đang hiển thị đều là thông tin minh họa; tên cán bộ là hư cấu, không chứa thông tin cá nhân của công dân hay hồ sơ thật của cơ quan nhà nước.
-        </p>
-      </article>
-
-      <article class="pol-clause" id="muc-3" tabindex="-1" aria-labelledby="h-muc-3">
-        <span class="pol-num" aria-hidden="true">03</span>
-        <h2 id="h-muc-3">Phạm vi hoạt động và cam kết an toàn người dùng</h2>
-        <p>
-          Sản phẩm vận hành theo giới hạn rõ ràng nhằm đảm bảo minh bạch và an toàn cho mọi người truy cập:
-        </p>
-        <div class="pol-table-wrap">
-          <table class="pol-matrix">
-            <thead>
-              <tr>
-                <th scope="col">Phạm vi hoạt động của sản phẩm</th>
-                <th scope="col">Những điều không bao giờ thực hiện</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Cấp tài khoản nội bộ trực tiếp cho người sử dụng.</td>
-                <td>Không mở đăng ký đại trà cho công dân và không tiếp nhận hồ sơ thủ tục hành chính công trên trang web.</td>
-              </tr>
-              <tr>
-                <td>Hỗ trợ theo dõi văn bản, giao việc, lịch công tác, báo cáo KPI và luồng bàn giao trong phạm vi đơn vị.</td>
-                <td>Không thu phí, không yêu cầu chuyển khoản và không thu thập số thẻ hay tài khoản ngân hàng.</td>
-              </tr>
-              <tr>
-                <td>Chỉ ghi nhận thông tin tối thiểu để xác thực tài khoản được cấp và hỗ trợ thu hồi, xóa theo yêu cầu.</td>
-                <td>Không bao giờ yêu cầu số CCCD/CMND, mã xác minh ngân hàng hay mật khẩu của Cổng Dịch vụ công Quốc gia và VNeID.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="pol-clause" id="muc-4" tabindex="-1" aria-labelledby="h-muc-4">
-        <span class="pol-num" aria-hidden="true">04</span>
-        <h2 id="h-muc-4">Bảo vệ dữ liệu và quyền riêng tư</h2>
-        <dl class="pol-tech-dl">
-          <div>
-            <dt>Kết nối an toàn</dt>
-            <dd>Toàn bộ truy cập vào <code>phanmemcongvu.com</code> được mã hóa trong quá trình truyền tải nhằm bảo vệ thông tin đăng nhập và dữ liệu làm việc của người dùng.</dd>
-          </div>
-          <div>
-            <dt>Không quảng cáo và không theo dõi</dt>
-            <dd>Trang web không gắn quảng cáo, không chèn mã theo dõi hành vi của bên thứ ba và mọi nội dung đều lấy từ chính trang này.</dd>
-          </div>
-          <div>
-            <dt>Lưu trữ có kiểm soát</dt>
-            <dd>Thông tin tài khoản được cấp chỉ phục vụ việc đăng nhập và sử dụng các tính năng của sản phẩm; tuyệt đối không mua bán, chia sẻ hay chuyển giao cho bên thứ ba.</dd>
-          </div>
-          <div>
-            <dt>Quyền chỉnh sửa và xóa dữ liệu</dt>
-            <dd>Người được cấp tài khoản có thể yêu cầu cập nhật, khóa tạm thời hoặc xóa hoàn toàn thông tin tài khoản bất cứ lúc nào thông qua kênh liên hệ ở mục 05.</dd>
-          </div>
-        </dl>
-      </article>
-
-      <article class="pol-clause" id="muc-5" tabindex="-1" aria-labelledby="h-muc-5">
-        <span class="pol-num" aria-hidden="true">05</span>
-        <h2 id="h-muc-5">Thông tin liên hệ và xác minh</h2>
-        <p>
-          Mọi yêu cầu xác minh thông tin, hỗ trợ tài khoản hoặc phản hồi liên quan đến <strong>Phần mềm Quản lý công vụ</strong> và tên miền <code>phanmemcongvu.com</code>, vui lòng liên hệ trực tiếp đơn vị phát triển:
-        </p>
-        <dl class="pub-contact-dl pol-verify-dl">
-          <div><dt>Đơn vị phát triển</dt><dd>Nguyễn Nam Khánh</dd></div>
-          <div><dt>Zalo và Điện thoại</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd></div>
-          <div><dt>Thư điện tử chính thức</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@<wbr>gmail.com</a></dd></div>
-          <div><dt>Địa chỉ trang web</dt><dd><code>https://phanmemcongvu.com</code></dd></div>
-        </dl>
-        <div class="pub-actions">
-          <a class="pub-btn" href="<c:url value='/gioi-thieu'/>">Về trang giới thiệu</a>
-          <a class="pub-btn pub-btn-primary" href="<c:url value='/dang-nhap'/>">Đăng nhập</a>
-        </div>
-      </article>
-    </div>
+<%-- Chính sách bảo mật (/chinh-sach). Mục lục bên phải tự sáng theo mục đang đọc nhờ app.js (data-scrollspy). --%>
+<div class="ck">
+<%@ include file="parts/public-header.jspf" %>
+<div class="ck-than ck-chinh-sach">
+  <div class="ck-dau">
+    <h1>Chính sách bảo mật</h1>
+    <p class="ck-mo">Phần mềm do Nguyễn Nam Khánh phát triển và vận hành độc lập, không phải cổng dịch vụ công của cơ quan nhà nước.</p>
   </div>
-
-  <%@ include file="parts/public-footer.jspf" %>
+  <nav class="ck-muc-luc" aria-label="Mục lục" data-scrollspy>
+    <a href="#muc-1">Phần mềm và người phát triển</a>
+    <a href="#muc-2">Không thuộc cơ quan nhà nước</a>
+    <a href="#muc-3">Thông tin được lưu</a>
+    <a href="#muc-4">Điều phần mềm không yêu cầu</a>
+    <a href="#muc-5">Cách bảo vệ dữ liệu</a>
+    <a href="#muc-6">Quyền của người dùng</a>
+    <a href="#muc-7">Liên hệ</a>
+  </nav>
+  <div class="ck-muc">
+    <section id="muc-1" tabindex="-1">
+      <h2>Phần mềm và người phát triển</h2>
+      <p>${tenPhanMem} là phần mềm quản lý công việc nội bộ do Nguyễn Nam Khánh phát triển và trực tiếp vận hành, hướng tới phục vụ các xã, phường. Phần mềm hỗ trợ văn bản đến và đi, giao việc, lịch công tác, báo cáo, ủy quyền và bàn giao.</p>
+      <p>Trang <b>https://phanmemcongvu.com</b> dùng để giới thiệu phần mềm và phục vụ người được cấp tài khoản.</p>
+    </section>
+    <section id="muc-2" tabindex="-1">
+      <h2>Không thuộc cơ quan nhà nước</h2>
+      <p>Trang phanmemcongvu.com do Nguyễn Nam Khánh sở hữu và quản trị. Trang <b>không thuộc, không đại diện và không phải là cổng thông tin điện tử hay cổng dịch vụ công của cơ quan nhà nước</b> hoặc của bất kỳ Ủy ban nhân dân xã, phường nào. Cổng chính thức của cơ quan nhà nước dùng tên miền .gov.vn.</p>
+      <p>Tên đơn vị, cán bộ, văn bản và công việc đang hiển thị là dữ liệu minh họa. Tên cán bộ là hư cấu, không có thông tin cá nhân của công dân hay hồ sơ thật.</p>
+    </section>
+    <section id="muc-3" tabindex="-1">
+      <h2>Thông tin được lưu</h2>
+      <p>Chỉ lưu thông tin tối thiểu để xác thực tài khoản được cấp và để dùng các chức năng của phần mềm. Tài khoản được cấp trực tiếp cho người dùng, không mở đăng ký đại trà.</p>
+    </section>
+    <section id="muc-4" tabindex="-1">
+      <h2>Điều phần mềm không yêu cầu</h2>
+      <p>Không hỏi số CCCD hay CMND, số thẻ, tài khoản hay mã xác minh ngân hàng, mật khẩu VNeID hay Cổng Dịch vụ công Quốc gia. Không thu phí, không yêu cầu chuyển khoản và không nhận hồ sơ thủ tục hành chính.</p>
+    </section>
+    <section id="muc-5" tabindex="-1">
+      <h2>Cách bảo vệ dữ liệu</h2>
+      <p>Dữ liệu được mã hóa khi truyền. Trang không có quảng cáo, không gắn mã theo dõi của bên thứ ba, mọi nội dung đều lấy từ chính trang này. Thông tin tài khoản không được mua bán, chia sẻ hay chuyển giao cho bên thứ ba.</p>
+    </section>
+    <section id="muc-6" tabindex="-1">
+      <h2>Quyền của người dùng</h2>
+      <p>Người được cấp tài khoản có thể yêu cầu sửa, khóa hoặc xóa thông tin tài khoản bất cứ lúc nào theo cách liên hệ bên dưới.</p>
+    </section>
+    <section id="muc-7" tabindex="-1">
+      <h2>Liên hệ</h2>
+      <p>Cần xác minh thông tin, hỗ trợ tài khoản hoặc góp ý, hãy liên hệ trực tiếp người phát triển.</p>
+      <dl class="facts">
+        <dt>Người phát triển</dt><dd>Nguyễn Nam Khánh</dd>
+        <dt>Zalo, điện thoại</dt><dd><a href="https://zalo.me/0369769365">0369 769 365</a></dd>
+        <dt>Email</dt><dd><a href="mailto:nguyennamkhanh2795@gmail.com">nguyennamkhanh2795@gmail.com</a></dd>
+        <dt>Cập nhật</dt><dd>22/12/2026</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+<%@ include file="parts/public-footer.jspf" %>
 </div>
 <%@ include file="parts/footer.jspf" %>
