@@ -523,11 +523,20 @@ public final class WorkspaceService implements AutoCloseable {
             && has(u, "approve", dept);
         boolean mayIssue = mayReview || has(u, "docImport", dept);
         boolean handles = handlesDocument(u, doc) && !closed(doc);
-        boolean maySplit = handles && (has(u, "assign", dept) || leads(u, doc)) && !J.s(J.o(doc, "conclusion"), "status").equals("assigned");
+        boolean maySplit = handles && (has(u, "assign", dept) || leads(u, doc)) && !concluded(doc);
         boolean mayUpload = J.s(doc, "dir").equals("in") ? has(u, "docImport", dept) : author && J.s(doc, "status").equals("Dự thảo");
         return J.obj("dept", dept, "author", author, "mayReview", mayReview, "mayIssue", mayIssue,
             "mayRoute", handles, "mayClose", handles, "maySplit", maySplit, "mayAssignAll", maySplit && has(u, "assign", null),
             "mayUpload", mayUpload, "openTasks", openTasks(doc));
+    }
+
+    /** Nút ở trang chi tiết lịch: tách và soạn kết luận, giao tất cả. */
+    public synchronized JsonObject eventActions(JsonObject session, JsonObject event) {
+        ensureSession(session);
+        JsonObject u = me(session);
+        boolean maySplit = draftsConclusion(u, event) && !concluded(event) && !J.s(event, "status").equals("cancelled");
+        return J.obj("maySplit", maySplit,
+            "mayAssignAll", maySplit && J.s(event, "host").equals(J.s(u, "id")) && has(u, "assign", null));
     }
 
     public synchronized JsonArray permittedDepartments(JsonObject session, String permission, boolean includeOwnDept) {
@@ -743,6 +752,8 @@ public final class WorkspaceService implements AutoCloseable {
             case "createCommune", "updateCommune" -> commune(u, action, args, clientId);
             case "addImportFile", "runImport", "retryImport", "approveImport" -> importAction(u, action, args, clientId);
             case "registerIncoming" -> registerIncoming(u, argObj(args, 0));
+            case "saveConclusion" -> saveConclusion(u, argString(args, 0), argString(args, 1), argObj(args, 2));
+            case "assignConclusion" -> assignConclusion(u, argString(args, 0), argString(args, 1), args.size() > 2 ? argObj(args, 2) : new JsonObject());
             case "routeDocument" -> routeDocument(u, argString(args, 0), argObj(args, 1));
             case "closeDocument" -> closeDocument(u, argString(args, 0), argObj(args, 1));
             case "saveOutgoing" -> saveOutgoing(u, argObj(args, 0), clientId);
@@ -859,7 +870,7 @@ public final class WorkspaceService implements AutoCloseable {
     }
     private JsonObject publicFile(JsonObject record) { return J.obj("id", J.s(record, "id"), "name", J.s(record, "name"), "size", J.s(record, "size"), "kind", J.s(record, "kind"), "mime", J.s(record, "mime"), "bytes", J.n(record, "bytes"), "stored", true); }
     private JsonObject createTask(JsonObject u, JsonObject f, String clientId) {
-        J.allow(f, "title", "desc", "pr", "draft", "owner", "dept", "due", "collab", "cl", "tags", "doc", "approver", "files");
+        J.allow(f, "title", "desc", "pr", "draft", "owner", "dept", "due", "collab", "cl", "tags", "doc", "event", "approver", "files");
         JsonObject fields = f.deepCopy(); boolean draft = J.b(f, "draft");
         if (J.s(fields, "dept").isBlank()) { JsonObject owner = user(J.s(f, "owner")); fields.addProperty("dept", owner == null ? J.s(u, "dept") : J.s(owner, "dept")); }
         validateTaskForm(u, fields, draft); String dept = J.s(fields, "dept");
@@ -868,7 +879,8 @@ public final class WorkspaceService implements AutoCloseable {
         for (String text : strings(J.a(fields, "cl"))) if (!text.trim().isBlank()) checklist.add(J.obj("id", "c" + (++index), "text", text.trim(), "done", false, "verified", null));
         for (String member : strings(J.a(fields, "collab"))) parts.add(J.obj("uid", member, "part", "Phối hợp theo yêu cầu của người phụ trách chính", "done", false));
         String docId = J.s(f, "doc"); if (!docId.isBlank()) checkNotClosed(document(u, docId));
-        JsonObject t = J.obj("id", id, "code", draft ? "Bản nháp" : "CV-" + UUID.randomUUID().toString().substring(0, 8), "title", J.required(f, "title"), "desc", J.s(f, "desc"), "pr", J.s(f, "pr").isBlank() ? "med" : J.s(f, "pr"), "st", draft ? "draft" : "todo", "owner", J.s(f, "owner").isBlank() ? null : J.s(f, "owner"), "assigner", J.s(u, "id"), "createdBy", J.s(u, "id"), "dept", dept, "due", J.s(f, "due").isBlank() ? null : J.s(f, "due"), "created", now(), "collab", J.a(f, "collab"), "collabParts", parts, "cl", checklist, "files", fileMetadata(u, J.a(f, "files"), "task", id), "comments", new JsonArray(), "history", new JsonArray(), "subs", new JsonArray(), "dueHist", new JsonArray(), "tags", strings(J.a(f, "tags")), "doc", docId.isBlank() ? null : docId, "event", null, "approver", J.s(f, "approver").isBlank() ? J.s(u, "id") : J.s(f, "approver"), "returned", null, "progress", 0, "tenantId", tenant(u));
+        String eventId = J.s(f, "event"); if (!eventId.isBlank()) event(u, eventId);
+        JsonObject t = J.obj("id", id, "code", draft ? "Bản nháp" : "CV-" + UUID.randomUUID().toString().substring(0, 8), "title", J.required(f, "title"), "desc", J.s(f, "desc"), "pr", J.s(f, "pr").isBlank() ? "med" : J.s(f, "pr"), "st", draft ? "draft" : "todo", "owner", J.s(f, "owner").isBlank() ? null : J.s(f, "owner"), "assigner", J.s(u, "id"), "createdBy", J.s(u, "id"), "dept", dept, "due", J.s(f, "due").isBlank() ? null : J.s(f, "due"), "created", now(), "collab", J.a(f, "collab"), "collabParts", parts, "cl", checklist, "files", fileMetadata(u, J.a(f, "files"), "task", id), "comments", new JsonArray(), "history", new JsonArray(), "subs", new JsonArray(), "dueHist", new JsonArray(), "tags", strings(J.a(f, "tags")), "doc", docId.isBlank() ? null : docId, "event", eventId.isBlank() ? null : eventId, "approver", J.s(f, "approver").isBlank() ? J.s(u, "id") : J.s(f, "approver"), "returned", null, "progress", 0, "tenantId", tenant(u));
         history(t, u, "create", draft ? "Lưu bản nháp" : "Giao công việc"); list("tasks").add(t);
         if (!draft && !docId.isBlank()) attachTaskToDocument(docId, id);
         List<String> recipients = strings(J.a(t, "collab")); recipients.add(J.s(t, "owner"));
@@ -1805,6 +1817,102 @@ public final class WorkspaceService implements AutoCloseable {
         Map<String, String> titles = Map.of("lead", "Bạn chủ trì xử lý văn bản: ", "collab", "Bạn phối hợp xử lý văn bản: ", "inform", "Văn bản chuyển để biết: ");
         roles.forEach((to, role) -> notifyUsers(u, List.of(to), "doc", titles.get(role) + J.s(d, "title"), "document", id));
         return J.obj("id", id);
+    }
+
+    private boolean concluded(JsonObject holder) { return J.s(J.o(holder, "conclusion"), "status").equals("assigned"); }
+    /** Được soạn kết luận của lịch: người chủ trì hoặc người tạo lịch. */
+    private boolean draftsConclusion(JsonObject u, JsonObject e) { return J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")); }
+
+    /** Lịch họp (event) hoặc văn bản đến (doc) chứa kết luận, sau khi kiểm tra người này được soạn hoặc được giao. */
+    private JsonObject conclusionHolder(JsonObject u, String kind, String id, boolean assigning) {
+        J.check(Set.of("event", "doc").contains(kind), 400, "VALIDATION", "Nguồn kết luận không hợp lệ.");
+        JsonObject holder;
+        if (kind.equals("event")) {
+            holder = event(u, id);
+            J.check(draftsConclusion(u, holder), 403, "FORBIDDEN", "Chỉ người chủ trì hoặc người tạo lịch được soạn kết luận.");
+            J.check(!assigning || J.s(holder, "host").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người chủ trì cuộc họp được giao việc.");
+            J.check(!J.s(holder, "status").equals("cancelled"), 409, "WORKFLOW_CONFLICT", "Lịch đã hủy.");
+        } else {
+            holder = document(u, id);
+            J.check(J.s(holder, "dir").equals("in") && (has(u, "assign", docDept(holder)) || leads(u, holder)), 403, "FORBIDDEN", "Bạn không có quyền tách nhiệm vụ từ văn bản này.");
+            checkNotClosed(holder);
+        }
+        J.check(!concluded(holder), 409, "WORKFLOW_CONFLICT", "Kết luận này đã giao việc, không sửa hoặc giao lại.");
+        return holder;
+    }
+
+    private JsonElement saveConclusion(JsonObject u, String kind, String id, JsonObject f) {
+        writeConclusion(u, conclusionHolder(u, kind, id, false), f);
+        return J.obj("id", id);
+    }
+
+    /** Ghi nội dung và bảng nháp. Trường nào không gửi lên thì giữ nguyên. */
+    private void writeConclusion(JsonObject u, JsonObject holder, JsonObject f) {
+        J.allow(f, "text", "noticeNo", "noticeDate", "items", "split", "addRow");
+        JsonObject c = J.o(holder, "conclusion");
+        for (String key : List.of("text", "noticeNo", "noticeDate")) c.addProperty(key, (f.has(key) ? J.s(f, key) : J.s(c, key)).trim());
+        String text = J.s(c, "text");
+        J.check(text.length() <= 10_000 && J.s(c, "noticeNo").length() <= 100, 400, "VALIDATION", "Nội dung kết luận quá dài.");
+        if (!J.s(c, "noticeDate").isBlank()) date(J.s(c, "noticeDate"), false);
+
+        JsonArray items = J.a(c, "items");
+        if (J.b(f, "split")) {
+            J.check(!text.isBlank(), 400, "VALIDATION", "Chưa có nội dung kết luận để tách.");
+            Map<String, String> names = new LinkedHashMap<>(), heads = new HashMap<>();
+            for (JsonElement raw : list("depts")) {
+                JsonObject d = raw.getAsJsonObject(), head = user(J.s(d, "head"));
+                if (!tenant(u).equals(J.s(d, "tenantId"))) continue;
+                names.put(J.s(d, "id"), J.s(d, "name"));
+                if (active(head) && J.s(head, "dept").equals(J.s(d, "id"))) heads.put(J.s(d, "id"), J.s(head, "id"));
+            }
+            items = Conclusion.split(text, names, heads);
+        } else if (f.has("items")) items = Conclusion.merge(items, J.a(f, "items"));
+        if (J.b(f, "addRow")) items.add(Conclusion.emptyRow());
+        J.check(items.size() <= Conclusion.MAX_ROWS, 400, "VALIDATION", "Bảng nháp tối đa " + Conclusion.MAX_ROWS + " dòng.");
+        for (int i = 0; i < items.size(); i++) {
+            JsonObject item = items.get(i).getAsJsonObject();
+            inRow(i + 1, () -> checkDraftRow(u, item));
+        }
+        c.add("items", items);
+        c.addProperty("status", "draft");
+        c.addProperty("by", J.s(u, "id"));
+        c.addProperty("at", now());
+        holder.add("conclusion", c);
+    }
+
+    /** Nháp được để trống, nhưng ô đã điền thì phải đúng. */
+    private void checkDraftRow(JsonObject u, JsonObject item) {
+        J.check(J.s(item, "title").length() <= 300 && J.s(item, "product").length() <= 500, 400, "VALIDATION", "tên việc hoặc kết quả quá dài.");
+        if (!J.s(item, "dept").isBlank()) tenantObject(u, "depts", J.s(item, "dept"));
+        if (!J.s(item, "owner").isBlank()) participant(u, J.s(item, "owner"));
+        for (String uid : strings(J.a(item, "collab"))) participant(u, uid);
+        if (!J.s(item, "due").isBlank()) date(J.s(item, "due"), true);
+    }
+
+    /** Lỗi trong một dòng nháp phải nói rõ là dòng số mấy. */
+    private static void inRow(int row, Runnable work) {
+        try { work.run(); }
+        catch (ApiError e) { throw new ApiError(e.status, e.code, "Dòng " + row + ": " + e.getMessage()); }
+    }
+
+    /** Giao mọi dòng được chọn trong một lần. Một dòng sai thì command() hoàn tác tất cả, không việc nào được tạo. */
+    private JsonElement assignConclusion(JsonObject u, String kind, String id, JsonObject f) {
+        JsonObject holder = conclusionHolder(u, kind, id, true);
+        if (!f.isEmpty()) writeConclusion(u, holder, f);
+        JsonObject c = J.o(holder, "conclusion");
+        JsonArray items = J.a(c, "items");
+        int count = 0;
+        for (int i = 0; i < items.size(); i++) {
+            JsonObject item = items.get(i).getAsJsonObject();
+            if (!J.b(item, "on")) continue;
+            inRow(i + 1, () -> item.addProperty("taskId", J.s(createTask(u, Conclusion.taskForm(item, c, kind, id), ""), "id")));
+            count++;
+        }
+        J.check(count > 0, 400, "VALIDATION", "Chưa chọn việc nào để giao.");
+        c.addProperty("status", "assigned");
+        c.addProperty("by", J.s(u, "id"));
+        c.addProperty("at", now());
+        return J.obj("id", id, "count", count);
     }
 
     /** Kết thúc văn bản đến: phải ghi kết quả và mọi việc của văn bản đã hoàn thành. */
