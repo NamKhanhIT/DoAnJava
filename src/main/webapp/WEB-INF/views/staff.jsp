@@ -89,7 +89,7 @@
                         <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                             <input type="hidden" name="action" value="reactivate"><input type="hidden" name="id" value="<c:out value='${m.id}'/>">
                             <button class="btn btn-sm" type="submit">Khôi phục</button></form></c:if>
-                    <c:if test="${isLeader and m.status eq 'active' and m.id ne account.id}">
+                    <c:if test="${handoverIds.contains(m.id)}">
                         <c:url value="/ban-giao" var="hoUrl"><c:param name="cb" value="${m.id}"/></c:url>
                         <a class="link" href="<c:out value='${hoUrl}'/>">Bàn giao<span class="sr-only"> việc của <c:out value="${m.name}"/></span></a></c:if>
                     <c:if test="${canRegrant and m.status eq 'invited'}">

@@ -145,6 +145,8 @@
             <c:if test="${actions.mayEdit}">
                 <div class="fld"><label for="sua-ten">Tên công việc</label><input id="sua-ten" name="title" value="<c:out value='${task.title}'/>" maxlength="300" required></div>
                 <div class="fld"><label for="sua-nd">Kết quả cần nộp</label><textarea id="sua-nd" name="desc" rows="3" maxlength="4000"><c:out value="${task.desc}"/></textarea></div>
+                <div class="fld"><label for="sua-ut">Ưu tiên</label><select id="sua-ut" name="priority">
+                    <c:forEach var="p" items="${priorities}"><option value="<c:out value='${p.key}'/>" <c:if test="${p.key eq task.pr}">selected</c:if>><c:out value="${p.value}"/></option></c:forEach></select></div>
             </c:if>
             <%-- Người chỉ có quyền sửa nội dung thì không đổi được phòng và người làm. --%>
             <c:if test="${toiGiao}">

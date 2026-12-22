@@ -207,6 +207,7 @@ public final class WorkflowServlet extends HttpServlet {
             for (String field : List.of("title", "desc", "dept", "owner", "due")) {
                 if (sent(field)) patch.addProperty(field, text(field));
             }
+            if (sent("priority")) patch.addProperty("pr", text("priority"));
             if (sent("collab")) patch.add("collab", J.GSON.toJsonTree(values("collab")));
             return patch;
         }

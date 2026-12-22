@@ -46,6 +46,9 @@ public final class StaffServlet extends HttpServlet {
         request.setAttribute("directory", StaffDirectory.build(departments, users, ctx.tasks(), ctx.time(),
             Web.text(request, "q"), Web.text(request, "phong"), Web.text(request, "loc"), Web.text(request, "sap")));
         request.setAttribute("depts", departments.stream().map(Views::map).toList());
+        // Chỉ hiện nút Bàn giao ở những người mà trang bàn giao cho phép.
+        request.setAttribute("handoverIds", users.stream().map(user -> J.s(user, "id"))
+            .filter(id -> ctx.leader() && ctx.service().canHandoverTarget(ctx.session(), id)).toList());
         request.setAttribute("inviteDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "regrant", false)));
         WorkspacePage.page(request, response, "staff", "Danh bạ và lịch cán bộ", "staff");
     }
