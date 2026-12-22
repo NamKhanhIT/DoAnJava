@@ -73,7 +73,8 @@ public final class TaskBoard {
         }
         row.put("clTotal", total);
         row.put("clDone", done);
-        int progress = J.s(task, "st").equals("done") ? 100 : total == 0 ? (int) J.n(task, "progress") : Math.round(done * 100f / total);
+        int progress = J.s(task, "st").equals("done") ? 100 : total == 0 ? (int) J.n(task, "progress")
+            : Math.round(done * 100f / total);
         row.put("pct", progress);
         List<JsonObject> submissions = Views.rows(J.a(task, "subs"));
         row.put("subCount", submissions.size());

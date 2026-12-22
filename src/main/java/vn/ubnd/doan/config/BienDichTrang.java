@@ -32,7 +32,8 @@ final class BienDichTrang {
     // Tham số jsp_precompile bảo máy chủ chỉ biên dịch, không chạy trang
     private static void bienDich(ServletContext context, String trang) {
         try {
-            context.getRequestDispatcher(trang).include(gia(HttpServletRequest.class, context), gia(HttpServletResponse.class, context));
+            context.getRequestDispatcher(trang).include(gia(HttpServletRequest.class, context),
+                gia(HttpServletResponse.class, context));
         } catch (Exception failure) {
             context.log("Chưa biên dịch sẵn được " + trang, failure);
         }

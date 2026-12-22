@@ -61,7 +61,8 @@ public final class TheThuc {
     // Ngày trên văn bản: chỉ ngày dưới 10 và tháng 1, 2 thêm số 0
     static String ngayThang(String diaDanh, LocalDate ngay, int nam) {
         return ngay == null ? diaDanh + ", ngày      tháng      năm " + nam
-            : diaDanh + ", ngày " + haiSo(ngay.getDayOfMonth()) + " tháng " + (ngay.getMonthValue() < 3 ? "0" : "") + ngay.getMonthValue() + " năm " + ngay.getYear();
+            : diaDanh + ", ngày " + haiSo(ngay.getDayOfMonth()) + " tháng " + (ngay.getMonthValue() < 3 ? "0"
+                : "") + ngay.getMonthValue() + " năm " + ngay.getYear();
     }
 
     // Dựng văn bản đi thành các phần trên giấy
@@ -71,10 +72,12 @@ public final class TheThuc {
         boolean capSo = J.s(vb, "no").matches("\\d+/.*");
         boolean theoChuTich = J.s(vb, "thamQuyen").equals("CT");
         JsonObject soan = nguoi(users, J.s(vb, "author"));
-        JsonObject ky = nguoi(users, J.s(J.o(vb, "signature"), "by").isBlank() ? J.s(vb, "approver") : J.s(J.o(vb, "signature"), "by"));
+        JsonObject ky = nguoi(users, J.s(J.o(vb, "signature"), "by").isBlank() ? J.s(vb, "approver")
+            : J.s(J.o(vb, "signature"), "by"));
         LocalDate ngay = capSo ? Views.day(J.s(vb, "date")) : null;
         LocalDate nam = Views.day(J.s(vb, "date"));
-        String kyHieu = kyHieu(loai, J.s(vb, "dept"));
+        String phong = J.s(vb, "deptCode").isBlank() ? J.s(vb, "dept") : J.s(vb, "deptCode");
+        String kyHieu = kyHieu(loai, phong);
         List<String> kinhGui = tach(J.s(vb, "kinhGui"));
         String title = J.s(vb, "title").trim().replaceFirst("\\.$", "");
         // Trích yếu ghi "Giấy mời họp…" thì bỏ chữ Giấy mời, vì tên loại đã đứng riêng một dòng
@@ -83,12 +86,14 @@ public final class TheThuc {
             title = title.substring(0, 1).toUpperCase(Locale.ROOT) + title.substring(1);
         }
         return new Giay(loai, List.of("ỦY BAN NHÂN DÂN", hoa(xa)), capSo ? J.s(vb, "no") : "       /" + kyHieu,
-            loai.equals("Biên bản") ? "" : ngayThang(xa.replaceFirst("^(xã|phường|đặc khu) ", ""), ngay, nam == null ? LocalDate.now().getYear() : nam.getYear()),
+            loai.equals("Biên bản") ? ""
+                : ngayThang(xa.replaceFirst("^(xã|phường|đặc khu) ", ""), ngay, nam == null ? LocalDate.now().getYear()
+                : nam.getYear()),
             J.s(vb, "urgency").isBlank() || J.s(vb, "urgency").equals("Thường") ? "" : hoa(J.s(vb, "urgency")),
             loai.equals("Công văn") ? "" : hoa(loai), loai.equals("Công văn") ? "V/v " + trichYeuCongVan(title) : title,
             !loai.equals("Quyết định") ? "" : (theoChuTich ? "CHỦ TỊCH " : "") + "ỦY BAN NHÂN DÂN " + hoa(xa),
             kinhGui, noiDung(J.s(vb, "body"), !loai.equals("Công văn")),
-            noiNhan(loai, J.s(vb, "to"), !kinhGui.isEmpty(), J.s(vb, "dept"), J.s(vb, "body")),
+            noiNhan(loai, J.s(vb, "to"), !kinhGui.isEmpty(), phong, J.s(vb, "body")),
             loai.equals("Biên bản") ? List.of("CHỦ TỌA") : chucVu(J.s(ky, "role"), J.s(ky, "title"), theoChuTich),
             J.s(ky, "name"), J.o(vb, "signature").has("by"), loai.equals("Biên bản") ? J.s(soan, "name") : "");
     }
@@ -157,18 +162,23 @@ public final class TheThuc {
             String dong = goc.trim();
             if (dong.startsWith("|") && dong.length() > 1) {
                 List<String> o = new ArrayList<>();
-                for (String chu : dong.substring(1, dong.endsWith("|") ? dong.length() - 1 : dong.length()).split("\\|", -1)) o.add(chu.trim());
+                for (String chu : dong.substring(1, dong.endsWith("|") ? dong.length() - 1 : dong.length()).split("\\|", -1))
+                    o.add(chu.trim());
                 bang.add(o);
                 continue;
             }
-            if (!bang.isEmpty()) { ra.add(new Doan("bang", List.of(), bang)); bang = new ArrayList<>(); }
+            if (!bang.isEmpty()) {
+                ra.add(new Doan("bang", List.of(), bang));
+                bang = new ArrayList<>();
+            }
             if (dong.isEmpty()) continue;
             String kieu = kieu(dong, dauVanBan, sauTieuDe);
             if (!kieu.equals("cancu")) dauVanBan = false;
             sauTieuDe = MUC.matcher(dong).matches();
             Matcher dieu = DIEU.matcher(dong);
             if (kieu.equals("dieu") && dieu.matches()) {
-                List<Chu> chu = new ArrayList<>(List.of(new Chu(dieu.group(1) + (dieu.group(2).isEmpty() ? "" : " "), true, false)));
+                List<Chu> chu = new ArrayList<>(List.of(new Chu(dieu.group(1) + (dieu.group(2).isEmpty() ? "" : " "), true,
+                    false)));
                 chu.addAll(chu(dieu.group(2)));
                 ra.add(new Doan(kieu, chu, List.of()));
             } else ra.add(new Doan(kieu, chu(dong), List.of()));
@@ -204,13 +214,17 @@ public final class TheThuc {
     public static List<KiemTra> kiemTra(JsonObject vb, Giay giay) {
         String body = J.s(vb, "body").trim(), title = J.s(vb, "title").trim(), loai = giay.loai();
         List<KiemTra> ra = new ArrayList<>();
-        ra.add(new KiemTra(!title.isEmpty() && title.length() <= 200, "Trích yếu", title.isEmpty() ? "Chưa có trích yếu." : "Trích yếu dài quá 200 chữ cái, nên viết ngắn lại."));
-        if (List.of("Công văn", "Tờ trình").contains(loai)) ra.add(new KiemTra(!giay.kinhGui().isEmpty(), "Kính gửi", loai + " cần ghi nơi nhận ở phần Kính gửi."));
+        ra.add(new KiemTra(!title.isEmpty() && title.length() <= 200, "Trích yếu", title.isEmpty() ? "Chưa có trích yếu."
+            : "Trích yếu dài quá 200 chữ cái, nên viết ngắn lại."));
+        if (List.of("Công văn", "Tờ trình").contains(loai))
+            ra.add(new KiemTra(!giay.kinhGui().isEmpty(), "Kính gửi", loai + " cần ghi nơi nhận ở phần Kính gửi."));
         List<String> canCu = giay.noiDung().stream().filter(d -> d.kieu().equals("cancu"))
             .map(d -> d.chu().stream().map(Chu::chu).reduce("", String::concat)).toList();
         if (loai.equals("Quyết định") || !canCu.isEmpty()) {
-            boolean dauDung = !canCu.isEmpty() && canCu.getLast().endsWith(".") && canCu.subList(0, canCu.size() - 1).stream().allMatch(c -> c.endsWith(";"));
-            ra.add(new KiemTra(dauDung, "Căn cứ ban hành", canCu.isEmpty() ? loai + " cần có căn cứ ban hành." : "Mỗi căn cứ kết thúc bằng dấu chấm phẩy, căn cứ cuối bằng dấu chấm."));
+            boolean dauDung = !canCu.isEmpty() && canCu.getLast().endsWith(".")
+                && canCu.subList(0, canCu.size() - 1).stream().allMatch(c -> c.endsWith(";"));
+            ra.add(new KiemTra(dauDung, "Căn cứ ban hành", canCu.isEmpty() ? loai + " cần có căn cứ ban hành."
+                : "Mỗi căn cứ kết thúc bằng dấu chấm phẩy, căn cứ cuối bằng dấu chấm."));
         }
         if (loai.equals("Quyết định")) {
             int mong = 1;
@@ -219,9 +233,11 @@ public final class TheThuc {
                 Matcher dieu = DIEU.matcher(dong.trim());
                 if (dieu.matches()) lienTuc &= dieu.group(1).equals("Điều " + mong++ + ".");
             }
-            ra.add(new KiemTra(mong > 1 && lienTuc, "Thứ tự các Điều", mong == 1 ? "Quyết định cần chia theo Điều." : "Số thứ tự các Điều chưa liên tục."));
+            ra.add(new KiemTra(mong > 1 && lienTuc, "Thứ tự các Điều", mong == 1 ? "Quyết định cần chia theo Điều."
+                : "Số thứ tự các Điều chưa liên tục."));
         }
-        ra.add(new KiemTra(!body.contains("…") && !body.contains("...") && !title.contains("…"), "Đã điền đủ chỗ trống", "Còn chỗ có dấu ba chấm chưa điền."));
+        ra.add(new KiemTra(!body.contains("…") && !body.contains("...")
+            && !title.contains("…"), "Đã điền đủ chỗ trống", "Còn chỗ có dấu ba chấm chưa điền."));
         ra.add(new KiemTra(body.endsWith("./."), "Dấu kết thúc", "Hết nội dung cần có dấu ./."));
         ra.add(new KiemTra(giay.noiNhan().size() > 1, "Nơi nhận", "Chưa ghi nơi nhận nào ngoài phần lưu."));
         ra.add(new KiemTra(!giay.nguoiKy().isBlank(), "Người ký", "Chưa chọn người duyệt và ký."));

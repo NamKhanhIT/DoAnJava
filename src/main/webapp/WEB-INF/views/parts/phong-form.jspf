@@ -1,0 +1,24 @@
+<%-- Các ô của phòng ban, dùng cho cả thêm (d trống) và sửa --%>
+<form class="card-b form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="command.jspf" %>
+    <input type="hidden" name="action" value="saveDept"><input type="hidden" name="id" value="<c:out value='${d.id}'/>">
+    <div class="fld"><label for="pb-ten-<c:out value='${d.id}'/>">Tên phòng</label>
+        <input id="pb-ten-<c:out value='${d.id}'/>" name="name" maxlength="120" value="<c:out value='${d.name}'/>" placeholder="Phòng Kinh tế" autocomplete="off" required></div>
+    <div class="fld"><label for="pb-kh-<c:out value='${d.id}'/>">Ký hiệu</label>
+        <input id="pb-kh-<c:out value='${d.id}'/>" name="code" maxlength="10" value="<c:out value='${d.code}'/>" placeholder="KT" autocomplete="off" required>
+        <span class="hint">Ghi trong số văn bản đi, ví dụ 12/UBND-KT.</span></div>
+    <div class="fld"><label for="pb-tp-<c:out value='${d.id}'/>">Trưởng phòng</label>
+        <select id="pb-tp-<c:out value='${d.id}'/>" name="head"><option value="">Chưa chọn</option>
+        <c:if test="${not empty d.id}"><optgroup label="Trong phòng">
+            <c:forEach var="m" items="${d.members}"><c:if test="${m.status eq 'active'}"><option value="<c:out value='${m.id}'/>" ${m.id eq d.head ? 'selected' : ''}><c:out value="${m.name}"/>, <c:out value="${m.title}"/></option></c:if></c:forEach></optgroup></c:if>
+        <c:forEach var="p" items="${phong}"><c:if test="${p.id ne d.id and not empty staffByDept[p.id]}"><optgroup label="<c:out value='${p.name}'/>">
+            <c:forEach var="m" items="${staffByDept[p.id]}"><option value="<c:out value='${m.id}'/>"><c:out value="${m.name}"/>, <c:out value="${m.title}"/></option></c:forEach></optgroup></c:if></c:forEach></select>
+        <span class="hint">Chọn người ở phòng khác thì người đó chuyển về phòng này.</span></div>
+    <details class="pb-chuyen"><summary>Chuyển cán bộ phòng khác về đây</summary>
+        <c:forEach var="p" items="${phong}"><c:if test="${p.id ne d.id and not empty staffByDept[p.id]}">
+        <fieldset><legend><c:out value="${p.name}"/></legend>
+            <c:forEach var="m" items="${staffByDept[p.id]}"><label class="check"><input type="checkbox" name="members" value="<c:out value='${m.id}'/>"> <span><c:out value="${m.name}"/>, <c:out value="${m.title}"/></span></label></c:forEach>
+        </fieldset></c:if></c:forEach>
+        <p class="hint">Việc đang làm đi theo người. Ủy quyền cũ vẫn giữ, cần bỏ thì thu hồi ở trang Ủy quyền.</p>
+    </details>
+    <div class="form-foot"><button class="btn btn-p" type="submit">${empty d.id ? 'Thêm phòng ban' : 'Lưu'}</button></div>
+</form>

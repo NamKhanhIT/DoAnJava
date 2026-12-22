@@ -43,7 +43,8 @@ class WebPush {
             URI uri = URI.create(endpoint);
             String host = uri.getHost();
             return endpoint.length() <= 1000 && "https".equals(uri.getScheme()) && host != null && uri.getPort() == -1
-                && uri.getUserInfo() == null && HOSTS.stream().anyMatch(h -> h.startsWith(".") ? host.endsWith(h) : host.equals(h));
+                && uri.getUserInfo() == null
+                    && HOSTS.stream().anyMatch(h -> h.startsWith(".") ? host.endsWith(h) : host.equals(h));
         } catch (IllegalArgumentException wrong) { return false; }
     }
 
@@ -59,7 +60,8 @@ class WebPush {
             raw[0] = 4;
             put(raw, 1, point.getAffineX());
             put(raw, 33, point.getAffineY());
-            push = J.obj("publicKey", B64.encodeToString(raw), "privateKey", B64.encodeToString(pair.getPrivate().getEncoded()), "browsers", new JsonObject());
+            push = J.obj("publicKey", B64.encodeToString(raw), "privateKey", B64.encodeToString(pair.getPrivate().getEncoded()),
+                "browsers", new JsonObject());
             s.state().add("push", push);
             s.save();
         }
@@ -120,7 +122,7 @@ class WebPush {
         JsonObject push = J.o(s.state(), "push"), browsers = J.o(push, "browsers");
         for (String uid : people) {
             JsonObject u = s.user(uid);
-            if (!s.active(u) || s.inQuietHours(u) && !urgent.contains(uid)) continue;
+            if (!s.active(u) || s.thongBao.inQuietHours(u) && !urgent.contains(uid)) continue;
             for (JsonElement endpoint : J.a(browsers, uid)) {
                 String to = endpoint.getAsString();
                 String key = J.s(push, "publicKey"), secret = J.s(push, "privateKey");
@@ -133,10 +135,15 @@ class WebPush {
     private void send(String endpoint, String key, String secret, long now) {
         try {
             int status = post(endpoint, "vapid t=" + ticket(endpoint, secret, now) + ", k=" + key);
-            if (status == 404 || status == 410) synchronized (s) { turnOff(endpoint); } // trình duyệt đã gỡ đăng ký
-            else if (status / 100 != 2) System.getLogger("doan").log(System.Logger.Level.WARNING, "Thông báo đẩy trả mã " + status);
+            // trình duyệt đã gỡ đăng ký
+            if (status == 404 || status == 410) synchronized (s) {
+                turnOff(endpoint);
+            }
+            else if (status / 100 != 2)
+                System.getLogger("doan").log(System.Logger.Level.WARNING, "Thông báo đẩy trả mã " + status);
         } catch (Exception failure) {
-            System.getLogger("doan").log(System.Logger.Level.WARNING, "Chưa gửi được thông báo đẩy: " + failure.getClass().getSimpleName());
+            System.getLogger("doan").log(System.Logger.Level.WARNING,
+                "Chưa gửi được thông báo đẩy: " + failure.getClass().getSimpleName());
         }
     }
 
@@ -144,8 +151,10 @@ class WebPush {
     static String ticket(String endpoint, String secret, long now) throws Exception {
         URI uri = URI.create(endpoint);
         String head = text("{\"typ\":\"JWT\",\"alg\":\"ES256\"}");
-        String body = text(J.GSON.toJson(J.obj("aud", uri.getScheme() + "://" + uri.getHost(), "exp", now + 43200, "sub", "mailto:no-reply@example.com")));
-        PrivateKey key = KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(Base64.getUrlDecoder().decode(secret)));
+        String body = text(J.GSON.toJson(J.obj("aud", uri.getScheme() + "://" + uri.getHost(), "exp", now + 43200,
+            "sub", "mailto:no-reply@example.com")));
+        PrivateKey key = KeyFactory.getInstance("EC")
+            .generatePrivate(new PKCS8EncodedKeySpec(Base64.getUrlDecoder().decode(secret)));
         Signature signature = Signature.getInstance("SHA256withECDSAinP1363Format");
         signature.initSign(key);
         signature.update((head + "." + body).getBytes(StandardCharsets.UTF_8));

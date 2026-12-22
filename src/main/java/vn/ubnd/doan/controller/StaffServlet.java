@@ -15,8 +15,8 @@ import vn.ubnd.doan.model.People;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-// Trang cán bộ, bàn giao, ủy quyền, cài đặt đơn vị
-@WebServlet({"/can-bo", "/ban-giao", "/uy-quyen", "/cai-dat"})
+// Trang cán bộ, phòng ban, bàn giao, ủy quyền, cài đặt đơn vị
+@WebServlet({"/can-bo", "/phong-ban", "/ban-giao", "/uy-quyen", "/cai-dat"})
 public final class StaffServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
@@ -24,6 +24,7 @@ public final class StaffServlet extends HttpServlet {
             J.check(!ctx.admin(), 403, "FORBIDDEN", "Khu nghiệp vụ chỉ dành cho cán bộ đơn vị.");
             switch (request.getServletPath()) {
                 case "/can-bo" -> showStaff(request, response, ctx);
+                case "/phong-ban" -> showDepartments(request, response, ctx);
                 case "/ban-giao" -> showHandover(request, response, ctx);
                 case "/uy-quyen" -> showAccess(request, response, ctx);
                 default -> showSettings(request, response, ctx);
@@ -38,12 +39,31 @@ public final class StaffServlet extends HttpServlet {
         List<JsonObject> departments = Views.rows(J.a(ctx.workspace(), "depts"));
         request.setAttribute("directory", StaffDirectory.build(departments, users, ctx.tasks(), ctx.time(),
             Web.text(request, "q"), Web.text(request, "phong"), Web.text(request, "loc"), Web.text(request, "sap")));
-        request.setAttribute("depts", departments.stream().map(Views::map).toList());
+        request.setAttribute("depts", departments.stream().filter(d -> !J.b(d, "closed")).map(Views::map).toList());
         // Chỉ hiện nút Bàn giao ở những người mà trang bàn giao cho phép.
         request.setAttribute("handoverIds", users.stream().map(user -> J.s(user, "id"))
             .filter(id -> ctx.service().canHandoverTarget(ctx.session(), id)).toList());
         request.setAttribute("inviteDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "regrant", false)));
         WorkspacePage.page(request, response, "staff", "Danh bạ và lịch cán bộ", "staff");
+    }
+
+    // Danh sách phòng ban để thêm, sửa, ngừng dùng
+    private static void showDepartments(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
+            throws IOException, ServletException {
+        J.check(ctx.quyen().contains("orgSettings"), 403, "FORBIDDEN", "Bạn chưa có quyền quản lý phòng ban.");
+        List<JsonObject> departments = Views.rows(J.a(ctx.workspace(), "depts"));
+        List<JsonObject> users = users(ctx).stream().filter(user -> !J.s(user, "status").equals("cancelled")).toList();
+        request.setAttribute("phong", People.departments(departments, users, ctx.tasks(), ctx.time()));
+
+        // Người có thể chuyển phòng, xếp theo phòng hiện tại
+        Map<String, List<Map<String, Object>>> staff = new LinkedHashMap<>();
+        for (JsonObject dept : departments) {
+            staff.put(J.s(dept, "id"), users.stream().filter(user -> J.s(user, "dept").equals(J.s(dept, "id")))
+                .filter(user -> J.s(user, "status").equals("active") && !List.of("ct", "pct").contains(J.s(user, "role")))
+                .map(Views::map).toList());
+        }
+        request.setAttribute("staffByDept", staff);
+        WorkspacePage.page(request, response, "phong-ban", "Phòng ban", "phong-ban");
     }
 
     // Chọn người nghỉ và người nhận từng việc

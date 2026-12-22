@@ -25,7 +25,8 @@ final class ConclusionPage {
 
         Map<String, List<Map<String, Object>>> staff = new LinkedHashMap<>();
         for (JsonObject user : Views.rows(J.a(ctx.workspace(), "users"))) {
-            if (J.s(user, "status").equals("active")) staff.computeIfAbsent(J.s(user, "dept"), dept -> new ArrayList<>()).add(Views.map(user));
+            if (J.s(user, "status").equals("active"))
+                staff.computeIfAbsent(J.s(user, "dept"), dept -> new ArrayList<>()).add(Views.map(user));
         }
         request.setAttribute("staffByDept", staff);
 

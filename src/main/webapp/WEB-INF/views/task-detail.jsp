@@ -169,11 +169,11 @@
             <c:if test="${toiGiao}">
                 <div class="form-grid">
                     <div class="fld"><label for="sua-phong">Phòng</label><select id="sua-phong" name="dept" required>
-                        <c:forEach var="p" items="${workspace.depts}"><option value="<c:out value='${p.id}'/>" <c:if test="${p.id eq task.dept}">selected</c:if>><c:out value="${p.name}"/></option></c:forEach></select></div>
+                        <c:forEach var="p" items="${workspace.depts}"><c:if test="${not p.closed}"><option value="<c:out value='${p.id}'/>" <c:if test="${p.id eq task.dept}">selected</c:if>><c:out value="${p.name}"/></option></c:if></c:forEach></select></div>
                     <c:if test="${task.st ne 'review'}">
                     <div class="fld"><label for="sua-nguoi">Người phụ trách</label><select id="sua-nguoi" name="owner" <c:if test="${task.st ne 'draft'}">required</c:if>>
                         <option value="">Chọn cán bộ</option>
-                        <c:forEach var="p" items="${workspace.depts}"><optgroup label="<c:out value='${p.name}'/>" data-phong="<c:out value='${p.id}'/>">
+                        <c:forEach var="p" items="${workspace.depts.stream().filter(d -> not d.closed).toList()}"><optgroup label="<c:out value='${p.name}'/>" data-phong="<c:out value='${p.id}'/>">
                             <c:forEach var="u" items="${workspace.users}"><c:if test="${u.dept eq p.id and u.status eq 'active'}"><option value="<c:out value='${u.id}'/>" <c:if test="${u.id eq task.owner}">selected</c:if>><c:out value="${u.name}"/></option></c:if></c:forEach>
                         </optgroup></c:forEach></select></div>
                     </c:if>

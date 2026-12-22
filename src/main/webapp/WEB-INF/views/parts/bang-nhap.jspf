@@ -67,7 +67,7 @@
                         <c:if test="${not empty dong.source}"><details class="bn-goc"><summary>Câu gốc</summary><p><c:out value="${dong.source}"/></p></details></c:if></td>
                     <td class="bn-ai"><label for="bn-dept-${i}">Phòng</label>
                         <select id="bn-dept-${i}" name="dept_${i}" data-phong><option value="">Chọn phòng</option>
-                            <c:forEach var="phong" items="${departments}"><option value="<c:out value='${phong.key}'/>" ${phong.key eq dong.dept ? 'selected' : ''}><c:out value="${phong.value}"/></option></c:forEach></select>
+                            <c:forEach var="phong" items="${workspace.depts}"><c:if test="${not phong.closed}"><option value="<c:out value='${phong.id}'/>" ${phong.id eq dong.dept ? 'selected' : ''}><c:out value="${phong.name}"/></option></c:if></c:forEach></select>
                         <label for="bn-owner-${i}">Người phụ trách</label>
                         <select id="bn-owner-${i}" name="owner_${i}" data-nguoi><option value="">Chọn người phụ trách</option>
                             <c:forEach var="phong" items="${departments}"><c:if test="${not empty staffByDept[phong.key]}"><optgroup label="<c:out value='${phong.value}'/>" data-ma="<c:out value='${phong.key}'/>">

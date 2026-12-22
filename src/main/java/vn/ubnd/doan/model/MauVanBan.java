@@ -26,7 +26,8 @@ public final class MauVanBan {
     // Điền sẵn tên xã, tỉnh và năm vào mọi mẫu
     public static List<JsonObject> tatCa(String tenXa, String tinh, int nam) {
         String xa = tenXa.replaceFirst("^(UBND|Ủy ban nhân dân) ", "");
-        String chu = TEP.replace("{XAHOA}", TheThuc.hoa(xa)).replace("{XA}", xa).replace("{TINH}", tinh).replace("{NAM}", String.valueOf(nam));
+        String chu = TEP.replace("{XAHOA}", TheThuc.hoa(xa)).replace("{XA}", xa).replace("{TINH}", tinh)
+            .replace("{NAM}", String.valueOf(nam));
         return Views.rows(J.GSON.fromJson(chu, JsonArray.class));
     }
 }

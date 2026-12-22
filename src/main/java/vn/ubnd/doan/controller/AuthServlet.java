@@ -60,7 +60,8 @@ public final class AuthServlet extends HttpServlet {
                     showActivation(request, response, null, true);
                 } catch (ApiError failure) {
                     response.setStatus(failure.status());
-                    if (failure.code().equals("ACTIVATION_EXPIRED")) showExpired(request, response, service.invitationStatus(Web.text(request, "token")));
+                    if (failure.code().equals("ACTIVATION_EXPIRED"))
+                        showExpired(request, response, service.invitationStatus(Web.text(request, "token")));
                     else {
                         JsonObject st = service.invitationStatus(Web.text(request, "token"));
                         request.setAttribute("inviteValid", J.s(st, "state").equals("valid"));
@@ -110,7 +111,8 @@ public final class AuthServlet extends HttpServlet {
             browser.invalidate();
             Web.setSessionCookie(request, response, J.s(result, "cookie"), Math.toIntExact(J.n(result, "maxAge")));
             JsonObject user = J.o(J.o(result, "result"), "user");
-            if (Returning.keepsReturning(rememberChoice)) Returning.remember(request, response, J.s(user, "name"), J.s(user, "email"));
+            if (Returning.keepsReturning(rememberChoice))
+                Returning.remember(request, response, J.s(user, "name"), J.s(user, "email"));
             else Returning.clear(request, response);
             Web.redirect(request, response, "/");
         } catch (ApiError failure) {

@@ -18,8 +18,10 @@ final class TachKetLuan {
     record Dong(String cauGoc, boolean laViec, String phong, List<String> phoiHop, String han, List<String> canHoi) {}
 
     private static final Pattern NGAY = Pattern.compile("\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})\\b");
-    private static final List<String> KHONG_PHAI_VIEC = List.of("ghi nhan", "bieu duong", "de nghi cac dong chi", "cac noi dung khac");
-    private static final List<String> HAN_MO_HO = List.of("trong thang", "trong quy", "truoc mua", "ngay lam viec", "thuong xuyen", "som");
+    private static final List<String> KHONG_PHAI_VIEC = List.of("ghi nhan", "bieu duong", "de nghi cac dong chi",
+        "cac noi dung khac");
+    private static final List<String> HAN_MO_HO = List.of("trong thang", "trong quy", "truoc mua", "ngay lam viec",
+        "thuong xuyen", "som");
     // Đơn vị thường không có trong danh sách phòng
     private static final List<String> DON_VI_NGOAI = List.of("Công an xã", "Ban Chỉ huy Quân sự", "Trạm Y tế");
 
@@ -73,7 +75,8 @@ final class TachKetLuan {
         Matcher m = NGAY.matcher(cau);
         while (m.find()) {
             try {
-                ngay.add(LocalDate.of(Integer.parseInt(m.group(3)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1))).toString());
+                ngay.add(LocalDate.of(Integer.parseInt(m.group(3)), Integer.parseInt(m.group(2)),
+                    Integer.parseInt(m.group(1))).toString());
             } catch (DateTimeException sai) {
                 hoi.add("Hạn: ngày không có thật " + m.group());
             }
@@ -82,7 +85,8 @@ final class TachKetLuan {
         boolean hanMoHo = HAN_MO_HO.stream().anyMatch(k::contains);
         String han = ngay.size() == 1 && !(nhieuViec && hanMoHo) ? ngay.get(0) : "";
         if (!han.isEmpty() && k.contains("truoc ngay")) hoi.add("Hạn: \"Trước ngày\" có tính ngày đó không?");
-        if (han.isEmpty()) hoi.add(ngay.size() > 1 ? "Hạn: có nhiều ngày, chọn một" : hanMoHo ? "Hạn: chưa rõ ngày" : "Hạn: chưa có");
+        if (han.isEmpty())
+            hoi.add(ngay.size() > 1 ? "Hạn: có nhiều ngày, chọn một" : hanMoHo ? "Hạn: chưa rõ ngày" : "Hạn: chưa có");
 
         // 3. Những câu dễ hiểu nhầm.
         if (k.contains("lui han") || k.contains("gia han")) hoi.add("Có thể là đổi hạn việc cũ");

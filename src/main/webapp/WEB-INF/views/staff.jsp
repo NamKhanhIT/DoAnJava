@@ -2,6 +2,7 @@
 <div class="phead">
     <h1>Danh bạ và lịch cán bộ</h1>
     <c:if test="${quyen.contains('handover')}"><a class="btn" href="<c:url value='/ban-giao'/>"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg>Bàn giao</a></c:if>
+    <c:if test="${quyen.contains('orgSettings')}"><a class="btn" href="<c:url value='/phong-ban'/>"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Phòng ban</a></c:if>
     <c:if test="${not empty inviteDepts}">
     <details class="moi" id="moi">
         <summary class="btn btn-p"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Mời cán bộ</summary>

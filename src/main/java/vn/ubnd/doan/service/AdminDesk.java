@@ -20,13 +20,13 @@ final class AdminDesk {
     JsonObject invite(JsonObject session, JsonObject u, JsonObject f) throws Exception {
         checkAccounts(u);
         J.allow(f, "name", "email", "title");
-        String email = s.newEmail(J.required(f, "email"));
+        String email = s.loiMoi.newEmail(J.required(f, "email"));
         JsonObject invited = J.obj("id", s.newId("ad", ""), "name", J.required(f, "name"),
             "title", J.s(f, "title").isBlank() ? "Quản trị viên" : J.s(f, "title"), "dept", "platform", "role", "admin",
             "email", email, "status", "invited", "tenantId", null, "skills", new JsonArray(), "cf", new JsonObject(),
             "color", 0, "last", "—", "invitationDelivery", "manual");
         s.list("users").add(invited);
-        return s.withActivationLink(session, u, invited);
+        return s.loiMoi.withActivationLink(session, u, invited);
     }
 
     JsonElement lock(JsonObject u, String id) {
@@ -61,13 +61,14 @@ final class AdminDesk {
         checkAccounts(u);
         JsonObject target = s.user(id);
         J.check(target != null, 404, "NOT_FOUND", "Không tìm thấy tài khoản.");
-        J.check(mayTouch(u, target), 403, "FORBIDDEN", "Không thao tác được với chính mình, quản trị viên gốc hoặc người đã cấp quyền cho bạn.");
+        J.check(mayTouch(u, target),
+            403, "FORBIDDEN", "Không thao tác được với chính mình, quản trị viên gốc hoặc người đã cấp quyền cho bạn.");
         return target;
     }
 
     private boolean mayTouch(JsonObject u, JsonObject target) {
         String id = J.s(target, "id");
-        return !id.equals(J.s(u, "id")) && !id.equals(WorkspaceService.ROOT_ADMIN) && !s.isAncestorGrantor(u, id);
+        return !id.equals(J.s(u, "id")) && !id.equals(WorkspaceService.ROOT_ADMIN) && !s.uyQuyen.isAncestorGrantor(u, id);
     }
 
     private void endSessions(String uid) {
@@ -83,7 +84,8 @@ final class AdminDesk {
         boolean seesAccounts = s.has(u, "qtTaiKhoan", null);
         for (JsonElement raw : s.list("users")) {
             JsonObject user = raw.getAsJsonObject();
-            if (s.admin(user)) J.a(result, "admins").add(J.obj("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title"),
+            if (s.admin(user))
+                J.a(result, "admins").add(J.obj("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title"),
                 "status", J.s(user, "status"), "hoTro", s.has(user, "qtHoTro", null), "gopY", s.has(user, "qtGopY", null)));
             if (seesAccounts && !J.s(user, "status").equals("cancelled")) J.a(result, "accounts").add(account(u, user));
         }
@@ -100,7 +102,8 @@ final class AdminDesk {
         int sessions = 0;
         for (JsonElement raw : J.o(s.state(), "sessions").asMap().values()) {
             JsonObject session = raw.getAsJsonObject();
-            if (J.s(session, "uid").equals(J.s(user, "id")) && !J.b(session, "revoked") && J.n(session, "expires") > s.epoch()) sessions++;
+            if (J.s(session, "uid").equals(J.s(user, "id")) && !J.b(session, "revoked") && J.n(session, "expires") > s.epoch())
+                sessions++;
         }
         return J.obj("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title"), "email", J.s(user, "email"),
             "role", J.s(user, "role"), "status", J.s(user, "status"), "lockedByAdmin", J.b(user, "lockedByAdmin"),

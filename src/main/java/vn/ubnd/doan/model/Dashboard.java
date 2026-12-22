@@ -183,14 +183,16 @@ public final class Dashboard {
             column.put("squares", Charts.squares(entry.getValue(), task -> "late".equals(task.get("dueState"))));
             columns.add(column);
         }
-        String note = rest == 0 ? "" : "Còn " + rest + " việc đến hạn " + (firstRest.equals(lastRest) ? "" : "từ ") + Views.d(firstRest) + ".";
+        String note = rest == 0 ? ""
+            : "Còn " + rest + " việc đến hạn " + (firstRest.equals(lastRest) ? "" : "từ ") + Views.d(firstRest) + ".";
         if (undated > 0) note = (note + " " + undated + " việc chưa có hạn.").trim();
         result.put("dueDays", columns);
         result.put("dueNote", note);
     }
 
     // Bốn kết quả vừa nộp gần nhất đang chờ duyệt
-    private static List<Map<String, Object>> recentSubmissions(List<JsonObject> tasks, String uid, boolean canAssign, LocalDateTime now) {
+    private static List<Map<String, Object>> recentSubmissions(List<JsonObject> tasks, String uid, boolean canAssign,
+        LocalDateTime now) {
         return tasks.stream()
             .filter(task -> J.s(task, "st").equals("review") && !J.a(task, "subs").isEmpty())
             .filter(task -> canAssign || TaskBoard.inScope(task, "mine", uid, now) || TaskBoard.inScope(task, "review", uid, now))

@@ -9,12 +9,15 @@ import vn.ubnd.doan.service.J;
 
 // Nhãn và trạng thái của yêu cầu hỗ trợ, góp ý
 public final class Support {
-    public static final Map<String, String> SUPPORT_TYPES = Access.ordered("error", "Lỗi khi sử dụng", "account", "Tài khoản, đăng nhập",
+    public static final Map<String, String> SUPPORT_TYPES = Access.ordered("error", "Lỗi khi sử dụng", "account",
+        "Tài khoản, đăng nhập",
         "data", "Số liệu không đúng", "guide", "Hỏi cách làm", "other", "Việc khác");
-    public static final Map<String, String> FEEDBACK_TYPES = Access.ordered("idea", "Góp ý", "bug", "Báo lỗi", "complaint", "Phản ánh");
+    public static final Map<String, String> FEEDBACK_TYPES = Access.ordered("idea", "Góp ý", "bug", "Báo lỗi", "complaint",
+        "Phản ánh");
     public static final Map<String, String> LEVELS = Access.ordered("low", "Thấp", "med", "Vừa", "high", "Gấp");
     // Các phần dữ liệu quản trị được xin xem
-    public static final List<String> SCOPES = List.of("Báo cáo điều hành (chỉ xem)", "Cấu hình hiển thị báo cáo", "Cấu hình thông báo email");
+    public static final List<String> SCOPES = List.of("Báo cáo điều hành (chỉ xem)", "Cấu hình hiển thị báo cáo",
+        "Cấu hình thông báo email");
 
     private Support() {}
 

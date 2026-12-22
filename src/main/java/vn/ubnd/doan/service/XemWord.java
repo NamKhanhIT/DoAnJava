@@ -33,14 +33,17 @@ public final class XemWord {
     private void docKieu(Element goc) {
         for (Element k : DocTep.cacCon(goc)) if (k.getTagName().equals("w:style")) kieu.put(k.getAttribute("w:styleId"), k);
         coMacDinh = co(con(con(con(goc, "w:docDefaults"), "w:rPrDefault"), "w:rPr"), 10);
-        for (Element k : kieu.values()) if (k.getAttribute("w:default").equals("1") && k.getAttribute("w:type").equals("paragraph")) coMacDinh = co(con(k, "w:rPr"), coMacDinh);
+        for (Element k : kieu.values())
+            if (k.getAttribute("w:default").equals("1") && k.getAttribute("w:type").equals("paragraph"))
+                coMacDinh = co(con(k, "w:rPr"), coMacDinh);
     }
 
     // Lề giấy tính bằng mm: trên, phải, dưới, trái
     private static JsonArray le(Element trang) {
         Element m = con(trang, "w:pgMar");
         JsonArray ra = new JsonArray();
-        for (String canh : new String[] {"top", "right", "bottom", "left"}) ra.add(Math.round(Math.abs(so(m, "w:" + canh, canh.equals("left") ? 1701 : 1134)) * 25.4 / 1440));
+        for (String canh : new String[] {"top", "right", "bottom", "left"})
+            ra.add(Math.round(Math.abs(so(m, "w:" + canh, canh.equals("left") ? 1701 : 1134)) * 25.4 / 1440));
         return ra;
     }
 
@@ -63,13 +66,15 @@ public final class XemWord {
         JsonArray chu = new JsonArray();
         gom(p, kR, chu);
         boolean ke = con(con(pPr, "w:pBdr"), "w:top") != null || con(con(pPr, "w:pBdr"), "w:bottom") != null;
-        return J.obj("canh", canh, "dau", diem(thut, "w:firstLine") - diem(thut, "w:hanging"), "trai", diem(thut, "w:left"), "phai", diem(thut, "w:right"),
+        return J.obj("canh", canh, "dau", diem(thut, "w:firstLine") - diem(thut, "w:hanging"), "trai", diem(thut, "w:left"),
+            "phai", diem(thut, "w:right"),
             "truoc", diem(cach, "w:before"), "sau", diem(cach, "w:after"), "ke", ke, "chu", chu);
     }
 
     private void gom(Element cha, Element kieuDoan, JsonArray ra) {
         for (Element r : DocTep.cacCon(cha)) {
-            if (java.util.Set.of("w:hyperlink", "w:ins", "w:smartTag", "w:fldSimple").contains(r.getTagName())) gom(r, kieuDoan, ra);
+            if (java.util.Set.of("w:hyperlink", "w:ins", "w:smartTag", "w:fldSimple").contains(r.getTagName()))
+                gom(r, kieuDoan, ra);
             if (!r.getTagName().equals("w:r")) continue;
             StringBuilder chu = new StringBuilder();
             for (Element c : DocTep.cacCon(r)) switch (c.getTagName()) {
@@ -80,7 +85,8 @@ public final class XemWord {
             }
             if (chu.isEmpty()) continue;
             Element rPr = con(r, "w:rPr");
-            ra.add(J.obj("chu", chu.toString(), "dam", bat(rPr, kieuDoan, "w:b"), "nghieng", bat(rPr, kieuDoan, "w:i"), "gach", bat(rPr, kieuDoan, "w:u"),
+            ra.add(J.obj("chu", chu.toString(), "dam", bat(rPr, kieuDoan, "w:b"), "nghieng", bat(rPr, kieuDoan, "w:i"), "gach",
+                bat(rPr, kieuDoan, "w:u"),
                 "hoa", bat(rPr, kieuDoan, "w:caps"), "co", co(rPr, co(kieuDoan, coMacDinh))));
         }
     }

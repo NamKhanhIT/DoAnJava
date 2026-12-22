@@ -19,21 +19,25 @@ final class Conclusion {
         JsonArray items = new JsonArray();
         for (TachKetLuan.Dong d : TachKetLuan.tach(text, depts)) {
             String title = d.cauGoc().length() <= 300 ? d.cauGoc() : d.cauGoc().substring(0, 300);
-            List<String> collab = d.phoiHop().stream().map(dept -> heads.getOrDefault(dept, "")).filter(uid -> !uid.isBlank()).distinct().toList();
+            List<String> collab = d.phoiHop().stream().map(dept -> heads.getOrDefault(dept, "")).filter(uid -> !uid.isBlank())
+                .distinct().toList();
             items.add(J.obj("source", d.cauGoc(), "on", d.laViec(), "title", title, "dept", d.phong(),
-                "owner", heads.getOrDefault(d.phong(), ""), "collab", collab, "due", d.han(), "product", "", "ask", d.canHoi(), "taskId", null));
+                "owner", heads.getOrDefault(d.phong(),
+                    ""), "collab", collab, "due", d.han(), "product", "", "ask", d.canHoi(), "taskId", null));
         }
         return items;
     }
 
     static JsonObject emptyRow() {
-        return J.obj("source", "", "on", true, "title", "", "dept", "", "owner", "", "collab", List.of(), "due", "", "product", "",
+        return J.obj("source", "", "on", true, "title", "", "dept", "", "owner", "", "collab", List.of(), "due", "", "product",
+            "",
             "ask", List.of(), "taskId", null);
     }
 
     // Ghép ô vừa sửa vào bản nháp
     static JsonArray merge(JsonArray saved, JsonArray rows) {
-        J.check(rows.size() >= saved.size(), 400, "VALIDATION", "Bảng nháp thiếu dòng. Hãy tải lại trang; dòng không giao thì bỏ chọn.");
+        J.check(rows.size() >= saved.size(),
+            400, "VALIDATION", "Bảng nháp thiếu dòng. Hãy tải lại trang; dòng không giao thì bỏ chọn.");
         JsonArray items = new JsonArray();
         for (int i = 0; i < rows.size(); i++) {
             J.check(rows.get(i).isJsonObject(), 400, "VALIDATION", "Dòng nháp không hợp lệ.");
@@ -63,7 +67,8 @@ final class Conclusion {
 
     // Dòng tự thêm mà chưa nhập gì
     private static boolean blank(JsonObject item) {
-        return (J.s(item, "source") + J.s(item, "title") + J.s(item, "dept") + J.s(item, "owner") + J.s(item, "due") + J.s(item, "product")).isBlank();
+        return (J.s(item, "source") + J.s(item, "title") + J.s(item, "dept") + J.s(item, "owner") + J.s(item, "due") + J.s(item,
+            "product")).isBlank();
     }
 
     // Đổi một dòng nháp thành dữ liệu giao việc

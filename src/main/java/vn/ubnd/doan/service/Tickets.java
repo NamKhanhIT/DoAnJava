@@ -52,7 +52,8 @@ final class Tickets {
             "kind", kind, "type", type, "level", support ? level : "", "title", title, "body", body,
             "by", J.s(u, "id"), "byName", J.s(u, "name"), "byTitle", J.s(u, "title"), "tenantId", s.tenant(u),
             "commune", WorkspaceService.communeId(s.tenant(u)), "status", "new", "at", s.now(), "updatedAt", s.now(),
-            "replyDue", support ? s.businessNow().plusHours(REPLY_HOURS.get(level)).withNano(0).toString() : "", "firstReplyAt", "",
+            "replyDue", support ? s.businessNow().plusHours(REPLY_HOURS.get(level)).withNano(0).toString()
+                : "", "firstReplyAt", "",
             "handler", "", "handlerName", "", "stars", 0, "comment", "", "messages", new JsonArray(), "files", new JsonArray());
         s.list("tickets").add(ticket);
         tell(u, ticket, s.holders(adminPerm(ticket), ""), support ? "Yêu cầu hỗ trợ mới: " : "Góp ý mới: ");
@@ -73,15 +74,19 @@ final class Tickets {
     private void replyAsAdmin(JsonObject u, JsonObject ticket, String text, String next) {
         if (next.equals(J.s(ticket, "status"))) next = "";
         J.check(!text.isBlank() || !next.isBlank(), 400, "VALIDATION", "Hãy ghi nội dung trả lời hoặc đổi trạng thái.");
-        J.check(next.isBlank() || next.equals("doing") || next.equals("solved") || next.equals("closed") || next.equals("waiting") && support(ticket),
+        J.check(next.isBlank() || next.equals("doing") || next.equals("solved") || next.equals("closed")
+            || next.equals("waiting") && support(ticket),
             400, "VALIDATION", "Trạng thái không hợp lệ.");
-        J.check(!text.isBlank() || next.isBlank() || next.equals("doing"), 400, "VALIDATION", "Hãy ghi nội dung để người gửi biết kết quả.");
+        J.check(!text.isBlank() || next.isBlank() || next.equals("doing"),
+            400, "VALIDATION", "Hãy ghi nội dung để người gửi biết kết quả.");
         if (next.isBlank() && J.s(ticket, "status").equals("new")) next = "doing";
         if (J.s(ticket, "handler").isBlank()) setHandler(ticket, u);
         if (!text.isBlank() && J.s(ticket, "firstReplyAt").isBlank()) ticket.addProperty("firstReplyAt", s.now());
         message(ticket, u, text, next);
-        tell(u, ticket, List.of(J.s(ticket, "by")), next.equals("solved") ? "Đã xử lý xong: " : next.equals("closed") ? "Đã đóng: "
-            : next.equals("waiting") ? "Quản trị cần bạn trả lời: " : text.isBlank() ? "Quản trị đang xử lý: " : "Quản trị đã trả lời: ");
+        tell(u, ticket, List.of(J.s(ticket, "by")), next.equals("solved") ? "Đã xử lý xong: " : next.equals("closed")
+            ? "Đã đóng: "
+            : next.equals("waiting") ? "Quản trị cần bạn trả lời: " : text.isBlank() ? "Quản trị đang xử lý: "
+                : "Quản trị đã trả lời: ");
     }
 
     private void replyAsOfficer(JsonObject u, JsonObject ticket, String text, String next) {
@@ -97,7 +102,8 @@ final class Tickets {
         JsonObject ticket = open(u, id), handler = s.user(handlerId);
         J.check(s.admin(u), 403, "FORBIDDEN", "Chỉ quản trị viên chuyển được người xử lý.");
         J.check(!J.s(ticket, "status").equals("closed"), 409, "WORKFLOW_CONFLICT", "Yêu cầu đã đóng.");
-        J.check(handler != null && s.has(handler, adminPerm(ticket), null), 400, "VALIDATION", "Người này chưa có quyền xử lý loại yêu cầu này.");
+        J.check(handler != null && s.has(handler, adminPerm(ticket), null),
+            400, "VALIDATION", "Người này chưa có quyền xử lý loại yêu cầu này.");
         J.check(!J.s(ticket, "handler").equals(handlerId), 409, "WORKFLOW_CONFLICT", "Người này đang xử lý yêu cầu.");
         setHandler(ticket, handler);
         note(id, u, "Chuyển cho " + J.s(handler, "name") + " xử lý.");
@@ -149,7 +155,8 @@ final class Tickets {
     private void endDataAccess(String ticketId, JsonObject u) {
         for (JsonElement raw : s.list("support")) {
             JsonObject request = raw.getAsJsonObject();
-            if (!J.s(request, "ticket").equals(ticketId) || !Set.of("pending", "granted").contains(J.s(request, "status"))) continue;
+            if (!J.s(request, "ticket").equals(ticketId) || !Set.of("pending", "granted").contains(J.s(request, "status")))
+                continue;
             request.addProperty("status", "revoked");
             J.a(request, "log").add(J.obj("at", s.now(), "by", J.s(u, "id"), "text", "Hết hiệu lực vì yêu cầu hỗ trợ đã đóng"));
         }
@@ -167,7 +174,7 @@ final class Tickets {
     }
 
     private void tell(JsonObject u, JsonObject ticket, List<String> to, String prefix) {
-        s.notifyUsers(u, to, "support", prefix + J.s(ticket, "title"), "ticket", J.s(ticket, "id"));
+        s.thongBao.notifyUsers(u, to, "support", prefix + J.s(ticket, "title"), "ticket", J.s(ticket, "id"));
     }
 
     private static String text(String value) {

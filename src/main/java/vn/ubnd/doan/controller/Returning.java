@@ -14,7 +14,8 @@ import java.util.Map;
 final class Returning {
     static final String COOKIE = "da_vao";
     private static final int ONE_YEAR = 365 * 24 * 3600;
-    private static final DateTimeFormatter VN = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
+    private static final DateTimeFormatter VN = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+        .withZone(ZoneId.of("Asia/Ho_Chi_Minh"));
 
     private Returning() {}
 

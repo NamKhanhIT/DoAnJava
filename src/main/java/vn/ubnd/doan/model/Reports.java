@@ -149,7 +149,8 @@ public final class Reports {
         int max = Math.max(other, sorted.isEmpty() ? 0 : sorted.getFirst().getValue());
         List<Map<String, Object>> rows = new ArrayList<>();
         for (var entry : sorted.subList(0, Math.min(5, sorted.size()))) {
-            rows.add(Map.of("name", entry.getKey(), "count", entry.getValue(), "pct", 100 * entry.getValue() / max, "other", false));
+            rows.add(Map.of("name", entry.getKey(), "count", entry.getValue(), "pct", 100 * entry.getValue() / max, "other",
+                false));
         }
         if (other > 0) rows.add(Map.of("name", "Cơ quan khác", "count", other, "pct", 100 * other / max, "other", true));
         return Map.of("total", docs.size(), "rows", rows);
@@ -164,7 +165,8 @@ public final class Reports {
         GRADES.forEach((key, label) -> levels.add(Map.of("key", key, "label", label, "count", count.get(key))));
         int excellentCap = count.get("b") / 5;   // 20% số "tốt", làm tròn xuống
         long ungraded = rows.stream().filter(row -> "".equals(row.get("grade"))).count();
-        return Map.of("levels", levels, "ungraded", ungraded, "excellentCap", excellentCap, "overCap", count.get("a") > excellentCap);
+        return Map.of("levels", levels, "ungraded", ungraded, "excellentCap", excellentCap, "overCap",
+            count.get("a") > excellentCap);
     }
 
     public static int score(int total, int approved, int onTime, int late, int submitted, int returned) {
@@ -203,7 +205,8 @@ public final class Reports {
         String timingLabel = switch (timing) {
             case "late" -> (status.equals("todo") || status.equals("doing") ? "Đang quá hạn " : "Trễ ") + overdue(due, reference);
             case "ok" -> "Đúng hạn";
-            default -> status.equals("review") ? "Chờ duyệt mới tính" : status.equals("done") ? "Thiếu giờ duyệt" : "Chưa đến hạn";
+            default -> status.equals("review") ? "Chờ duyệt mới tính" : status.equals("done") ? "Thiếu giờ duyệt"
+                : "Chưa đến hạn";
         };
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("id", J.s(task, "id"));
@@ -249,11 +252,39 @@ public final class Reports {
 
     // Cột của tệp Excel: tiêu đề và khóa trong dòng báo cáo
     private static final String[][] COLUMNS = {
-        {"Tên", "person"}, {"Điểm KPI", "score"}, {"Xếp loại tham khảo", "rating"}, {"Số cán bộ", "people"},
-        {"Được giao", "total"}, {"Đã duyệt", "approved"}, {"Tỷ lệ hoàn thành (%)", "donePct"},
-        {"Xong đúng hạn", "onTime"}, {"Xong trễ", "doneLate"}, {"Còn mở, đã trễ", "openLate"}, {"Tổng trễ hạn", "late"},
+        {
+            "Tên", "person"
+        }, {
+            "Điểm KPI", "score"
+        }, {
+            "Xếp loại tham khảo", "rating"
+        }, {
+            "Số cán bộ", "people"
+        },
+        {
+            "Được giao", "total"
+        }, {
+            "Đã duyệt", "approved"
+        }, {
+            "Tỷ lệ hoàn thành (%)", "donePct"
+        },
+        {
+            "Xong đúng hạn", "onTime"
+        }, {
+            "Xong trễ", "doneLate"
+        }, {
+            "Còn mở, đã trễ", "openLate"
+        }, {
+            "Tổng trễ hạn", "late"
+        },
         {"Tỷ lệ đúng hạn (%)", "onTimePct"},
-        {"Số lần nộp", "submitted"}, {"Số lần bị trả", "returned"}, {"Chất lượng (%)", "qualityPct"},
+        {
+            "Số lần nộp", "submitted"
+        }, {
+            "Số lần bị trả", "returned"
+        }, {
+            "Chất lượng (%)", "qualityPct"
+        },
         {"Đang mở", "open"}, {"Chờ duyệt", "review"}};
 
     // Tệp Excel thật gồm hai trang "Cán bộ" và "Phòng ban", mỗi trang có dòng tổng in đậm
@@ -273,7 +304,8 @@ public final class Reports {
                 + "<Relationship Id=\"rId1\" Type=\"" + rel + "/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>");
             put(zip, "xl/workbook.xml", "<workbook " + ns + " xmlns:r=\"" + rel + "\"><sheets>"
                 + "<sheet name=\"Cán bộ\" sheetId=\"1\" r:id=\"rId1\"/><sheet name=\"Phòng ban\" sheetId=\"2\" r:id=\"rId2\"/></sheets></workbook>");
-            put(zip, "xl/_rels/workbook.xml.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+            put(zip, "xl/_rels/workbook.xml.rels",
+                "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
                 + "<Relationship Id=\"rId1\" Type=\"" + rel + "/worksheet\" Target=\"worksheets/sheet1.xml\"/>"
                 + "<Relationship Id=\"rId2\" Type=\"" + rel + "/worksheet\" Target=\"worksheets/sheet2.xml\"/>"
                 + "<Relationship Id=\"rId3\" Type=\"" + rel + "/styles\" Target=\"styles.xml\"/></Relationships>");

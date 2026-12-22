@@ -76,7 +76,8 @@ public final class TrichVanBan {
     private static List<String> noiDongBiNgat(List<DocTep.Doan> doan) {
         List<String> dong = new ArrayList<>();
         for (DocTep.Doan d : doan) {
-            List<String> chu = d.bang().isEmpty() ? List.of(d.chu().split("\\R")) : d.bang().stream().map(h -> String.join(", ", h)).toList();
+            List<String> chu = d.bang().isEmpty() ? List.of(d.chu().split("\\R"))
+                : d.bang().stream().map(h -> String.join(", ", h)).toList();
             for (String c : chu) {
                 String s = c.replaceAll("[\\s\\u00a0]+", " ").trim();
                 if (s.isEmpty()) continue;
@@ -110,10 +111,12 @@ public final class TrichVanBan {
         String[] tu = hoa.toLowerCase(Locale.ROOT).split(" ");
         boolean diaDanh = false, hoaTiep = true;
         for (int i = 0; i < tu.length; i++) {
-            boolean capHanhChinh = List.of("tỉnh", "xã", "phường").contains(tu[i]) || tu[i].equals("phố") && i > 0 && tu[i - 1].equals("thành");
+            boolean capHanhChinh = List.of("tỉnh", "xã", "phường").contains(tu[i]) || tu[i].equals("phố") && i > 0
+                && tu[i - 1].equals("thành");
             if (tu[i].equals("ubnd") || tu[i].equals("hđnd")) tu[i] = tu[i].toUpperCase(Locale.ROOT);
             else if ((hoaTiep || diaDanh) && !tu[i].equals("và") && !(capHanhChinh && i > 0)) tu[i] = vietHoaDau(tu[i]);
-            hoaTiep = i == 0 && List.of("Sở", "Bộ", "Phòng", "Ban", "Cục").contains(tu[i]) || tu[i].endsWith(",") || tu[i].equals("và");
+            hoaTiep = i == 0 && List.of("Sở", "Bộ", "Phòng", "Ban", "Cục").contains(tu[i]) || tu[i].endsWith(",")
+                || tu[i].equals("và");
             if (capHanhChinh) diaDanh = true;
         }
         return String.join(" ", tu);
@@ -137,7 +140,9 @@ public final class TrichVanBan {
     // Việc là các ý có đánh số hoặc gạch đầu dòng; không có thì lấy câu "đề nghị", "yêu cầu"
     private static List<Viec> timViec(List<String> than, Map<String, String> phong) {
         List<String> y = than.stream().filter(d -> d.length() > 25 && DAU_MUC.matcher(d).matches()).toList();
-        if (y.isEmpty()) y = than.stream().filter(d -> d.toLowerCase(Locale.ROOT).matches("(?u).*(đề nghị|yêu cầu|giao ).*") && !d.startsWith("Căn cứ")).toList();
+        if (y.isEmpty())
+            y = than.stream().filter(d -> d.toLowerCase(Locale.ROOT).matches("(?u).*(đề nghị|yêu cầu|giao ).*")
+                && !d.startsWith("Căn cứ")).toList();
         List<Viec> viec = new ArrayList<>();
         for (TachKetLuan.Dong d : TachKetLuan.tach(String.join("\n", y), phong)) {
             if (d.laViec() && viec.size() < 20) viec.add(new Viec(d.cauGoc(), d.han(), d.phong()));
@@ -163,10 +168,15 @@ public final class TrichVanBan {
     }
 
     private static String vietThuong(String s) { return vietHoaDau(s.toLowerCase(Locale.ROOT)); }
-    private static String vietHoaDau(String s) { return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1); }
+    private static String vietHoaDau(String s) {
+        return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
+    }
+
     // Chỉ hạ chữ đầu khi từ đó không viết hoa toàn bộ (UBND, HĐND)
     private static String dauThuong(String s) {
-        return s.length() > 1 && Character.isLowerCase(s.charAt(1)) ? s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1) : s;
+        return s.length() > 1 && Character.isLowerCase(s.charAt(1)) ? s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1)
+            : s;
     }
+
     private static String cat(String s, int dai) { return s.length() <= dai ? s : s.substring(0, dai); }
 }

@@ -62,7 +62,8 @@ public final class WorkflowServlet extends HttpServlet {
             if (Set.of("inviteUser", "inviteLeader", "inviteAdmin", "reinviteUser").contains(action)) {
                 request.setAttribute("invited", Views.of(result));
                 String role = J.s(result, "role");
-                boolean byAdmin = J.s(J.o(J.o(Web.service(request).sessionResult(Web.session(request)), "result"), "user"), "role").equals("admin");
+                boolean byAdmin = J.s(J.o(J.o(Web.service(request).sessionResult(Web.session(request)), "result"), "user"),
+                    "role").equals("admin");
                 boolean leaderRole = action.equals("inviteLeader") || Set.of("ct", "pct").contains(role);
                 String communeBack = !form.text("commune").isBlank() ? form.text("commune") : J.s(result, "commune");
                 request.setAttribute("inviteBack", byAdmin && leaderRole && !communeBack.isBlank()
@@ -81,7 +82,8 @@ public final class WorkflowServlet extends HttpServlet {
             // Chỉ nhận đường dẫn nội bộ dạng /trang?tham-so để quay lại đúng màn đang xem.
             String back = form.text("back");
             boolean safeBack = back.matches("/[a-z0-9][a-z0-9/-]{0,60}(\\?[A-Za-z0-9=&%._-]{0,1200})?");
-            Web.redirect(request, response, (safeBack || back.equals("/")) ? back : destination(action, form.text("kind"), form.text("id"), id));
+            Web.redirect(request, response, (safeBack || back.equals("/")) ? back
+                : destination(action, form.text("kind"), form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (IllegalStateException oversized) {
@@ -93,9 +95,11 @@ public final class WorkflowServlet extends HttpServlet {
     }
 
     // phienBan trống: lấy phiên bản mới nhất và thử lại khi trùng lúc với người khác
-    private static JsonObject luu(HttpServletRequest request, String action, List<?> args, String commandId, String phienBan) throws Exception {
+    private static JsonObject luu(HttpServletRequest request, String action, List<?> args, String commandId,
+        String phienBan) throws Exception {
         for (int lan = 1; ; lan++) {
-            String version = phienBan.isEmpty() ? J.s(Web.service(request).workspaceResult(Web.session(request)), "version") : phienBan;
+            String version = phienBan.isEmpty() ? J.s(Web.service(request).workspaceResult(Web.session(request)), "version")
+                : phienBan;
             try {
                 return Web.service(request).command(Web.session(request), J.obj(
                     "action", action, "args", args, "expectedVersion", version, "commandId", commandId));
@@ -170,13 +174,16 @@ public final class WorkflowServlet extends HttpServlet {
             case "revokeGrant" -> List.of(id, form.text("reason"));
             case "inviteUser" -> List.of(J.obj("name", form.text("name"), "title", form.text("title"), "dept", form.text("dept"),
                 "email", form.text("email"), "phone", form.text("phone"), "skills", form.list("skills")));
-            case "inviteAdmin" -> List.of(J.obj("name", form.text("name"), "email", form.text("email"), "title", form.text("title")));
+            case "saveDept" -> List.of(J.obj("id", id, "name", form.text("name"), "code", form.text("code"),
+                "head", form.text("head"), "members", form.values("members")));
+            case "inviteAdmin" -> List.of(J.obj("name", form.text("name"), "email", form.text("email"), "title",
+                form.text("title")));
             case "replyTicket" -> List.of(id, J.obj("text", form.text("text"), "status", form.text("status")));
             case "assignTicket" -> List.of(id, form.text("handler"));
             case "rateTicket" -> List.of(id, Integer.parseInt(form.number("stars").split("\\.")[0]), form.text("comment"));
             case "setOrgSwitch" -> List.of(form.text("key"), form.text("value").equals("true"));
             case "reinviteUser", "cancelInvitation", "reactivate", "revokeSession", "revokeSupport",
-                "lockUser", "unlockUser", "logoutUser" -> List.of(id);
+                "lockUser", "unlockUser", "logoutUser", "closeDept", "openDept" -> List.of(id);
             case "confirmHandover" -> List.of(form.handover());
             case "communeDecide" -> {
                 String decision = form.text("decision");
@@ -214,6 +221,7 @@ public final class WorkflowServlet extends HttpServlet {
             case "markRead", "markAllRead" -> "/thong-bao";
             case "createGrant", "revokeGrant", "revokeSession", "logoutOthers" -> "/uy-quyen";
             case "cancelInvitation", "reactivate" -> "/can-bo";
+            case "saveDept", "closeDept", "openDept" -> "/phong-ban";
             case "confirmHandover" -> "/ban-giao";
             case "communeDecide", "revokeSupport" -> "/ho-tro";
             case "saveOrgSettings", "setOrgSwitch" -> "/cai-dat";
@@ -261,7 +269,8 @@ public final class WorkflowServlet extends HttpServlet {
                 .filter(value -> !value.isBlank()).distinct().toList();
             return J.obj("title", text("title"), "desc", text("description"), "dept", text("dept"),
                 "owner", text("owner"), "collab", values("collab"), "due", text("due"),
-                "pr", text("priority"), "cl", checklist, "doc", text("doc"), "event", text("event"), "draft", text("save").equals("draft"));
+                "pr", text("priority"), "cl", checklist, "doc", text("doc"), "event", text("event"), "draft", text("save")
+                    .equals("draft"));
         }
 
         boolean sent(String field) { return request.getParameter(field) != null; }

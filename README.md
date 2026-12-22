@@ -103,6 +103,7 @@ Phần mềm mang tên **Hành chính số**. Giao diện dùng chữ Radio Cana
 | Kết luận cuộc họp | Dán nội dung kết luận vào lịch họp, phần mềm tách từng dòng thành việc nháp và gợi ý phòng, người, hạn theo quy tắc (không dùng AI); người chủ trì kiểm tra rồi giao tất cả một lần. |
 | Báo cáo và chấm KPI | Chọn kỳ tháng, quý, năm hoặc tự chọn ngày; biểu đồ; điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
 | Duyệt kết quả | Danh sách bên trái, nội dung đã nộp bên phải; duyệt hoặc trả lại kèm nhận xét, đánh dấu đầu việc cần làm lại. |
+| Phòng ban | Thêm, sửa tên và ký hiệu, chọn trưởng phòng, chuyển người kèm việc đang mở, ngừng dùng khi phòng đã trống. Cần quyền Cài đặt đơn vị cho cả xã. |
 | Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
 | Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
 | Ủy quyền | Cấp quyền trong phạm vi mình có, thu hồi có lý do. Ngoài quyền xử lý công việc còn có Cài đặt đơn vị; Bàn giao, khóa tài khoản; Cho quản trị xem dữ liệu. |
@@ -145,8 +146,10 @@ WAR nằm ở `target/doan.war`. Khi Tomcat local đang chạy, `.\scripts\Smoke
 
 ## Cấu trúc mã
 
+Mới vào dự án thì đọc [Hướng dẫn đọc code](docs/huong-dan-doc-code.md). Muốn biết từng chức năng dùng thế nào thì đọc [Hướng dẫn thao tác](docs/huong-dan-thao-tac.md).
+
 - `src/main/java/vn/ubnd/doan/controller/` nhận yêu cầu và chuyển kết quả sang JSP.
-- `service/` cùng `repository/` giữ các quy tắc từ backend Java cũ và lưu snapshot có khóa.
+- `service/` giữ quy tắc nghiệp vụ, mỗi chức năng một tệp (`CongViec`, `VanBan`, `PhongBan`...); `WorkspaceService` giữ dữ liệu, kiểm tra quyền và nhận lệnh. `repository/` lưu snapshot có khóa.
 - `model/` chuyển dữ liệu đã lọc quyền thành dữ liệu hiển thị: `TaskBoard` (lọc, sắp xếp, Kanban, trạng thái hạn), `Dashboard` (tổng quan), `Agenda` (lịch ngày/tuần/tháng/danh sách, trùng giờ, lời mời), `People` (cán bộ, bàn giao), `Access` (ủy quyền), `Assistant` (hỏi nhanh), `Reports` (báo cáo, KPI, tệp Excel), `Views` (định dạng ngày giờ, hàm EL `ui:*`). `filter/` kiểm tra phiên và CSRF.
 - `src/main/webapp/WEB-INF/views/` chứa JSP, `WEB-INF/tags/` chứa tag dùng chung (nhãn trạng thái, hạn, ưu tiên, avatar, thanh tiến độ), `WEB-INF/ui.tld` khai báo hàm EL. `src/main/webapp/assets/` chứa CSS, JS và font.
 - `src/test/java/` có các ca kiểm thử nghiệp vụ Java. `src/main/resources/demo/` chứa dữ liệu mẫu trong WAR.

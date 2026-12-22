@@ -15,7 +15,9 @@ final class EmailCheck {
     EmailCheck(WorkspaceService service) { s = service; }
 
     static String newCode() { return String.format(Locale.ROOT, "%06d", J.RANDOM.nextInt(1_000_000)); }
-    static String mask(String email) { return email.isBlank() ? "" : email.charAt(0) + "***" + email.substring(email.indexOf('@')); }
+    static String mask(String email) {
+        return email.isBlank() ? "" : email.charAt(0) + "***" + email.substring(email.indexOf('@'));
+    }
 
     // Email đã xác minh của một người, chưa có thì trống
     String verified(String uid) { return J.s(J.o(J.o(s.state(), "otpEmails"), uid), "email"); }
@@ -33,9 +35,11 @@ final class EmailCheck {
     // Gửi mã tới địa chỉ mới; chạy trên máy mà chưa có dịch vụ thư thì trả mã để hiện lên màn hình
     JsonObject send(JsonObject session, String rawEmail, String password) throws Exception {
         String email = rawEmail.trim().toLowerCase(Locale.ROOT), code = newCode();
-        J.check(email.length() <= 200 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+"), 400, "VALIDATION", "Email không hợp lệ.");
+        J.check(email.length() <= 200 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+"),
+            400, "VALIDATION", "Email không hợp lệ.");
         boolean byMail = s.mail().ready();
-        J.check(byMail || !s.isShared(), 501, "INTEGRATION_NOT_CONFIGURED", "Hệ thống chưa bật gửi thư nên chưa xác minh được email.");
+        J.check(byMail || !s.isShared(),
+            501, "INTEGRATION_NOT_CONFIGURED", "Hệ thống chưa bật gửi thư nên chưa xác minh được email.");
         checkPassword(session, password);
         synchronized (s) {
             JsonObject u = s.me(s.ensureSession(session));
@@ -46,7 +50,8 @@ final class EmailCheck {
             sent.add(s.epoch());
             JsonObject backup = s.state().deepCopy();
             try {
-                all.add(J.s(u, "id"), J.obj("email", email, "hash", J.sha(J.s(u, "id") + ":" + code), "expires", s.epoch() + CODE_SECONDS, "wrong", 0, "sent", sent));
+                all.add(J.s(u, "id"), J.obj("email", email, "hash", J.sha(J.s(u, "id") + ":" + code),
+                    "expires", s.epoch() + CODE_SECONDS, "wrong", 0, "sent", sent));
                 s.save();
             } catch (IOException failure) { s.restore(backup); throw failure; }
         }
@@ -67,7 +72,8 @@ final class EmailCheck {
                     check.addProperty("wrong", J.n(check, "wrong") + 1);
                     s.save();
                     long left = MAX_WRONG - J.n(check, "wrong");
-                    throw new ApiError(400, "INVALID_OTP", left > 0 ? "Mã chưa đúng. Bạn còn " + left + " lần nhập." : "Bạn đã nhập sai 5 lần. Hãy gửi lại mã.");
+                    throw new ApiError(400, "INVALID_OTP", left > 0 ? "Mã chưa đúng. Bạn còn " + left + " lần nhập."
+                        : "Bạn đã nhập sai 5 lần. Hãy gửi lại mã.");
                 }
                 String email = J.s(check, "email");
                 check.addProperty("hash", "");
@@ -99,12 +105,15 @@ final class EmailCheck {
     void deliver(String to, String subject, String code, int minutes) {
         try {
             // Mã nằm ngay trong tiêu đề để đọc được từ thanh thông báo của điện thoại
-            s.mail().send(to, code + " là " + subject.toLowerCase(Locale.ROOT) + " của bạn", "Mã của bạn là " + code + ", dùng được trong " + minutes
-                + " phút.\nKhông đưa mã này cho bất kỳ ai, kể cả người của bộ phận hỗ trợ.", MauThu.ma(subject, code, minutes, s.mail().logo()));
+            s.mail().send(to, code + " là " + subject.toLowerCase(Locale.ROOT) + " của bạn",
+                "Mã của bạn là " + code + ", dùng được trong " + minutes
+                + " phút.\nKhông đưa mã này cho bất kỳ ai, kể cả người của bộ phận hỗ trợ.", MauThu.ma(subject, code, minutes,
+                    s.mail().logo()));
         } catch (IOException failure) {
             // Chạy trên máy thì nói rõ cần sửa gì, bản dùng chung chỉ ghi vào nhật ký máy chủ
             System.getLogger("doan").log(System.Logger.Level.WARNING, "Chưa gửi được thư: " + failure.getMessage());
-            throw new ApiError(502, "MAIL_FAILED", s.isShared() ? "Chưa gửi được thư. Hãy thử lại sau ít phút." : "Chưa gửi được thư. " + failure.getMessage());
+            throw new ApiError(502, "MAIL_FAILED", s.isShared() ? "Chưa gửi được thư. Hãy thử lại sau ít phút."
+                : "Chưa gửi được thư. " + failure.getMessage());
         }
     }
 
@@ -114,17 +123,18 @@ final class EmailCheck {
         synchronized (s) {
             JsonObject u = s.me(s.ensureSession(session)), credential = J.o(J.o(s.state(), "credentials"), J.s(u, "id"));
             email = J.s(u, "email").toLowerCase(Locale.ROOT);
-            s.reserveLogin(email);
+            s.dangNhap.reserveLogin(email);
             salt = J.s(credential, "salt");
             hash = J.s(credential, "hash");
         }
-        boolean right = !salt.isBlank() && password != null && J.constant(hash, WorkspaceService.passwordHash(password, salt));
+        boolean right = !salt.isBlank() && password != null && J.constant(hash, DangNhap.passwordHash(password, salt));
         J.check(right, 403, "INVALID_CREDENTIALS", "Mật khẩu hiện tại chưa đúng.");
-        synchronized (s) { s.releaseLogin(email); }
+        synchronized (s) { s.dangNhap.releaseLogin(email); }
     }
 
     private void tellOwner(JsonObject u, String title) {
-        s.list("notifs").add(J.obj("id", "n_" + java.util.UUID.randomUUID(), "to", J.s(u, "id"), "type", "system", "title", title, "body",
+        s.list("notifs").add(J.obj("id", "n_" + java.util.UUID.randomUUID(), "to", J.s(u, "id"), "type", "system", "title", title,
+            "body",
             "Nếu không phải bạn làm, hãy đổi lại ngay và báo quản trị.", "at", s.now(), "read", false, "tenantId", s.tenant(u),
             "target", J.obj("kind", "email", "id", "")));
     }

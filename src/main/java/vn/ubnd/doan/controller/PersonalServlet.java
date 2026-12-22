@@ -45,9 +45,11 @@ public final class PersonalServlet extends HttpServlet {
         try {
             switch (Web.text(request, "step")) {
                 case "gui" -> {
-                    JsonObject sent = service.sendEmailCode(session, Web.text(request, "email"), request.getParameter("password"));
+                    JsonObject sent = service.sendEmailCode(session, Web.text(request, "email"),
+                        request.getParameter("password"));
                     request.getSession().setAttribute(DEMO_CODE, J.s(sent, "demoCode"));
-                    Web.message(request, sent.has("demoCode") ? "Đã tạo mã xác minh." : "Đã gửi mã tới " + J.s(sent, "email") + ".");
+                    Web.message(request, sent.has("demoCode") ? "Đã tạo mã xác minh."
+                        : "Đã gửi mã tới " + J.s(sent, "email") + ".");
                 }
                 case "xac-nhan" -> {
                     service.confirmEmailCode(session, Web.text(request, "code"));
@@ -95,7 +97,8 @@ public final class PersonalServlet extends HttpServlet {
     // Bật hoặc tắt thông báo đẩy cho một trình duyệt
     private void setPush(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
-            Web.service(request).setPush(Web.session(request), Web.text(request, "endpoint"), Web.text(request, "viec").equals("bat"));
+            Web.service(request).setPush(Web.session(request), Web.text(request, "endpoint"),
+                Web.text(request, "viec").equals("bat"));
             json(response, 200, J.obj("ok", true));
         } catch (ApiError failure) {
             json(response, failure.status(), J.obj("loi", failure.getMessage()));
@@ -126,7 +129,8 @@ public final class PersonalServlet extends HttpServlet {
             var perms = ctx.admin() ? Access.ADMIN_PERMS : Access.PERMS;
             request.setAttribute("myPerms", perms.entrySet().stream()
                 .filter(perm -> ctx.quyen().contains(perm.getKey())).map(java.util.Map.Entry::getValue).toList());
-            request.setAttribute("myGrants", Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate())
+            request.setAttribute("myGrants",
+                Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate())
                 .stream().filter(grant -> "in".equals(grant.get("direction"))).toList());
             String title = switch (tab) {
                 case "bao-mat" -> "Email và bảo mật";
@@ -140,7 +144,13 @@ public final class PersonalServlet extends HttpServlet {
     }
 
     private static String pushKey(WorkspaceService service) throws IOException {
-        try { return service.pushKey(); } catch (IOException failure) { throw failure; } catch (Exception failure) { throw new IOException(failure); }
+        try {
+            return service.pushKey();
+        } catch (IOException failure) {
+            throw failure;
+        } catch (Exception failure) {
+            throw new IOException(failure);
+        }
     }
 
     // Thông báo của người đăng nhập, mới nhất lên đầu

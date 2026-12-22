@@ -36,6 +36,13 @@
 .hen b { font-weight: 600; }
 .hen + .hen { margin-top: 4px; }
 
+/* Phòng ban */
+.pb th[scope="row"] { width: 32%; }
+.pb td:last-child form { display: inline-block; margin: 0 0 0 6px; }
+.pb-chuyen summary { cursor: pointer; font-weight: 500; }
+.pb-chuyen fieldset { margin-top: 12px; }
+.pb-chuyen .check { display: flex; min-height: 36px; }
+
 /* Ủy quyền */
 .uq th[scope="row"] { width: 30%; }
 .uq :is(td, th[scope="row"]) { vertical-align: top; }

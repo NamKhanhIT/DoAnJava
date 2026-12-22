@@ -59,7 +59,8 @@ public class MailSender {
     // Nói rõ vì sao dịch vụ thư từ chối, để người cài đặt biết chỗ cần sửa
     static String loi(int status, String body) {
         String chu = body.toLowerCase(java.util.Locale.ROOT);
-        if (chu.contains("ip address") || chu.contains("unrecognised ip")) return "Dịch vụ thư chặn địa chỉ mạng của máy này. Hãy cho phép địa chỉ đó trong phần bảo mật của dịch vụ.";
+        if (chu.contains("ip address") || chu.contains("unrecognised ip"))
+            return "Dịch vụ thư chặn địa chỉ mạng của máy này. Hãy cho phép địa chỉ đó trong phần bảo mật của dịch vụ.";
         if (status == 401) return "Khóa mail.key không đúng hoặc đã bị xóa.";
         if (chu.contains("sender")) return "Địa chỉ mail.from chưa được xác minh ở dịch vụ thư.";
         if (status == 402 || status == 429) return "Đã hết lượt gửi thư, hãy thử lại sau.";
@@ -67,7 +68,8 @@ public class MailSender {
     }
 
     public void send(String to, String subject, String text, String html) throws IOException {
-        if (key.startsWith("xsmtpsib-")) throw new IOException("mail.key đang là khóa SMTP (xsmtpsib-). Hãy tạo khóa API (xkeysib-) rồi thay vào tệp " + LOCAL_CONFIG_FILE + ".");
+        if (key.startsWith("xsmtpsib-"))
+            throw new IOException("mail.key đang là khóa SMTP (xsmtpsib-). Hãy tạo khóa API (xkeysib-) rồi thay vào tệp " + LOCAL_CONFIG_FILE + ".");
         JsonObject body = J.obj("sender", Map.of("name", name, "email", from), "to", List.of(Map.of("email", to)),
             "subject", subject, "textContent", text, "htmlContent", html);
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))

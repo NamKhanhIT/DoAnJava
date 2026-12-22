@@ -73,7 +73,8 @@ public final class SupportServlet extends HttpServlet {
             if (!ticketId.isEmpty() && !J.s(request, "ticket").equals(ticketId)) continue;
             Map<String, Object> row = Views.map(request);
             String expires = J.s(request, "expiresAt");
-            if (J.s(request, "status").equals("granted") && !expires.isBlank() && expires.compareTo(now) <= 0) row.put("status", "expired");
+            if (J.s(request, "status").equals("granted") && !expires.isBlank() && expires.compareTo(now) <= 0)
+                row.put("status", "expired");
             row.put("maxHours", J.s(request, "durReq").replace("giờ", "").trim().replace(',', '.'));
             rows.add(row);
         }
@@ -93,7 +94,9 @@ public final class SupportServlet extends HttpServlet {
         request.setAttribute("dataRequests", support ? dataRequests(ctx, id) : List.of());
         request.setAttribute("scopes", Support.SCOPES);
         for (JsonObject commune : Views.rows(J.a(ctx.workspace(), "communes"))) {
-            if (J.s(commune, "id").equals(J.s(ticket, "commune"))) request.setAttribute("communeName", J.s(commune, "display").isBlank() ? J.s(commune, "name") : J.s(commune, "display"));
+            if (J.s(commune, "id").equals(J.s(ticket, "commune")))
+                request.setAttribute("communeName", J.s(commune, "display").isBlank() ? J.s(commune, "name")
+                    : J.s(commune, "display"));
         }
         if (ctx.admin()) {
             String perm = support ? "hoTro" : "gopY";
@@ -119,7 +122,8 @@ public final class SupportServlet extends HttpServlet {
     // Tên trạng thái theo loại phiếu, dùng cho dòng trao đổi
     private static Map<String, String> statusNames(JsonObject ticket) {
         Map<String, String> names = new java.util.LinkedHashMap<>();
-        for (String status : List.of("doing", "waiting", "solved", "closed")) names.put(status, Support.status(J.s(ticket, "kind"), status));
+        for (String status : List.of("doing", "waiting", "solved", "closed"))
+            names.put(status, Support.status(J.s(ticket, "kind"), status));
         return names;
     }
 
@@ -132,7 +136,8 @@ public final class SupportServlet extends HttpServlet {
             String kind = request.getServletPath().equals("/ho-tro") ? "support" : "feedback";
             String version = Web.text(request, "version");
             J.check(version.matches("[0-9]{1,18}"), 400, "VALIDATION", "Thiếu phiên bản dữ liệu.");
-            boolean multipart = String.valueOf(request.getContentType()).startsWith("multipart/");   // không kèm ảnh thì JS gửi biểu mẫu thường
+            // không kèm ảnh thì JS gửi biểu mẫu thường
+            boolean multipart = String.valueOf(request.getContentType()).startsWith("multipart/");
             Part part = multipart ? request.getPart("file") : null;
             boolean hasImage = part != null && part.getSize() > 0;
             byte[] image = {};
@@ -140,12 +145,15 @@ public final class SupportServlet extends HttpServlet {
                 try (var input = part.getInputStream()) { image = input.readAllBytes(); }
                 service.checkImage(image, String.valueOf(part.getSubmittedFileName()));
             }
-            JsonObject saved = service.command(Web.session(request), J.obj("action", "createTicket", "args", List.of(J.obj("kind", kind,
-                "type", Web.text(request, "type"), "level", Web.text(request, "level"), "title", Web.text(request, "title"), "body", Web.text(request, "body"))),
+            JsonObject saved = service.command(Web.session(request),
+                J.obj("action", "createTicket", "args", List.of(J.obj("kind", kind,
+                "type", Web.text(request, "type"), "level", Web.text(request, "level"), "title", Web.text(request,
+                    "title"), "body", Web.text(request, "body"))),
                 "expectedVersion", version, "commandId", Web.text(request, "commandId")));
             String id = J.s(J.o(saved, "result"), "id");
             if (hasImage) {
-                service.attachFile(Web.session(request), J.obj("contextType", "ticket", "contextId", id, "name", part.getSubmittedFileName(),
+                service.attachFile(Web.session(request),
+                    J.obj("contextType", "ticket", "contextId", id, "name", part.getSubmittedFileName(),
                     "contentBase64", Base64.getEncoder().encodeToString(image)));
             }
             Web.success(request, "createTicket");

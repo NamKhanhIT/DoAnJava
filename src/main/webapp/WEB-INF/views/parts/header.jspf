@@ -38,7 +38,7 @@
         <c:when test="${section eq 'support'}"><c:set var="cssTrang" value="ho-tro"/></c:when>
         <c:when test="${section eq 'assistant'}"><c:set var="cssTrang" value="tro-ly"/></c:when>
         <c:when test="${section eq 'settings' or section eq 'personal'}"><c:set var="cssTrang" value="dieu-hanh,cai-dat"/></c:when>
-        <c:when test="${section eq 'staff' or section eq 'access' or section eq 'handover' or section eq 'guide'}"><c:set var="cssTrang" value="dieu-hanh"/></c:when>
+        <c:when test="${section eq 'staff' or section eq 'phong-ban' or section eq 'access' or section eq 'handover' or section eq 'guide'}"><c:set var="cssTrang" value="dieu-hanh"/></c:when>
         <c:otherwise><c:set var="cssTrang" value="tong-quan"/></c:otherwise>
     </c:choose>
     <c:forTokens var="css" items="${cssTrang}" delims=",">

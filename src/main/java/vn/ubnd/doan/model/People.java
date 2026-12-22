@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import vn.ubnd.doan.service.J;
@@ -38,6 +39,8 @@ public final class People {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", id);
             row.put("name", J.s(dept, "name"));
+            row.put("code", J.s(dept, "code").isBlank() ? id.toUpperCase(Locale.ROOT) : J.s(dept, "code"));
+            row.put("closed", J.b(dept, "closed"));
             row.put("head", J.s(dept, "head"));
             row.put("members", members);
             row.put("open", open);
@@ -94,7 +97,8 @@ public final class People {
                     if (J.s(user, "id").equals(uid) || !J.s(user, "status").equals("active")
                         || !Set.of("ct", "pct").contains(J.s(user, "role"))) continue;
                     if (status.equals("review") && owner && J.s(user, "id").equals(J.s(task, "assigner"))) continue;
-                    candidates.add(Map.of("id", J.s(user, "id"), "name", J.s(user, "name"), "title", J.s(user, "title") + " (lãnh đạo)"));
+                    candidates.add(Map.of("id", J.s(user, "id"), "name", J.s(user, "name"), "title",
+                        J.s(user, "title") + " (lãnh đạo)"));
                 }
             }
             Map<String, Object> row = new LinkedHashMap<>();

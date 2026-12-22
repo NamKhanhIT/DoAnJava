@@ -34,8 +34,8 @@ final class Digest {
             JsonObject u = raw.getAsJsonObject();
             if (!s.active(u) || s.admin(u) || s.communePaused(u)) continue;
             String uid = J.s(u, "id");
-            JsonObject prefs = s.prefsOf(uid), digest = J.o(prefs, "digest");
-            if (!WorkspaceService.groupOn(prefs, "digest")) continue;
+            JsonObject prefs = s.thongBao.prefsOf(uid), digest = J.o(prefs, "digest");
+            if (!ThongBao.groupOn(prefs, "digest")) continue;
             if (J.b(digest, "daily") && workingDay(u, now.toLocalDate()) && isTime(uid + ":ngay", time(J.s(digest, "at")), now)) {
                 marks.put(uid + ":ngay", now.toLocalDate().toString());
                 add(notes, u, "Bản tin sáng", morning(u, now));
@@ -62,7 +62,11 @@ final class Digest {
     }
 
     private static LocalTime time(String value) {
-        try { return LocalTime.parse(value); } catch (RuntimeException invalid) { return LocalTime.of(7, 30); }
+        try {
+            return LocalTime.parse(value);
+        } catch (RuntimeException invalid) {
+            return LocalTime.of(7, 30);
+        }
     }
 
     private boolean workingDay(JsonObject u, LocalDate day) {
@@ -71,7 +75,8 @@ final class Digest {
 
     private void add(List<JsonObject> notes, JsonObject u, String title, List<String> lines) {
         if (lines.isEmpty()) return; // không có gì để báo thì không gửi
-        notes.add(J.obj("id", "n_" + UUID.randomUUID(), "to", J.s(u, "id"), "type", "digest", "title", title + ": " + lines.get(0),
+        notes.add(J.obj("id", "n_" + UUID.randomUUID(), "to", J.s(u, "id"), "type", "digest", "title",
+            title + ": " + lines.get(0),
             "body", String.join(". ", lines.subList(1, lines.size())), "at", s.now(), "read", false, "tenantId", s.tenant(u),
             "target", J.obj("kind", "mine", "id", "")));
     }
@@ -80,7 +85,7 @@ final class Digest {
         int today = 0, late = 0, review = 0, meetings = 0;
         for (JsonObject t : tasks(u)) {
             String status = J.s(t, "st");
-            if (status.equals("review") && s.approver(u, t)) review++;
+            if (status.equals("review") && s.congViec.approver(u, t)) review++;
             if (!J.s(t, "owner").equals(J.s(u, "id")) || !Set.of("todo", "doing").contains(status)) continue;
             LocalDateTime due = Views.parse(J.s(t, "due"), LocalTime.of(23, 59));
             if (due == null) continue;
@@ -89,9 +94,12 @@ final class Digest {
         }
         for (JsonElement raw : s.list("events")) {
             JsonObject e = raw.getAsJsonObject();
-            if (s.canSeeEvent(u, e) && !J.s(e, "status").equals("cancelled") && now.toLocalDate().equals(Views.day(J.s(e, "start")))) meetings++;
+            if (s.lichHop.canSeeEvent(u, e) && !J.s(e, "status").equals("cancelled")
+                && now.toLocalDate().equals(Views.day(J.s(e, "start"))))
+                meetings++;
         }
-        return lines(late, " việc trễ hạn", today, " việc đến hạn hôm nay", review, " việc chờ bạn duyệt", meetings, " lịch trong ngày");
+        return lines(late, " việc trễ hạn", today, " việc đến hạn hôm nay", review, " việc chờ bạn duyệt", meetings,
+            " lịch trong ngày");
     }
 
     private List<String> week(JsonObject u, LocalDateTime now) {
@@ -101,7 +109,10 @@ final class Digest {
             // việc mình làm và việc mình giao
             if (!J.s(t, "owner").equals(J.s(u, "id")) && !J.s(t, "assigner").equals(J.s(u, "id"))) continue;
             LocalDate finished = Views.day(J.s(t, "completedAt"));
-            if (J.s(t, "st").equals("done")) { if (finished != null && !finished.isBefore(monday)) done++; continue; }
+            if (J.s(t, "st").equals("done")) {
+                if (finished != null && !finished.isBefore(monday)) done++;
+                continue;
+            }
             open++;
             LocalDateTime due = Views.parse(J.s(t, "due"), LocalTime.of(23, 59));
             if (due != null && due.isBefore(now)) late++;
@@ -113,7 +124,7 @@ final class Digest {
         List<JsonObject> rows = new ArrayList<>();
         for (JsonElement raw : s.list("tasks")) {
             JsonObject t = raw.getAsJsonObject();
-            if (!J.s(t, "st").equals("draft") && s.canSeeTask(u, t)) rows.add(t);
+            if (!J.s(t, "st").equals("draft") && s.congViec.canSeeTask(u, t)) rows.add(t);
         }
         return rows;
     }

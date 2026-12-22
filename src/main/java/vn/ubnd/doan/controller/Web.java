@@ -6,6 +6,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import vn.ubnd.doan.config.DemoApplication;
@@ -53,7 +54,8 @@ public final class Web {
     static String device(String userAgent) {
         String ua = userAgent == null ? "" : userAgent;
         String trinhDuyet = ua.contains("Edg") ? "Edge" : ua.contains("coc_coc") ? "Cốc Cốc" : ua.contains("OPR/") ? "Opera"
-            : ua.contains("Firefox") ? "Firefox" : ua.contains("Chrome") ? "Chrome" : ua.contains("Safari") ? "Safari" : "Trình duyệt";
+            : ua.contains("Firefox") ? "Firefox" : ua.contains("Chrome") ? "Chrome" : ua.contains("Safari") ? "Safari"
+                : "Trình duyệt";
         String may = ua.contains("Android") ? "Android" : ua.contains("iPhone") ? "iPhone" : ua.contains("iPad") ? "iPad"
             : ua.contains("Windows") ? "Windows" : ua.contains("Mac OS") ? "máy Mac" : ua.contains("Linux") ? "Linux" : "";
         return may.isEmpty() ? trinhDuyet : trinhDuyet + " trên " + may;
@@ -62,17 +64,21 @@ public final class Web {
     static String successMessage(String action) {
         if (action.startsWith("delete") || action.startsWith("remove")) return "Đã xóa thành công.";
         if (action.startsWith("update")) return "Đã cập nhật thành công.";
-        if (action.startsWith("create") && !action.equals("createTicket") || action.startsWith("add") || action.equals("registerIncoming")
-                || action.equals("attachTaskFile")) return "Đã thêm thành công.";
+        if (action.equals("createTicket")) return "Đã gửi. Bạn sẽ được báo khi có trả lời.";
+        if (action.startsWith("create") || action.startsWith("add") || List.of("registerIncoming", "attachTaskFile").contains(action)) {
+            return "Đã thêm thành công.";
+        }
         return switch (action) {
             case "markAllRead" -> "Đã đánh dấu tất cả thông báo là đã đọc.";
             case "markRead" -> "Đã đánh dấu thông báo là đã đọc.";
             case "inviteUser", "inviteLeader", "inviteAdmin" -> "Đã tạo lời mời.";
-            case "createTicket" -> "Đã gửi. Bạn sẽ được báo khi có trả lời.";
             case "replyTicket" -> "Đã gửi trả lời.";
             case "assignTicket" -> "Đã chuyển người xử lý.";
             case "rateTicket" -> "Cảm ơn bạn đã chấm điểm.";
             case "adminRequest" -> "Đã gửi yêu cầu xem dữ liệu.";
+            case "saveDept" -> "Đã lưu phòng ban.";
+            case "closeDept" -> "Đã ngừng dùng phòng ban.";
+            case "openDept" -> "Đã mở lại phòng ban.";
             case "lockUser" -> "Đã khóa tài khoản.";
             case "unlockUser" -> "Đã mở khóa tài khoản.";
             case "logoutUser" -> "Đã đăng xuất tài khoản khỏi mọi thiết bị.";

@@ -32,8 +32,10 @@ public final class Nav {
             admin.add(item("qt-tong", "Tổng quan", "/quan-tri", "i-home", 0));
             if (quyen.contains("qtDonVi")) admin.add(item("qt-xa", "Đơn vị", "/quan-tri/xa", "i-folder", 0));
             if (quyen.contains("qtTaiKhoan")) admin.add(item("qt-taikhoan", "Tài khoản", "/quan-tri/tai-khoan", "i-users", 0));
-            if (quyen.contains("qtHoTro")) admin.add(item("qt-hotro", "Hỗ trợ", "/quan-tri/ho-tro", "i-chat", newTickets(workspace, "support")));
-            if (quyen.contains("qtGopY")) admin.add(item("qt-gopy", "Góp ý", "/quan-tri/gop-y", "i-mail", newTickets(workspace, "feedback")));
+            if (quyen.contains("qtHoTro"))
+                admin.add(item("qt-hotro", "Hỗ trợ", "/quan-tri/ho-tro", "i-chat", newTickets(workspace, "support")));
+            if (quyen.contains("qtGopY"))
+                admin.add(item("qt-gopy", "Góp ý", "/quan-tri/gop-y", "i-mail", newTickets(workspace, "feedback")));
             if (quyen.contains("qtCapQuyen")) admin.add(item("qt-capquyen", "Cấp quyền", "/quan-tri/cap-quyen", "i-key", 0));
             admin.add(item("qt-nhatky", "Nhật ký", "/quan-tri/nhat-ky", "i-list", 0));
             return new Menu(List.of(group("qt", "Quản trị", "i-shield", current, admin)), List.of());
@@ -54,6 +56,7 @@ public final class Nav {
             item("bao-cao", "Báo cáo, chấm KPI", "/bao-cao", "i-chart", 0),
             item("can-bo", "Danh bạ và lịch cán bộ", "/can-bo", "i-users", 0),
             item("uy-quyen", "Ủy quyền", "/uy-quyen", "i-key", 0)));
+        if (quyen.contains("orgSettings")) manage.add(item("phong-ban", "Phòng ban", "/phong-ban", "i-folder", 0));
         if (quyen.contains("handover")) manage.add(item("ban-giao", "Bàn giao", "/ban-giao", "i-return", 0));
 
         List<Group> groups = List.of(
@@ -105,6 +108,7 @@ public final class Nav {
             case "/viec-can-xu-ly" -> "can-xu-ly";
             case "/cho-duyet" -> "duyet";
             case "/can-bo" -> "can-bo";
+            case "/phong-ban" -> "phong-ban";
             case "/ban-giao" -> "ban-giao";
             case "/uy-quyen" -> "uy-quyen";
             case "/thong-bao" -> "thong-bao";

@@ -127,7 +127,8 @@ public final class TaskServlet extends HttpServlet {
     }
 
     // Cán bộ đang hoạt động của từng phòng được giao việc, kèm số việc đang mở và số việc trễ
-    static List<Map<String, Object>> staffLoad(List<JsonObject> depts, List<JsonObject> users, List<JsonObject> tasks, LocalDateTime now) {
+    static List<Map<String, Object>> staffLoad(List<JsonObject> depts, List<JsonObject> users, List<JsonObject> tasks,
+        LocalDateTime now) {
         List<JsonObject> active = users.stream().filter(user -> J.s(user, "status").equals("active")).toList();
         List<Map<String, Object>> result = new ArrayList<>();
         for (Map<String, Object> dept : People.departments(depts, active, tasks, now)) {

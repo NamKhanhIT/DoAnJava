@@ -19,7 +19,8 @@ import vn.ubnd.doan.model.XuatWord;
 import vn.ubnd.doan.service.J;
 
 // Phân hệ văn bản: sổ văn bản đến/đi, tiếp nhận văn bản đến, chi tiết và soạn văn bản đi
-@WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan", "/van-ban/giay", "/van-ban/in", "/van-ban/word"})
+@WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan", "/van-ban/giay", "/van-ban/in",
+    "/van-ban/word"})
 public final class DocumentServlet extends HttpServlet {
     private static final int PAGE_SIZE = 7;
 
@@ -29,7 +30,8 @@ public final class DocumentServlet extends HttpServlet {
             String id = Web.text(request, "id");
             switch (request.getServletPath()) {
                 case "/van-ban/tiep-nhan" -> {
-                    J.check(ctx.service().may(ctx.session(), "docImport", null), 403, "FORBIDDEN", "Bạn chưa có quyền tiếp nhận văn bản.");
+                    J.check(ctx.service().may(ctx.session(), "docImport", null),
+                        403, "FORBIDDEN", "Bạn chưa có quyền tiếp nhận văn bản.");
                     // Mặc định văn thư tự nhập (sample = null); ?mau= điền sẵn theo một mẫu.
                     request.setAttribute("sample", IncomingSample.fromKey(Web.text(request, "mau")));
                     request.setAttribute("samples", IncomingSample.values());
@@ -74,16 +76,19 @@ public final class DocumentServlet extends HttpServlet {
                     request.setAttribute("loaiVanBan", TheThuc.LOAI.keySet());
                     request.setAttribute("doKhan", TheThuc.DO_KHAN);
                     request.setAttribute("today", ctx.time().toLocalDate().toString());
-                    request.setAttribute("assignDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "assign", true)));
+                    request.setAttribute("assignDepts",
+                        Views.of(ctx.service().permittedDepartments(ctx.session(), "assign", true)));
                     request.setAttribute("approverCandidates", Views.of(ctx.service().approverCandidates(ctx.session())));
                     WorkspacePage.page(request, response, "outgoing", "Soạn văn bản đi", "docs");
                 }
                 case "/van-ban/in", "/van-ban/word" -> {
                     JsonObject document = WorkspacePage.find(ctx.workspace(), "docs", id);
-                    J.check(J.s(document, "dir").equals("out") && !J.s(document, "body").isBlank(), 404, "NOT_FOUND", "Văn bản này không có nội dung soạn trên trang.");
+                    J.check(J.s(document, "dir").equals("out") && !J.s(document, "body").isBlank(),
+                        404, "NOT_FOUND", "Văn bản này không có nội dung soạn trên trang.");
                     dungGiay(request, ctx, document);
                     if (request.getServletPath().endsWith("/word")) {
-                        guiWord(response, (Giay) request.getAttribute("giay"), J.s(document, "type") + " " + J.s(document, "title"));
+                        guiWord(response, (Giay) request.getAttribute("giay"),
+                            J.s(document, "type") + " " + J.s(document, "title"));
                         return;
                     }
                     request.setAttribute("tenTep", J.s(document, "title"));
@@ -108,7 +113,8 @@ public final class DocumentServlet extends HttpServlet {
                     ListPage<JsonObject> list = ListPage.from(request, docs.stream()
                             .filter(doc -> shown.isEmpty() || J.s(doc, "dir").equals(shown))
                             .filter(doc -> !unseen || WorkspacePage.unseen(doc, ctx.uid())).toList(),
-                        doc -> String.join(" ", J.s(doc, "no"), J.s(doc, "title"), J.s(doc, "issuer"), J.s(doc, "to"), J.s(doc, "summary")),
+                        doc -> String.join(" ", J.s(doc, "no"), J.s(doc, "title"), J.s(doc, "issuer"), J.s(doc, "to"),
+                            J.s(doc, "summary")),
                         List.of(), PAGE_SIZE, 0);
                     request.setAttribute("list", list);
                     request.setAttribute("docTab", unseen ? "unseen" : direction);
@@ -139,7 +145,8 @@ public final class DocumentServlet extends HttpServlet {
         }
         WorkspacePage.handle(request, response, ctx -> {
             JsonObject vb = J.obj("author", ctx.uid());
-            for (String ten : List.of("type", "title", "date", "to", "body", "dept", "approver", "urgency", "kinhGui", "thamQuyen"))
+            for (String ten : List.of("type", "title", "date", "to", "body", "dept", "approver", "urgency", "kinhGui",
+                "thamQuyen"))
                 vb.addProperty(ten, Web.text(request, ten));
             J.check(J.s(vb, "body").length() <= TheThuc.DAI_TOI_DA, 400, "VALIDATION", "Nội dung văn bản tối đa 20.000 ký tự.");
             dungGiay(request, ctx, vb);
@@ -156,7 +163,9 @@ public final class DocumentServlet extends HttpServlet {
     static void guiWord(HttpServletResponse response, Giay giay, String ten) throws IOException {
         byte[] tep = XuatWord.tao(giay);
         response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + java.net.URLEncoder.encode(ten.replaceAll("[\\\\/:*?\"<>|]", "-") + ".docx", java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"));
+        response.setHeader("Content-Disposition",
+            "attachment; filename*=UTF-8''" + java.net.URLEncoder.encode(ten.replaceAll("[\\\\/:*?\"<>|]", "-") + ".docx",
+            java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"));
         response.setContentLength(tep.length);
         response.getOutputStream().write(tep);
     }
@@ -168,7 +177,8 @@ public final class DocumentServlet extends HttpServlet {
 
     // Văn bản mới: trống, theo mẫu (?mau=) hoặc trả lời một văn bản đến (?traLoi=)
     private static JsonObject vanBanMoi(HttpServletRequest request, WorkspacePage.Context ctx) {
-        JsonObject vb = J.obj("author", ctx.uid(), "type", "Công văn", "date", ctx.time().toLocalDate().toString(), "dept", J.s(ctx.account(), "dept"));
+        JsonObject vb = J.obj("author", ctx.uid(), "type", "Công văn", "date", ctx.time().toLocalDate().toString(),
+            "dept", J.s(ctx.account(), "dept"));
         String traLoi = Web.text(request, "traLoi"), ma = traLoi.isBlank() ? Web.text(request, "mau") : "cv-traloi";
         JsonObject mau = cacMau(request, ctx).stream().filter(m -> J.s(m, "ma").equals(ma)).findFirst().orElse(null);
         if (mau == null) return vb;
@@ -177,7 +187,8 @@ public final class DocumentServlet extends HttpServlet {
         vb.addProperty("kinhGui", J.s(mau, "kinhGui"));
         if (!traLoi.isBlank()) {
             JsonObject den = WorkspacePage.find(ctx.workspace(), "docs", traLoi);
-            nguon = J.s(den, "type") + " số " + J.s(den, "no") + " ngày " + Views.d(J.s(den, "date")) + " của " + J.s(den, "issuer") + " về việc " + J.s(den, "title").replaceFirst("(?iu)^(v/v|về việc)\\s+", "");
+            nguon = J.s(den, "type") + " số " + J.s(den, "no") + " ngày " + Views.d(J.s(den, "date")) + " của " + J.s(den,
+                "issuer") + " về việc " + J.s(den, "title").replaceFirst("(?iu)^(v/v|về việc)\\s+", "");
             vb.addProperty("title", "Trả lời " + J.s(den, "type") + " số " + J.s(den, "no") + " của " + J.s(den, "issuer"));
             vb.addProperty("kinhGui", J.s(den, "issuer"));
         }

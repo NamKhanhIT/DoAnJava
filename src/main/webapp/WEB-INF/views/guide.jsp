@@ -6,7 +6,7 @@
 
 <div class="hd">
 <nav class="hd-muc" aria-label="Các phần hướng dẫn">
-    <c:forEach var="m" items="${[['van-ban','Văn bản đến'],['hop','Kết luận họp'],['giao','Giao việc'],['lam','Làm việc được giao'],['duyet','Duyệt kết quả'],['van-ban-di','Văn bản đi'],['lich','Lịch công tác'],['bao-cao','Báo cáo theo kỳ'],['vang','Khi đi vắng'],['meo','Trợ lý và mẹo']]}"><a href="#${m[0]}">${m[1]}</a></c:forEach>
+    <c:forEach var="m" items="${[['van-ban','Văn bản đến'],['hop','Kết luận họp'],['giao','Giao việc'],['lam','Làm việc được giao'],['duyet','Duyệt kết quả'],['van-ban-di','Văn bản đi'],['lich','Lịch công tác'],['bao-cao','Báo cáo theo kỳ'],['phong-ban','Phòng ban'],['vang','Khi đi vắng'],['meo','Trợ lý và mẹo']]}"><a href="#${m[0]}">${m[1]}</a></c:forEach>
 </nav>
 <div class="card hd-bai">
 <section id="van-ban">
@@ -70,6 +70,16 @@
     <h2>Báo cáo theo kỳ</h2>
     <p>Chọn tháng, quý, năm hoặc từ ngày đến ngày, rồi chọn phòng và cán bộ. Báo cáo tách riêng việc xong đúng hạn và việc xong trễ. Điểm xếp loại chỉ để tham khảo.</p>
     <p><a class="link" href="<c:url value='/bao-cao'/>">Mở Báo cáo, chấm KPI</a></p>
+</section>
+<section id="phong-ban">
+    <h2>Phòng ban</h2>
+    <ul>
+        <li>Người có quyền Cài đặt đơn vị cho cả xã được thêm, sửa và ngừng dùng phòng ban.</li>
+        <li>Mỗi phòng có tên và ký hiệu riêng. Ký hiệu được ghi vào số văn bản đi.</li>
+        <li>Chuyển một người sang phòng khác thì việc đang mở của người đó đi theo.</li>
+        <li>Phòng còn người hoặc còn việc đang mở thì chưa ngừng dùng được.</li>
+    </ul>
+    <c:if test="${quyen.contains('orgSettings')}"><p><a class="link" href="<c:url value='/phong-ban'/>">Mở Phòng ban</a></p></c:if>
 </section>
 <section id="vang">
     <h2>Khi đi vắng</h2>

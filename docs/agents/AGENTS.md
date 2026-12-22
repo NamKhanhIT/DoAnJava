@@ -8,7 +8,7 @@
 - `src/main/java/vn/ubnd/doan/filter/` — `SessionFilter`, `PublicRoutes` (xác thực phiên, CSRF, CSP `default-src 'self'`, tuyến công khai).
 - `src/main/java/vn/ubnd/doan/model/` — các thực thể POJO (`Commune`, `Department`, `UserAccount`, `DocumentRecord`, `TaskRecord`, `CalendarEvent`) và view-model (`Dashboard`, `TaskBoard`, `Agenda`, `People`, `Access`, `Reports`, `Assistant`, `Nav`, `Views`).
 - `src/main/java/vn/ubnd/doan/dal/` — seam lưu trữ `StateStore` với hai adapter: `JsonFileStore` (mặc định cho test và máy cá nhân) và `PostgresStore` + `DBContext` + bộ `*DAO` (`UserDAO`, `DocumentDAO`, `TaskDAO`, `CalendarEventDAO`, `CommuneDAO`) cho PostgreSQL (`database.sql`, dùng trên VPS).
-- `src/main/java/vn/ubnd/doan/service/` — `WorkspaceService`, `ApiError`, `J`.
+- `src/main/java/vn/ubnd/doan/service/` — `WorkspaceService` (dữ liệu, quyền, nhận lệnh), mỗi chức năng một lớp (`CongViec`, `VanBan`, `PhongBan`…), `ApiError`, `J`.
 - `src/main/webapp/WEB-INF/views/` — giao diện JSP, giữ ẩn trong `WEB-INF` để mọi truy cập đi qua `SessionFilter` và Servlet.
 
 ## Lệnh kiểm thử bắt buộc trước khi hoàn tất

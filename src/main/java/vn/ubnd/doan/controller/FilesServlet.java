@@ -77,7 +77,8 @@ public final class FilesServlet extends HttpServlet {
                     "expectedVersion", version, "contentBase64", encoded));
             }
             Web.success(request, "attachTaskFile");
-            Web.redirect(request, response, (type.equals("task") ? "/cong-viec" : "/van-ban") + "/chi-tiet?id=" + Web.urlPart(id));
+            Web.redirect(request, response,
+                (type.equals("task") ? "/cong-viec" : "/van-ban") + "/chi-tiet?id=" + Web.urlPart(id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (IllegalStateException oversized) {
@@ -92,13 +93,15 @@ public final class FilesServlet extends HttpServlet {
     private void docThu(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
             Part part = request.getPart("file");
-            J.check(part != null && part.getSubmittedFileName() != null && part.getSize() > 0, 400, "VALIDATION", "Chọn một tệp để đọc.");
+            J.check(part != null && part.getSubmittedFileName() != null && part.getSize() > 0,
+                400, "VALIDATION", "Chọn một tệp để đọc.");
             byte[] bytes;
             try (var input = part.getInputStream()) { bytes = input.readAllBytes(); }
             List<DocTep.Doan> doan = DocTep.doc(part.getSubmittedFileName(), bytes);
             Map<String, String> phong = new LinkedHashMap<>();
             for (JsonObject d : Views.rows(J.a(workspace(request), "depts"))) phong.put(J.s(d, "id"), J.s(d, "name"));
-            json(response, 200, J.obj("ten", part.getSubmittedFileName(), "doan", doan, "giay", XemWord.doc(part.getSubmittedFileName(), bytes), "vb", TrichVanBan.trich(doan, phong)));
+            json(response, 200, J.obj("ten", part.getSubmittedFileName(), "doan", doan,
+                "giay", XemWord.doc(part.getSubmittedFileName(), bytes), "vb", TrichVanBan.trich(doan, phong)));
         } catch (ApiError failure) {
             json(response, failure.status(), J.obj("loi", failure.getMessage()));
         } catch (IllegalStateException oversized) {
@@ -114,9 +117,11 @@ public final class FilesServlet extends HttpServlet {
         try {
             String vb = Web.text(request, "vb");
             if (!vb.isBlank()) {
-                JsonObject d = Views.rows(J.a(workspace(request), "docs")).stream().filter(x -> J.s(x, "id").equals(vb)).findFirst().orElse(null);
+                JsonObject d = Views.rows(J.a(workspace(request), "docs")).stream().filter(x -> J.s(x, "id").equals(vb))
+                    .findFirst().orElse(null);
                 J.check(d != null, 404, "NOT_FOUND", "Không tìm thấy văn bản trong phạm vi của bạn.");
-                json(response, 200, J.obj("ten", J.s(d, "title"), "so", J.s(d, "no"), "coQuan", J.s(d, "issuer"), "ngay", Views.d(J.s(d, "date")),
+                json(response, 200, J.obj("ten", J.s(d, "title"), "so", J.s(d, "no"), "coQuan", J.s(d, "issuer"), "ngay",
+                    Views.d(J.s(d, "date")),
                     "noiDung", (J.s(d, "summary") + "\n" + J.s(d, "body")).trim(), "tep", J.a(d, "files")));
                 return;
             }

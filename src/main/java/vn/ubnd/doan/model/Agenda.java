@@ -73,7 +73,8 @@ public final class Agenda {
     }
 
     // Toàn bộ dữ liệu một màn lịch công tác cho người xem uid tại thời điểm now
-    public static Map<String, Object> view(List<JsonObject> allEvents, List<JsonObject> tasks, Filter f, String uid, LocalDateTime now) {
+    public static Map<String, Object> view(List<JsonObject> allEvents, List<JsonObject> tasks, Filter f, String uid,
+        LocalDateTime now) {
         LocalDate today = now.toLocalDate();
         List<JsonObject> events = visibleTo(allEvents, uid);
         List<JsonObject> scoped = events.stream()
@@ -96,15 +97,24 @@ public final class Agenda {
         String title;
         switch (f.view()) {
             case "ngay" -> {
-                from = f.date(); to = f.date().plusDays(1); prev = f.date().minusDays(1); next = f.date().plusDays(1);
+                from = f.date();
+                to = f.date().plusDays(1);
+                prev = f.date().minusDays(1);
+                next = f.date().plusDays(1);
                 title = WEEKDAYS[f.date().getDayOfWeek().getValue() - 1] + ", " + DMY.format(f.date());
             }
             case "thang" -> {
-                from = first; to = first.plusMonths(1); prev = first.minusMonths(1); next = first.plusMonths(1);
+                from = first;
+                to = first.plusMonths(1);
+                prev = first.minusMonths(1);
+                next = first.plusMonths(1);
                 title = "Tháng " + first.getMonthValue() + "/" + first.getYear();
             }
             default -> {
-                from = monday; to = monday.plusDays(7); prev = monday.minusWeeks(1); next = monday.plusWeeks(1);
+                from = monday;
+                to = monday.plusDays(7);
+                prev = monday.minusWeeks(1);
+                next = monday.plusWeeks(1);
                 title = "Tuần " + monday.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) + " · " + DM.format(monday) + " – "
                     + DM.format(monday.plusDays(6)) + "/" + monday.plusDays(6).getYear();
             }
@@ -124,7 +134,8 @@ public final class Agenda {
             "href", f.with(key, f.date()).href())));
         result.put("views", views);
         List<Map<String, Object>> scopes = new ArrayList<>();
-        SCOPES.forEach((key, label) -> scopes.add(Map.of("key", key, "label", label, "on", key.equals(f.scope()), "href", f.scoped(key))));
+        SCOPES.forEach((key, label) -> scopes.add(Map.of("key", key, "label", label, "on", key.equals(f.scope()), "href",
+            f.scoped(key))));
         result.put("scopes", scopes);
         result.put("toggles", Map.of(
             "events", Map.of("on", f.events(), "href", f.toggled(!f.events(), f.deadlines())),
@@ -143,9 +154,11 @@ public final class Agenda {
         result.put("mini", mini(first, scoped, f, today));
         result.put("pending", pending(events, uid, now, f));
         result.put("conflictsToday", events.stream()
-            .filter(event -> conflicts.containsKey(J.s(event, "id")) && overlaps(event, today.atStartOfDay(), today.plusDays(1).atStartOfDay()))
+            .filter(event -> conflicts.containsKey(J.s(event, "id"))
+                && overlaps(event, today.atStartOfDay(), today.plusDays(1).atStartOfDay()))
             .sorted(Comparator.comparing(event -> J.s(event, "start")))
-            .map(event -> Views.hm(J.s(event, "start")) + "–" + Views.hm(J.s(event, "end")) + " " + J.s(event, "title")).toList());
+            .map(event -> Views.hm(J.s(event, "start")) + "–" + Views.hm(J.s(event, "end")) + " " + J.s(event, "title"))
+                .toList());
         result.put("selected", selected(events, f.selected(), conflicts, uid));
         return result;
     }
@@ -245,7 +258,8 @@ public final class Agenda {
             }
             int lane = 0;
             while (lane < laneEnds.size() && laneEnds.get(lane) > start) lane++;
-            if (lane == laneEnds.size()) laneEnds.add(end); else laneEnds.set(lane, end);
+            if (lane == laneEnds.size()) laneEnds.add(end);
+            else laneEnds.set(lane, end);
             block.put("lane", lane);
             clusterEnd = cluster.isEmpty() ? end : Math.max(clusterEnd, end);
             cluster.add(block);
@@ -343,7 +357,8 @@ public final class Agenda {
             }).toList();
     }
 
-    private static Map<String, Object> selected(List<JsonObject> events, String id, Map<String, List<String>> conflicts, String uid) {
+    private static Map<String, Object> selected(List<JsonObject> events, String id, Map<String, List<String>> conflicts,
+        String uid) {
         if (id.isBlank()) return null;
         JsonObject event = events.stream().filter(candidate -> J.s(candidate, "id").equals(id)).findFirst().orElse(null);
         if (event == null) return null;

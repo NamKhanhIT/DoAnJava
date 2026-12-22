@@ -102,7 +102,8 @@ public final class Assistant {
     }
 
     // Trả lời câu hỏi gợi ý hoặc câu hỏi tự do
-    public static Map<String, Object> answer(String key, String query, String group, JsonObject workspace, String uid, LocalDateTime now) {
+    public static Map<String, Object> answer(String key, String query, String group, JsonObject workspace, String uid,
+        LocalDateTime now) {
         Data data = new Data(workspace, uid, now);
         List<Map<String, Object>> items = new ArrayList<>();
         List<List<String>> sources = new ArrayList<>();
@@ -121,7 +122,8 @@ public final class Assistant {
                     mine++;
                     String state = TaskBoard.dueState(task, now);
                     // Việc đã nộp đang chờ người khác duyệt thì người làm không còn phải xử lý hôm nay.
-                    if (!J.s(task, "st").equals("review") && (state.equals("late") || J.s(task, "due").startsWith(today))) items.add(data.task(task));
+                    if (!J.s(task, "st").equals("review") && (state.equals("late") || J.s(task, "due").startsWith(today)))
+                        items.add(data.task(task));
                 }
                 int taskCount = items.size();
                 List<Map<String, Object>> agenda = Agenda.on(data.events, now.toLocalDate(), uid);
@@ -153,7 +155,8 @@ public final class Assistant {
                     summary = items.size() + " việc đã quá hạn, xếp theo hạn sớm nhất. Trễ lâu nhất là " + quote(first.get("title"))
                         + ", " + String.valueOf(first.get("flag")).toLowerCase(Locale.ROOT) + ".";
                     long mineToRemind = items.stream().filter(i -> i.containsKey("remind")).count();
-                    if (mineToRemind > 0) aside = mineToRemind + " việc trong số này do bạn giao: bấm Đôn đốc để gửi ý kiến nhắc người xử lý ngay trong phiếu việc.";
+                    if (mineToRemind > 0)
+                        aside = mineToRemind + " việc trong số này do bạn giao: bấm Đôn đốc để gửi ý kiến nhắc người xử lý ngay trong phiếu việc.";
                 }
             }
             case "cho-duyet" -> {
@@ -165,7 +168,9 @@ public final class Assistant {
                 }
                 int docsWaiting = 0;
                 for (JsonObject doc : data.docs) {
-                    if (!J.s(doc, "dir").equals("out") || !J.s(doc, "status").equals("Chờ trình duyệt") || !J.s(doc, "approver").equals(uid)) continue;
+                    if (!J.s(doc, "dir").equals("out") || !J.s(doc, "status").equals("Chờ trình duyệt")
+                        || !J.s(doc, "approver").equals(uid))
+                        continue;
                     items.add(data.approvalDoc(doc));
                     docsWaiting++;
                 }
@@ -190,7 +195,8 @@ public final class Assistant {
                 sources.add(List.of("Sổ văn bản đến", incoming + " văn bản đến"));
                 basis.add(ref("Sổ văn bản đến", "/van-ban?huong=in"));
                 summary = items.isEmpty() ? "Bạn đã đọc hết văn bản đến."
-                    : items.size() + " văn bản đến bạn chưa mở." + (urgent > 0 ? " Có " + urgent + " văn bản khẩn, nên đọc trước." : "");
+                    : items.size() + " văn bản đến bạn chưa mở." + (urgent > 0
+                        ? " Có " + urgent + " văn bản khẩn, nên đọc trước." : "");
             }
             case "tuan-nay", "tiep-dan" -> {
                 boolean citizens = safeKey.equals("tiep-dan");
@@ -216,7 +222,8 @@ public final class Assistant {
                         items.add(row);
                     }
                 }
-                String week = DAY_MONTH.format(monday) + " đến " + DAY_MONTH.format(monday.plusDays(6)) + "/" + monday.plusDays(6).getYear();
+                String week = DAY_MONTH.format(monday) + " đến " + DAY_MONTH.format(monday.plusDays(6)) + "/" + monday.plusDays(6)
+                    .getYear();
                 sources.add(List.of("Lịch công tác tuần " + week, all + " mục trong tuần"));
                 basis.add(ref("Lịch công tác tuần này", "/lich?xem=tuan"));
                 if (citizens) summary = items.isEmpty() ? "Tuần này chưa có lịch tiếp công dân nào trên lịch công tác."
@@ -245,9 +252,11 @@ public final class Assistant {
                 }
                 Comparator<Map<String, Object>> byOpen = Comparator.comparingLong(r -> (Long) r.get("open"));
                 Comparator<Map<String, Object>> byLate = Comparator.comparingLong(r -> (Long) r.get("late"));
-                rows.sort(lateOnly ? byLate.reversed().thenComparing(byOpen.reversed()) : byOpen.reversed().thenComparing(byLate.reversed()));
+                rows.sort(lateOnly ? byLate.reversed().thenComparing(byOpen.reversed())
+                    : byOpen.reversed().thenComparing(byLate.reversed()));
                 items.addAll(rows);
-                sources.add(List.of("Sổ giao việc", openAll + " việc đang mở" + (lateOnly ? ", " + lateAll + " việc trễ hạn" : "")));
+                sources.add(List.of("Sổ giao việc",
+                    openAll + " việc đang mở" + (lateOnly ? ", " + lateAll + " việc trễ hạn" : "")));
                 sources.add(List.of("Danh bạ cán bộ", rows.size() + " cán bộ"));
                 basis.add(ref("Sổ giao việc", "/cong-viec?pham-vi=all"));
                 basis.add(ref("Danh bạ cán bộ", "/can-bo"));
@@ -256,7 +265,8 @@ public final class Assistant {
                         + " trễ " + items.get(0).get("late") + " việc.";
                 else summary = items.isEmpty() ? "Chưa cán bộ nào có việc đang mở trong phạm vi bạn được xem."
                     : items.get(0).get("title") + " đang giữ nhiều việc nhất, " + items.get(0).get("open") + " việc đang mở"
-                        + ((Long) items.get(0).get("late") > 0 ? ", trong đó " + items.get(0).get("late") + " việc trễ hạn." : ".");
+                        + ((Long) items.get(0).get("late") > 0 ? ", trong đó " + items.get(0).get("late") + " việc trễ hạn."
+                            : ".");
                 aside = "Số liệu tính trên các việc chưa hoàn thành trong phạm vi bạn được xem, theo người chủ trì.";
             }
             default -> {
@@ -266,19 +276,24 @@ public final class Assistant {
                 String only = group(group);
                 if (only.isEmpty() || only.equals("viec")) {
                     int before = items.size();
-                    for (JsonObject task : data.tasks) if (matches(needle, J.s(task, "code"), J.s(task, "title"), J.s(task, "desc"))) items.add(data.task(task));
+                    for (JsonObject task : data.tasks)
+                        if (matches(needle, J.s(task, "code"), J.s(task, "title"), J.s(task, "desc"))) items.add(data.task(task));
                     sources.add(List.of("Sổ giao việc", hits(items.size() - before, "việc")));
                     basis.add(ref("Sổ giao việc", "/cong-viec?pham-vi=all&q=" + enc(question)));
                 }
                 if (only.isEmpty() || only.equals("van-ban")) {
                     int before = items.size();
-                    for (JsonObject doc : data.docs) if (matches(needle, J.s(doc, "no"), J.s(doc, "title"), J.s(doc, "issuer"), J.s(doc, "summary"))) items.add(data.doc(doc));
+                    for (JsonObject doc : data.docs)
+                        if (matches(needle, J.s(doc, "no"), J.s(doc, "title"), J.s(doc, "issuer"), J.s(doc, "summary")))
+                            items.add(data.doc(doc));
                     sources.add(List.of("Kho văn bản", hits(items.size() - before, "văn bản")));
                     basis.add(ref("Kho văn bản", "/van-ban?q=" + enc(question)));
                 }
                 if (only.isEmpty() || only.equals("lich")) {
                     int before = items.size();
-                    for (JsonObject event : data.events) if (Agenda.visible(event, uid) && matches(needle, J.s(event, "title"), J.s(event, "place"), J.s(event, "desc")))
+                    for (JsonObject event : data.events)
+                        if (Agenda.visible(event, uid)
+                            && matches(needle, J.s(event, "title"), J.s(event, "place"), J.s(event, "desc")))
                         items.add(data.eventItem(event));
                     sources.add(List.of("Lịch công tác", hits(items.size() - before, "lịch")));
                     basis.add(ref("Lịch công tác", "/lich"));
@@ -296,7 +311,8 @@ public final class Assistant {
                 String where = only.isEmpty() ? "" : " trong nhóm " + GROUPS.get(only).toLowerCase(Locale.ROOT);
                 summary = items.isEmpty() ? "Không tìm thấy kết quả nào khớp với câu hỏi" + where + "."
                     : "Tìm thấy " + items.size() + " mục khớp với câu hỏi" + where
-                        + (items.size() > MAX_ITEMS ? " (hiển thị " + MAX_ITEMS + " mục đầu)" : "") + " trong phạm vi bạn được xem.";
+                        + (items.size() > MAX_ITEMS ? " (hiển thị " + MAX_ITEMS + " mục đầu)"
+                            : "") + " trong phạm vi bạn được xem.";
                 if (items.isEmpty()) {
                     aside = "Thử hỏi theo tên việc, số hiệu văn bản, tên cán bộ hoặc địa điểm họp. Có thể chọn một câu hỏi gợi ý ở trang mở đầu.";
                     basis.clear();
@@ -411,7 +427,10 @@ public final class Assistant {
             this.now = now;
         }
 
-        String name(String id) { JsonObject u = usersById.get(id); return u == null ? "" : J.s(u, "name"); }
+        String name(String id) {
+            JsonObject u = usersById.get(id);
+            return u == null ? "" : J.s(u, "name");
+        }
 
         String nameTitle(String id) {
             JsonObject u = usersById.get(id);
@@ -536,18 +555,29 @@ public final class Assistant {
             String sub = start == null ? "" : weekday(start.toLocalDate()) + " " + DAY_MONTH.format(start) + ", " + time;
             String flag = "";
             String tone = "";
-            if ("cancelled".equals(J.s(event, "status"))) { flag = "Đã hủy"; tone = "muted"; }
-            else if (end != null && end.isBefore(now)) { flag = "Đã qua"; tone = "muted"; }
-            else if (start != null && start.toLocalDate().equals(now.toLocalDate())) { flag = "Hôm nay"; tone = "today"; }
+            if ("cancelled".equals(J.s(event, "status"))) {
+                flag = "Đã hủy";
+                tone = "muted";
+            }
+            else if (end != null && end.isBefore(now)) {
+                flag = "Đã qua";
+                tone = "muted";
+            }
+            else if (start != null && start.toLocalDate().equals(now.toLocalDate())) {
+                flag = "Hôm nay";
+                tone = "today";
+            }
             List<String> attendees = new ArrayList<>();
-            for (var a : J.a(event, "att")) if (a.isJsonPrimitive() && !name(a.getAsString()).isBlank()) attendees.add(name(a.getAsString()));
+            for (var a : J.a(event, "att"))
+                if (a.isJsonPrimitive() && !name(a.getAsString()).isBlank()) attendees.add(name(a.getAsString()));
             List<List<String>> facts = new ArrayList<>();
             facts.add(fact("Thời gian", start == null ? "" : weekday(start.toLocalDate()) + ", " + Views.d(day) + ", " + time));
             String host = nameTitle(J.s(event, "host"));
             if (!host.isBlank()) facts.add(fact("Chủ trì", host));
             facts.add(fact("Địa điểm", J.s(event, "place")));
             if (!attendees.isEmpty()) facts.add(fact("Thành phần", String.join(", ", attendees)));
-            view(row, "event:" + J.s(event, "id"), "Lịch", J.s(event, "title"), sub, J.s(event, "place"), flag, tone, "Mở", facts);
+            view(row, "event:" + J.s(event, "id"), "Lịch", J.s(event, "title"), sub, J.s(event, "place"), flag, tone, "Mở",
+                facts);
             if (!J.s(event, "desc").isBlank()) row.put("note", J.s(event, "desc"));
             row.put("day", start == null ? "" : start.getDayOfMonth());
             return row;
@@ -559,7 +589,8 @@ public final class Assistant {
                 "/can-bo", late > 0 ? "staff-late" : "staff");
             row.put("open", open);
             row.put("late", late);
-            List<List<String>> facts = List.of(fact("Đang giữ", open + " việc"), fact("Trễ hạn", late > 0 ? late + " việc" : "Không có"));
+            List<List<String>> facts = List.of(fact("Đang giữ", open + " việc"),
+                fact("Trễ hạn", late > 0 ? late + " việc" : "Không có"));
             view(row, "person:" + J.s(user, "id"), "Cán bộ", J.s(user, "name"), J.s(user, "title"), "Đang giữ " + open + " việc",
                 late > 0 ? late + " việc trễ hạn" : "Không trễ hạn", late > 0 ? "late" : "done", "Xem việc", facts);
             List<Map<String, String>> held = new ArrayList<>();
@@ -624,7 +655,8 @@ public final class Assistant {
     private static Map<String, String> groupOf() {
         Map<String, String> map = new LinkedHashMap<>();
         for (Map<String, Object> card : CARDS) {
-            for (Map<String, String> q : (List<Map<String, String>>) card.get("questions")) map.put(q.get("key"), (String) card.get("group"));
+            for (Map<String, String> q : (List<Map<String, String>>) card.get("questions"))
+                map.put(q.get("key"), (String) card.get("group"));
         }
         return map;
     }

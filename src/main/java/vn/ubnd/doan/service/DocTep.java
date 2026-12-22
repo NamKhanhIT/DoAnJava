@@ -133,7 +133,8 @@ public final class DocTep {
 
     static List<Element> cacCon(Node cha) {
         List<Element> con = new ArrayList<>();
-        for (Node n = cha == null ? null : cha.getFirstChild(); n != null; n = n.getNextSibling()) if (n instanceof Element e) con.add(e);
+        for (Node n = cha == null ? null : cha.getFirstChild(); n != null; n = n.getNextSibling())
+            if (n instanceof Element e) con.add(e);
         return con;
     }
 }

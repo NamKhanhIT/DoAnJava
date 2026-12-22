@@ -99,7 +99,7 @@
         <details id="phong-khac"><summary>Thêm người phối hợp ở phòng khác<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
         <c:forEach var="p" items="${workspace.depts}">
             <c:set var="ma" value=" ${p.id} "/>
-            <c:if test="${not fn:contains(phongGiao, ma)}">
+            <c:if test="${not p.closed and not fn:contains(phongGiao, ma)}">
             <div class="nhom" data-phong="<c:out value='${p.id}'/>" role="group" aria-label="<c:out value='${p.name}'/>">
                 <h3><c:out value="${p.name}"/></h3>
                 <c:forEach var="m" items="${workspace.users}"><c:if test="${m.dept eq p.id and m.status eq 'active'}">

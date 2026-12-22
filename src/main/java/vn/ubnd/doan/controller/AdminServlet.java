@@ -19,7 +19,8 @@ import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
 // Các trang của khu quản trị, mỗi trang cần một quyền
-@WebServlet({"/quan-tri", "/quan-tri/xa", "/quan-tri/tai-khoan", "/quan-tri/ho-tro", "/quan-tri/gop-y", "/quan-tri/cap-quyen", "/quan-tri/nhat-ky"})
+@WebServlet({"/quan-tri", "/quan-tri/xa", "/quan-tri/tai-khoan", "/quan-tri/ho-tro", "/quan-tri/gop-y", "/quan-tri/cap-quyen",
+    "/quan-tri/nhat-ky"})
 public final class AdminServlet extends HttpServlet {
     private static final List<String> CITIES = List.of("Cần Thơ", "Đà Nẵng", "Hà Nội", "Hải Phòng", "Hồ Chí Minh", "Huế");
     private static final List<String> PROVINCES = List.of("An Giang", "Bắc Ninh", "Cà Mau", "Cao Bằng", "Đắk Lắk",
@@ -30,8 +31,10 @@ public final class AdminServlet extends HttpServlet {
     private static final Map<String, String> ACTION_NAMES = Map.ofEntries(Map.entry("createCommune", "Thêm đơn vị"),
         Map.entry("updateCommune", "Đổi trạng thái đơn vị"), Map.entry("inviteLeader", "Tạo tài khoản lãnh đạo"),
         Map.entry("inviteAdmin", "Thêm quản trị viên"), Map.entry("reinviteUser", "Tạo lại liên kết kích hoạt"),
-        Map.entry("lockUser", "Khóa tài khoản"), Map.entry("unlockUser", "Mở khóa tài khoản"), Map.entry("logoutUser", "Đăng xuất tài khoản"),
-        Map.entry("adminRequest", "Xin xem dữ liệu"), Map.entry("replyTicket", "Trả lời phiếu"), Map.entry("assignTicket", "Chuyển người xử lý"),
+        Map.entry("lockUser", "Khóa tài khoản"), Map.entry("unlockUser", "Mở khóa tài khoản"), Map.entry("logoutUser",
+            "Đăng xuất tài khoản"),
+        Map.entry("adminRequest", "Xin xem dữ liệu"), Map.entry("replyTicket", "Trả lời phiếu"), Map.entry("assignTicket",
+            "Chuyển người xử lý"),
         Map.entry("createGrant", "Cấp quyền"), Map.entry("revokeGrant", "Thu hồi quyền"), Map.entry("saveProfile", "Sửa hồ sơ"),
         Map.entry("revokeSession", "Đăng xuất một phiên"), Map.entry("logoutOthers", "Đăng xuất khỏi các nơi khác"));
     // Việc nhỏ không cần hiện trong nhật ký
@@ -47,10 +50,22 @@ public final class AdminServlet extends HttpServlet {
                     if (Web.text(request, "id").isBlank()) showCommunes(request, response, ctx);
                     else showCommune(request, response, ctx);
                 }
-                case "/quan-tri/tai-khoan" -> { need(ctx, "qtTaiKhoan"); showAccounts(request, response, ctx); }
-                case "/quan-tri/ho-tro" -> { need(ctx, "qtHoTro"); showTickets(request, response, ctx, "support"); }
-                case "/quan-tri/gop-y" -> { need(ctx, "qtGopY"); showTickets(request, response, ctx, "feedback"); }
-                case "/quan-tri/cap-quyen" -> { need(ctx, "qtCapQuyen"); showGrants(request, response, ctx); }
+                case "/quan-tri/tai-khoan" -> {
+                    need(ctx, "qtTaiKhoan");
+                    showAccounts(request, response, ctx);
+                }
+                case "/quan-tri/ho-tro" -> {
+                    need(ctx, "qtHoTro");
+                    showTickets(request, response, ctx, "support");
+                }
+                case "/quan-tri/gop-y" -> {
+                    need(ctx, "qtGopY");
+                    showTickets(request, response, ctx, "feedback");
+                }
+                case "/quan-tri/cap-quyen" -> {
+                    need(ctx, "qtCapQuyen");
+                    showGrants(request, response, ctx);
+                }
                 case "/quan-tri/nhat-ky" -> showLogs(request, response, ctx);
                 default -> showHome(request, response, ctx);
             }
@@ -68,7 +83,8 @@ public final class AdminServlet extends HttpServlet {
         for (String kind : List.of("support", "feedback")) {
             // Phiếu mới hoặc đang do mình xử lý
             for (Map<String, Object> t : SupportServlet.tickets(ctx, kind)) {
-                if (t.get("status").equals("new") || t.get("status").equals("doing") && t.get("handler").equals(ctx.uid())) open.add(t);
+                if (t.get("status").equals("new") || t.get("status").equals("doing") && t.get("handler").equals(ctx.uid()))
+                    open.add(t);
             }
         }
         open.sort(Comparator.comparing((Map<String, Object> t) -> !Boolean.TRUE.equals(t.get("late")))
@@ -79,10 +95,14 @@ public final class AdminServlet extends HttpServlet {
 
         List<Map<String, Object>> communes = communes(ctx);
         request.setAttribute("communes", communes);
-        request.setAttribute("noLeader", communes.stream().filter(c -> "preparing".equals(c.get("status")) && Integer.valueOf(0).equals(c.get("leaders"))).toList());
+        request.setAttribute("noLeader",
+            communes.stream().filter(c -> "preparing".equals(c.get("status")) && Integer.valueOf(0).equals(c.get("leaders")))
+            .toList());
         String limit = ctx.time().toLocalDate().plusDays(7).toString();
-        request.setAttribute("endingGrants", Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate()).stream()
-            .filter(g -> "active".equals(g.get("state")) && g.get("end") != null && String.valueOf(g.get("end")).compareTo(limit) <= 0).toList());
+        request.setAttribute("endingGrants",
+            Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate()).stream()
+            .filter(g -> "active".equals(g.get("state")) && g.get("end") != null
+                && String.valueOf(g.get("end")).compareTo(limit) <= 0).toList());
         request.setAttribute("adminNames", adminNames(ctx));
         request.setAttribute("logs", logs(ctx).stream().limit(8).toList());
         show(request, response, ctx, "admin-home", "Tổng quan");
@@ -120,7 +140,9 @@ public final class AdminServlet extends HttpServlet {
         request.setAttribute("communes", found);
         request.setAttribute("counts", counts);
         request.setAttribute("filtering", !query.isEmpty() || !province.isEmpty());
-        request.setAttribute("usedProvinces", all.stream().map(c -> String.valueOf(c.getOrDefault("province", ""))).filter(p -> !p.isBlank()).distinct().sorted().toList());
+        request.setAttribute("usedProvinces",
+            all.stream().map(c -> String.valueOf(c.getOrDefault("province", ""))).filter(p -> !p.isBlank()).distinct().sorted()
+            .toList());
         request.setAttribute("cities", CITIES);
         request.setAttribute("provinces", PROVINCES);
         show(request, response, ctx, "admin-communes", "Đơn vị");
@@ -135,22 +157,26 @@ public final class AdminServlet extends HttpServlet {
         String prefix = CITIES.contains(province) ? "Thành phố " : PROVINCES.contains(province) ? "Tỉnh " : "";
         request.setAttribute("commune", commune);
         request.setAttribute("provinceLabel", prefix + province);
-        request.setAttribute("tickets", SupportServlet.tickets(ctx, "support").stream().filter(t -> id.equals(t.get("commune"))).limit(6).toList());
+        request.setAttribute("tickets",
+            SupportServlet.tickets(ctx, "support").stream().filter(t -> id.equals(t.get("commune"))).limit(6).toList());
         show(request, response, ctx, "admin-commune", String.valueOf(commune.get("display")));
     }
 
     private static void showAccounts(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         Map<String, String> names = communeNames(ctx);
-        List<Map<String, Object>> rows = Views.rows(J.a(ctx.service().adminDesk(ctx.session()), "accounts")).stream().map(user -> {
+        List<Map<String, Object>> rows = Views.rows(J.a(ctx.service().adminDesk(ctx.session()), "accounts")).stream()
+            .map(user -> {
             Map<String, Object> row = Views.map(user);
             boolean admin = J.s(user, "role").equals("admin");
             row.put("unit", admin ? "Quản trị" : names.getOrDefault(J.s(user, "commune"), ""));
-            row.put("statusLabel", J.b(user, "lockedByAdmin") ? "Quản trị khóa" : People.STATUS.getOrDefault(J.s(user, "status"), ""));
+            row.put("statusLabel", J.b(user, "lockedByAdmin") ? "Quản trị khóa"
+                : People.STATUS.getOrDefault(J.s(user, "status"), ""));
             return row;
         }).sorted(Comparator.comparing((Map<String, Object> r) -> !"admin".equals(r.get("role")))
             .thenComparing(r -> String.valueOf(r.get("unit")))).toList();
-        request.setAttribute("listing", ListPage.from(request, rows, r -> r.get("name") + " " + r.get("email") + " " + r.get("title") + " " + r.get("unit"),
+        request.setAttribute("listing",
+            ListPage.from(request, rows, r -> r.get("name") + " " + r.get("email") + " " + r.get("title") + " " + r.get("unit"),
             List.of(new ListPage.Choice<>("quan-tri", "Quản trị viên", r -> "admin".equals(r.get("role"))),
                 new ListPage.Choice<>("lanh-dao", "Lãnh đạo xã", r -> Set.of("ct", "pct").contains(r.get("role"))),
                 new ListPage.Choice<>("cho-kich-hoat", "Chờ kích hoạt", r -> "invited".equals(r.get("status"))),
@@ -158,11 +184,13 @@ public final class AdminServlet extends HttpServlet {
         show(request, response, ctx, "admin-accounts", "Tài khoản");
     }
 
-    private static void showTickets(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx, String kind)
+    private static void showTickets(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx,
+        String kind)
             throws IOException, ServletException {
         List<ListPage.Choice<Map<String, Object>>> choices = new ArrayList<>(List.of(
             new ListPage.Choice<>("moi", "Mới", t -> "new".equals(t.get("status"))),
-            new ListPage.Choice<>("cua-toi", "Tôi xử lý", t -> ctx.uid().equals(t.get("handler")) && !"closed".equals(t.get("status")))));
+            new ListPage.Choice<>("cua-toi", "Tôi xử lý", t -> ctx.uid().equals(t.get("handler"))
+                && !"closed".equals(t.get("status")))));
         choices.addAll(SupportServlet.stateChoices());
         Map<String, String> names = communeNames(ctx);
         request.setAttribute("kind", kind);
@@ -184,7 +212,8 @@ public final class AdminServlet extends HttpServlet {
         perms.keySet().retainAll(ctx.service().grantablePerms(ctx.session()));
         request.setAttribute("perms", perms);
         request.setAttribute("people", adminNames(ctx));
-        request.setAttribute("grants", Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate()));
+        request.setAttribute("grants",
+            Access.grants(Views.rows(J.a(ctx.workspace(), "grants")), ctx.uid(), ctx.time().toLocalDate()));
         request.setAttribute("staffList", Views.rows(J.a(ctx.service().adminDesk(ctx.session()), "admins")).stream()
             .filter(a -> J.s(a, "status").equals("active") && !J.s(a, "id").equals(ctx.uid())).map(Views::map).toList());
         show(request, response, ctx, "admin-grants", "Cấp quyền");
@@ -220,7 +249,8 @@ public final class AdminServlet extends HttpServlet {
 
     private static Map<String, String> adminNames(WorkspacePage.Context ctx) {
         Map<String, String> names = new LinkedHashMap<>();
-        for (JsonObject a : Views.rows(J.a(ctx.service().adminDesk(ctx.session()), "admins"))) names.put(J.s(a, "id"), J.s(a, "name"));
+        for (JsonObject a : Views.rows(J.a(ctx.service().adminDesk(ctx.session()), "admins")))
+            names.put(J.s(a, "id"), J.s(a, "name"));
         return names;
     }
 
