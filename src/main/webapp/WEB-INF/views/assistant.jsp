@@ -57,7 +57,7 @@
                                     <button class="c-send" id="askBtn" type="submit" aria-label="Gửi câu hỏi" title="Gửi (Enter)"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
                                 </div>
                                 <div class="c-menu left" id="plusMenu" role="menu" aria-label="Đính kèm" hidden>
-                                    <button type="button" role="menuitem" id="attachBtn"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span>Tệp từ máy<small>Ảnh, PDF, Word, Excel, tối đa 25 MB</small></span></button>
+                                    <button type="button" role="menuitem" id="attachBtn"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg><span>Tệp từ máy<small>Ảnh, PDF, Word, .txt, tối đa 5 MB</small></span></button>
                                     <button type="button" role="menuitem" id="folderBtn"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Cả thư mục<small>Gửi một bộ hồ sơ</small></span></button>
                                 </div>
                                 <div class="c-menu right" id="scopeMenu" role="menu" aria-label="Tra trong" hidden>
@@ -97,7 +97,7 @@
             <div class="chat-foot" id="chatFoot"></div>
         </section>
 
-        <div class="dropzone" id="dropzone" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><b>Thả để đính kèm</b><span>Tệp hoặc cả thư mục, tối đa 25 MB mỗi tệp</span></div></div>
+        <div class="dropzone" id="dropzone" aria-hidden="true"><div><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><b>Thả để đính kèm</b><span>Tệp hoặc cả thư mục, tối đa 5 MB mỗi tệp</span></div></div>
         <div class="toast" id="toast" role="status" hidden></div>
     </section>
 

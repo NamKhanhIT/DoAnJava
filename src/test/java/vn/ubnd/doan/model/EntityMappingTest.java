@@ -53,7 +53,7 @@ class EntityMappingTest {
         assertFalse(depts.isEmpty());
         assertEquals("ld", depts.get(0).getId());
         assertTrue(users.size() >= 8);
-        assertEquals("hoa.nv@namdan.example", users.get(0).getEmail());
+        assertEquals("khanh.nn@namdan.example", users.get(0).getEmail());
         assertFalse(docs.isEmpty());
         assertEquals("in", docs.get(0).getDirection());
         assertFalse(tasks.isEmpty());

@@ -21,7 +21,7 @@
     <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>?v=2" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122209"/>
+    <c:set var="v" value="2026122303"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">
@@ -44,16 +44,18 @@
     <c:forTokens var="css" items="${cssTrang}" delims=",">
     <link rel="stylesheet" href="<c:url value='/assets/css/${css}.css?v=${v}'/>"></c:forTokens>
     <%-- Nền tối, cỡ chữ, menu thu gọn chỉ dành cho trang sau đăng nhập. --%>
-    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=${v}'/>"></script></c:if>
+    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=${v}'/>"></script>
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung-noi.css?v=${v}'/>">
+    <script src="<c:url value='/assets/xem-tep.js?v=${v}'/>" defer></script></c:if>
     <script src="<c:url value='/assets/tien-ich.js?v=${v}'/>" defer></script>
     <script src="<c:url value='/assets/app.js?v=${v}'/>" defer></script>
     <c:if test="${not empty menu and not isAdmin and assistantOn and section ne 'assistant'}"><script src="<c:url value='/assets/robot.js?v=${v}'/>" defer></script></c:if>
 </head>
-<body>
+<body data-goc="${pageContext.request.contextPath}">
 <c:if test="${not empty successMessage}">
-    <div class="success-popup" role="status" data-success>
-        <span aria-hidden="true">✓</span><c:out value="${successMessage}"/>
-        <button type="button" aria-label="Đóng thông báo">×</button>
+    <div class="bao tot" role="status" data-success>
+        <svg class="ic" aria-hidden="true"><use href="#i-ok-circle"/></svg><span><c:out value="${successMessage}"/></span>
+        <button type="button" aria-label="Đóng thông báo"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
 </c:if>
 <%@ include file="icons.jspf" %>
@@ -68,6 +70,7 @@
         </c:forEach>
         </nav>
         <div class="tools">
+            <%@ include file="cach-dung.jspf" %>
             <%@ include file="notification-panel.jspf" %>
             <%@ include file="menu-nguoi.jspf" %>
         </div>
@@ -93,12 +96,12 @@
             <c:forEach var="g" items="${menu.groups()}">
                 <li class="grp${g.open() ? ' here' : ''}" data-group="${g.key()}"><details<c:if test="${g.open()}"> open</c:if>>
                     <summary class="gbtn" title="<c:out value='${g.label()}'/>"><svg class="ic" aria-hidden="true"><use href="#${g.icon()}"/></svg><span class="lbl"><c:out value="${g.label()}"/></span>
-                        <c:if test="${g.hotCount() gt 0}"><span class="c hot" aria-label="${g.hotCount()} mục cần xử lý">${g.hotCount()}</span></c:if>
+                        <c:if test="${g.count() gt 0}"><span class="so-do" aria-label="${g.count()} mục">${g.count()}</span></c:if>
                         <svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
                     <ul class="sub">
                     <c:forEach var="i" items="${g.items()}">
                         <li><a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><span class="lbl"><c:out value="${i.label()}"/></span>
-                            <c:if test="${i.count() gt 0}"><span class="c${i.hot() ? ' hot' : ''}" aria-label="${i.count()} mục">${i.count()}</span></c:if></a></li>
+                            <c:if test="${i.count() gt 0}"><span class="so-do" aria-label="${i.count()} mục">${i.count()}</span></c:if></a></li>
                     </c:forEach>
                     </ul>
                 </details></li>
@@ -125,6 +128,7 @@
                 <input id="global-q" name="q" type="search" placeholder="Tìm công việc, văn bản, lịch" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
             </form>
             <div class="tools">
+                <%@ include file="cach-dung.jspf" %>
                 <%@ include file="notification-panel.jspf" %>
                 <%@ include file="menu-nguoi.jspf" %>
             </div>

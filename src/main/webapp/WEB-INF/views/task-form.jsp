@@ -17,10 +17,10 @@
 <a class="ve" href="<c:url value='/cong-viec?pham-vi=assigned'/>"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-left"/></svg>Việc tôi giao</a>
 <h1>Giao việc mới</h1>
 
-<form class="giao" id="giao-viec" method="post" action="<c:url value='/thao-tac'/>">
+<form class="giao" id="giao-viec" method="post" action="<c:url value='/thao-tac'/>" enctype="multipart/form-data">
     <%@ include file="parts/command.jspf" %>
     <input type="hidden" name="action" value="createTask">
-    <input type="hidden" name="doc" value="<c:out value='${sourceDoc.id}'/>">
+    <c:if test="${not empty sourceDoc}"><input type="hidden" name="doc" value="<c:out value='${sourceDoc.id}'/>"></c:if>
 
     <c:if test="${not empty sourceDoc}">
     <div class="nguon" id="nguon">
@@ -28,7 +28,7 @@
         <p>Giao từ văn bản <b><c:out value="${sourceDoc.no}"/></b>, <c:out value="${sourceDoc.title}"/>
             <c:if test="${not empty goiY.evidence}"><span class="meta">Căn cứ: <c:out value="${goiY.evidence}"/></span></c:if></p>
         <c:url value="/van-ban/chi-tiet" var="docUrl"><c:param name="id" value="${sourceDoc.id}"/></c:url>
-        <a class="btn" href="<c:out value='${docUrl}'/>">Xem văn bản</a>
+        <a class="btn" href="<c:out value='${docUrl}'/>" data-xem-vb="<c:out value='${sourceDoc.id}'/>">Xem văn bản</a>
         <a class="btn btn-g btn-ic" id="bo-nguon" href="<c:url value='/cong-viec/giao'/>" title="Bỏ gắn văn bản" aria-label="Bỏ gắn văn bản"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a>
     </div>
     </c:if>
@@ -46,6 +46,11 @@
         </section>
 
         <section class="card o-giao">
+            <h2>Văn bản và tệp</h2>
+            <t:chonTep label="${empty sourceDoc ? 'Chọn văn bản nguồn và tệp để người làm tham khảo' : 'Thêm tệp để người làm tham khảo'}" kho="${empty sourceDoc}" mot="${true}"/>
+        </section>
+
+        <section class="card o-giao">
             <h2>Hạn và mức ưu tiên</h2>
             <div class="cac-moc" id="moc-han" role="group" aria-label="Hạn gợi ý" hidden>
                 <c:forEach var="moc" items="${dueChoices}">
@@ -57,7 +62,7 @@
                     <input id="due" name="due" type="datetime-local" value="<c:out value='${hanSan}'/>" min="<c:out value='${now}'/>" required></div>
                 <fieldset><legend>Ưu tiên</legend><div class="cac-moc">
                     <c:forEach var="p" items="${['low', 'med', 'high', 'urgent']}">
-                        <label class="chip chon"><input class="sr-only" type="radio" name="priority" value="${p}" <c:if test="${p eq 'med'}">checked</c:if>><c:out value="${priorities[p]}"/></label>
+                        <label class="chip chon chon-${p}"><input class="sr-only" type="radio" name="priority" value="${p}" <c:if test="${p eq 'med'}">checked</c:if>><c:out value="${priorities[p]}"/></label>
                     </c:forEach>
                 </div></fieldset>
             </div>
@@ -113,5 +118,6 @@
         <button class="btn btn-p" type="submit" name="save" value="publish">Giao việc</button>
     </div>
 </form>
+<script src="<c:url value='/assets/chon-tep.js?v=${v}'/>" defer></script>
 <script src="<c:url value='/assets/giao-viec.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>

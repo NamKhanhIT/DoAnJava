@@ -71,7 +71,7 @@ class WorkboardTest {
             J.obj("at", "2026-11-21T08:00", "review", J.obj("result", "approved")))));
         JsonArray tasks = new JsonArray();
         tasks.add(late);
-        var rows = Reports.rows(tasks, Map.of("u5", "Hoàng Minh Đức"), NOW);
+        var rows = Reports.rows(tasks, Map.of("u5", "Nguyễn Hữu Quyền"), NOW);
         assertEquals(1, rows.get(0).get("late"));
         assertEquals(1, rows.get(0).get("returned"));
         // Trễ hạn (0) + đã duyệt 1/1 + bị trả 1/2 lần nộp → 50*0 + 30*1 + 20*0.5 = 40 (công thức US-2.2: 50/30/20).
@@ -125,7 +125,7 @@ class WorkboardTest {
     void viewHelpersFormatVietnameseDatesAndInitials() {
         assertEquals("30/10/2026 17:00", Views.dt("2026-10-30T17:00"));
         assertEquals("30/10/2026", Views.dt("2026-10-30"));
-        assertEquals("HĐ", Views.initials("Hoàng Minh Đức"));
+        assertEquals("NQ", Views.initials("Nguyễn Hữu Quyền"));
         assertEquals("", Views.dt(null));
     }
 

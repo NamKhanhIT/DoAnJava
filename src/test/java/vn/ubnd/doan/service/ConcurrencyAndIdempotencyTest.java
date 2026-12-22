@@ -60,7 +60,7 @@ final class ConcurrencyAndIdempotencyTest {
 
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, clock);
-        JsonObject ad1 = login(svc, "bao.tq@dev.example", "DemoNamDan!2026");
+        JsonObject ad1 = login(svc, "hanhchinhso@pmcv.com", "DemoNamDan!2026");
 
         String cmdId = "cmd-invite-leader-1";
         JsonObject first = cmd(svc, ad1, cmdId, "inviteLeader", J.obj(
@@ -98,15 +98,15 @@ final class ConcurrencyAndIdempotencyTest {
         for (int i = 0; i < 20; i++) {
             final int attempt = i;
             ApiError wrong = assertThrows(ApiError.class, () ->
-                svc.login(J.obj("email", "hoa.nv@namdan.example", "password", "SaiMatKhau#" + attempt)));
+                svc.login(J.obj("email", "khanh.nn@namdan.example", "password", "SaiMatKhau#" + attempt)));
             assertEquals(401, wrong.status);
         }
         ApiError throttled = assertThrows(ApiError.class, () ->
-            svc.login(J.obj("email", "hoa.nv@namdan.example", "password", "DemoNamDan!2026")));
+            svc.login(J.obj("email", "khanh.nn@namdan.example", "password", "DemoNamDan!2026")));
         assertEquals(429, throttled.status);
 
         clock.advanceSeconds(61);
-        JsonObject ok = J.o(svc.login(J.obj("email", "hoa.nv@namdan.example", "password", "DemoNamDan!2026")), "result");
+        JsonObject ok = J.o(svc.login(J.obj("email", "khanh.nn@namdan.example", "password", "DemoNamDan!2026")), "result");
         assertTrue(ok.has("challengeId"));
     }
 
@@ -120,13 +120,13 @@ final class ConcurrencyAndIdempotencyTest {
     void parallelWrongPasswordsCannotPassTheLimits(@TempDir Path one, @TempDir Path shared) throws Exception {
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService local = new WorkspaceService(one, SEED, true, clock);
-        assertEquals(10, throttled(local, java.util.Collections.nCopies(30, "hoa.nv@namdan.example")));
+        assertEquals(10, throttled(local, java.util.Collections.nCopies(30, "khanh.nn@namdan.example")));
 
         // Bản chạy chung còn giới hạn toàn hệ thống khi rải nhiều email khác nhau.
         try (WorkspaceService svc = WorkspaceService.browserDemo(shared, SEED, clock, Map.of("u1", "MatKhauTeam#U1001"))) {
             assertEquals(10, throttled(svc, java.util.stream.IntStream.range(0, 210).mapToObj(i -> "la" + i + "@namdan.example").toList()));
             clock.advanceSeconds(61);
-            assertFalse(J.s(login(svc, "hoa.nv@namdan.example", "MatKhauTeam#U1001"), "id").isBlank());
+            assertFalse(J.s(login(svc, "khanh.nn@namdan.example", "MatKhauTeam#U1001"), "id").isBlank());
         }
     }
 
@@ -135,7 +135,7 @@ final class ConcurrencyAndIdempotencyTest {
         // 09:00 sáng VN (ngoài giờ nghỉ 22:00-06:00)
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, clock);
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example", "DemoNamDan!2026");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example", "DemoNamDan!2026");
 
         // Tạo việc còn đúng 2 giờ nữa đến hạn (sẽ kích hoạt cảnh báo h3) và 1 bản nháp không nhắc
         JsonObject taskLive = cmd(svc, u1, J.token(), "createTask", J.obj(
@@ -150,7 +150,7 @@ final class ConcurrencyAndIdempotencyTest {
             "due", "2026-10-29T11:00",
             "draft", true)).getAsJsonObject("result");
 
-        JsonObject u5 = login(svc, "duc.hm@namdan.example", "DemoNamDan!2026");
+        JsonObject u5 = login(svc, "quyen.nh@namdan.example", "DemoNamDan!2026");
         cmd(svc, u5, J.token(), "setTaskReminder", J.s(taskLive, "id"), J.obj("enabled", true, "startAt", "2026-10-29T08:30", "intervalMinutes", 30));
         // Bản nháp không được bật nhắc việc và luôn bị bỏ qua
         ApiError draftRemErr = assertThrows(ApiError.class, () ->
@@ -176,7 +176,7 @@ final class ConcurrencyAndIdempotencyTest {
             "ad1", "MatKhauTeam#Ad101"
         );
         try (WorkspaceService svc = WorkspaceService.browserDemo(dir, SEED, clock, team)) {
-            JsonObject u1 = login(svc, "hoa.nv@namdan.example", "MatKhauTeam#U1001");
+            JsonObject u1 = login(svc, "khanh.nn@namdan.example", "MatKhauTeam#U1001");
 
             JsonObject inv = cmd(svc, u1, J.token(), "inviteUser", J.obj(
                 "name", "Cán bộ Kích Hoạt",

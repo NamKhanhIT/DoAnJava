@@ -112,17 +112,23 @@
   function syncPanelToConv() { state.panel.open = wide() && state.panel.pref && conv().entries.some((e) => e.done); }
 
   // Câu trả lời
-  function fileAnswer(e) {
-    const recs = e.files;
-    const fileCount = recs.reduce((s, r) => s + (r.kind === 'folder' ? r.count : 1), 0);
-    const folders = recs.filter((r) => r.kind === 'folder').length;
-    const bytes = recs.reduce((s, r) => s + (r.bytes || 0), 0);
+  async function fileAnswer(e) {
+    const tep = e.files.flatMap((r) => (r.kind === 'folder' ? r.files : [r]));
+    const doc = [], y = [];
+    for (const r of tep.slice(0, 10)) {
+      try {
+        const tl = await window.xemTep.traLoi(files[r.id], e.q);
+        doc.push(tl.chu);
+        if (tl.doan.length) y.push(['Đoạn khớp câu hỏi', tl.doan]);
+        if (tl.viec.length) y.push([`Nhiệm vụ trong ${r.name}`, tl.viec]);
+      } catch (loi) { doc.push(`${r.name}: ${loi.message}`); }
+    }
     return {
-      summary: `Đã nhận ${fileCount} tệp${folders ? `, trong đó có ${folders} thư mục` : ''}, tổng ${fmtSize(bytes)}. Bấm từng tệp để xem ở khung Đã tra cứu.`,
-      sources: [['Tệp đính kèm', `${fileCount} tệp${folders ? `, ${folders} thư mục` : ''}`], ['Kiểm tra định dạng', `${recs.filter((r) => previewKind(r) !== 'none').length} tệp xem trước được`]],
-      items: recs.map(fileItem), total: recs.length, basis: [],
-      aside: 'Trợ lý mới liệt kê và xem trước tệp (ảnh, PDF, văn bản thuần) ngay trên máy bạn, chưa đọc nội dung tệp để đối chiếu. Tệp không được gửi lên máy chủ.',
-      stamp: { kind: 'check', note: 'Tệp ngoài hệ thống' }
+      summary: doc.join('\n'), y,
+      sources: [['Tệp đính kèm', `${tep.length} tệp`]],
+      items: e.files.map(fileItem), total: e.files.length, basis: [],
+      aside: `${tep.length > 10 ? 'Chỉ đọc 10 tệp đầu. ' : ''}Tệp được đọc trên máy chủ của đơn vị rồi bỏ đi, không lưu lại và không gửi ra ngoài.`,
+      stamp: { kind: 'check', note: 'tệp ngoài hệ thống' }
     };
   }
   function fileItem(r) {
@@ -295,6 +301,7 @@
       wide = items.length > 0;
       if (src.length) who += `<span>đã tra ${esc(joinVi(src))}</span>`;
       body = `<p class="lead">${leadHTML(a.summary)}</p>
+        ${(a.y || []).map(([dau, cac]) => `<div class="y-tep"><b>${esc(dau)}</b><ul>${cac.map((c) => `<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}
         ${items.length ? `<ul class="a-rows">${items.map((it) => rowHTML(it, e.n)).join('')}</ul>` : ''}
         ${a.total > items.length ? `<p class="a-more">Đang hiện ${items.length} trên ${a.total} mục. Hỏi cụ thể hơn để thu hẹp kết quả.</p>` : ''}
         ${a.aside ? `<p class="aside">${esc(a.aside)}</p>` : ''}
@@ -328,7 +335,7 @@
   }
 
   // Tệp đính kèm (chỉ trên máy người dùng)
-  const MAX = 25 * 1024 * 1024;
+  const MAX = 5 * 1024 * 1024;
   function fileRec(file, path) {
     const id = 'f' + Date.now().toString(36) + (++uid);
     const ext = (file.name.includes('.') ? file.name.split('.').pop() : '').toLowerCase();
@@ -346,7 +353,7 @@
         state.pending.push({ id: 'd' + Date.now().toString(36) + (++uid), kind: 'folder', name: folderName, files: kids, count: kids.length, bytes });
       }
     } else ok.forEach(({ file }) => state.pending.push(fileRec(file)));
-    if (skipped.length) toast(`Bỏ qua ${skipped.length} tệp lớn hơn 25 MB: ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? '…' : ''}`);
+    if (skipped.length) toast(`Bỏ qua ${skipped.length} tệp lớn hơn 5 MB: ${skipped.slice(0, 2).join(', ')}${skipped.length > 2 ? '…' : ''}`);
     renderPending(); updateAsk();
   }
   function renderPending() {
@@ -578,10 +585,10 @@
     scrollToEntry(e.n);
     renderHistory();
 
-    e.trail.push({ cls: 'doing', text: attached.length ? 'Đang đọc danh sách tệp…' : 'Đang tra dữ liệu trong phạm vi bạn được xem…' }); rerender(e);
+    e.trail.push({ cls: 'doing', text: attached.length ? 'Đang đọc tệp…' : 'Đang tra dữ liệu trong phạm vi bạn được xem…' }); rerender(e);
     let answer;
     try {
-      answer = attached.length ? fileAnswer(e) : await fetchAnswer(key, qText, scope);
+      answer = attached.length ? await fileAnswer(e) : await fetchAnswer(key, qText, scope);
     } catch (err) {
       e.error = err.message || 'Không kết nối được máy chủ.';
     }

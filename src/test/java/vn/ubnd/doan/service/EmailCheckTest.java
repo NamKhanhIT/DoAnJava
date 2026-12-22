@@ -25,31 +25,32 @@ class EmailCheckTest {
 
     // Giữ thư lại thay vì gửi đi
     static final class FakeMail extends MailSender {
-        final List<String> sent = new ArrayList<>();
+        final List<String> sent = new ArrayList<>(), htmls = new ArrayList<>();
         FakeMail() { super("k", "a@b.vn", "", ""); }
-        @Override public void send(String to, String subject, String text) { sent.add(to + " " + subject); }
+        @Override public void send(String to, String subject, String text, String html) { htmls.add(html); sent.add(to + " " + subject); }
     }
 
     @Test
     void loginCodeGoesToTheVerifiedAddress() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example");
         FakeMail mail = new FakeMail();
         s.useMail(mail);
         rejected(403, () -> s.sendEmailCode(duc, "duc@example.com", "sai"), "phải đúng mật khẩu");
         assertFalse(s.sendEmailCode(duc, "duc@example.com", PASS).has("demoCode"));
-        String code = mail.sent.get(0).replaceAll(".*(\\d{6})$", "$1");
+        String code = mail.sent.get(0).replaceAll(".* (\\d{6}) là .*", "$1");
         s.confirmEmailCode(duc, code);
-        JsonObject step = J.o(s.login(J.obj("email", "duc.hm@namdan.example", "password", PASS)), "result");
+        JsonObject step = J.o(s.login(J.obj("email", "quyen.nh@namdan.example", "password", PASS)), "result");
         assertEquals("d***@example.com", J.s(step, "maskedEmail"));
         assertFalse(step.has("demoOtp"));
-        assertTrue(mail.sent.get(1).startsWith("duc@example.com Mã đăng nhập"));
+        assertTrue(mail.sent.get(1).matches("duc@example.com \\d{6} là mã đăng nhập của bạn"));
+        assertTrue(mail.htmls.get(0).contains(code) && mail.htmls.get(0).contains("<img src=\"https://"), "thư có mã và logo");
         s.removeOtpEmail(duc, PASS);
-        assertTrue(J.o(s.login(J.obj("email", "duc.hm@namdan.example", "password", PASS)), "result").has("demoOtp"));
+        assertTrue(J.o(s.login(J.obj("email", "quyen.nh@namdan.example", "password", PASS)), "result").has("demoOtp"));
     }
 
     @Test
     void fiveWrongCodesBlockTheRightOne() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example");
         String code = J.s(s.sendEmailCode(duc, "duc@example.com", PASS), "demoCode");
         String wrong = code.equals("000000") ? "111111" : "000000";
         for (int i = 0; i < 5; i++) rejected(400, () -> s.confirmEmailCode(duc, wrong), "mã sai");
@@ -61,7 +62,7 @@ class EmailCheckTest {
 
     @Test
     void onlyFiveCodesAnHour() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example");
         for (int i = 0; i < 5; i++) s.sendEmailCode(duc, "duc@example.com", PASS);
         rejected(429, () -> s.sendEmailCode(duc, "duc@example.com", PASS), "lần thứ 6");
         clock.advance(3601);

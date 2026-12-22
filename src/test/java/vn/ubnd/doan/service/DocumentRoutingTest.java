@@ -29,17 +29,17 @@ class DocumentRoutingTest {
     @BeforeEach
     void open() throws Exception {
         service = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock);
-        clerk = login(service, "tam.ntt@namdan.example");       // u7: văn thư, docImport ở vhxh
+        clerk = login(service, "truc.ptt@namdan.example");       // u7: văn thư, docImport ở vhxh
         khang = login(service, email("u8"));                    // u8: trưởng phòng Kinh tế, không xem được vhxh
         tung = login(service, email("u18"));                    // u18: chuyên viên Kinh tế
-        lan = login(service, "lan.ttm@namdan.example");         // u2: có quyền giao ở vhxh
+        lan = login(service, "mao.ns@namdan.example");         // u2: có quyền giao ở vhxh
     }
 
     @AfterEach
     void close() throws Exception { service.close(); }
 
     private String email(String uid) throws Exception {
-        for (JsonElement raw : J.a(J.o(service.workspaceResult(login(service, "hoa.nv@namdan.example")), "workspace"), "users")) {
+        for (JsonElement raw : J.a(J.o(service.workspaceResult(login(service, "khanh.nn@namdan.example")), "workspace"), "users")) {
             if (J.s(raw.getAsJsonObject(), "id").equals(uid)) return J.s(raw.getAsJsonObject(), "email");
         }
         throw new AssertionError(uid);
@@ -81,7 +81,7 @@ class DocumentRoutingTest {
         rejected(400, () -> command(service, clerk, "routeDocument", DOC, route("u8", List.of("u8"), List.of())), "trùng vai trò");
         rejected(400, () -> command(service, clerk, "routeDocument", DOC, route("u8", List.of("u5"), List.of("u5"))), "trùng vai trò");
         rejected(403, () -> command(service, clerk, "routeDocument", DOC, route("mh_u1", List.of(), List.of())), "khác xã");
-        JsonObject duc = login(service, "duc.hm@namdan.example");  // u5 không xem được văn bản này
+        JsonObject duc = login(service, "quyen.nh@namdan.example");  // u5 không xem được văn bản này
         rejected(404, () -> command(service, duc, "routeDocument", DOC, route("u8", List.of(), List.of())), "ngoài phạm vi thì như không có");
         assertTrue(J.a(doc(clerk), "routes").isEmpty());
     }
@@ -118,7 +118,7 @@ class DocumentRoutingTest {
         assertTrue(open.getMessage().contains("1 công việc"), open.getMessage());
         assertEquals(1, J.n(service.documentActions(clerk, doc(clerk)), "openTasks"));
 
-        JsonObject duc = login(service, "duc.hm@namdan.example");
+        JsonObject duc = login(service, "quyen.nh@namdan.example");
         command(service, duc, "submitResult", task, J.obj("text", "Xong"));
         command(service, lan, "approve", task, J.obj());
         rejected(403, () -> command(service, duc, "closeDocument", DOC, J.obj("result", "Đã xong")), "không có quyền kết thúc");

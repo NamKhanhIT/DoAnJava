@@ -14,7 +14,10 @@
             <button type="button" data-hoi="van-ban">Văn bản nào chưa đọc?</button>
             <button type="button" data-hoi="nhieu-viec">Ai đang giữ nhiều việc?</button>
         </div>
-        <form><input type="text" minlength="2" maxlength="200" required autocomplete="off" aria-label="Câu hỏi cho trợ lý" placeholder="Hỏi về việc, văn bản, lịch">
+        <div class="chat-tep" hidden></div>
+        <form><button type="button" data-them-tep aria-label="Thêm tệp hoặc ảnh" title="Thêm tệp hoặc ảnh"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
+            <input type="file" multiple hidden accept=".docx,.pdf,.txt,.csv,image/png,image/jpeg,image/webp,image/gif">
+            <input type="text" maxlength="200" autocomplete="off" aria-label="Câu hỏi cho trợ lý" placeholder="Hỏi về việc, văn bản, lịch">
             <button type="submit" aria-label="Gửi câu hỏi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></form>
     </div>
 </aside>

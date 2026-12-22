@@ -3,6 +3,7 @@
     </div>
     <c:if test="${not isAdmin and assistantOn and section ne 'assistant'}"><%@ include file="tro-ly-noi.jspf" %></c:if>
 </div>
+<c:if test="${not empty huongDan}"><%@ include file="cach-dung-khung.jspf" %></c:if>
 </c:if>
 </body>
 </html>

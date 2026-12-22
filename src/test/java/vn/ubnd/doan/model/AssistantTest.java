@@ -51,14 +51,14 @@ class AssistantTest {
     }
 
     @Test void citizenReceptionOnlyListsThisWeeksReceptionEvents() {
-        var ws = J.obj("users", List.of(J.obj("id","u1","name","Nguyễn Văn Hòa")), "events", List.of(
+        var ws = J.obj("users", List.of(J.obj("id","u1","name","Nguyễn Nam Khánh")), "events", List.of(
             J.obj("id","e1","title","Tiếp công dân định kỳ","host","u1","start","2026-12-17T08:00","end","2026-12-17T11:00","place","Phòng tiếp dân","scope","shared","status","scheduled"),
             J.obj("id","e2","title","Họp giao ban","host","u1","start","2026-12-16T08:00","end","2026-12-16T09:00","place","Phòng họp","scope","shared","status","scheduled"),
             J.obj("id","e3","title","Tiếp dân tuần sau","host","u1","start","2026-12-22T08:00","end","2026-12-22T11:00","place","P","scope","shared","status","scheduled"),
             J.obj("id","e4","title","Tiếp dân bị hủy","host","u1","start","2026-12-18T08:00","end","2026-12-18T11:00","place","P","scope","shared","status","cancelled")));
         var reception = Assistant.answer("tiep-dan", null, ws, "me", NOW);
         assertEquals(1, items(reception).size());
-        assertTrue(((String) field(reception, 0, "meta")).contains("Nguyễn Văn Hòa"));
+        assertTrue(((String) field(reception, 0, "meta")).contains("Nguyễn Nam Khánh"));
         assertEquals(2, items(Assistant.answer("tuan-nay", null, ws, "me", NOW)).size());
     }
 

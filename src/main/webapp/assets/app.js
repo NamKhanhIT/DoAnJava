@@ -33,6 +33,25 @@
     if (event.key === 'Escape') { setDrawer(false); closeActivePicker(true); }
   });
 
+  // Khung trượt: mở theo phần #ten trong địa chỉ, đóng thì bỏ phần đó đi
+  function moKhungTruot() {
+    const khung = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (khung?.matches?.('dialog.truot') && !khung.open) khung.showModal();
+  }
+  document.querySelectorAll('dialog.truot').forEach((khung) => {
+    khung.addEventListener('close', () => { if (location.hash === '#' + khung.id) history.replaceState(null, '', location.pathname + location.search); });
+    khung.addEventListener('click', (event) => {
+      if (event.target === khung || event.target.closest('[data-dong-truot]')) { event.preventDefault(); khung.close(); }
+    });
+  });
+  // Bấm lại đúng liên kết vừa đóng thì địa chỉ không đổi nên phải tự mở
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && document.getElementById(link.hash.slice(1))?.matches('dialog.truot')) setTimeout(moKhungTruot, 0);
+  });
+  window.addEventListener('hashchange', moKhungTruot);
+  moKhungTruot();
+
   // Hỏi lại trước thao tác khó hoàn tác và kiểm tra tối thiểu khi lưu bản nháp.
   document.addEventListener('submit', (event) => {
     const submitter = event.submitter;
@@ -47,13 +66,36 @@
     }
     const message = submitter?.dataset.confirm || event.target.dataset.confirm;
     if (message && !window.confirm(message)) { event.preventDefault(); return; }
+    if (event.target.method !== 'post' || event.defaultPrevented) return;
     // Chặn gửi hai lần cùng một commandId.
-    if (event.target.method === 'post' && !event.defaultPrevented) {
-      event.target.querySelectorAll('button[type=submit]').forEach((button) => {
-        if (!button.disabled) setTimeout(() => { button.disabled = true; button.dataset.dangGui = ''; }, 0);
-      });
-    }
+    const nut = [...event.target.querySelectorAll('button[type=submit]')].filter((button) => !button.disabled);
+    setTimeout(() => nut.forEach((button) => { button.disabled = true; button.dataset.dangGui = ''; }), 0);
+    // Form nghiệp vụ gửi ngầm: có lỗi thì báo ngay trên trang, không mất chữ đã nhập
+    if (!event.target.elements.commandId || event.target.dataset.guiThuong !== undefined) return;
+    const duLieu = new FormData(event.target, submitter);
+    if (/^(re)?invite/.test(duLieu.get('action'))) return;   // trang kết quả mời hiện liên kết một lần
+    event.preventDefault();
+    guiNgam(event.target, duLieu).catch((loi) => {
+      nut.forEach((button) => { button.disabled = false; });
+      window.thongBao(loi.message, true);
+    });
   });
+
+  async function guiNgam(form, duLieu) {
+    // Chỉ gửi kiểu có tệp khi thật sự có tệp
+    const coTep = [...duLieu.values()].some((o) => o instanceof File && o.size > 0);
+    if (!coTep) [...duLieu.keys()].forEach((ten) => { if (duLieu.get(ten) instanceof File) duLieu.delete(ten); });
+    let traLoi;
+    try {
+      traLoi = await fetch(form.getAttribute('action'), {method: 'POST', headers: {'X-Gui-Ngam': '1'}, body: coTep ? duLieu : new URLSearchParams(duLieu)});
+    } catch { throw new Error('Chưa gửi được. Hãy kiểm tra kết nối mạng rồi thử lại.'); }
+    if (traLoi.redirected) { location.assign(traLoi.url); return; }   // hết phiên, về trang đăng nhập
+    const den = traLoi.headers.get('X-Den');
+    if (!den) throw new Error(traLoi.headers.get('X-Loi') ? decodeURIComponent(traLoi.headers.get('X-Loi')) : 'Chưa lưu được thay đổi.');
+    const url = new URL(den, location.href);
+    // Cùng trang, chỉ khác phần sau dấu # thì phải tự tải lại
+    if (url.pathname + url.search === location.pathname + location.search) { history.replaceState(null, '', url); location.reload(); } else location.assign(url);
+  }
 
   // Khi quay lại bằng nút Back/Forward (bfcache), bật lại các nút submit.
   window.addEventListener('pageshow', () => {

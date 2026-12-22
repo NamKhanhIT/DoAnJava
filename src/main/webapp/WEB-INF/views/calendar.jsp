@@ -32,15 +32,15 @@
     </div>
 </section>
 
-<%-- Biểu mẫu tạo lịch chỉ hiện khi địa chỉ có #tao-lich --%>
-<section class="card mo-khi-goi" id="tao-lich" aria-labelledby="tao-h">
-    <div class="card-h"><h2 id="tao-h">Tạo lịch</h2><a class="btn btn-g btn-ic" href="#noi-dung" aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
-    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
+<%-- Khung trượt tạo lịch, mở khi địa chỉ có #tao-lich --%>
+<dialog class="truot" id="tao-lich" aria-labelledby="tao-h">
+    <div class="card-h"><h2 id="tao-h">Tạo lịch</h2><a class="btn btn-g btn-ic" href="#noi-dung" data-dong-truot aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
+    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>" enctype="multipart/form-data">
         <%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="createEvent">
         <%@ include file="parts/event-fields.jspf" %>
         <div class="form-foot"><button class="btn btn-p" type="submit">Tạo lịch</button><span class="hint">Tạo xong, trang chi tiết sẽ báo nếu bị trùng giờ.</span></div>
     </form>
-</section>
+</dialog>
 
 <nav class="tabs" aria-label="Phạm vi lịch"><c:forEach var="s" items="${cal.scopes}"><a class="tab" href="<c:url value='${s.href}'/>" <c:if test="${s.on}">aria-current="page"</c:if>><c:out value="${s.label}"/></a></c:forEach></nav>
 
@@ -163,5 +163,5 @@
 </section>
 </c:if>
 <script src="<c:url value='/assets/chon-nguoi.js?v=${v}'/>" defer></script>
-<script src="<c:url value='/assets/lich.js?v=${v}'/>" defer></script>
+<script src="<c:url value='/assets/chon-tep.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>

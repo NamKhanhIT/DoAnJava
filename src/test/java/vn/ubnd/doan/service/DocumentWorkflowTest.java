@@ -44,7 +44,7 @@ final class DocumentWorkflowTest {
     @Test
     void u2CanImportIncomingDocumentRejectsDueBeforeIssuedAndEmitsDocNotif(@TempDir Path dir) throws Exception {
         WorkspaceService svc = start(dir);
-        JsonObject u2 = login(svc, "lan.ttm@namdan.example");
+        JsonObject u2 = login(svc, "mao.ns@namdan.example");
 
         JsonObject imp = cmd(svc, u2, "addImportFile", "cv-test-u2.pdf", "pdf", "upload").getAsJsonObject("result");
         String imId = J.s(imp, "id");
@@ -85,7 +85,7 @@ final class DocumentWorkflowTest {
     @Test
     void saveOutgoingPreservesTypeOnEditAndDocumentActionsTrackReviewerAndDelegate(@TempDir Path dir) throws Exception {
         WorkspaceService svc = start(dir);
-        JsonObject u5 = login(svc, "duc.hm@namdan.example");
+        JsonObject u5 = login(svc, "quyen.nh@namdan.example");
 
         JsonObject created = cmd(svc, u5, "saveOutgoing", J.obj(
             "title", "Báo cáo tình hình tháng 10",
@@ -110,7 +110,7 @@ final class DocumentWorkflowTest {
         assertEquals("Báo cáo", J.s(edited, "type"));
 
         // Cấp ủy quyền approve cho u4 để kiểm tra delegate duyệt văn bản
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         cmd(svc, u1, "createGrant", J.obj(
             "to", "u4",
             "dept", "vhxh",
@@ -128,7 +128,7 @@ final class DocumentWorkflowTest {
         cmd(svc, u4, "transitionOutgoing", docId, "approve", "Đồng ý nội dung");
         cmd(svc, u4, "transitionOutgoing", docId, "sign-simulated", "Ký số");
         // Văn thư u7 được cấp số phát hành ở bước đã ký số
-        JsonObject u7 = login(svc, "tam.ntt@namdan.example");
+        JsonObject u7 = login(svc, "truc.ptt@namdan.example");
         JsonObject docSigned = null;
         for (JsonElement raw : J.a(ws(svc, u7), "docs")) {
             if (J.s(raw.getAsJsonObject(), "id").equals(docId)) {
@@ -145,7 +145,7 @@ final class DocumentWorkflowTest {
     @Test
     void publishingDraftTaskAllocatesCodeLinksDocumentUpdatesDocStatusAndNotifies(@TempDir Path dir) throws Exception {
         WorkspaceService svc = start(dir);
-        JsonObject u7 = login(svc, "tam.ntt@namdan.example");
+        JsonObject u7 = login(svc, "truc.ptt@namdan.example");
         JsonObject imp = cmd(svc, u7, "addImportFile", "cv-draft-task.pdf", "pdf", "upload").getAsJsonObject("result");
         cmd(svc, u7, "runImport", J.s(imp, "id"));
         JsonObject impRes = cmd(svc, u7, "approveImport", J.s(imp, "id"), J.obj(
@@ -171,7 +171,7 @@ final class DocumentWorkflowTest {
         JsonObject moveRes = cmd(svc, u3, "moveTask", taskId, "todo").getAsJsonObject("result");
         assertTrue(J.b(moveRes, "ok"));
 
-        JsonObject wsU5 = ws(svc, login(svc, "duc.hm@namdan.example"));
+        JsonObject wsU5 = ws(svc, login(svc, "quyen.nh@namdan.example"));
         JsonObject published = J.a(wsU5, "tasks").asList().stream()
             .map(JsonElement::getAsJsonObject)
             .filter(t -> J.s(t, "id").equals(taskId))

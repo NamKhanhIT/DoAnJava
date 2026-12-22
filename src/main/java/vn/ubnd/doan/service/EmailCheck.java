@@ -97,8 +97,9 @@ final class EmailCheck {
 
     void deliver(String to, String subject, String code, int minutes) {
         try {
-            s.mail().send(to, subject + ": " + code, "Mã của bạn là " + code + ", dùng được trong " + minutes
-                + " phút.\nKhông đưa mã này cho bất kỳ ai, kể cả người của bộ phận hỗ trợ.");
+            // Mã nằm ngay trong tiêu đề để đọc được từ thanh thông báo của điện thoại
+            s.mail().send(to, code + " là " + subject.toLowerCase(Locale.ROOT) + " của bạn", "Mã của bạn là " + code + ", dùng được trong " + minutes
+                + " phút.\nKhông đưa mã này cho bất kỳ ai, kể cả người của bộ phận hỗ trợ.", MauThu.ma(subject, code, minutes, s.mail().logo()));
         } catch (IOException failure) {
             throw new ApiError(502, "MAIL_FAILED", "Chưa gửi được thư. Hãy thử lại sau ít phút.");
         }

@@ -30,8 +30,8 @@ class RejectTaskTest {
     @BeforeEach
     void open() throws Exception {
         service = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock);
-        leader = login(service, "lan.ttm@namdan.example");
-        owner = login(service, "duc.hm@namdan.example");
+        leader = login(service, "mao.ns@namdan.example");
+        owner = login(service, "quyen.nh@namdan.example");
         id = task(service, leader, "u5", "Sửa loa xóm", DUE);
     }
 
@@ -91,7 +91,7 @@ class RejectTaskTest {
 
     @Test
     void fullEditFormMovesTaskToAnotherDepartment() throws Exception {
-        JsonObject chair = login(service, "hoa.nv@namdan.example");
+        JsonObject chair = login(service, "khanh.nn@namdan.example");
         id = task(service, chair, "u5", "Việc giao nhầm phòng", DUE);
         assertTrue(J.b(service.taskActions(chair, id), "mayEdit"));
         assertFalse(J.b(service.taskActions(owner, id), "mayEdit"));

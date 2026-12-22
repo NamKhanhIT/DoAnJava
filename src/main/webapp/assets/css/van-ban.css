@@ -80,3 +80,18 @@ details.vb-chuyen > form { margin: 6px 0; }
   .row > .tag { justify-self: start; }
   .vb-moc { grid-template-columns: 1fr 1fr; }
 }
+
+/* Tiếp nhận: khung thả tệp, nội dung vừa đọc, ô vừa được điền */
+.tha-lon { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 18px; margin: 20px 20px 6px; padding: 20px; border: 1px dashed var(--ke-nhap); border-radius: 10px; background: var(--mem); }
+.tha-lon.dang-tha { border-color: var(--nhan); background: var(--nhat-re); }
+.tha-lon.co-tep { border-style: solid; }
+.tha-lon .hinh-tep { width: 46px; height: 58px; }
+.tha-lon p { flex: 1 1 240px; min-width: 0; margin: 0; }
+.tha-lon b { display: block; font-size: 16.5px; overflow-wrap: anywhere; }
+.tha-lon label { cursor: pointer; }
+.tha-lon label:focus-within { outline: 2px solid var(--nhan); outline-offset: 2px; }
+.vua-dien { background: var(--nhat); border-color: var(--nhan); }
+.xem-den { max-height: 520px; margin: 0 20px 20px; border: 1px solid var(--ke); overflow: auto; }
+.xem-den .giay { padding: 24px; font-size: 14.5px; box-shadow: none; }
+.xem-den > img { display: block; max-width: 100%; height: auto; }
+.mau-cv > summary { padding: 16px 20px; color: var(--nhan); font-weight: 500; cursor: pointer; }

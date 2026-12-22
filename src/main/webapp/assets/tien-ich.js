@@ -113,11 +113,24 @@
     scrollTo(0, vuaBam[1]);
   }
 
-  const popup = document.querySelector('[data-success]');
-  if (popup) {
-    const close = () => popup.remove();
-    popup.querySelector('button').addEventListener('click', close);
-    setTimeout(close, 4500);
+  // Thông báo nổi: thành công tự đóng, lỗi để lâu hơn cho kịp đọc
+  function henDong(bao, giay) {
+    const close = () => bao.remove();
+    bao.querySelector('button').addEventListener('click', close);
+    setTimeout(close, giay * 1000);
     window.addEventListener('pagehide', close, {once:true});
   }
+  window.thongBao = (chu, loi) => {
+    document.querySelectorAll('.bao').forEach(cu => cu.remove());
+    const bao = document.createElement('div');
+    bao.className = loi ? 'bao hong' : 'bao tot';
+    bao.setAttribute('role', loi ? 'alert' : 'status');
+    bao.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${loi ? 'i-alert' : 'i-ok-circle'}"/></svg><span></span>
+      <button type="button" aria-label="Đóng thông báo"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>`;
+    bao.querySelector('span').textContent = chu;
+    document.body.append(bao);
+    henDong(bao, loi ? 9 : 5);
+  };
+  const popup = document.querySelector('[data-success]');
+  if (popup) henDong(popup, 5);
 })();

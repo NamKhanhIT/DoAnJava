@@ -5,20 +5,32 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.Part;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
 
 @WebServlet("/thao-tac")
+@MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 25 * 1024 * 1024)
 public final class WorkflowServlet extends HttpServlet {
+    // Thao tác được gửi kèm tệp và nơi giữ tệp
+    private static final Map<String, String> KEM_TEP = Map.of("createTask", "task", "createEvent", "event",
+        "updateEvent", "event", "registerIncoming", "document");
+
+    private record Tep(String ten, byte[] noiDung) {}
+
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws IOException, ServletException {
@@ -30,11 +42,15 @@ public final class WorkflowServlet extends HttpServlet {
                 return;
             }
             List<?> args = arguments(form, action);
-            JsonObject responseData = Web.service(request).command(Web.session(request), J.obj(
-                "action", action, "args", args, "expectedVersion", form.version(), "commandId", form.text("commandId")));
+            List<Tep> tep = KEM_TEP.containsKey(action) ? docTep(request) : List.of();
+            JsonObject responseData = luu(request, form, action, args);
             Web.success(request, action);
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
+            for (Tep t : tep) {
+                Web.service(request).attachFile(Web.session(request), J.obj("contextType", KEM_TEP.get(action), "contextId", id,
+                    "name", t.ten(), "contentBase64", Base64.getEncoder().encodeToString(t.noiDung())));
+            }
             // Lời mời (cán bộ hoặc lãnh đạo xã): hiện liên kết kích hoạt một lần để người mời tự gửi.
             if (Set.of("inviteUser", "inviteLeader", "inviteAdmin", "reinviteUser").contains(action)) {
                 request.setAttribute("invited", Views.of(result));
@@ -61,10 +77,42 @@ public final class WorkflowServlet extends HttpServlet {
             Web.redirect(request, response, (safeBack || back.equals("/")) ? back : destination(action, form.text("kind"), form.text("id"), id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
+        } catch (IllegalStateException oversized) {
+            Web.error(request, response, 413, "Mỗi tệp tối đa 5 MB, tất cả tối đa 25 MB.");
         } catch (Exception failure) {
             getServletContext().log("Lỗi lưu thao tác nghiệp vụ.", failure);
             Web.error(request, response, 500, "Chưa lưu được thay đổi.");
         }
+    }
+
+    // Tạo mới không ghi đè của ai nên dùng phiên bản hiện tại; người khác vừa lưu xen vào thì thử lại
+    private static JsonObject luu(HttpServletRequest request, Form form, String action, List<?> args) throws Exception {
+        boolean taoMoi = KEM_TEP.containsKey(action) && !action.equals("updateEvent");
+        for (int lan = 1; ; lan++) {
+            String version = taoMoi ? J.s(Web.service(request).workspaceResult(Web.session(request)), "version") : form.version();
+            try {
+                return Web.service(request).command(Web.session(request), J.obj(
+                    "action", action, "args", args, "expectedVersion", version, "commandId", form.text("commandId")));
+            } catch (ApiError failure) {
+                if (!taoMoi || lan == 3 || !failure.code().equals("VERSION_CONFLICT")) throw failure;
+            }
+        }
+    }
+
+    // Đọc và kiểm tra mọi tệp trước khi lưu, để tệp sai không để lại việc hay lịch dở dang
+    private static List<Tep> docTep(HttpServletRequest request) throws IOException, ServletException {
+        List<Tep> tep = new ArrayList<>();
+        if (!String.valueOf(request.getContentType()).startsWith("multipart/")) return tep;
+        for (Part part : request.getParts()) {
+            if (!part.getName().equals("files") || part.getSize() == 0) continue;
+            try (var input = part.getInputStream()) {
+                Tep t = new Tep(String.valueOf(part.getSubmittedFileName()), input.readAllBytes());
+                Web.service(request).checkFile(t.noiDung(), t.ten());
+                tep.add(t);
+            }
+        }
+        J.check(tep.size() <= 10, 400, "VALIDATION", "Mỗi lần gửi kèm tối đa 10 tệp.");
+        return tep;
     }
 
     // Lưu nháp trước rồi mới giao

@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.TaskRecord;
 
-// Đọc và ghi bảng trong PostgreSQL
 public final class TaskDAO {
     private static final String COLUMNS =
         "task_id, tenant_id, ma_viec, tieu_de, mo_ta, dept_id, owner_id, assigner_id, doc_id, trang_thai, uu_tien, han_hoan_thanh";

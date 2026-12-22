@@ -38,7 +38,7 @@ public class UxClockTest {
         MutableClock clock = new MutableClock(); Path data = Files.createDirectories(testPath.resolve( "reminder-clock-" + System.nanoTime()));
         JsonObject root, leader, owner; String id;
         try (WorkspaceService e = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock)) {
-            root = login(e, "hoa.nv@namdan.example"); leader = login(e, "lan.ttm@namdan.example"); owner = login(e, "duc.hm@namdan.example");
+            root = login(e, "khanh.nn@namdan.example"); leader = login(e, "mao.ns@namdan.example"); owner = login(e, "quyen.nh@namdan.example");
             id = task(e, leader, "u5", "Nhắc theo khoảng thời gian", "2026-10-29T10:00");
             command(e, owner, "setTaskReminder", id, J.obj("enabled", true, "startAt", "2026-10-29T08:35", "intervalMinutes", 15));
             require(e.processReminders() == 0, "no reminder before chosen VN start");
@@ -75,12 +75,12 @@ public class UxClockTest {
         }
         Path invitationData = Files.createDirectories(testPath.resolve( "invitation-clock-" + System.nanoTime())); MutableClock expiryClock = new MutableClock(); String expiredToken, validToken;
         try (WorkspaceService e = new WorkspaceService(invitationData, Path.of("src/main/resources/demo/seed.json"), true, expiryClock)) {
-            JsonObject creator = login(e, "lan.ttm@namdan.example");
+            JsonObject creator = login(e, "mao.ns@namdan.example");
             JsonObject invited = command(e, creator, "inviteUser", J.obj("name", "Người hết hạn", "email", "clock.expired@namdan.example", "dept", "vhxh")).getAsJsonObject();
             expiredToken = J.s(J.o(invited, "activation"), "token");
             expiryClock.advance(24 * 3600);
             rejected(410, () -> e.activate(J.obj("token", expiredToken, "password", "StrongPassword123")), "invitation expires at exactly 24 real UTC hours");
-            creator = login(e, "lan.ttm@namdan.example");
+            creator = login(e, "mao.ns@namdan.example");
             JsonObject currentCreator = creator; rejected(409, () -> command(e, currentCreator, "getInvitation", J.s(invited, "id")), "expired manual activation cannot be redelivered");
             validToken = J.s(J.o(command(e, creator, "inviteUser", J.obj("name", "Người kích hoạt", "email", "clock.active@namdan.example", "dept", "vhxh")).getAsJsonObject(), "activation"), "token");
         }

@@ -36,8 +36,17 @@ public final class Web {
     }
 
     public static void redirect(HttpServletRequest request, HttpServletResponse response, String path) {
+        if (guiNgam(request)) {
+            response.setHeader("X-Den", request.getContextPath() + path);
+            return;
+        }
         response.setStatus(HttpServletResponse.SC_SEE_OTHER);
         response.setHeader("Location", request.getContextPath() + path);
+    }
+
+    // Form gửi bằng app.js: trả đường dẫn hoặc câu báo lỗi trong header thay cho cả trang
+    private static boolean guiNgam(HttpServletRequest request) {
+        return request.getHeader("X-Gui-Ngam") != null;
     }
 
     static String successMessage(String action) {
@@ -79,6 +88,7 @@ public final class Web {
 
     public static void view(HttpServletRequest request, HttpServletResponse response, String page)
             throws IOException, ServletException {
+        request.setAttribute("huongDan", vn.ubnd.doan.model.HuongDan.cua(page));
         var browser = request.getSession(false);
         if (browser != null && session(request) != null && !page.equals("error")) {
             synchronized (browser) {
@@ -98,6 +108,10 @@ public final class Web {
     public static void error(HttpServletRequest request, HttpServletResponse response, int status, String message)
             throws IOException, ServletException {
         response.setStatus(status);
+        if (guiNgam(request)) {
+            response.setHeader("X-Loi", urlPart(message));
+            return;
+        }
         request.setAttribute("status", status);
         request.setAttribute("errorMessage", message);
         view(request, response, "error");

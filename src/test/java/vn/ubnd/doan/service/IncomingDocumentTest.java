@@ -29,8 +29,8 @@ class IncomingDocumentTest {
     @BeforeEach
     void open() throws Exception {
         service = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock);
-        clerk = login(service, "tam.ntt@namdan.example");
-        lan = login(service, "lan.ttm@namdan.example");
+        clerk = login(service, "truc.ptt@namdan.example");
+        lan = login(service, "mao.ns@namdan.example");
     }
 
     @AfterEach
@@ -92,7 +92,7 @@ class IncomingDocumentTest {
         assertEquals(0, reminders(clerk, id));
         clock.advance(2 * 86400);
         service.processAutomaticAlerts();
-        lan = login(service, "lan.ttm@namdan.example");
+        lan = login(service, "mao.ns@namdan.example");
         assertEquals(2, reminders(lan, id), "mốc 24 giờ");
     }
 
@@ -105,13 +105,13 @@ class IncomingDocumentTest {
         command(service, lan, "createTask", J.obj("title", "Việc", "owner", "u5", "dept", "vhxh", "due", "2026-11-20", "doc", assigned));
         command(service, clerk, "closeDocument", closed, J.obj("result", "Lưu"));
         service.processAutomaticAlerts();
-        assertEquals(1, reminders(login(service, "duc.hm@namdan.example"), routed));
+        assertEquals(1, reminders(login(service, "quyen.nh@namdan.example"), routed));
         for (String id : List.of(routed, assigned, closed)) assertEquals(0, reminders(lan, id));
     }
 
     @Test
     void threeDayReminderForTasksCanBeSwitchedOff() throws Exception {
-        JsonObject duc = login(service, "duc.hm@namdan.example");
+        JsonObject duc = login(service, "quyen.nh@namdan.example");
         String first = UxClockTest.task(service, lan, "u5", "Còn hai ngày", "2026-10-31T17:00");
         service.processAutomaticAlerts();
         assertEquals(1, reminders(duc, first));
@@ -131,7 +131,7 @@ class IncomingDocumentTest {
         J.o(J.o(J.o(state, "userPrefs"), "u2"), "remind").remove("docDue");
         java.nio.file.Files.writeString(file, J.GSON.toJson(state));
         service = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock);
-        lan = login(service, "lan.ttm@namdan.example");
+        lan = login(service, "mao.ns@namdan.example");
         JsonObject remind = J.o(J.o(J.o(service.workspaceResult(lan), "workspace"), "prefs"), "remind");
         assertTrue(J.b(remind, "d3") && J.b(remind, "docDue"));
         assertFalse(J.b(remind, "h24"), "lựa chọn cũ giữ nguyên");

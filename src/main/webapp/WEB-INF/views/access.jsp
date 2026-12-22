@@ -51,8 +51,8 @@
 
 <c:choose>
 <c:when test="${canRegrant}">
-<section class="card" id="cap-quyen" aria-labelledby="ng-h">
-    <div class="card-h"><h2 id="ng-h">Cấp ủy quyền mới</h2></div>
+<dialog class="truot" id="cap-quyen" aria-labelledby="ng-h">
+    <div class="card-h"><h2 id="ng-h">Cấp ủy quyền mới</h2><a class="btn btn-g btn-ic" href="#noi-dung" data-dong-truot aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
         <input type="hidden" name="action" value="createGrant">
         <div class="form-grid">
@@ -75,7 +75,7 @@
         </div>
         <div class="form-foot"><button class="btn btn-p" type="submit">Cấp ủy quyền</button></div>
     </form>
-</section>
+</dialog>
 </c:when>
 <c:otherwise><p class="muted">Bạn chưa có quyền cấp tiếp nên chỉ xem được các ủy quyền liên quan đến mình.</p></c:otherwise>
 </c:choose>

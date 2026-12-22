@@ -10,7 +10,8 @@
     <c:if test="${not empty reportFilter.dept}"><c:param name="phong" value="${reportFilter.dept}"/></c:if>
     <c:if test="${not empty reportFilter.person}"><c:param name="nguoi" value="${reportFilter.person}"/></c:if></c:url>
 <div class="phead">
-    <div class="phead-t"><h1>Thống kê, báo cáo</h1>
+    <div class="phead-t"><h1>Báo cáo và chấm KPI</h1>
+        <p class="psub">Điểm kết quả thực hiện nhiệm vụ, tính tự động từ công việc được giao. Đây là điểm tham khảo, xếp loại chính thức do lãnh đạo có thẩm quyền quyết định.</p>
         <p class="psub"><c:out value="${phamVi}"/>, số liệu đến <c:out value="${ui:hm(now)}"/> ngày <c:out value="${ui:d(now)}"/></p></div>
     <div class="actions">
         <button class="btn" type="button" data-in hidden>In báo cáo</button>
@@ -44,6 +45,39 @@
     <c:if test="${s.late gt 0}">Có <b class="do"><c:out value="${s.late}"/> việc trễ hạn</b><c:if test="${s.openLate eq 0}">, đã làm xong.</c:if><c:if test="${s.doneLate eq 0}">, vẫn còn mở.</c:if><c:if test="${s.openLate gt 0 and s.doneLate gt 0}">,
         gồm <c:out value="${s.doneLate}"/> việc xong trễ và <c:out value="${s.openLate}"/> việc còn mở.</c:if></c:if>
     <c:if test="${s.submitted gt 0}">Cán bộ nộp kết quả <c:out value="${s.submitted}"/> lần<c:if test="${s.returned gt 0}">, <b><c:out value="${s.returned}"/> lần bị trả bổ sung</b>.</c:if><c:if test="${s.returned eq 0}">, không lần nào bị trả.</c:if></c:if></p>
+
+<c:if test="${not empty report}">
+<section class="card" aria-labelledby="phan-bo">
+    <div class="card-h"><h2 id="phan-bo">Phân bố xếp loại cán bộ</h2><span class="muted">${fn:length(report)} cán bộ có việc<c:if test="${reportGrades.ungraded gt 0}">, ${reportGrades.ungraded} người chưa xếp loại</c:if></span></div>
+    <div class="card-b">
+        <ul class="phan-bo"><c:forEach var="lv" items="${reportGrades.levels}"><li class="loai-${lv.key}"><b>${lv.count}</b><span><c:out value="${lv.label}"/></span></li></c:forEach></ul>
+        <c:if test="${seesWholeAgency and reportGrades.overCap}"><p class="callout sec-gap" role="status"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span>Số cán bộ xếp loại xuất sắc đang vượt hạn mức: không quá 20% số cán bộ hoàn thành tốt (tối đa ${reportGrades.excellentCap} người). Lãnh đạo cần cân nhắc khi chốt xếp loại.</span></p></c:if>
+    </div>
+</section>
+
+<%-- dept: đang in bảng phòng hay bảng cán bộ; pre: tiền tố id của khung chi tiết --%>
+<c:set var="dept" value="${false}"/><c:set var="pre" value="ct-"/>
+<section class="card" aria-labelledby="theo-nguoi">
+    <div class="card-h"><h2 id="theo-nguoi">Bảng chấm điểm theo cán bộ</h2><span class="muted">Sắp theo điểm từ cao xuống thấp</span></div>
+    <div class="tbl-wrap"><table class="tbl kpi">
+        <%@ include file="parts/kpi-head.jspf" %>
+        <tbody><c:forEach var="row" items="${report}" varStatus="st"><tr><td class="c-stt">${st.count}</td><th scope="row"><t:av uid="${row.id}" name="${true}"/></th><%@ include file="parts/kpi-cells.jspf" %></tr></c:forEach></tbody>
+        <c:set var="row" value="${tot}"/>
+        <tfoot><tr><th scope="row" colspan="2">${fn:length(reportDepartments) eq 1 ? 'Cả phòng' : 'Toàn bộ phạm vi'}<span class="phu"><c:out value="${tot.people}"/> cán bộ, <c:out value="${tot.total}"/> việc</span></th><%@ include file="parts/kpi-cells.jspf" %></tr></tfoot>
+    </table></div>
+</section>
+<c:forEach var="row" items="${report}"><%@ include file="parts/kpi-panel.jspf" %></c:forEach>
+
+<c:set var="dept" value="${true}"/><c:set var="pre" value="pb-"/>
+<section class="card" aria-labelledby="theo-phong">
+    <div class="card-h"><h2 id="theo-phong">Tổng hợp theo phòng ban</h2><span class="muted">Điểm phòng tính trên tổng số việc của cả phòng</span></div>
+    <div class="tbl-wrap"><table class="tbl kpi">
+        <%@ include file="parts/kpi-head.jspf" %>
+        <tbody><c:forEach var="row" items="${reportDepartments}" varStatus="st"><tr><td class="c-stt">${st.count}</td><th scope="row"><c:out value="${row.person}"/><span class="phu"><c:out value="${row.people}"/> cán bộ, <c:out value="${row.total}"/> việc</span></th><%@ include file="parts/kpi-cells.jspf" %></tr></c:forEach></tbody>
+    </table></div>
+</section>
+<c:forEach var="row" items="${reportDepartments}"><%@ include file="parts/kpi-panel.jspf" %></c:forEach>
+</c:if>
 
 <div class="bd-hang bd-hai">
     <c:set var="tr" value="${reportTrend}"/><c:set var="dau" value="${tr.points[0]}"/><c:set var="cuoi" value="${tr.points[fn:length(tr.points) - 1]}"/>
@@ -82,7 +116,7 @@
     <section class="card bd" aria-labelledby="uu-tien">
         <h2 id="uu-tien">Theo mức ưu tiên</h2>
         <ul class="ds-uu-tien"><c:forEach var="m" items="${reportPriority}">
-            <li><div><span><c:out value="${priorities[m.key]}"/></span><b>${m.count}</b></div>
+            <li><div><t:pri pr="${m.key}"/><b>${m.count}</b></div>
                 <div class="o-hang" aria-hidden="true"><c:forEach var="q" items="${m.squares}"><span class="o mau-${q.st}" title="<c:out value='${q.title}'/>, <c:out value='${statuses[q.st]}'/>"></span></c:forEach></div></li></c:forEach></ul>
         <ul class="chu-thich" aria-hidden="true"><c:forEach var="p" items="${reportStatus.parts}"><li><span class="o mau-${p.key}"></span><c:out value="${statuses[p.key]}"/></li></c:forEach></ul>
     </section>
@@ -97,55 +131,19 @@
         </c:otherwise></c:choose>
     </section>
     </c:if>
-    <c:if test="${not empty report}">
-    <section class="card bd" aria-labelledby="xep-loai">
-        <h2 id="xep-loai">Xếp loại tham khảo của ${fn:length(report)} cán bộ</h2>
-        <ul class="ds-xep-loai">
-            <c:forEach var="lv" items="${reportGrades.levels}"><li><span><span class="loai loai-${lv.key}"><c:out value="${fn:replace(lv.label, ' nhiệm vụ', '')}"/></span></span>
-                <span class="meta">${lv.key eq 'a' ? 'từ 90' : lv.key eq 'b' ? '70 đến 89' : lv.key eq 'c' ? '50 đến 69' : 'dưới 50'}</span><b>${lv.count}</b></li></c:forEach>
-            <li><span><span class="loai">Chưa xếp loại</span></span><span class="meta">chưa có điểm</span><b>${reportGrades.ungraded}</b></li>
-        </ul>
-        <c:if test="${seesWholeAgency and reportGrades.overCap}"><p class="callout sec-gap" role="status"><span>Số xuất sắc đang vượt hạn mức, chỉ được tối đa 20% số hoàn thành tốt.</span></p></c:if>
-    </section>
-    </c:if>
 </div>
 
-<c:if test="${not empty report}">
-<%-- dept: đang in bảng phòng hay bảng cán bộ; pre: tiền tố id của khung chi tiết. --%>
-<c:set var="dept" value="${false}"/><c:set var="pre" value="ct-"/>
-<section class="card" aria-labelledby="theo-nguoi">
-    <div class="card-h"><h2 id="theo-nguoi">Khối lượng và điểm theo cán bộ</h2>
-        <ul class="chu-thich" aria-hidden="true"><c:forEach var="p" items="${reportStatus.parts}"><li><span class="o mau-${p.key}"></span><c:out value="${statuses[p.key]}"/></li></c:forEach><li><span class="o mau-late"></span>Trễ hạn</li></ul></div>
-    <div class="tbl-wrap"><table class="tbl kpi">
-        <%@ include file="parts/kpi-head.jspf" %>
-        <tbody><c:forEach var="row" items="${report}"><tr><th scope="row"><c:out value="${row.person}"/></th><%@ include file="parts/kpi-cells.jspf" %></tr></c:forEach></tbody>
-        <c:set var="row" value="${tot}"/>
-        <tfoot><tr><th scope="row">${fn:length(reportDepartments) eq 1 ? 'Cả phòng' : 'Tất cả'}</th><%@ include file="parts/kpi-cells.jspf" %></tr></tfoot>
-    </table></div>
+<section class="card" aria-labelledby="cach-cham">
+    <div class="card-h"><h2 id="cach-cham">Cách chấm điểm</h2><span class="muted">Theo Nghị định 335/2025/NĐ-CP, áp dụng từ 01/01/2026</span></div>
+    <dl class="card-b facts cach-cham">
+        <dt>Điểm KPI (0 đến 100)</dt><dd>50% tỷ lệ đúng hạn, 30% tỷ lệ hoàn thành và 20% chất lượng (tỷ lệ lần nộp không bị trả). Ba phần này ứng với tiến độ, số lượng và chất lượng sản phẩm trong phần kết quả thực hiện nhiệm vụ. Chưa có việc nào chốt hạn thì chưa có điểm và chưa xếp loại.</dd>
+        <dt>Mốc tính hạn</dt><dd>Việc chờ duyệt so mốc nộp gần nhất, việc đã duyệt so mốc duyệt cuối, việc đang làm so thời điểm hiện tại.</dd>
+        <dt>Xếp loại</dt><dd>Từ 90 điểm là hoàn thành xuất sắc, từ 70 là hoàn thành tốt, từ 50 là hoàn thành, dưới 50 là không hoàn thành. Số xuất sắc không quá 20% số hoàn thành tốt trong cùng cơ quan.</dd>
+        <dt>Kỳ theo dõi</dt><dd>Nghị định theo dõi theo tháng hoặc quý, điểm năm là trung bình cộng các kỳ. Chọn kỳ ở đầu trang: một kỳ tính các việc có ngày giao, hạn hoặc ngày xong nằm trong kỳ.</dd>
+        <dt>Khác với nghị định</dt><dd>Nghị định lấy trung bình cộng ba tiêu chí số lượng, chất lượng, tiến độ. Bảng này dùng tỷ lệ 50, 30 và 20 để coi trọng tiến độ.</dd>
+        <dt>Phần không chấm ở đây</dt><dd>Phẩm chất, kỷ luật và thái độ phục vụ do lãnh đạo nhận xét. Cán bộ bị kỷ luật trong năm xếp không hoàn thành nhiệm vụ dù điểm cao.</dd>
+        <dt>Ai chốt xếp loại</dt><dd>Cán bộ tự đánh giá, trưởng phòng nhận xét, Chủ tịch UBND xã quyết định. Xếp loại của người đứng đầu không cao hơn xếp loại của cơ quan.</dd>
+    </dl>
 </section>
-
-<c:if test="${fn:length(reportDepartments) gt 1}">
-<c:set var="dept" value="${true}"/><c:set var="pre" value="pb-"/>
-<section class="card" aria-labelledby="theo-phong">
-    <div class="card-h"><h2 id="theo-phong">Khối lượng và điểm theo phòng</h2></div>
-    <div class="tbl-wrap"><table class="tbl kpi">
-        <%@ include file="parts/kpi-head.jspf" %>
-        <tbody><c:forEach var="row" items="${reportDepartments}"><tr><th scope="row"><c:out value="${row.person}"/></th><%@ include file="parts/kpi-cells.jspf" %></tr></c:forEach></tbody>
-    </table></div>
-</section>
-<c:forEach var="row" items="${reportDepartments}"><%@ include file="parts/kpi-panel.jspf" %></c:forEach>
-</c:if>
-<c:set var="dept" value="${false}"/><c:set var="pre" value="ct-"/>
-<c:forEach var="row" items="${report}"><%@ include file="parts/kpi-panel.jspf" %></c:forEach>
-</c:if>
-
-<c:if test="${s.total gt 0}"><div class="cach-tinh">
-    <p>Điểm gồm 50% đúng hạn, 30% hoàn thành và 20% chất lượng, tính theo tỷ lệ lần nộp không bị trả. Đây là điểm tham khảo, Chủ tịch UBND quyết định xếp loại.</p>
-    <details><summary>Cách tính chi tiết</summary><ul>
-        <li>Một kỳ tính các việc có ngày giao, hạn hoặc ngày xong nằm trong kỳ.</li>
-        <li>Việc chờ duyệt so hạn với lần nộp gần nhất, việc đã duyệt so với lúc duyệt, việc đang làm so với hiện tại. Chưa có việc nào chốt hạn thì chưa xếp loại.</li>
-        <li>Bốn mức xếp loại theo Nghị định 335/2025/NĐ-CP. Nghị định chia đều ba tiêu chí, bảng này dùng tỷ lệ 50, 30 và 20 để coi trọng tiến độ.</li>
-        <li>Phẩm chất, kỷ luật và thái độ phục vụ do lãnh đạo nhận xét, không chấm ở đây.</li></ul></details>
-</div></c:if>
 <script src="<c:url value='/assets/bao-cao.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>

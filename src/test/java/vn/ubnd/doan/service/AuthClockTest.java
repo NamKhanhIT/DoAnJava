@@ -20,7 +20,7 @@ public class AuthClockTest {
         try { action.run(); } catch (ApiError err) { require(err.status == 401, message + ": wrong status " + err.status); return; }
         throw new AssertionError(message);
     }
-    static JsonObject challenge(WorkspaceService e, boolean remember) throws Exception { return J.o(e.login(J.obj("email", "lan.ttm@namdan.example", "password", "DemoNamDan!2026", "remember", remember)), "result"); }
+    static JsonObject challenge(WorkspaceService e, boolean remember) throws Exception { return J.o(e.login(J.obj("email", "mao.ns@namdan.example", "password", "DemoNamDan!2026", "remember", remember)), "result"); }
     static JsonObject verify(WorkspaceService e, JsonObject c) throws Exception { return e.verify(J.obj("challengeId", J.s(c, "challengeId"), "code", J.s(c, "demoOtp"))); }
     @Test
     void preservesLegacyBehavior(@TempDir Path testPath) throws Exception {

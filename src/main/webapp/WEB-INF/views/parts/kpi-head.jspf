@@ -1,3 +1,10 @@
-<%-- Tiêu đề bảng KPI. Biến dept: bảng theo phòng (true) hay theo cán bộ (false). --%>
-<thead><tr><th scope="col">${dept ? 'Phòng' : 'Cán bộ'}</th><th scope="col">Việc được giao</th><th scope="col">Điểm trên 100</th><th scope="col">Xếp loại</th>
-    <th scope="col" class="ta-r">Đúng hạn</th><th scope="col" class="ta-r">Hoàn thành</th><th scope="col" class="ta-r">Chất lượng</th></tr></thead>
+<%-- Tiêu đề hai tầng của bảng KPI. Biến dept: bảng theo phòng (true) hay theo cán bộ (false) --%>
+<thead>
+<tr><th scope="col" rowspan="2" class="c-stt">STT</th><th scope="col" rowspan="2">${dept ? 'Phòng ban' : 'Cán bộ'}</th>
+    <th scope="col" rowspan="2" class="ta-c">Điểm<small>trên 100</small></th><th scope="col" rowspan="2">Xếp loại tham khảo</th>
+    <th scope="colgroup" colspan="3" class="c-nhom">Thành phần điểm kết quả thực hiện nhiệm vụ</th>
+    <th scope="col" rowspan="2" class="ta-c">Công việc</th></tr>
+<tr><th scope="col">Đúng hạn <span class="ty-trong">50%</span><small>Tiến độ</small></th>
+    <th scope="col">Hoàn thành <span class="ty-trong">30%</span><small>Số lượng</small></th>
+    <th scope="col">Chất lượng <span class="ty-trong">20%</span><small>Không bị trả lại</small></th></tr>
+</thead>

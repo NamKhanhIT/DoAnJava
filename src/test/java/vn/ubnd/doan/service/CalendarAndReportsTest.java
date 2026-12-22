@@ -51,7 +51,7 @@ final class CalendarAndReportsTest {
     @Test
     void eventLinksDocPreservesScopeRecordsPreviousStartAndRejectsHostDecline(@TempDir Path dir) throws Exception {
         WorkspaceService svc = start(dir);
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         String docId = J.s(J.a(ws(svc, u1), "docs").get(0).getAsJsonObject(), "id");
 
         JsonObject ev = cmd(svc, u1, "createEvent", J.obj(
@@ -89,7 +89,7 @@ final class CalendarAndReportsTest {
         assertEquals(400, hostDecline.status);
 
         // Lịch cá nhân: người được mời không xem, không phản hồi được cho đến khi chuyển sang lịch chung
-        JsonObject u5 = login(svc, "duc.hm@namdan.example");
+        JsonObject u5 = login(svc, "quyen.nh@namdan.example");
         assertEquals(404, assertThrows(ApiError.class, () -> cmd(svc, u5, "respond", evId, "accepted")).status);
         cmd(svc, u1, "updateEvent", evId, J.obj("scope", "shared"), "");
 
@@ -126,7 +126,7 @@ final class CalendarAndReportsTest {
 
         // Dashboard đếm đủ tổng văn bản chưa đọc (>8) trong unreadCount
         WorkspaceService svc = start(dir);
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         JsonObject ws = ws(svc, u1);
         JsonObject firstDoc = Views.rows(J.a(ws, "docs")).stream()
             .filter(d -> J.s(d, "dir").equals("in")).findFirst().orElseThrow();

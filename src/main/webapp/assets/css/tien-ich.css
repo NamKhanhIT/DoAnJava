@@ -36,9 +36,17 @@
 .all-link { color: var(--nhan); font-weight: 500; text-align: center; }
 
 /* Báo đã làm xong, tự ẩn sau vài giây */
-.success-popup { position: fixed; left: 50%; bottom: 24px; z-index: 1000; translate: -50% 0; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 16px; border-radius: 8px; background: var(--ngoc-nhat); color: var(--chu); box-shadow: 0 6px 24px rgba(20, 62, 110, .22); font-weight: 500; }
-.success-popup button { width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
-.success-popup button:hover { background: rgba(20, 62, 110, .1); }
+/* Thông báo nổi ở góc trên bên phải: .tot là thành công, .hong là lỗi */
+.bao { position: fixed; right: 20px; top: 72px; z-index: 1000; display: flex; align-items: flex-start; gap: 10px; width: max-content; max-width: min(400px, calc(100vw - 32px)); padding: 12px 8px 12px 14px; border: 1px solid var(--ke); border-radius: 8px; background: var(--men); color: var(--chu); box-shadow: 0 8px 28px rgba(20, 62, 110, .2); font-size: 15px; line-height: 1.45; animation: bao-vao .22s ease-out; }
+.bao > .ic { flex: none; width: 21px; height: 21px; color: var(--nhan); }
+.bao.hong > .ic { color: var(--do); }
+.bao > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bao button { flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: -5px 0; border: 0; border-radius: 6px; background: transparent; color: var(--chu-2); cursor: pointer; }
+.bao button .ic { width: 16px; height: 16px; }
+.bao button:hover { background: var(--mem); }
+@keyframes bao-vao { from { opacity: 0; translate: 24px 0; } }
+@media (prefers-reduced-motion: reduce) { .bao { animation: none; } }
+@media (max-width: 760px) { .bao { right: 16px; top: 66px; } }
 main.page:has(> .err-card) { justify-content: center; align-items: center; }
 .err-card { margin: auto; align-items: center; text-align: center; }
 .err-card .actions { justify-content: center; }

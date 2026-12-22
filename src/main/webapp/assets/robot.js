@@ -5,7 +5,7 @@
   if (!khung) return;
   const robot = document.getElementById('robot-nut');
   const oTin = khung.querySelector('.chat-tin');
-  const oHoi = khung.querySelector('form input');
+  const oHoi = khung.querySelector('form input[type=text]');
   const goc = khung.dataset.base.replace(/\/$/, '');
   const khoa = 'troLy.' + khung.dataset.uid;
   const doc = () => { try { return JSON.parse(sessionStorage.getItem(khoa)) || {}; } catch { return {}; } };
@@ -16,6 +16,12 @@
     const hop = document.createElement('div');
     if (tin.toi) hop.className = 'toi';
     hop.append(tin.chu);
+    if (tin.anh) hop.append(Object.assign(document.createElement('img'), { src: tin.anh, alt: tin.ten }));
+    (tin.y || []).forEach(([dau, cac]) => {
+      const ul = document.createElement('ul');
+      cac.forEach((c) => ul.append(Object.assign(document.createElement('li'), { textContent: c })));
+      hop.append(Object.assign(document.createElement('b'), { textContent: dau }), ul);
+    });
     (tin.dong || []).forEach((d) => {
       const a = document.createElement('a');
       const phu = document.createElement('small');
@@ -35,7 +41,8 @@
     oTin.scrollTop = oTin.scrollHeight;
     return hop;
   }
-  function them(tin) { luu({ tin: [...(doc().tin || []), tin].slice(-30) }); return inTin(tin); }
+  // Ảnh chỉ sống trong trang đang mở nên không lưu
+  function them(tin) { luu({ tin: [...(doc().tin || []), { ...tin, anh: undefined }].slice(-30) }); return inTin(tin); }
 
   function mo(hien, chuyenConTro) {
     document.documentElement.classList.toggle('chat-mo', hien);
@@ -71,6 +78,52 @@
     dangHoi = false;
   }
 
+  // Tệp chờ gửi: chọn bằng nút kẹp giấy, thả vào khung hoặc dán ảnh
+  const oTep = khung.querySelector('input[type=file]'), oCho = khung.querySelector('.chat-tep');
+  let choGui = [];
+  function veTep() {
+    oCho.hidden = !choGui.length;
+    oCho.replaceChildren(...choGui.map((f) => {
+      const nut = Object.assign(document.createElement('button'), { type: 'button', textContent: f.name + ' ✕', title: 'Bỏ ' + f.name });
+      nut.addEventListener('click', () => { choGui = choGui.filter((t) => t !== f); veTep(); });
+      return nut;
+    }));
+  }
+  function nhan(ds) {
+    const vua = [...ds].filter((f) => f.size <= 5 * 1024 * 1024);
+    if (vua.length < ds.length) window.thongBao('Mỗi tệp tối đa 5 MB.', true);
+    if (choGui.length + vua.length > 5) window.thongBao('Mỗi lần gửi tối đa 5 tệp.', true);
+    choGui = [...choGui, ...vua].slice(0, 5);
+    veTep();
+    oHoi.focus();
+  }
+  async function hoiTep(cau) {
+    if (dangHoi) return;
+    dangHoi = true;
+    const tep = choGui;
+    choGui = [];
+    veTep();
+    if (cau) them({ toi: true, chu: cau });
+    for (const f of tep) {
+      them({ toi: true, chu: f.name, ten: f.name, anh: f.type.startsWith('image/') ? URL.createObjectURL(f) : undefined });
+      const cho = inTin({ chu: 'Đang đọc ' + f.name });
+      let tin;
+      try {
+        const tl = await window.xemTep.traLoi(f, cau);
+        tin = { chu: tl.chu, y: [['Đoạn khớp câu hỏi', tl.doan], ['Nhiệm vụ trong tệp', tl.viec.slice(0, 8)]].filter((m) => m[1].length) };
+      } catch (loi) { tin = { chu: loi.message }; }
+      cho.remove();
+      them(tin);
+    }
+    dangHoi = false;
+  }
+  khung.querySelector('[data-them-tep]').addEventListener('click', () => oTep.click());
+  oTep.addEventListener('change', () => { nhan(oTep.files); oTep.value = ''; });
+  khung.addEventListener('dragover', (e) => { e.preventDefault(); khung.classList.add('dang-tha'); });
+  khung.addEventListener('dragleave', (e) => { if (!khung.contains(e.relatedTarget)) khung.classList.remove('dang-tha'); });
+  khung.addEventListener('drop', (e) => { e.preventDefault(); khung.classList.remove('dang-tha'); nhan(e.dataTransfer.files); });
+  oHoi.addEventListener('paste', (e) => { if (e.clipboardData.files.length) { e.preventDefault(); nhan(e.clipboardData.files); } });
+
   // Kéo robot: dịch quá 6px mới tính là kéo, không thì là bấm mở khung.
   let keo = null, daKeo = false, x = 0, y = 0;
   const giu = (v, max) => Math.min(0, Math.max(-max, v));
@@ -100,9 +153,9 @@
   khung.querySelector('form').addEventListener('submit', (e) => {
     e.preventDefault();
     const cau = oHoi.value.trim();
-    if (cau.length < 2 || dangHoi) return;
+    if (dangHoi || (cau.length < 2 && !choGui.length)) return;
     oHoi.value = '';
-    hoi(cau);
+    if (choGui.length) hoiTep(cau); else hoi(cau);
   });
   document.querySelector('[data-dang-xuat]')?.addEventListener('submit', () => { try { sessionStorage.removeItem(khoa); } catch { /* bỏ qua */ } });
 

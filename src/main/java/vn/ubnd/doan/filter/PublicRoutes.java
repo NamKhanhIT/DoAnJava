@@ -14,7 +14,7 @@ public final class PublicRoutes {
 
     // Trang và tệp công khai thuần, không phụ thuộc phiên đăng nhập
     public static boolean isPublicContent(String path) {
-        return LANDING.equals(path) || POLICY.equals(path) || "/robots.txt".equals(path);
+        return LANDING.equals(path) || POLICY.equals(path) || "/robots.txt".equals(path) || "/sw.js".equals(path);
     }
 
     // Điểm xác thực và kiểm tra trạng thái không yêu cầu phiên trước
@@ -22,7 +22,6 @@ public final class PublicRoutes {
         return "/dang-nhap".equals(path) || "/kich-hoat".equals(path) || HEALTH.equals(path);
     }
 
-    // Trang chủ khi chưa và đã đăng nhập
     public static boolean isRoot(String path) {
         return path == null || path.isEmpty() || "/".equals(path);
     }

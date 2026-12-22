@@ -132,7 +132,8 @@ public final class SupportServlet extends HttpServlet {
             String kind = request.getServletPath().equals("/ho-tro") ? "support" : "feedback";
             String version = Web.text(request, "version");
             J.check(version.matches("[0-9]{1,18}"), 400, "VALIDATION", "Thiếu phiên bản dữ liệu.");
-            Part part = request.getPart("file");
+            boolean multipart = String.valueOf(request.getContentType()).startsWith("multipart/");   // không kèm ảnh thì JS gửi biểu mẫu thường
+            Part part = multipart ? request.getPart("file") : null;
             boolean hasImage = part != null && part.getSize() > 0;
             byte[] image = {};
             if (hasImage) {

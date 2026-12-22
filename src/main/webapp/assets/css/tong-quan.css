@@ -4,7 +4,11 @@
 .page { container-type: inline-size; }
 
 /* Dải chào */
-.chao { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20px 36px; padding: 24px 26px; border-radius: 10px; background: var(--nhat); }
+.chao { position: relative; overflow: hidden; display: flex; align-items: center; gap: 20px 30px; min-height: 176px; padding: 22px 290px 22px 26px; border-radius: 10px; background: var(--nhat); }
+.chao .nen { position: absolute; right: 0; bottom: 0; width: 460px; height: 176px; fill: var(--nhat-re); }
+.chao .may { position: absolute; right: 22px; top: 12px; }
+.chao .nguoi { position: absolute; right: 34px; bottom: 0; }
+html[data-theme="toi"] .chao .may { opacity: .3; }
 .chao .loi { position: relative; flex: 1 1 340px; min-width: 0; }
 .chao p { margin: 6px 0 16px; max-width: 54ch; font-size: 15.5px; line-height: 1.6; }
 .chao p a { color: var(--nhan-dam); font-weight: 600; white-space: nowrap; text-underline-offset: 4px; }
@@ -126,6 +130,11 @@
 .note.unread .ten { font-weight: 600; }
 
 /* Màn hẹp */
+/* Khung hẹp thì chỉ còn lời chào và giờ */
+@container (max-width: 860px) {
+  .chao { padding-right: 26px; }
+  .chao :is(.nen, .may, .nguoi) { display: none; }
+}
 @container (max-width: 600px) {
   .chao { flex-wrap: wrap; padding-right: 20px; }
   .gio { order: -1; flex-basis: 100%; display: flex; align-items: center; gap: 14px; }

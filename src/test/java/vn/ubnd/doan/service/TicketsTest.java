@@ -38,7 +38,7 @@ class TicketsTest {
 
     @Test
     void supportGoesBackAndForthUntilRated() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example"), admin = login(s, "bao.tq@dev.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example"), admin = login(s, "hanhchinhso@pmcv.com");
         String id = send(duc, "support", "error");
         assertEquals("2026-10-29T12:30", J.s(ticket(duc, id), "replyDue").substring(0, 16));
         assertEquals(1, notes(admin, id));
@@ -58,7 +58,7 @@ class TicketsTest {
 
     @Test
     void onlyTheRightPeopleSeeATicket() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example"), tam = login(s, "tam.ntt@namdan.example"), hoa = login(s, "hoa.nv@namdan.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example"), tam = login(s, "truc.ptt@namdan.example"), hoa = login(s, "khanh.nn@namdan.example");
         String help = send(duc, "support", "error"), idea = send(duc, "feedback", "complaint");
         assertNull(ticket(tam, help));
         assertNotNull(ticket(hoa, help), "người có quyền cho xem dữ liệu thấy yêu cầu của cả xã");
@@ -69,7 +69,7 @@ class TicketsTest {
 
     @Test
     void feedbackAdminCannotReachSupport() throws Exception {
-        JsonObject root = login(s, "bao.tq@dev.example"), duc = login(s, "duc.hm@namdan.example");
+        JsonObject root = login(s, "hanhchinhso@pmcv.com"), duc = login(s, "quyen.nh@namdan.example");
         JsonObject gopY = NewPermissionsTest.secondAdmin(s, root, "hai@dev.example");
         command(s, root, "createGrant", J.obj("to", NewPermissionsTest.id(s, gopY), "title", "Góp ý", "perms", List.of("qtGopY"), "dept", "*", "start", "2026-10-29", "end", "2026-11-30", "regrant", false, "reason", "Phân công"));
         String help = send(duc, "support", "error"), idea = send(duc, "feedback", "idea");
@@ -87,7 +87,7 @@ class TicketsTest {
 
     @Test
     void dataAccessIsAskedInsideTheTicketAndEndsWithIt() throws Exception {
-        JsonObject duc = login(s, "duc.hm@namdan.example"), hoa = login(s, "hoa.nv@namdan.example"), admin = login(s, "bao.tq@dev.example");
+        JsonObject duc = login(s, "quyen.nh@namdan.example"), hoa = login(s, "khanh.nn@namdan.example"), admin = login(s, "hanhchinhso@pmcv.com");
         String id = send(duc, "support", "data");
         String request = J.s(command(s, admin, "adminRequest", J.obj("commune", "nd", "reason", "Kiểm tra số liệu", "scopeReq", List.of("Báo cáo điều hành (chỉ xem)"), "durReq", "2 giờ", "ticket", id)).getAsJsonObject(), "id");
         rejected(403, () -> command(s, duc, "communeDecide", request, "grant", List.of("Báo cáo điều hành (chỉ xem)"), 1), "người gửi chưa có quyền cho xem");

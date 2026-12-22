@@ -52,7 +52,7 @@
         <p class="loi" id="pw-err">Nhập mật khẩu của tài khoản.</p>
       </div>
       <div class="hang">
-        <label><input type="checkbox" name="remember" value="true" <c:if test="${not empty param.remember}">checked</c:if>>Ghi nhớ 14 ngày</label>
+        <label><input type="checkbox" name="remember" value="true" <c:if test="${not empty param.remember}">checked</c:if>>Ghi nhớ tài khoản</label>
         <a class="link" href="#ho-tro">Quên mật khẩu</a>
       </div>
       <button class="btn btn-p to" type="submit">Đăng nhập</button>
@@ -60,10 +60,11 @@
         <details class="mau">
           <summary>Tài khoản mẫu trên máy này</summary>
           <dl>
-            <dt>Văn thư</dt><dd>tam.ntt@namdan.example</dd>
-            <dt>Lãnh đạo</dt><dd>lan.ttm@namdan.example</dd>
-            <dt>Cán bộ</dt><dd>duc.hm@namdan.example</dd>
-            <dt>Vận hành</dt><dd>bao.tq@dev.example</dd>
+            <dt>Chủ tịch</dt><dd>khanh.nn@namdan.example</dd>
+            <dt>Phó Chủ tịch</dt><dd>mao.ns@namdan.example</dd>
+            <dt>Chuyên viên</dt><dd>quyen.nh@namdan.example</dd>
+            <dt>Văn thư</dt><dd>truc.ptt@namdan.example</dd>
+            <dt>Quản trị</dt><dd>hanhchinhso@pmcv.com</dd>
             <dt>Mật khẩu</dt><dd>DemoNamDan!2026</dd>
           </dl>
           <p>Muốn mở nhiều tài khoản cùng lúc, hãy dùng cửa sổ riêng tư.</p>

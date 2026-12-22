@@ -17,7 +17,7 @@
 </div>
 <div class="viec-tt">
     <t:status st="${task.st}" late="${task.dueState eq 'late'}"/>
-    <b>Ưu tiên <c:out value="${fn:toLowerCase(priorities[task.pr])}"/></b>
+    <t:pri pr="${task.pr}"/>
     <span class="muted"><c:choose>
         <c:when test="${empty task.due}">Chưa có hạn</c:when>
         <c:when test="${task.st eq 'done'}">Xong lúc <c:out value="${ui:dt(task.completedAt)}"/>, hạn <c:out value="${ui:dt(task.due)}"/></c:when>

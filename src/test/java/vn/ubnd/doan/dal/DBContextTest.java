@@ -108,7 +108,7 @@ class DBContextTest {
         try (WorkspaceService service = WorkspaceService.withStore(memoryStore, seed, CLOCK, Map.of())) {
             assertTrue(memoryStore.saves.get() >= 1);
             assertNotNull(memoryStore.payload);
-            JsonObject login = service.login(J.obj("email", "lan.ttm@namdan.example", "password", "DemoNamDan!2026"));
+            JsonObject login = service.login(J.obj("email", "mao.ns@namdan.example", "password", "DemoNamDan!2026"));
             assertTrue(J.b(login, "ok"));
         }
         // Không ghi state.json ra ổ đĩa khi chạy bằng in-memory adapter

@@ -61,7 +61,7 @@
                     <c:url value="/cong-viec/chi-tiet" var="detail"><c:param name="id" value="${row.id}"/></c:url>
                     <a class="the-viec" href="<c:out value='${detail}'/>">
                         <b><c:out value="${row.title}"/></b>
-                        <span class="meta"><c:out value="${row.code}"/>, ưu tiên <span class="${row.pr eq 'urgent' ? 'dam' : ''}"><c:out value="${fn:toLowerCase(priorities[row.pr])}"/></span></span>
+                        <span class="meta"><t:pri pr="${row.pr}"/> <c:out value="${row.code}"/></span>
                         <c:if test="${row.clTotal gt 0 and row.st ne 'done'}"><t:bar pct="${row.pct}" tone="${row.dueState eq 'late' ? 'bad' : ''}" label="${true}"/></c:if>
                         <span class="the-chan"><span><c:out value="${people[row.owner]}" default="Chưa phân công"/></span>
                             <span class="due-${row.dueState}"><c:out value="${row.st eq 'done' ? ui:d(row.completedAt) : row.dueLabel}"/></span></span>
@@ -89,7 +89,7 @@
                 <c:set var="tre" value="${row.dueState eq 'late'}"/>
                 <tr>
                     <th scope="row"><a class="strong" href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
-                        <span class="sub"><c:out value="${row.code}"/>, ưu tiên <span class="${row.pr eq 'urgent' ? 'dam' : ''}"><c:out value="${fn:toLowerCase(priorities[row.pr])}"/></span><c:if test="${not empty row.doc}">, từ văn bản</c:if><c:if test="${not empty row.event}">, từ cuộc họp</c:if></span>
+                        <span class="sub"><t:pri pr="${row.pr}"/> <c:out value="${row.code}"/><c:if test="${not empty row.doc}">, từ văn bản</c:if><c:if test="${not empty row.event}">, từ cuộc họp</c:if></span>
                         <c:if test="${not empty row.wrong}"><span class="stp st-bad">Báo giao chưa đúng</span></c:if>
                         <c:if test="${not empty row.returned}"><span class="stp st-bad">Bị trả lại</span></c:if></th>
                     <td data-l="Phụ trách"><c:out value="${people[row.owner]}" default="Chưa phân công"/></td>

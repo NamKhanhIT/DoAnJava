@@ -11,6 +11,8 @@
 <c:url value="/van-ban" var="uChuaDoc"><c:param name="huong" value="in"/><c:param name="chua-doc" value="1"/></c:url>
 
 <section class="chao" aria-labelledby="chao-h">
+    <svg class="nen" viewBox="0 0 460 176" preserveAspectRatio="none" aria-hidden="true"><path d="M0 176C70 120 150 118 230 134S390 128 460 92V176z"/></svg>
+    <img class="may" src="<c:url value='/assets/img/dam-may.svg'/>" alt="" width="84" height="34">
     <div class="loi">
         <h1 id="chao-h"><c:out value="${b.greeting}"/>, <c:out value="${ui:given(account.name)}"/></h1>
         <p><c:choose>
@@ -33,6 +35,7 @@
         <b data-gio>${fn:substring(now, 11, 16)}</b>
         <span><strong>${fn:substringBefore(b.todayLabel, ', ')}</strong>, ${fn:substringBefore(ngay, ' tháng')}<br>tháng ${fn:substringAfter(ngay, 'tháng ')}</span>
     </time>
+    <img class="nguoi" src="<c:url value='/assets/img/can-bo-chao.svg'/>" alt="" width="232" height="136">
 </section>
 
 <div class="hang">

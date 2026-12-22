@@ -25,6 +25,7 @@
     <div class="vb-tep"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>
         <span class="vb-tep-ten"><b><c:out value="${file.name}"/></b><br><small><c:choose><c:when test="${file.bytes gt 0}">${Math.max(1, Math.round(file.bytes / 1024.0))} KB</c:when><c:otherwise><c:out value="${file.size}"/></c:otherwise></c:choose></small></span>
         <c:choose><c:when test="${file.stored}"><c:url value="/tep" var="fileUrl"><c:param name="id" value="${file.id}"/></c:url>
+            <button class="btn" type="button" data-xem-tep="<c:out value='${file.id}'/>" data-ten="<c:out value='${file.name}'/>">Xem trước</button>
             <a class="btn" href="<c:out value='${fileUrl}'/>"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải về</a></c:when>
             <c:otherwise><small>Chưa tải tệp lên</small></c:otherwise></c:choose></div>
 </c:forEach>

@@ -2,4 +2,5 @@
 <div class="tep"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-doc"/></svg>
     <span><b><c:out value="${tep.name}"/></b><c:if test="${not empty tep.size}"><span class="meta"><c:out value="${tep.size}"/></span></c:if></span>
     <c:if test="${tep.stored}"><c:url value="/tep" var="taiVe"><c:param name="id" value="${tep.id}"/></c:url>
+        <button class="btn" type="button" data-xem-tep="<c:out value='${tep.id}'/>" data-ten="<c:out value='${tep.name}'/>" aria-label="Xem trước <c:out value='${tep.name}'/>">Xem trước</button>
         <a class="btn" href="<c:out value='${taiVe}'/>" aria-label="Tải về <c:out value='${tep.name}'/>"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải về</a></c:if></div>

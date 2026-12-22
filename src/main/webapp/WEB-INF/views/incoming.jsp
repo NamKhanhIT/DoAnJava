@@ -2,7 +2,12 @@
 <a class="vb-ve" href="<c:url value='/van-ban?huong=in'/>"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Kho văn bản</a>
 <div class="phead"><div class="phead-t"><h1>Tiếp nhận văn bản đến</h1></div></div>
 <div class="grid-2">
-<form class="card" method="post" action="<c:url value='/thao-tac'/>">
+<form class="card" method="post" action="<c:url value='/thao-tac'/>" enctype="multipart/form-data" data-tiep-nhan>
+    <div class="tha-lon" data-tha>
+        <span class="hinh-tep" aria-hidden="true">VB</span>
+        <p><b data-ten-tep>Thả tệp văn bản vào đây</b><span class="hint" data-trang-thai role="status">Tệp Word (.docx), PDF hoặc .txt sẽ được đọc để điền sẵn các ô bên dưới. Tệp được lưu cùng văn bản khi ghi sổ.</span></p>
+        <label class="btn btn-p">Chọn tệp<input class="sr-only" type="file" name="files" accept=".pdf,.doc,.docx,.txt,image/png,image/jpeg"></label>
+    </div>
     <div class="card-h"><h2>Thông tin ghi sổ</h2></div>
     <div class="card-b form">
         <%@ include file="parts/command.jspf" %>
@@ -20,11 +25,21 @@
             <input id="due" name="due" type="datetime-local" value="<c:out value='${sample.key eq "dated" ? tomorrow : ""}'/>" aria-describedby="due-note">
             <span class="hint" id="due-note">Để trống nếu văn bản không ghi hạn.</span></div>
     </div>
-    <div class="card-f form-foot"><button class="btn btn-p" type="submit">Ghi sổ đến</button><span class="hint">Ghi sổ xong, bạn tải tệp gốc lên ở trang văn bản.</span></div>
+    <div class="card-f form-foot"><button class="btn btn-p" type="submit">Ghi sổ đến</button><span class="hint">Kiểm tra lại các ô vừa điền trước khi ghi sổ.</span></div>
 </form>
 <aside class="col">
+    <section class="card" aria-labelledby="nd-h" data-tep-den hidden>
+        <div class="card-h"><h2 id="nd-h">Nội dung tệp</h2><button class="btn btn-sm" type="button" data-xem-lon>Xem cỡ lớn</button></div>
+        <div class="xem-den" data-noi-dung></div>
+    </section>
+    <section class="card" aria-labelledby="nv-h" data-viec-den hidden>
+        <div class="card-h"><h2 id="nv-h">Nhiệm vụ tìm thấy</h2></div>
+        <ul class="rows viec-den"></ul>
+        <p class="card-f muted">Các ý này đã được ghi vào phần tóm tắt. Lãnh đạo dùng chúng để tách và giao việc sau khi văn bản vào sổ.</p>
+    </section>
     <section class="card">
-        <div class="card-h"><h2>Điền theo mẫu</h2><c:if test="${not empty sample}"><a href="<c:url value='/van-ban/tiep-nhan'/>">Bỏ mẫu, tự nhập</a></c:if></div>
+        <details class="mau-cv"<c:if test="${not empty sample}"> open</c:if>><summary>Chưa có tệp, dùng công văn mẫu</summary>
+        <c:if test="${not empty sample}"><p class="card-b"><a href="<c:url value='/van-ban/tiep-nhan'/>">Bỏ mẫu, tự nhập</a></p></c:if>
         <ul class="rows">
         <c:forEach var="m" items="${samples}">
             <c:url value="/van-ban/tiep-nhan" var="mauUrl"><c:param name="mau" value="${m.key}"/></c:url>
@@ -43,7 +58,9 @@
             <a class="vb-ve" href="<c:out value='${source}'/>"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải nội dung công văn</a>
         </div>
         </c:if>
+        </details>
     </section>
 </aside>
 </div>
+<script src="<c:url value='/assets/tiep-nhan.js?v=${v}'/>" defer></script>
 <%@ include file="parts/footer.jspf" %>

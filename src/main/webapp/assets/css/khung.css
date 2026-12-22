@@ -98,20 +98,16 @@ html.mini .menu .fold svg.ic { rotate: 180deg; }
 .menu .gbtn > .lbl, .menu .sub .lbl, .menu .mfoot .lbl { flex: 1; min-width: 0; color: inherit; font: inherit; }
 .menu .gbtn .chev { width: 17px; height: 17px; color: #C6D9EC; transition: rotate .18s ease; }
 .menu details[open] > .gbtn .chev { rotate: 180deg; }
-.menu details[open] > .gbtn .c { display: none; }
+.menu details[open] > .gbtn .so-do { display: none; }
 .menu .sub { display: flex; flex-direction: column; gap: 1px; padding: 2px 0 6px; }
 .menu .sub a { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px 0 39px; border-radius: 6px; color: #E6EEF6; font-size: 14.5px; text-decoration: none; }
 .menu .sub a[aria-current="page"] { background: #fff; color: #143E6E; font-weight: 600; }
-/* Số đếm: thường là chữ trơn, việc gấp mới là chấm đỏ chữ trắng */
-.menu .c { font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.menu .c.hot, .so-do { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #B3261E; color: #fff; font-size: 12.5px; font-weight: 600; }
-.menu .gbtn .c:not(.hot) { display: none; }
+/* Số đếm: chấm đỏ chữ trắng, giống nhau ở mọi chỗ */
+.so-do { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #B3261E; color: #fff; font-size: 12.5px; font-weight: 600; }
 
 /* Phần cuối: Cài đặt, Hướng dẫn, Đăng xuất */
 .menu .mfoot { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 10px; background: var(--men); border-top: 1px solid var(--ke); border-right: 1px solid var(--ke); }
 .menu .mfoot :is(a, button) { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--chu); font: 500 15px var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
-.menu .mfoot .so-do { flex: none; }
-html.mini .menu .mfoot .so-do { display: none; }
 .menu .mfoot a:hover { background: var(--mem); }
 .menu .mfoot a[aria-current="page"] { background: var(--nhat); color: var(--nhan-dam); font-weight: 600; }
 .menu .mfoot .out { background: var(--do-nhat); color: var(--do); font-weight: 600; }
@@ -120,7 +116,7 @@ html.mini .menu .mfoot .so-do { display: none; }
 
 /* Menu thu gọn: chỉ còn biểu tượng, bấm vào nhóm thì menu mở ra lại */
 @media (min-width: 761px) {
-  html.mini .menu :is(.lbl, .sub, .chev, .c) { display: none; }
+  html.mini .menu :is(.lbl, .sub, .chev, .so-do) { display: none; }
   html.mini .menu .unit { justify-content: center; padding: 0; }
   html.mini .menu :is(.gbtn, .mfoot a, .mfoot button) { justify-content: center; padding: 0; }
 }
@@ -202,7 +198,14 @@ html.chat-mo .robot { display: none; }
 .chat-goi button { min-height: 36px; padding: 0 11px; border: 1px solid var(--nhat-vien); border-radius: 6px; background: var(--nhat); color: var(--nhan-dam); font: 500 13.5px var(--sans); cursor: pointer; }
 .chat-goi button:hover { background: var(--nhat-re); }
 .chat-hoi form { display: flex; gap: 8px; margin: 0; }
-.chat-hoi input[type] { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--ke-nhap); border-radius: 6px; background: var(--men); color: var(--chu); font: 400 15px var(--sans); }
+.chat-tin img { display: block; max-width: 100%; max-height: 180px; margin-top: 8px; border-radius: 6px; }
+.chat-tin > div > b { display: block; margin-top: 8px; font-weight: 600; }
+.chat-tin ul { margin: 4px 0 0; padding-left: 18px; }
+.chat-tin li { padding: 2px 0; }
+.chat.dang-tha { outline: 2px dashed var(--nhan); outline-offset: -8px; }
+.chat-tep:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chat-tep button { max-width: 100%; min-height: 32px; padding: 0 10px; overflow: hidden; border: 1px solid var(--ke); border-radius: 6px; background: var(--mem); color: var(--chu); font: 400 13.5px var(--sans); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.chat-hoi input[type=text] { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--ke-nhap); border-radius: 6px; background: var(--men); color: var(--chu); font: 400 15px var(--sans); }
 .chat-hoi form button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--nhat-vien); border-radius: 6px; background: var(--nhat); color: var(--nhan-dam); cursor: pointer; }
 .chat-hoi form button:hover { background: var(--nhat-re); }
 @media (min-width: 1180px) { html.chat-mo .app-main { margin-right: 384px; } }

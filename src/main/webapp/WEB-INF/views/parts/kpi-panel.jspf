@@ -1,18 +1,20 @@
 <%-- Khung bên liệt kê các việc dùng để chấm một dòng KPI (biến row, pre, dept) --%>
 <aside class="kpi-khung" id="${pre}<c:out value='${row.id}'/>" popover aria-labelledby="${pre}<c:out value='${row.id}'/>-h">
     <div class="kpi-dau">
-        <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:out value="${row.person}"/></h2>
-            <p><c:choose><c:when test="${empty row.grade}">Chưa có việc chốt hạn nên chưa có điểm.</c:when><c:otherwise><b><c:out value="${row.score}"/> điểm</b>, <c:out value="${fn:toLowerCase(fn:replace(row.rating, ' nhiệm vụ', ''))}"/>. Đúng hạn <c:out value="${row.onTime}"/> trong <c:out value="${row.onTime + row.late}"/> việc đã xét.</c:otherwise></c:choose>
-                Xong <c:out value="${row.approved}"/> trong <c:out value="${row.total}"/> việc<c:if test="${row.submitted gt 0}">, bị trả <c:out value="${row.returned}"/> trong <c:out value="${row.submitted}"/> lần nộp</c:if>.</p></div>
+        <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:choose><c:when test="${dept}"><c:out value="${row.person}"/></c:when><c:otherwise><t:av uid="${row.id}" name="${true}"/></c:otherwise></c:choose></h2>
+            <p><span class="diem loai-${empty row.grade ? 'none' : row.grade}"><c:out value="${empty row.grade ? '–' : row.score}"/></span> <span class="loai loai-${empty row.grade ? 'none' : row.grade}"><c:out value="${empty row.grade ? 'Chưa xếp loại' : fn:replace(row.rating, ' nhiệm vụ', '')}"/></span></p>
+            <p class="phu"><c:out value="${row.total}"/> việc: <c:out value="${row.approved}"/> đã duyệt, <c:out value="${row.review}"/> chờ duyệt, <c:out value="${row.open}"/> đang làm<c:if test="${dept}">; <c:out value="${row.people}"/> cán bộ</c:if></p></div>
         <button class="btn btn-g btn-ic" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" popovertargetaction="hide" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
-    <ul class="kpi-viec"><c:forEach var="k" items="${row.tasks}">
+    <ol class="kpi-viec"><c:forEach var="k" items="${row.tasks}">
         <c:url value="/cong-viec/chi-tiet" var="taskUrl"><c:param name="id" value="${k.id}"/></c:url>
-        <li><a href="<c:out value='${taskUrl}'/>"><c:out value="${k.title}"/></a>
-            <span class="row-m"><t:status st="${k.st}" late="${k.timing eq 'late'}"/><c:if test="${dept}"><span><c:out value="${people[k.owner]}" default="Chưa phân công"/></span></c:if>
-                <span><c:choose><c:when test="${empty k.due}">Không có hạn</c:when><c:otherwise>Hạn <c:out value="${ui:dt(k.due)}"/></c:otherwise></c:choose></span></span>
-            <span class="row-m"><span class="${k.timing eq 'late' ? 'do' : ''}"><c:out value="${k.timingLabel}"/></span>
-                <c:if test="${not empty k.markAt}"><span><c:out value="${k.mark}"/> <c:out value="${ui:dt(k.markAt)}"/></span></c:if>
-                <span><c:choose><c:when test="${k.submitted eq 0}">Chưa nộp</c:when><c:otherwise>Nộp <c:out value="${k.submitted}"/> lần<c:if test="${k.returned gt 0}">, bị trả <c:out value="${k.returned}"/> lần</c:if></c:otherwise></c:choose></span></span></li>
-    </c:forEach></ul>
+        <li><div class="kpi-ten"><a href="<c:out value='${taskUrl}'/>"><c:out value="${k.title}"/></a><t:status st="${k.st}" late="${k.timing eq 'late'}"/></div>
+            <span class="phu"><c:out value="${k.code}"/><c:if test="${dept}">, <c:out value="${people[k.owner]}" default="Chưa phân công"/></c:if>. <c:choose><c:when test="${empty k.due}">Không có hạn</c:when><c:otherwise>Hạn <c:out value="${ui:dt(k.due)}"/></c:otherwise></c:choose><c:if test="${not empty k.markAt}">. <c:out value="${k.mark}"/> <c:out value="${ui:dt(k.markAt)}"/></c:if></span>
+            <dl>
+                <div><dt>Đúng hạn <span class="ty-trong">50%</span></dt><dd class="kq-${k.timing}"><c:out value="${k.timingLabel}"/></dd></div>
+                <div><dt>Hoàn thành <span class="ty-trong">30%</span></dt><dd class="kq-${k.done ? 'ok' : 'wait'}">${k.done ? 'Đã duyệt' : 'Chưa duyệt'}</dd></div>
+                <div><dt>Chất lượng <span class="ty-trong">20%</span></dt><c:choose><c:when test="${k.submitted eq 0}"><dd class="kq-wait">Chưa nộp</dd></c:when>
+                    <c:otherwise><dd class="kq-${k.returned gt 0 ? 'late' : 'ok'}"><c:out value="${k.returned}"/>/<c:out value="${k.submitted}"/> lần bị trả</dd></c:otherwise></c:choose></div>
+            </dl></li>
+    </c:forEach></ol>
 </aside>

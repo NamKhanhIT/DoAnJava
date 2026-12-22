@@ -62,11 +62,11 @@
  "users": [
   {
    "id": "u1",
-   "name": "Nguyễn Văn Hòa",
+   "name": "Nguyễn Nam Khánh",
    "title": "Chủ tịch UBND xã",
    "dept": "ld",
    "role": "ct",
-   "email": "hoa.nv@namdan.example",
+   "email": "khanh.nn@namdan.example",
    "status": "active",
    "skills": [
     "điều hành chung"
@@ -85,11 +85,11 @@
   },
   {
    "id": "u2",
-   "name": "Trần Thị Mai Lan",
+   "name": "Nguyễn Sỹ Mao",
    "title": "Phó Chủ tịch UBND xã",
    "dept": "ld",
    "role": "pct",
-   "email": "lan.ttm@namdan.example",
+   "email": "mao.ns@namdan.example",
    "status": "active",
    "skills": [
     "văn hóa – xã hội",
@@ -157,11 +157,11 @@
   },
   {
    "id": "u5",
-   "name": "Hoàng Minh Đức",
+   "name": "Nguyễn Hữu Quyền",
    "title": "Chuyên viên văn hóa, thể thao",
    "dept": "vhxh",
    "role": "cv",
-   "email": "duc.hm@namdan.example",
+   "email": "quyen.nh@namdan.example",
    "status": "active",
    "skills": [
     "văn hóa cơ sở",
@@ -207,11 +207,11 @@
   },
   {
    "id": "u7",
-   "name": "Ngô Thị Thanh Tâm",
+   "name": "Phan Thị Thanh Trúc",
    "title": "Chuyên viên (được phân công văn thư)",
    "dept": "vhxh",
    "role": "vt",
-   "email": "tam.ntt@namdan.example",
+   "email": "truc.ptt@namdan.example",
    "status": "active",
    "skills": [
     "văn thư",
@@ -3924,7 +3924,7 @@
     {
      "by": "u2",
      "at": "2026-10-27T10:05",
-     "text": "Đức đối chiếu số hộ cận nghèo với quyết định công nhận gần nhất, đừng lấy theo báo miệng của xóm."
+     "text": "Quyền đối chiếu số hộ cận nghèo với quyết định công nhận gần nhất, đừng lấy theo báo miệng của xóm."
     },
     {
      "by": "u5",
@@ -3942,7 +3942,7 @@
      "at": "2026-10-20T09:10",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Hoàng Minh Đức, phối hợp: Đặng Thị Ngọc Anh"
+     "text": "Giao việc cho Nguyễn Hữu Quyền, phối hợp: Đặng Thị Ngọc Anh"
     },
     {
      "at": "2026-10-21T07:40",
@@ -4024,7 +4024,7 @@
      "at": "2026-10-15T14:00",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Hoàng Minh Đức"
+     "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-10-16T07:40",
@@ -4165,7 +4165,7 @@
      "at": "2026-10-23T09:00",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Hoàng Minh Đức, Ngô Thị Thanh Tâm"
+     "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Nguyễn Hữu Quyền, Phan Thị Thanh Trúc"
     },
     {
      "at": "2026-10-24T07:40",
@@ -4233,7 +4233,7 @@
      "at": "2026-10-26T08:15",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Ngô Thị Thanh Tâm"
+     "text": "Giao việc cho Phan Thị Thanh Trúc"
     },
     {
      "at": "2026-10-27T07:40",
@@ -4336,7 +4336,7 @@
      "at": "2026-10-22T14:00",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Hoàng Minh Đức"
+     "text": "Giao việc cho Phạm Thị Thu Hà, phối hợp: Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-10-23T07:40",
@@ -4455,13 +4455,24 @@
      "sample": "bang-nha-van-hoa.docx"
     }
    ],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u3",
+     "at": "2026-10-27T08:20",
+     "text": "Nhớ chụp ảnh mái và cửa của từng nhà văn hóa để kèm vào biểu."
+    },
+    {
+     "by": "u5",
+     "at": "2026-10-27T15:10",
+     "text": "Em đã xong bốn xóm, còn Quyết Tiến và Bắc Sơn sáng mai đi tiếp."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-18T09:00",
      "by": "u3",
      "type": "create",
-     "text": "Giao việc cho Hoàng Minh Đức"
+     "text": "Giao việc cho Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-10-19T07:40",
@@ -4590,7 +4601,7 @@
      "at": "2026-10-24T08:30",
      "by": "u2",
      "type": "create",
-     "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Hoàng Minh Đức, Phùng Gia Bảo"
+     "text": "Giao việc cho Đặng Thị Ngọc Anh, phối hợp: Nguyễn Hữu Quyền, Phùng Gia Bảo"
     }
    ],
    "subs": [],
@@ -4616,7 +4627,7 @@
    "dept": "vhxh",
    "due": "2026-11-03T11:00",
    "created": "2026-10-26T15:30",
-   "pr": "med",
+   "pr": "low",
    "st": "doing",
    "collab": [],
    "collabParts": [],
@@ -4647,13 +4658,24 @@
      "sample": "gm-tong-ket-van-hoa.docx"
     }
    ],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u7",
+     "at": "2026-10-28T08:45",
+     "text": "Giấy mời đã in 60 bản, danh sách đại biểu chờ lãnh đạo duyệt."
+    },
+    {
+     "by": "u2",
+     "at": "2026-10-28T11:05",
+     "text": "Bổ sung hai câu lạc bộ dân ca vào danh sách mời."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-26T15:30",
      "by": "u3",
      "type": "create",
-     "text": "Giao việc cho Ngô Thị Thanh Tâm"
+     "text": "Giao việc cho Phan Thị Thanh Trúc"
     },
     {
      "at": "2026-10-27T07:40",
@@ -4721,7 +4743,7 @@
      "at": "2026-10-12T10:00",
      "by": "u3",
      "type": "create",
-     "text": "Giao việc cho Hoàng Minh Đức"
+     "text": "Giao việc cho Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-10-13T07:40",
@@ -5358,13 +5380,24 @@
     }
    ],
    "files": [],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u5",
+     "at": "2026-10-28T09:15",
+     "text": "Còn ba xóm chưa nộp biên bản bình xét, em đã gọi nhắc."
+    },
+    {
+     "by": "u4",
+     "at": "2026-10-28T10:02",
+     "text": "Xóm nào chậm thì báo tôi để làm việc với xóm trưởng."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-17T14:00",
      "by": "u3",
      "type": "create",
-     "text": "Giao việc cho Hoàng Minh Đức"
+     "text": "Giao việc cho Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-10-18T07:40",
@@ -5496,7 +5529,13 @@
      "sample": "cv-tra-loi-cu-tri.docx"
     }
    ],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u2",
+     "at": "2026-10-28T16:30",
+     "text": "Câu trả lời về nhà văn hóa xóm cần ghi rõ thời gian hoàn thành."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-23T08:00",
@@ -5853,7 +5892,13 @@
      "sample": "qd-doan-kiem-tra-moi-truong.docx"
     }
    ],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u16",
+     "at": "2026-10-28T14:12",
+     "text": "Có ba hộ hẹn sang tuần mới có mặt, em xếp lịch kiểm tra lại."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-26T08:30",
@@ -5993,7 +6038,18 @@
      "sample": "kh-san-xuat-vu-xuan.docx"
     }
    ],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u9",
+     "at": "2026-10-27T16:40",
+     "text": "Lịch lấy nước phải thống nhất với hợp tác xã trước khi gửi xuống xóm."
+    },
+    {
+     "by": "u8",
+     "at": "2026-10-27T17:05",
+     "text": "Đã hẹn họp với bốn hợp tác xã."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-10T08:00",
@@ -6636,7 +6692,13 @@
     }
    ],
    "files": [],
-   "comments": [],
+   "comments": [
+    {
+     "by": "u11",
+     "at": "2026-10-28T10:20",
+     "text": "Đã nhận đủ báo cáo của ba phòng, còn thiếu biểu ngân sách."
+    }
+   ],
    "history": [
     {
      "at": "2026-10-18T08:30",
@@ -6825,7 +6887,7 @@
    "dept": "vp",
    "due": "2026-10-22T17:00",
    "created": "2026-09-26T08:00",
-   "pr": "med",
+   "pr": "low",
    "st": "done",
    "collab": [],
    "collabParts": [],
@@ -6993,7 +7055,7 @@
    "dept": "hcc",
    "due": "2026-11-09T17:00",
    "created": "2026-10-21T08:00",
-   "pr": "med",
+   "pr": "low",
    "st": "doing",
    "collab": [],
    "collabParts": [],
@@ -7504,7 +7566,7 @@
    "dept": "vhxh",
    "due": "2026-10-17T17:00",
    "created": "2026-09-25T08:00",
-   "pr": "med",
+   "pr": "low",
    "st": "done",
    "collab": [],
    "collabParts": [],
@@ -7529,7 +7591,7 @@
      "at": "2026-09-25T08:00",
      "by": "u3",
      "type": "create",
-     "text": "Giao việc cho Hoàng Minh Đức"
+     "text": "Giao việc cho Nguyễn Hữu Quyền"
     },
     {
      "at": "2026-09-26T07:40",
@@ -7666,7 +7728,14 @@
     "u8": "accepted",
     "u10": "accepted"
    },
-   "history": []
+   "history": [],
+   "files": [
+    {
+     "name": "GiayMoi_GiaoBan.docx",
+     "kind": "doc",
+     "sample": "gm-giao-ban.docx"
+    }
+   ]
   },
   {
    "id": "e2",
@@ -7727,7 +7796,14 @@
     "u6": "pending",
     "u7": "accepted"
    },
-   "history": []
+   "history": [],
+   "files": [
+    {
+     "name": "GiayMoi_TongKet_VanHoa.docx",
+     "kind": "doc",
+     "sample": "gm-tong-ket-van-hoa.docx"
+    }
+   ]
   },
   {
    "id": "e4",
@@ -7885,7 +7961,14 @@
     "u12": "accepted",
     "u16": "pending"
    },
-   "history": []
+   "history": [],
+   "files": [
+    {
+     "name": "ThongBao_TiepCongDan.docx",
+     "kind": "doc",
+     "sample": "tb-tiep-cong-dan.docx"
+    }
+   ]
   },
   {
    "id": "e10",
@@ -8145,7 +8228,14 @@
       "taskId": null
      }
     ]
-   }
+   },
+   "files": [
+    {
+     "name": "ThongBao_KetLuan_GiaoBan.docx",
+     "kind": "doc",
+     "sample": "tb-ket-luan-giao-ban.docx"
+    }
+   ]
   }
  ],
  "grants": [
@@ -8501,7 +8591,7 @@
    "to": "u2",
    "type": "review",
    "title": "Chờ duyệt: Thông báo lịch tiếp công dân",
-   "body": "Ngô Thị Thanh Tâm đã nộp kết quả lần 1.",
+   "body": "Phan Thị Thanh Trúc đã nộp kết quả lần 1.",
    "at": "2026-10-28T16:20",
    "read": false,
    "target": {
@@ -8618,7 +8708,7 @@
    "to": "u3",
    "type": "review",
    "title": "Chờ duyệt: Thống kê di tích xuống cấp",
-   "body": "Hoàng Minh Đức đã nộp báo cáo rà soát.",
+   "body": "Nguyễn Hữu Quyền đã nộp báo cáo rà soát.",
    "at": "2026-10-29T08:05",
    "read": false,
    "target": {
@@ -8644,7 +8734,7 @@
    "to": "u4",
    "type": "assign",
    "title": "Bạn được ủy quyền duyệt thay",
-   "body": "Trần Thị Mai Lan ủy quyền duyệt đến 17:00 ngày {d:2026-10-31}.",
+   "body": "Nguyễn Sỹ Mao ủy quyền duyệt đến 17:00 ngày {d:2026-10-31}.",
    "at": "2026-10-27T08:30",
    "read": true,
    "target": {
@@ -8892,20 +8982,20 @@
  "leaders": [
   {
    "id": "a1",
-   "name": "Nguyễn Văn Hòa",
+   "name": "Nguyễn Nam Khánh",
    "title": "Chủ tịch",
    "commune": "nd",
-   "email": "hoa.nv@namdan.example",
+   "email": "khanh.nn@namdan.example",
    "status": "Đang hoạt động",
    "last": "{d:2026-10-29} 07:30",
    "auth": "Mật khẩu và mã xác minh"
   },
   {
    "id": "a2",
-   "name": "Trần Thị Mai Lan",
+   "name": "Nguyễn Sỹ Mao",
    "title": "Phó Chủ tịch",
    "commune": "nd",
-   "email": "lan.ttm@namdan.example",
+   "email": "mao.ns@namdan.example",
    "status": "Đang hoạt động",
    "last": "{d:2026-10-29} 08:02",
    "auth": "Mật khẩu và mã xác minh"
@@ -9053,7 +9143,7 @@
   },
   {
    "at": "2026-10-29T08:05",
-   "actor": "Hoàng Minh Đức",
+   "actor": "Nguyễn Hữu Quyền",
    "uid": "u5",
    "area": "Khu nghiệp vụ",
    "action": "Nộp kết quả công việc",
@@ -9061,7 +9151,7 @@
   },
   {
    "at": "2026-10-29T08:02",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Đăng nhập",
@@ -9093,7 +9183,7 @@
   },
   {
    "at": "2026-10-28T16:20",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Nộp kết quả công việc",
@@ -9109,7 +9199,7 @@
   },
   {
    "at": "2026-10-28T10:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9117,7 +9207,7 @@
   },
   {
    "at": "2026-10-28T09:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Trả lại để bổ sung",
@@ -9125,7 +9215,7 @@
   },
   {
    "at": "2026-10-27T17:10",
-   "actor": "Hoàng Minh Đức",
+   "actor": "Nguyễn Hữu Quyền",
    "uid": "u5",
    "area": "Khu nghiệp vụ",
    "action": "Nộp kết quả công việc",
@@ -9133,7 +9223,7 @@
   },
   {
    "at": "2026-10-27T16:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Duyệt hoàn thành",
@@ -9165,7 +9255,7 @@
   },
   {
    "at": "2026-10-27T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9173,7 +9263,7 @@
   },
   {
    "at": "2026-10-27T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9181,7 +9271,7 @@
   },
   {
    "at": "2026-10-27T08:30",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Cấp ủy quyền có thời hạn",
@@ -9221,7 +9311,7 @@
   },
   {
    "at": "2026-10-26T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9229,7 +9319,7 @@
   },
   {
    "at": "2026-10-26T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9245,7 +9335,7 @@
   },
   {
    "at": "2026-10-26T08:15",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9277,7 +9367,7 @@
   },
   {
    "at": "2026-10-25T09:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9285,7 +9375,7 @@
   },
   {
    "at": "2026-10-25T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9301,7 +9391,7 @@
   },
   {
    "at": "2026-10-24T15:00",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Duyệt hoàn thành",
@@ -9341,7 +9431,7 @@
   },
   {
    "at": "2026-10-24T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9349,7 +9439,7 @@
   },
   {
    "at": "2026-10-24T08:30",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9373,7 +9463,7 @@
   },
   {
    "at": "2026-10-23T09:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9389,7 +9479,7 @@
   },
   {
    "at": "2026-10-23T08:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9397,7 +9487,7 @@
   },
   {
    "at": "2026-10-22T14:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9405,7 +9495,7 @@
   },
   {
    "at": "2026-10-22T09:00",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9413,7 +9503,7 @@
   },
   {
    "at": "2026-10-22T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9461,7 +9551,7 @@
   },
   {
    "at": "2026-10-20T09:10",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9509,7 +9599,7 @@
   },
   {
    "at": "2026-10-18T10:00",
-   "actor": "Hoàng Minh Đức",
+   "actor": "Nguyễn Hữu Quyền",
    "uid": "u5",
    "area": "Khu nghiệp vụ",
    "action": "Nộp kết quả công việc",
@@ -9549,7 +9639,7 @@
   },
   {
    "at": "2026-10-17T08:00",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9565,7 +9655,7 @@
   },
   {
    "at": "2026-10-15T14:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9573,7 +9663,7 @@
   },
   {
    "at": "2026-10-15T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9581,7 +9671,7 @@
   },
   {
    "at": "2026-10-14T14:30",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9597,7 +9687,7 @@
   },
   {
    "at": "2026-10-14T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9621,7 +9711,7 @@
   },
   {
    "at": "2026-10-13T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9629,7 +9719,7 @@
   },
   {
    "at": "2026-10-13T08:00",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9645,7 +9735,7 @@
   },
   {
    "at": "2026-10-12T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9653,7 +9743,7 @@
   },
   {
    "at": "2026-10-12T08:30",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Duyệt hoàn thành",
@@ -9669,7 +9759,7 @@
   },
   {
    "at": "2026-10-11T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9709,7 +9799,7 @@
   },
   {
    "at": "2026-10-09T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9733,7 +9823,7 @@
   },
   {
    "at": "2026-10-08T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9757,7 +9847,7 @@
   },
   {
    "at": "2026-10-07T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9781,7 +9871,7 @@
   },
   {
    "at": "2026-10-05T09:00",
-   "actor": "Trần Thị Mai Lan",
+   "actor": "Nguyễn Sỹ Mao",
    "uid": "u2",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9797,7 +9887,7 @@
   },
   {
    "at": "2026-10-03T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9813,7 +9903,7 @@
   },
   {
    "at": "2026-10-01T09:00",
-   "actor": "Ngô Thị Thanh Tâm",
+   "actor": "Phan Thị Thanh Trúc",
    "uid": "u7",
    "area": "Khu nghiệp vụ",
    "action": "Cấp số, phát hành văn bản",
@@ -9821,7 +9911,7 @@
   },
   {
    "at": "2026-09-29T08:00",
-   "actor": "Nguyễn Văn Hòa",
+   "actor": "Nguyễn Nam Khánh",
    "uid": "u1",
    "area": "Khu nghiệp vụ",
    "action": "Giao việc",
@@ -9972,5 +10062,268 @@
   }
  },
  "handover": null,
- "nseq": 200
+ "nseq": 200,
+ "tickets": [
+  {
+   "id": "tk1",
+   "code": "HT-0001",
+   "kind": "support",
+   "type": "account",
+   "level": "high",
+   "title": "Cán bộ mới không nhận được mã đăng nhập",
+   "body": "Đồng chí Phùng Gia Bảo vừa được cấp tài khoản, nhập mật khẩu đúng nhưng không thấy mã gửi về.",
+   "by": "u7",
+   "byName": "Phan Thị Thanh Trúc",
+   "byTitle": "Chuyên viên (được phân công văn thư)",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "closed",
+   "at": "2026-10-26T08:10",
+   "updatedAt": "2026-10-26T10:05",
+   "replyDue": "2026-10-26T12:10",
+   "firstReplyAt": "2026-10-26T08:55",
+   "handler": "ad1",
+   "handlerName": "Trịnh Quốc Bảo",
+   "stars": 5,
+   "comment": "Trả lời nhanh, dễ hiểu.",
+   "messages": [
+    {
+     "at": "2026-10-26T08:55",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Địa chỉ nhận mã đang ghi thiếu một chữ. Nhờ đơn vị cho xin địa chỉ đúng.",
+     "status": "waiting",
+     "event": false
+    },
+    {
+     "at": "2026-10-26T09:20",
+     "by": "u7",
+     "byName": "Phan Thị Thanh Trúc",
+     "admin": false,
+     "text": "Tôi đã nhờ đồng chí Bảo sửa lại trong hồ sơ.",
+     "status": "",
+     "event": false
+    },
+    {
+     "at": "2026-10-26T09:40",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Đã gửi thử và nhận được mã. Đơn vị kiểm tra lại giúp.",
+     "status": "solved",
+     "event": false
+    },
+    {
+     "at": "2026-10-26T10:05",
+     "by": "u7",
+     "byName": "Phan Thị Thanh Trúc",
+     "admin": false,
+     "text": "",
+     "status": "closed",
+     "event": false
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "tk2",
+   "code": "HT-0002",
+   "kind": "support",
+   "type": "error",
+   "level": "med",
+   "title": "Tệp Excel báo cáo mở ra bị lệch cột",
+   "body": "Xuất báo cáo quý IV rồi mở trên máy ở phòng họp thì cột hạn xử lý bị che mất chữ.",
+   "by": "u10",
+   "byName": "Bùi Thị Hồng Nhung",
+   "byTitle": "Chánh Văn phòng HĐND và UBND",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "doing",
+   "at": "2026-10-27T14:30",
+   "updatedAt": "2026-10-28T07:50",
+   "replyDue": "2026-10-28T14:30",
+   "firstReplyAt": "2026-10-27T16:10",
+   "handler": "ad1",
+   "handlerName": "Trịnh Quốc Bảo",
+   "stars": 0,
+   "comment": "",
+   "messages": [
+    {
+     "at": "2026-10-27T16:10",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Đơn vị cho biết máy phòng họp dùng Excel bản nào để chúng tôi thử lại.",
+     "status": "doing",
+     "event": false
+    },
+    {
+     "at": "2026-10-28T07:50",
+     "by": "u10",
+     "byName": "Bùi Thị Hồng Nhung",
+     "admin": false,
+     "text": "Máy dùng Excel 2010.",
+     "status": "",
+     "event": false
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "tk3",
+   "code": "HT-0003",
+   "kind": "support",
+   "type": "guide",
+   "level": "low",
+   "title": "Cách tách kết luận họp thành nhiều việc",
+   "body": "Tôi dán kết luận giao ban vào thì một ý bị tách làm hai dòng, muốn gộp lại thì làm thế nào?",
+   "by": "u4",
+   "byName": "Phạm Thị Thu Hà",
+   "byTitle": "Phó Trưởng phòng Văn hóa – Xã hội",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "solved",
+   "at": "2026-10-28T09:05",
+   "updatedAt": "2026-10-28T10:30",
+   "replyDue": "2026-10-31T09:05",
+   "firstReplyAt": "2026-10-28T10:30",
+   "handler": "ad1",
+   "handlerName": "Trịnh Quốc Bảo",
+   "stars": 0,
+   "comment": "",
+   "messages": [
+    {
+     "at": "2026-10-28T10:30",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Đồng chí bỏ chọn dòng thứ hai rồi chép nội dung sang dòng thứ nhất trước khi giao. Phần này có trong trang Hướng dẫn, mục Kết luận họp.",
+     "status": "solved",
+     "event": false
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "tk4",
+   "code": "HT-0004",
+   "kind": "support",
+   "type": "data",
+   "level": "med",
+   "title": "Xin chuyển danh sách việc của xã cũ sang",
+   "body": "Ba xã trước khi sáp nhập còn 40 việc theo dõi trên Excel, đơn vị muốn chuyển sang đây.",
+   "by": "u1",
+   "byName": "Nguyễn Nam Khánh",
+   "byTitle": "Chủ tịch UBND xã",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "new",
+   "at": "2026-10-28T15:40",
+   "updatedAt": "2026-10-28T15:40",
+   "replyDue": "2026-10-29T15:40",
+   "firstReplyAt": "",
+   "handler": "",
+   "handlerName": "",
+   "stars": 0,
+   "comment": "",
+   "messages": [],
+   "files": []
+  },
+  {
+   "id": "tk5",
+   "code": "GY-0001",
+   "kind": "feedback",
+   "type": "idea",
+   "level": "",
+   "title": "Cho in phiếu giao việc kèm mã QR",
+   "body": "Khi họp xóm cán bộ hay cầm bản giấy, có mã QR thì mở nhanh đúng việc trên điện thoại.",
+   "by": "u5",
+   "byName": "Nguyễn Hữu Quyền",
+   "byTitle": "Chuyên viên văn hóa, thể thao",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "doing",
+   "at": "2026-10-27T10:15",
+   "updatedAt": "2026-10-28T08:30",
+   "replyDue": "",
+   "firstReplyAt": "2026-10-28T08:30",
+   "handler": "ad1",
+   "handlerName": "Trịnh Quốc Bảo",
+   "stars": 0,
+   "comment": "",
+   "messages": [
+    {
+     "at": "2026-10-28T08:30",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Cảm ơn góp ý của đồng chí, chúng tôi đang xem xét đưa vào bản sau.",
+     "status": "doing",
+     "event": false
+    }
+   ],
+   "files": []
+  },
+  {
+   "id": "tk6",
+   "code": "GY-0002",
+   "kind": "feedback",
+   "type": "bug",
+   "level": "",
+   "title": "Tìm văn bản bằng chữ không dấu chưa ra kết quả",
+   "body": "Gõ “le hoi” không ra văn bản về lễ hội, phải gõ đủ dấu.",
+   "by": "u7",
+   "byName": "Phan Thị Thanh Trúc",
+   "byTitle": "Chuyên viên (được phân công văn thư)",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "new",
+   "at": "2026-10-28T13:25",
+   "updatedAt": "2026-10-28T13:25",
+   "replyDue": "",
+   "firstReplyAt": "",
+   "handler": "",
+   "handlerName": "",
+   "stars": 0,
+   "comment": "",
+   "messages": [],
+   "files": []
+  },
+  {
+   "id": "tk7",
+   "code": "GY-0003",
+   "kind": "feedback",
+   "type": "idea",
+   "level": "",
+   "title": "Thêm lịch trực Tết vào lịch chung",
+   "body": "Lịch trực đang dán ở bảng tin, đưa vào lịch chung thì ai cũng xem được.",
+   "by": "u2",
+   "byName": "Nguyễn Sỹ Mao",
+   "byTitle": "Phó Chủ tịch UBND xã",
+   "tenantId": "namdan",
+   "commune": "nd",
+   "status": "closed",
+   "at": "2026-10-25T09:00",
+   "updatedAt": "2026-10-26T14:00",
+   "replyDue": "",
+   "firstReplyAt": "2026-10-26T14:00",
+   "handler": "ad1",
+   "handlerName": "Trịnh Quốc Bảo",
+   "stars": 0,
+   "comment": "",
+   "messages": [
+    {
+     "at": "2026-10-26T14:00",
+     "by": "ad1",
+     "byName": "Trịnh Quốc Bảo",
+     "admin": true,
+     "text": "Đơn vị có thể tạo lịch với phạm vi cả đơn vị cho từng ca trực. Chúng tôi đã bổ sung vào hướng dẫn.",
+     "status": "closed",
+     "event": false
+    }
+   ],
+   "files": []
+  }
+ ]
 }

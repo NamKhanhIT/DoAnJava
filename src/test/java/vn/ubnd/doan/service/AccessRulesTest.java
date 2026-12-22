@@ -49,12 +49,12 @@ class AccessRulesTest {
     @Test
     void nguoiDuocMoiKhongCoQuyenNghiepVuVaChuyenVienKhongDuocMoi() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, new UxClockTest.MutableClock())) {
-            JsonObject chuyenVien = UxClockTest.login(service, "duc.hm@namdan.example");
+            JsonObject chuyenVien = UxClockTest.login(service, "quyen.nh@namdan.example");
             ApiError forbidden = assertThrows(ApiError.class, () -> UxClockTest.command(service, chuyenVien, "inviteUser",
                 J.obj("name", "Người lạ", "email", "nguoi.la@namdan.example", "dept", "vhxh")));
             assertEquals(403, forbidden.status());
 
-            JsonObject phoChuTich = UxClockTest.login(service, "lan.ttm@namdan.example");
+            JsonObject phoChuTich = UxClockTest.login(service, "mao.ns@namdan.example");
             JsonObject invited = UxClockTest.command(service, phoChuTich, "inviteUser",
                 J.obj("name", "Cán bộ mới", "email", "can.bo.moi@namdan.example", "dept", "vhxh")).getAsJsonObject();
             String newId = J.s(invited, "id");
@@ -74,7 +74,7 @@ class AccessRulesTest {
     void quanTriChiXemBaoCaoKhiLanhDaoXaChoPhepVaTrongThoiHan() throws Exception {
         UxClockTest.MutableClock clock = new UxClockTest.MutableClock();
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, clock)) {
-            JsonObject admin = UxClockTest.login(service, "bao.tq@dev.example");
+            JsonObject admin = UxClockTest.login(service, "hanhchinhso@pmcv.com");
 
             // Trước khi có yêu cầu: không thấy văn bản, công việc hay cán bộ của xã.
             assertTrue(rows(service, admin, "tasks").isEmpty());
@@ -91,7 +91,7 @@ class AccessRulesTest {
             assertEquals(403, pending.status());
 
             // Chủ tịch xã cho phép 1 giờ: quản trị xem được báo cáo, chỉ đọc.
-            JsonObject chuTich = UxClockTest.login(service, "hoa.nv@namdan.example");
+            JsonObject chuTich = UxClockTest.login(service, "khanh.nn@namdan.example");
             UxClockTest.command(service, chuTich, "communeDecide", requestId, "grant", List.of(REPORT_SCOPE), 1);
             JsonObject report = UxClockTest.command(service, admin, "supportAccess", requestId, REPORT_SCOPE).getAsJsonObject();
             assertTrue(J.b(report, "readOnly"));
@@ -112,7 +112,7 @@ class AccessRulesTest {
     @Test
     void banGiaoPhaiChuyenDuMoiViecDangMo() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, new UxClockTest.MutableClock())) {
-            JsonObject chuTich = UxClockTest.login(service, "hoa.nv@namdan.example");
+            JsonObject chuTich = UxClockTest.login(service, "khanh.nn@namdan.example");
             List<String> openTasks = openTasksOf(service, chuTich, "u5");
             assertTrue(openTasks.size() >= 2, "Dữ liệu mẫu cần ít nhất hai việc đang mở của u5");
 
@@ -139,8 +139,8 @@ class AccessRulesTest {
     @Test
     void quanTriTaoTaiKhoanLanhDaoChoXaChuaTamDung() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, new UxClockTest.MutableClock())) {
-            JsonObject admin = UxClockTest.login(service, "bao.tq@dev.example");
-            JsonObject chuTich = UxClockTest.login(service, "hoa.nv@namdan.example");
+            JsonObject admin = UxClockTest.login(service, "hanhchinhso@pmcv.com");
+            JsonObject chuTich = UxClockTest.login(service, "khanh.nn@namdan.example");
 
             // Chỉ quản trị nền tảng được tạo; xã đang tạm dừng (tn2) thì bị từ chối.
             ApiError notAdmin = assertThrows(ApiError.class, () -> UxClockTest.command(service, chuTich, "inviteLeader",

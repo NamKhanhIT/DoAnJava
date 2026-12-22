@@ -253,7 +253,7 @@ server {
     ${SSL_EXTRA}
     server_tokens off;
     add_header Strict-Transport-Security "max-age=86400" always;
-    client_max_body_size 6m;
+    client_max_body_size 26m;
 
     location / {
         proxy_pass http://127.0.0.1:${PORT};

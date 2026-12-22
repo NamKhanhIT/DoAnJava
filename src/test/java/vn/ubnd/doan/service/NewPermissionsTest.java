@@ -36,7 +36,7 @@ class NewPermissionsTest {
 
     @Test
     void leadersKeepWorkingAndOfficersNeedAGrant() throws Exception {
-        JsonObject chuTich = login(s, "hoa.nv@namdan.example"), canBo = login(s, "duc.hm@namdan.example");
+        JsonObject chuTich = login(s, "khanh.nn@namdan.example"), canBo = login(s, "quyen.nh@namdan.example");
         command(s, chuTich, "setOrgSwitch", "escalateLate", false);
         rejected(403, () -> command(s, canBo, "setOrgSwitch", "escalateLate", true), "chưa được cấp quyền");
         command(s, chuTich, "createGrant", grant("u5", List.of("view", "orgSettings")));
@@ -48,7 +48,7 @@ class NewPermissionsTest {
 
     @Test
     void handoverFollowsTheDepartmentOfTheGrant() throws Exception {
-        JsonObject pct = login(s, "lan.ttm@namdan.example");
+        JsonObject pct = login(s, "mao.ns@namdan.example");
         assertTrue(s.canHandoverTarget(pct, "u5"));
         JsonObject workspace = J.o(s.workspaceResult(pct), "workspace");
         for (JsonElement raw : J.a(workspace, "users")) {
@@ -74,7 +74,7 @@ class NewPermissionsTest {
         J.o(old, "workspace").add("grants", kept);
         Files.writeString(file, J.GSON.toJson(old));
         s = new WorkspaceService(data, SEED, true, clock);
-        JsonObject pct = login(s, "lan.ttm@namdan.example"), admin = login(s, "bao.tq@dev.example");
+        JsonObject pct = login(s, "mao.ns@namdan.example"), admin = login(s, "hanhchinhso@pmcv.com");
         assertTrue(s.permissions(pct).containsAll(List.of("orgSettings", "handover", "dataAccess")));
         assertEquals(Set.copyOf(WorkspaceService.ADMIN_PERMS), s.permissions(admin));
         command(s, pct, "setOrgSwitch", "remindDocs", false);
@@ -83,7 +83,7 @@ class NewPermissionsTest {
 
     @Test
     void adminRightsComeOnlyFromGrants() throws Exception {
-        JsonObject root = login(s, "bao.tq@dev.example");
+        JsonObject root = login(s, "hanhchinhso@pmcv.com");
         JsonObject hai = secondAdmin(s, root, "hai@dev.example");
         rejected(403, () -> command(s, hai, "createCommune", J.obj("name", "Xã Thử", "province", "Nghệ An")), "chưa có quyền đơn vị");
         String grantId = J.s(command(s, root, "createGrant", grant(id(s, hai), List.of("qtDonVi"))).getAsJsonObject(), "id");
@@ -100,7 +100,7 @@ class NewPermissionsTest {
 
     @Test
     void grantCannotGoBeyondWhatTheGiverHas() throws Exception {
-        JsonObject root = login(s, "bao.tq@dev.example");
+        JsonObject root = login(s, "hanhchinhso@pmcv.com");
         JsonObject hai = secondAdmin(s, root, "hai@dev.example"), ba = secondAdmin(s, root, "ba@dev.example");
         command(s, root, "createGrant", grant(id(s, hai), List.of("qtCapQuyen", "qtGopY")));
         command(s, hai, "createGrant", grant(id(s, ba), List.of("qtGopY")));

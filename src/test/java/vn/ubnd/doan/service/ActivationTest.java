@@ -15,7 +15,7 @@ class ActivationTest {
     Path data;
 
     private static String invite(WorkspaceService e, String email) throws Exception {
-        JsonObject creator = UxClockTest.login(e, "lan.ttm@namdan.example");
+        JsonObject creator = UxClockTest.login(e, "mao.ns@namdan.example");
         JsonObject invited = UxClockTest.command(e, creator, "inviteUser",
             J.obj("name", "Người được mời", "email", email, "dept", "vhxh")).getAsJsonObject();
         return J.s(J.o(invited, "activation"), "token");

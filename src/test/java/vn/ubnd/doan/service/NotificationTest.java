@@ -50,9 +50,9 @@ class NotificationTest {
     @Test
     void invitationReachesEveryAttendeeButNotTheOrganiser() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
-            JsonObject tam = login(service, "tam.ntt@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
+            JsonObject tam = login(service, "truc.ptt@namdan.example");
             String id = createMeeting(service, lan);
 
             for (JsonObject attendee : List.of(duc, tam)) {
@@ -69,9 +69,9 @@ class NotificationTest {
     @Test
     void decliningNeedsAReasonThatOnlyTheOrganiserSees() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
-            JsonObject tam = login(service, "tam.ntt@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
+            JsonObject tam = login(service, "truc.ptt@namdan.example");
             String id = createMeeting(service, lan);
 
             ApiError noReason = assertThrows(ApiError.class, () -> command(service, duc, "respond", id, "declined", "  "));
@@ -81,8 +81,8 @@ class NotificationTest {
 
             // Người chủ trì nhận thông báo cả hai phản hồi và đọc được lý do.
             List<String> titles = inbox(service, lan, id).stream().map(n -> J.s(n, "title")).toList();
-            assertTrue(titles.contains("Hoàng Minh Đức từ chối: Họp giao ban tuần"), titles.toString());
-            assertTrue(titles.contains("Ngô Thị Thanh Tâm tham dự: Họp giao ban tuần"), titles.toString());
+            assertTrue(titles.contains("Nguyễn Hữu Quyền từ chối: Họp giao ban tuần"), titles.toString());
+            assertTrue(titles.contains("Phan Thị Thanh Trúc tham dự: Họp giao ban tuần"), titles.toString());
             assertEquals("Trùng lịch tiếp công dân", J.s(J.o(event(service, lan, id), "respNote"), "u5"));
             // Người được mời khác không thấy lý do của Đức; Đức thấy lý do của chính mình.
             assertTrue(J.o(event(service, tam, id), "respNote").size() == 0);
@@ -93,8 +93,8 @@ class NotificationTest {
     @Test
     void personalEventStaysHiddenFromItsAttendees() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             JsonObject form = J.obj("title", "Việc riêng", "host", "u2", "att", List.of("u5"), "start", "2026-10-30T09:00",
                 "end", "2026-10-30T10:00", "place", "", "scope", "personal");
             String id = J.s(command(service, lan, "createEvent", form).getAsJsonObject(), "id");
@@ -113,8 +113,8 @@ class NotificationTest {
     @Test
     void repeatedResponseNotifiesOnceAndNewTimeClearsTheOldReason() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             String id = createMeeting(service, lan);
             command(service, duc, "respond", id, "accepted");
             command(service, duc, "respond", id, "accepted");
@@ -133,8 +133,8 @@ class NotificationTest {
     @Test
     void decliningOneMeetingDoesNotTouchTheOtherMeetings() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             String first = createMeeting(service, lan);
             String second = createMeeting(service, lan);
             command(service, duc, "respond", first, "declined", "Đi công tác xã khác");
@@ -152,8 +152,8 @@ class NotificationTest {
     @Test
     void cancellingAMeetingTellsTheAttendees() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             String id = createMeeting(service, lan);
             command(service, lan, "cancelEvent", id, "Lãnh đạo đi công tác");
 
@@ -165,8 +165,8 @@ class NotificationTest {
     @Test
     void assigningSubmittingAndApprovingNotifyTheOtherSide() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             String id = J.s(command(service, lan, "createTask", J.obj("title", "Báo cáo văn hóa quý IV", "owner", "u5",
                 "dept", "vhxh", "due", "2026-11-05T17:00")).getAsJsonObject(), "id");
             assertEquals(List.of("Bạn được giao việc: Báo cáo văn hóa quý IV"), titles(service, duc, id));
@@ -186,8 +186,8 @@ class NotificationTest {
     @Test
     void notificationIsPrivateToItsRecipient() throws Exception {
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             JsonObject huy = login(service, "huy.lq@namdan.example");   // không được mời
             String id = createMeeting(service, lan);
 
@@ -202,13 +202,13 @@ class NotificationTest {
     void readStateIsSavedAndSurvivesARestart() throws Exception {
         String id;
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {
-            JsonObject lan = login(service, "lan.ttm@namdan.example");
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject lan = login(service, "mao.ns@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             id = createMeeting(service, lan);
             command(service, duc, "markRead", J.s(inbox(service, duc, id).get(0), "id"));
         }
         try (WorkspaceService service = new WorkspaceService(data, SEED, true, CLOCK)) {   // mở lại từ dữ liệu đã lưu
-            JsonObject duc = login(service, "duc.hm@namdan.example");
+            JsonObject duc = login(service, "quyen.nh@namdan.example");
             List<JsonObject> got = inbox(service, duc, id);
             assertEquals(1, got.size());
             assertEquals(true, J.b(got.get(0), "read"));

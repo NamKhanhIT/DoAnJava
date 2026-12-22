@@ -12,7 +12,7 @@
 <section id="van-ban">
     <h2>Văn bản đến</h2>
     <ol>
-        <li>Văn thư vào Tiếp nhận văn bản, tải tệp gốc, nhập số ký hiệu, nơi gửi, trích yếu và hạn xử lý rồi vào sổ.</li>
+        <li>Văn thư vào Tiếp nhận văn bản, thả tệp gốc vào. Phần mềm tự điền số ký hiệu, nơi gửi, trích yếu, hạn và nhiệm vụ, văn thư kiểm tra lại rồi ghi sổ.</li>
         <li>Người có quyền mở văn bản và chuyển xử lý: chọn một người chủ trì, thêm người phối hợp và người nhận để biết. Người được chuyển ở phòng khác cũng xem được văn bản đó.</li>
         <li>Giao việc ngay từ văn bản, hoặc tách nội dung chỉ đạo thành nhiều việc như với kết luận họp.</li>
         <li>Khi mọi việc của văn bản đã hoàn thành, ghi kết quả xử lý và kết thúc văn bản.</li>
@@ -69,7 +69,7 @@
 <section id="bao-cao">
     <h2>Báo cáo theo kỳ</h2>
     <p>Chọn tháng, quý, năm hoặc từ ngày đến ngày, rồi chọn phòng và cán bộ. Báo cáo tách riêng việc xong đúng hạn và việc xong trễ. Điểm xếp loại chỉ để tham khảo.</p>
-    <p><a class="link" href="<c:url value='/bao-cao'/>">Mở Thống kê, báo cáo</a></p>
+    <p><a class="link" href="<c:url value='/bao-cao'/>">Mở Báo cáo, chấm KPI</a></p>
 </section>
 <section id="vang">
     <h2>Khi đi vắng</h2>
@@ -82,7 +82,8 @@
 <section id="meo">
     <h2>Trợ lý và mẹo</h2>
     <ul>
-        <li>Bấm vào robot ở góc phải dưới để hỏi, ví dụ “việc nào đang trễ hạn”. Trợ lý chỉ tra trong dữ liệu bạn được xem.</li>
+        <li>Bấm vào robot ở góc phải dưới để hỏi, ví dụ “việc nào đang trễ hạn”. Trợ lý chỉ tra trong dữ liệu bạn được xem. Thêm tệp Word hoặc PDF vào khung hỏi để trợ lý tóm tắt.</li>
+        <li>Mỗi trang có nút Cách dùng ở góc phải trên, bấm vào để xem các bước của riêng trang đó.</li>
         <li>Phím <kbd>/</kbd> đưa con trỏ vào ô tìm kiếm, phím <kbd>Esc</kbd> đóng menu trên điện thoại.</li>
         <li>Chữ nhỏ quá hoặc muốn nền tối thì bấm vào tên bạn ở góc phải trên, chọn Giao diện.</li>
         <li>Phần mềm nhắc trước hạn 3 ngày, 24 giờ và 3 giờ. Mốc nào không cần thì tắt ở mục Thông báo, cũng trong menu tên bạn.</li>

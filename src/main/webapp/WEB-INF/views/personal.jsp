@@ -123,6 +123,11 @@
     </c:if></c:forEach>
     </ul>
 </section>
+<section class="card cd nhom" aria-labelledby="tb-day" data-bao-day data-khoa="${pushKey}" data-csrf="<c:out value='${csrf}'/>">
+    <div class="nhom-dau"><div><h2 id="tb-day">Thông báo đẩy</h2><p>Báo ngay trên máy tính hoặc điện thoại này, kể cả khi đã đóng trang. Bật riêng cho từng trình duyệt.</p>
+        <p data-ghi aria-live="polite">Cần bật JavaScript để dùng mục này.</p></div>
+        <button class="tgl" type="button" role="switch" aria-checked="false" aria-label="Thông báo đẩy" disabled><i></i></button></div>
+</section>
 <c:if test="${not isAdmin}">
 <c:set var="bat" value="${prefs.master.remind}"/>
 <section class="card cd nhom" aria-labelledby="tb-2">
@@ -137,7 +142,7 @@
 </section>
 <c:set var="bat" value="${prefs.quiet.on}"/>
 <section class="card cd nhom" aria-labelledby="tb-3">
-    <div class="nhom-dau"><div><h2 id="tb-3">Giờ yên lặng</h2><p>Trong khoảng này phần mềm không nhắc hạn.</p></div>
+    <div class="nhom-dau"><div><h2 id="tb-3">Giờ yên lặng</h2><p>Trong khoảng này không nhắc hạn và không hiện thông báo đẩy.</p></div>
         <t:congTac group="quiet" key="on" on="${bat}" label="Giờ yên lặng" back="${veLai}"/></div>
     <div class="gio-hang${bat ? '' : ' tat'}">
     <c:forEach var="i" items="${[['from','Từ'],['to','Đến']]}">
@@ -203,4 +208,5 @@
 </section>
 </c:otherwise>
 </c:choose>
+<c:if test="${tab eq 'thong-bao'}"><script src="<c:url value='/assets/bao-day.js?v=${v}'/>" defer></script></c:if>
 <%@ include file="parts/footer.jspf" %>

@@ -13,8 +13,6 @@
 .the { position: relative; width: 100%; max-width: 420px; padding: 32px 32px 18px; border: 1px solid var(--ke); border-radius: 14px; background: var(--men); }
 .the-logo { margin-bottom: 20px; text-align: center; }
 .the-logo img { display: block; width: 150px; height: auto; margin: 0 auto; }
-.the-logo strong { display: block; margin-top: 10px; font-size: 25px; font-weight: 700; line-height: 1.2; color: var(--nhan-dam); }
-.the-logo span { display: block; margin-top: 4px; font-size: 14px; color: var(--chu-2); }
 .the h1 { margin-bottom: 18px; font-size: 26px; line-height: 1.25; overflow-wrap: anywhere; }
 .the .mo-dau { margin: -8px 0 18px; color: var(--chu-2); overflow-wrap: anywhere; }
 .the .callout { margin: 0 0 16px; }

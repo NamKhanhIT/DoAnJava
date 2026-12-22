@@ -1,7 +1,5 @@
 /* Lịch công tác và chi tiết lịch */
 .mui { margin-inline: -4px; }
-/* Biểu mẫu chỉ hiện khi địa chỉ trang trỏ tới nó (#tao-lich, #sua-lich, #huy-lich) */
-.mo-khi-goi:not(:target) { display: none; }
 .lich-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .lich-bao { flex: 1 1 380px; font-size: 14.5px; }
 .bao-do { display: flex; gap: 10px; color: var(--do); }
@@ -130,10 +128,6 @@
 .loi-moi:has(details[open]) { grid-template-columns: minmax(0, 1fr); }
 
 /* Chọn văn bản kèm theo */
-.ds-vb { max-height: 214px; padding: 6px 12px; overflow-y: auto; border: 1px solid var(--ke-nhap); border-radius: 6px; }
-.ds-vb .check { align-items: flex-start; padding: 7px 0; font-size: 14.5px; line-height: 1.4; }
-.ds-vb .check[hidden] { display: none; }
-.ds-vb b { font-weight: 600; }
 
 @media (max-width: 1240px) { .lich-khung.co-ben { grid-template-columns: minmax(0, 1fr); } .lich-ben { order: -1; } }
 @media (max-width: 760px) {

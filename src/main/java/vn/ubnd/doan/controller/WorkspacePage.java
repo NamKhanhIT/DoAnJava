@@ -107,8 +107,8 @@ final class WorkspacePage {
         request.setAttribute("notificationBack", back);
         var notifications = notifications(workspace);
         request.setAttribute("recentNotes", notifications.stream().limit(5).map(n -> note(n, admin)).toList());
-        request.setAttribute("unread", notifications.stream()
-            .filter(item -> !J.b(item, "read")).count());
+        long unread = notifications.stream().filter(item -> !J.b(item, "read")).count();
+        request.setAttribute("unread", unread);
         request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
         request.setAttribute("isAdmin", admin);
         request.setAttribute("navCurrent", navCurrent);
@@ -116,7 +116,7 @@ final class WorkspacePage {
             .filter(doc -> J.s(doc, "dir").equals("out") && J.s(doc, "status").equals("Chờ trình duyệt")
                 && J.b(service.documentActions(session, doc), "mayReview")).count();
         request.setAttribute("menu", Nav.build(workspace, account, navCurrent,
-            quyen, docsOut, Dashboard.canXuLy(workspace, uid, quyen.contains("assign"), time), time));
+            quyen, docsOut, Dashboard.canXuLy(workspace, uid, quyen.contains("assign"), time), unread, time));
         request.setAttribute("tenant", Views.tenant(workspace, account));
         request.setAttribute("canRegrant", quyen.contains("regrant"));
         return new Context(service, session, workspace, account, uid, time, people, tasks, admin, quyen);

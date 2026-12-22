@@ -101,7 +101,7 @@ public final class Views {
         return (parts[0].substring(0, 1) + last.substring(0, 1)).toUpperCase();
     }
 
-    // Hàm EL ui:given — tên gọi để chào: "Hoàng Minh Đức" → "Đức"
+    // Hàm EL ui:given — tên gọi để chào: "Nguyễn Hữu Quyền" → "Quyền"
     public static String given(Object raw) {
         String name = raw == null ? "" : raw.toString().trim();
         int space = name.lastIndexOf(' ');

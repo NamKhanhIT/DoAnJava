@@ -171,7 +171,7 @@ button.fchip { cursor: pointer; }
 .dropzone { position: absolute; inset: 6px; z-index: 30; display: none; place-items: center; border: 2px dashed var(--nhan); border-radius: 10px; background: var(--men); text-align: center; pointer-events: none; }
 .dragging .dropzone { display: grid; }
 .dropzone b { display: block; }
-.toast { position: absolute; left: 50%; bottom: 90px; z-index: 40; display: flex; align-items: center; gap: 14px; width: max-content; max-width: 90%; padding: 10px 14px; border: 1px solid var(--ke); border-radius: 8px; background: var(--men); box-shadow: var(--sh-pop); font-size: 14.5px; transform: translateX(-50%); }
+.toast { position: fixed; top: 72px; right: 20px; z-index: 60; display: flex; align-items: center; gap: 14px; width: max-content; max-width: 90%; padding: 10px 14px; border: 1px solid var(--ke); border-radius: 8px; background: var(--men); box-shadow: var(--sh-pop); font-size: 14.5px; }
 .toast button { min-height: 40px; padding: 0 8px; border: 0; background: none; color: var(--nhan); font-weight: 600; cursor: pointer; }
 
 /* Cột phải */
@@ -248,3 +248,9 @@ button.fchip { cursor: pointer; }
   .m-col { max-width: 90%; }
 }
 @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
+/* Nội dung đọc được từ tệp */
+.lead { white-space: pre-line; }
+.y-tep { margin-top: 10px; }
+.y-tep ul { margin: 4px 0 0; padding-left: 20px; }
+.y-tep li { padding: 3px 0; }

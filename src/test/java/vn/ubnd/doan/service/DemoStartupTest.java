@@ -33,13 +33,13 @@ class DemoStartupTest {
         Map<String, String> accounts = Map.of("u2", "Doan-test-Long-Password-01");
         try (WorkspaceService service = WorkspaceService.browserDemo(data, SEED, CLOCK, accounts)) {
             JsonObject result = service.login(J.obj(
-                "email", "lan.ttm@namdan.example", "password", accounts.get("u2")
+                "email", "mao.ns@namdan.example", "password", accounts.get("u2")
             ));
             assertEquals("", J.s(J.o(result, "result"), "demoOtp"));
             JsonObject session = service.authenticateToken(J.s(result, "cookie"));
             assertEquals("u2", J.s(session, "uid"));
             org.junit.jupiter.api.Assertions.assertThrows(ApiError.class, () ->
-                service.login(J.obj("email", "lan.ttm@namdan.example", "password", "DemoNamDan!2026"))
+                service.login(J.obj("email", "mao.ns@namdan.example", "password", "DemoNamDan!2026"))
             );
         }
     }

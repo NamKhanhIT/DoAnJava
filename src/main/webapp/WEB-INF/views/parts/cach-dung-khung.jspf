@@ -1,0 +1,7 @@
+<%-- Khung trượt hướng dẫn của trang đang xem --%>
+<dialog class="truot cach-dung" id="cach-dung" aria-labelledby="cach-dung-h">
+    <div class="card-h"><h2 id="cach-dung-h">Cách dùng: <c:out value="${huongDan.ten()}"/></h2>
+        <a class="btn btn-g btn-ic" href="#" data-dong-truot aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
+    <div class="card-b"><ol><c:forEach var="b" items="${huongDan.buoc()}"><li><c:out value="${b}"/></li></c:forEach></ol>
+        <c:if test="${not isAdmin}"><p><a class="link" href="<c:url value='/huong-dan'/>${empty huongDan.muc() ? '' : '#'}${huongDan.muc()}">Đọc hướng dẫn đầy đủ</a></p></c:if></div>
+</dialog>

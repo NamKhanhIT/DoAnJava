@@ -45,27 +45,38 @@ Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\Un
 
 ## Dữ liệu thử trên máy cá nhân
 
-| Vai trò | Tài khoản demo |
-| --- | --- |
-| Văn thư | `tam.ntt@namdan.example` |
-| Lãnh đạo | `lan.ttm@namdan.example` |
-| Cán bộ phụ trách | `duc.hm@namdan.example` |
-| Quản trị | `bao.tq@dev.example` |
+| Vai trò | Người dùng | Tài khoản mẫu |
+| --- | --- | --- |
+| Chủ tịch | Nguyễn Nam Khánh | `khanh.nn@namdan.example` |
+| Phó Chủ tịch, người giao việc | Nguyễn Sỹ Mao | `mao.ns@namdan.example` |
+| Chuyên viên, người làm việc | Nguyễn Hữu Quyền | `quyen.nh@namdan.example` |
+| Văn thư | Phan Thị Thanh Trúc | `truc.ptt@namdan.example` |
+| Quản trị | Trịnh Quốc Bảo | `hanhchinhso@pmcv.com` |
+
+Dữ liệu mẫu có sẵn 24 cán bộ, 70 văn bản, 46 công việc, 16 lịch, 7 phiếu hỗ trợ và góp ý, ngày tháng tự dời theo hôm nay. Máy đã chạy bản cũ vẫn giữ dữ liệu cũ, muốn xem bộ mới thì chạy `.\scripts\Start-Doan.ps1 -DataDirectory .\data\mau-moi`.
 
 Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
 
-1. Văn thư vào **Kho văn bản → Tiếp nhận văn bản**, chọn văn bản có hạn hoặc văn bản cần xác nhận hạn, kiểm tra và ghi sổ.
+1. Văn thư vào **Kho văn bản → Tiếp nhận văn bản**, thả tệp Word hoặc PDF vào, kiểm tra các ô đã tự điền rồi ghi sổ.
 2. Lãnh đạo mở văn bản, chọn **Giao việc từ văn bản này**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
 3. Cán bộ làm checklist, đặt nhắc việc, mở tệp Word có sẵn, đính kèm tệp và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
-4. Kiểm tra **Lịch công tác**, **Thông báo**, **Thống kê, báo cáo** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
+4. Kiểm tra **Lịch công tác**, **Thông báo**, **Báo cáo, chấm KPI** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
 
 ### Gửi mã đăng nhập qua email
 
 Mặc định bản local hiện mã ngay trên màn hình. Muốn gửi mã về email thật:
 
-1. Chép `mail.local.example.properties` thành `mail.local.properties` ở thư mục gốc. Tệp này đã nằm trong `.gitignore`.
-2. Điền `mail.key` (khóa API của dịch vụ gửi thư) và `mail.from` (địa chỉ gửi đã được dịch vụ xác nhận), rồi chạy lại `Start-Doan.ps1`.
-3. Trong phần mềm, bấm vào tên mình, chọn **Email và bảo mật** để xác minh địa chỉ nhận mã.
+1. Đăng nhập [Brevo](https://app.brevo.com). Vào **Senders, Domains & Dedicated IPs → Senders**, thêm địa chỉ gửi và xác nhận bằng mã Brevo gửi về.
+2. Vào **SMTP & API → API Keys**, bấm **Generate a new API key** rồi chép khóa bắt đầu bằng `xkeysib-`. Khóa SMTP không dùng được ở đây.
+3. Chép `mail.local.example.properties` thành `mail.local.properties` ở thư mục gốc. Tệp này đã nằm trong `.gitignore`, không đưa lên GitHub.
+4. Điền `mail.key` là khóa vừa chép và `mail.from` là địa chỉ gửi ở bước 1, rồi chạy lại `Start-Doan.ps1`.
+5. Trong phần mềm, bấm vào tên mình, chọn **Email và bảo mật**, nhập email thật và mã nhận được. Từ lần sau mã đăng nhập gửi về địa chỉ đó.
+
+Tài khoản chưa xác minh email vẫn thấy mã trên màn hình khi chạy trên máy cá nhân. Nếu Brevo báo địa chỉ IP lạ, vào **Security → Authorized IPs** để cho phép.
+
+### Thông báo đẩy
+
+Bấm vào tên mình, chọn **Thông báo**, bật **Thông báo đẩy** rồi cho phép khi trình duyệt hỏi. Không cần khóa hay cấu hình gì thêm. Trang phải mở bằng `https://` hoặc `localhost`.
 
 Trên máy chủ có thể dùng biến môi trường `UBND_MAIL_KEY`, `UBND_MAIL_FROM` thay cho tệp.
 
@@ -82,7 +93,7 @@ Phần mềm mang tên **Hành chính số**. Giao diện dùng chữ Radio Cana
 | Kho văn bản | Tab đến, đi, chưa đọc; tìm theo số ký hiệu, trích yếu, cơ quan; chuyển xử lý cho người chủ trì, phối hợp và nhận để biết; giao việc hoặc tách nội dung chỉ đạo thành nhiều việc; kết thúc văn bản; tiến trình trình duyệt, ký, phát hành văn bản đi. |
 | Lịch công tác | Bốn kiểu xem **Ngày, Tuần, Tháng, Danh sách**; **Lịch của tôi** hoặc **Lịch chung**; bật tắt sự kiện và hạn công việc trên lịch; lưới giờ 15 phút có vạch giờ hiện tại; cảnh báo trùng giờ; lời mời chờ phản hồi trả lời ngay tại chỗ; lịch nhỏ; xem nhanh chi tiết bên cạnh. |
 | Kết luận cuộc họp | Dán nội dung kết luận vào lịch họp, phần mềm tách từng dòng thành việc nháp và gợi ý phòng, người, hạn theo quy tắc (không dùng AI); người chủ trì kiểm tra rồi giao tất cả một lần. |
-| Thống kê, báo cáo | Chọn kỳ tháng, quý, năm hoặc tự chọn ngày; biểu đồ; điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
+| Báo cáo và chấm KPI | Chọn kỳ tháng, quý, năm hoặc tự chọn ngày; biểu đồ; điểm KPI 0–100 = 50% đúng hạn + 30% hoàn thành + 20% chất lượng (lần nộp không bị trả), xếp loại tham khảo bốn mức theo Nghị định 335/2025/NĐ-CP (từ 90 / 70 / 50), theo cán bộ và phòng ban, **xuất Excel (.xlsx)** cho tài khoản có quyền `export`. |
 | Duyệt kết quả | Danh sách bên trái, nội dung đã nộp bên phải; duyệt hoặc trả lại kèm nhận xét, đánh dấu đầu việc cần làm lại. |
 | Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
 | Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
@@ -90,7 +101,9 @@ Phần mềm mang tên **Hành chính số**. Giao diện dùng chữ Radio Cana
 | Trang cá nhân | Mở từ menu tên người dùng: hồ sơ, xác minh email nhận mã đăng nhập, thiết bị đang đăng nhập, bật tắt thông báo theo nhóm, giao diện, quyền đang có. |
 | Cài đặt đơn vị | Giờ làm việc, nhắc hạn cho cả xã, bật tắt trợ lý. Cần quyền Cài đặt đơn vị. |
 | Hỗ trợ và góp ý | Cán bộ gửi yêu cầu theo loại và mức độ, kèm một ảnh; trao đổi qua lại với quản trị, chấm điểm khi xong. Quản trị muốn xem số liệu phải xin, người có quyền ở xã cho xem trong số giờ nhất định. Góp ý, phản ánh chỉ người gửi và quản trị đọc được. |
-| Hướng dẫn | Trang hướng dẫn theo vai trò. |
+| Hướng dẫn | Trang hướng dẫn theo vai trò. Mỗi trang có nút **Cách dùng** mở các bước thao tác của trang đó. |
+| Tệp đính kèm | Tạo lịch và giao việc chọn được văn bản có sẵn trong kho (có ô tìm) hoặc tệp trong máy, xem trước ngay trên trang. |
+| Đọc tệp khi tiếp nhận | Đọc chữ trong tệp Word, PDF, txt để điền số, ngày, cơ quan, trích yếu, hạn và nhiệm vụ theo quy tắc, không gọi dịch vụ ngoài. Bản quét chỉ có ảnh thì không đọc được. |
 | Trợ lý hỏi nhanh | Nút robot ở góc phải mọi trang, kéo được; trả lời câu hỏi thường gặp (hôm nay làm gì, việc trễ, chờ duyệt, văn bản chưa đọc, lịch tuần) và tìm theo từ khóa, chỉ trên dữ liệu được xem, không gọi AI bên ngoài. |
 | Khu quản trị | Tổng quan, Đơn vị, Tài khoản, Hỗ trợ, Góp ý, Cấp quyền, Nhật ký. Mỗi trang cần một quyền riêng, chưa được cấp thì không thấy trong menu và mở đường dẫn sẽ báo 403. |
 | Đăng nhập, kích hoạt | Đăng nhập bằng mật khẩu và mã xác minh; trang `/kich-hoat` để cán bộ được mời đặt mật khẩu. |
@@ -102,10 +115,10 @@ Mặc định bản local lưu vào tệp JSON trong `data/`. Để lưu vào Po
 
 ## Dữ liệu có sẵn
 
-- `src/main/resources/demo/seed.json`: 24 cán bộ ở 6 phòng, đơn vị; 70 văn bản; 46 công việc; 15 lịch. Ngày tháng tự dời theo ngày khởi tạo kho.
+- `src/main/resources/demo/seed.json`: 24 cán bộ ở 6 phòng, đơn vị; 70 văn bản; 46 công việc; 16 lịch; 7 phiếu hỗ trợ và góp ý. Ngày tháng tự dời theo ngày khởi tạo kho.
 - `src/main/resources/demo/files/`: 33 tệp Word soạn theo thể thức Nghị định 30/2020/NĐ-CP, để dạng dự thảo, chưa ký, chưa đóng dấu.
 - Cùng thư mục có 3 tệp nguyên bản tải từ `datafiles.chinhphu.vn`: Phụ lục II Thông tư 25/2026/TT-BNNMT, Văn bản hợp nhất 15/2026 về trợ cấp hưu trí xã hội, và dự thảo tờ trình năm 2023 về sửa Nghị định 20/2021 (chỉ để tham khảo, Nghị định 20 đã hết hiệu lực từ 05/10/2026).
-- **Tên cán bộ, số hiệu văn bản và tình tiết công việc là hư cấu.** Địa danh, số liệu nền và căn cứ pháp lý lấy từ văn bản công khai của UBND xã Nam Đàn và Chính phủ; đây không phải hồ sơ của xã.
+- **Bốn tài khoản chính mang tên thành viên nhóm. Chức vụ, cán bộ khác, số hiệu văn bản và tình tiết công việc là hư cấu.** Địa danh, số liệu nền và căn cứ pháp lý lấy từ văn bản công khai của UBND xã Nam Đàn và Chính phủ; đây không phải hồ sơ của xã.
 - Kho đã tạo trước đây giữ nguyên dữ liệu cũ. Để xem bộ mới, chạy với một thư mục trống: `.\scripts\Start-Doan.ps1 -Port 8080 -DataDirectory .\data\nam-dan`.
 
 ## Build và kiểm thử riêng

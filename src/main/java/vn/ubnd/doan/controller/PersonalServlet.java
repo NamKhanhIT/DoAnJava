@@ -17,14 +17,16 @@ import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
 // Trang cá nhân của cán bộ và quản trị viên: hồ sơ, email, thông báo, giao diện, quyền
-@WebServlet({"/ho-so", "/thong-bao"})
+@WebServlet({"/ho-so", "/thong-bao", "/thong-bao/moi", "/thong-bao/day"})
 public final class PersonalServlet extends HttpServlet {
     private static final Set<String> TABS = Set.of("ho-so", "bao-mat", "thong-bao", "giao-dien", "quyen");
     private static final String DEMO_CODE = "emailDemoCode";
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        if (request.getServletPath().equals("/thong-bao")) {
+        if (request.getServletPath().equals("/thong-bao/moi")) {
+            latest(request, response);
+        } else if (request.getServletPath().startsWith("/thong-bao")) {
             WorkspacePage.handle(request, response, ctx -> showNotifications(request, response, ctx));
         } else {
             showPersonal(request, response, Web.text(request, "muc"));
@@ -36,6 +38,10 @@ public final class PersonalServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspaceService service = Web.service(request);
         JsonObject session = Web.session(request);
+        if (request.getServletPath().startsWith("/thong-bao")) {
+            setPush(request, response);
+            return;
+        }
         try {
             switch (Web.text(request, "step")) {
                 case "gui" -> {
@@ -66,6 +72,45 @@ public final class PersonalServlet extends HttpServlet {
         }
     }
 
+    // Thông báo chưa đọc mới nhất, cho trình duyệt hỏi khi nhận tín hiệu đẩy
+    private void latest(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        JsonObject answer = new JsonObject();
+        try {
+            JsonObject workspace = J.o(Web.service(request).workspaceResult(Web.session(request)), "workspace");
+            JsonObject account = J.o(J.o(Web.service(request).sessionResult(Web.session(request)), "result"), "user");
+            boolean admin = J.s(account, "role").equals("admin");
+            for (JsonObject note : WorkspacePage.notifications(workspace)) {
+                if (J.b(note, "read")) continue;
+                String link = String.valueOf(WorkspacePage.note(note, admin).get("link"));
+                answer = J.obj("id", J.s(note, "id"), "title", J.s(note, "title"), "body", J.s(note, "body"),
+                    "link", link.isEmpty() ? "/thong-bao" : link);
+                break;
+            }
+        } catch (Exception failure) {
+            getServletContext().log("Lỗi lấy thông báo mới.", failure);
+        }
+        json(response, 200, answer);
+    }
+
+    // Bật hoặc tắt thông báo đẩy cho một trình duyệt
+    private void setPush(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        try {
+            Web.service(request).setPush(Web.session(request), Web.text(request, "endpoint"), Web.text(request, "viec").equals("bat"));
+            json(response, 200, J.obj("ok", true));
+        } catch (ApiError failure) {
+            json(response, failure.status(), J.obj("loi", failure.getMessage()));
+        } catch (Exception failure) {
+            getServletContext().log("Lỗi lưu thông báo đẩy.", failure);
+            json(response, 500, J.obj("loi", "Chưa lưu được, hãy thử lại."));
+        }
+    }
+
+    private static void json(HttpServletResponse response, int status, JsonObject body) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json; charset=UTF-8");
+        response.getWriter().write(J.GSON.toJson(body));
+    }
+
     private static void showPersonal(HttpServletRequest request, HttpServletResponse response, String wanted)
             throws IOException, ServletException {
         String tab = TABS.contains(wanted) ? wanted : "ho-so";
@@ -74,6 +119,7 @@ public final class PersonalServlet extends HttpServlet {
             request.setAttribute("me", People.member(ctx.account(), ctx.tasks(), ctx.time()));
             request.setAttribute("sessions", WorkspacePage.sessions(ctx.workspace()));
             request.setAttribute("prefs", Views.of(J.o(ctx.workspace(), "prefs")));
+            if (tab.equals("thong-bao")) request.setAttribute("pushKey", pushKey(ctx.service()));
             request.setAttribute("mailReady", ctx.service().mailReady());
             request.setAttribute("canVerify", ctx.service().mailReady() || !ctx.service().isShared());
             request.setAttribute("demoCode", request.getSession().getAttribute(DEMO_CODE));
@@ -91,6 +137,10 @@ public final class PersonalServlet extends HttpServlet {
             };
             WorkspacePage.page(request, response, "personal", title, "personal");
         });
+    }
+
+    private static String pushKey(WorkspaceService service) throws IOException {
+        try { return service.pushKey(); } catch (IOException failure) { throw failure; } catch (Exception failure) { throw new IOException(failure); }
     }
 
     // Thông báo của người đăng nhập, mới nhất lên đầu

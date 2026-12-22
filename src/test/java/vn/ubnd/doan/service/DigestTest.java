@@ -27,7 +27,7 @@ class DigestTest {
 
     @Test
     void morningDigestOncePerDayEvenAfterRestart() throws Exception {
-        JsonObject lan = login(s, "lan.ttm@namdan.example");
+        JsonObject lan = login(s, "mao.ns@namdan.example");
         command(s, lan, "setPref", "digest", "at", "08:30");
         s.processDigests();
         assertEquals(1, count(lan, "Bản tin sáng"));
@@ -35,13 +35,13 @@ class DigestTest {
         s.close();
         s = new WorkspaceService(data, SEED, true, clock);
         s.processDigests();
-        lan = login(s, "lan.ttm@namdan.example");
+        lan = login(s, "mao.ns@namdan.example");
         assertEquals(1, count(lan, "Bản tin sáng"));
     }
 
     @Test
     void lateRestartDoesNotCatchUp() throws Exception {
-        JsonObject lan = login(s, "lan.ttm@namdan.example");
+        JsonObject lan = login(s, "mao.ns@namdan.example");
         command(s, lan, "setPref", "digest", "at", "07:45");
         s.processDigests();
         assertEquals(0, count(lan, "Bản tin sáng"));
@@ -51,12 +51,12 @@ class DigestTest {
     void weeklySummaryOnFridayAfternoon() throws Exception {
         clock.advance(32 * 3600);
         s.processDigests();
-        assertEquals(1, count(login(s, "lan.ttm@namdan.example"), "Tổng kết tuần"));
+        assertEquals(1, count(login(s, "mao.ns@namdan.example"), "Tổng kết tuần"));
     }
 
     @Test
     void masterSwitchStopsTheGroupButKeepsChoices() throws Exception {
-        JsonObject lan = login(s, "lan.ttm@namdan.example"), duc = login(s, "duc.hm@namdan.example");
+        JsonObject lan = login(s, "mao.ns@namdan.example"), duc = login(s, "quyen.nh@namdan.example");
         command(s, duc, "setPref", "types", "review", J.obj("app", false));
         command(s, duc, "setPref", "master", "types", false);
         String id = UxClockTest.task(s, lan, "u5", "Khi đã tắt nhóm", "2026-10-30T10:00");

@@ -104,13 +104,13 @@ try {
     }
     $null = Invoke-Page $anonymous '/cong-viec' $null 303
 
-    $clerk = Sign-In 'tam.ntt@namdan.example'
+    $clerk = Sign-In 'truc.ptt@namdan.example'
     $clerkHome = Invoke-Page $clerk '/' $null
     if (!$clerkHome.Html.Contains('Tổng quan') -or $clerkHome.Html.Contains('quoc-huy')) {
         throw 'Trang chủ sau đăng nhập chưa vào Tổng quan hoặc vẫn còn ảnh quốc huy.'
     }
-    $leader = Sign-In 'lan.ttm@namdan.example'
-    $owner = Sign-In 'duc.hm@namdan.example'
+    $leader = Sign-In 'mao.ns@namdan.example'
+    $owner = Sign-In 'quyen.nh@namdan.example'
     $today = [TimeZoneInfo]::ConvertTimeBySystemTimeZoneId([DateTimeOffset]::UtcNow, 'SE Asia Standard Time')
     $deadline = $today.AddDays(2).ToString("yyyy-MM-dd'T'HH:mm")
     $serial = 'SMOKE-' + [guid]::NewGuid().ToString('N').Substring(0, 8)

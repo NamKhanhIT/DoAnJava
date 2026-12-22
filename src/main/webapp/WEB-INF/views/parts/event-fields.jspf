@@ -20,16 +20,5 @@
         <option value="shared">Người được mời cùng xem</option>
         <option value="personal" <c:if test="${event.scope eq 'personal'}">selected</c:if>>Chỉ chủ trì và người tạo</option></select></div>
 </div>
-<%-- Ô doc trống gửi kèm để bỏ hết văn bản vẫn lưu được --%>
-<fieldset class="fld chon-vb" data-chon-vb><legend>Văn bản kèm theo</legend><input type="hidden" name="doc" value="">
-    <c:set var="maVanBan" value="${workspace.docs.stream().map(x -> x.id).toList()}"/>
-    <input type="search" aria-label="Lọc văn bản" placeholder="Lọc theo số hiệu hoặc tên" data-loc hidden>
-    <div class="ds-vb" tabindex="0" role="group" aria-label="Danh sách văn bản">
-        <c:forEach var="x" items="${event.docs}"><c:if test="${not maVanBan.contains(x)}"><label class="check"><input type="checkbox" name="doc" value="<c:out value='${x}'/>" checked><span>Văn bản đã gắn, bạn không có quyền xem. Nếu không lưu được, hãy bỏ chọn dòng này.</span></label></c:if></c:forEach>
-        <%-- Văn bản đã gắn xếp lên đầu. --%>
-        <c:forEach var="luot" begin="1" end="2"><c:forEach var="x" items="${workspace.docs}"><c:set var="daGan" value="${x.id eq param.doc or (not empty event.docs and event.docs.contains(x.id))}"/>
-            <c:if test="${daGan eq (luot eq 1)}"><label class="check"><input type="checkbox" name="doc" value="<c:out value='${x.id}'/>" <c:if test="${daGan}">checked</c:if>><span><c:if test="${not empty x.no}"><b><c:out value="${x.no}"/></b> </c:if><c:out value="${x.title}"/></span></label></c:if></c:forEach></c:forEach>
-        <c:if test="${empty workspace.docs}"><p class="muted">Chưa có văn bản nào.</p></c:if>
-    </div>
-</fieldset>
+<t:chonTep label="Văn bản và tệp kèm theo" kho="${true}" chosen="${event.docs}" doc="${param.doc}"/>
 <div class="fld"><label for="event-desc">Ghi chú</label><textarea id="event-desc" name="description" rows="3"><c:out value="${event.desc}"/></textarea></div>

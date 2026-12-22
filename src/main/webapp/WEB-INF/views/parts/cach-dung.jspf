@@ -1,0 +1,2 @@
+<%-- Nút mở hướng dẫn của trang đang xem; nội dung ở model/HuongDan.java --%>
+<c:if test="${not empty huongDan}"><a class="icon-btn nut-hd" href="#cach-dung" aria-label="Cách dùng trang này" title="Cách dùng trang này"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>Cách dùng</span></a></c:if>

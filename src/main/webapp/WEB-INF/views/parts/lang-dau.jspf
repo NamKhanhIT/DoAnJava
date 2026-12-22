@@ -8,7 +8,5 @@
   </div>
   <div class="the">
     <div class="the-logo">
-      <img src="<c:url value='/assets/img/logo.webp'/>" alt="" width="560" height="415">
-      <strong>${tenPhanMem}</strong>
-      <span>Quản lý công việc, phục vụ người dân</span>
+      <img src="<c:url value='/assets/img/logo.webp'/>" alt="${tenPhanMem}" width="560" height="415">
     </div>

@@ -52,7 +52,7 @@ class PostgresStoreTest {
     void keepsWorkspaceAcrossRestartAndMirrorsTables() throws Exception {
         assertNull(new PostgresStore(files, db).load());
         String seed = Files.readString(Path.of("src/main/resources/demo/seed.json"), StandardCharsets.UTF_8);
-        JsonObject login = J.obj("email", "lan.ttm@namdan.example", "password", "DemoNamDan!2026");
+        JsonObject login = J.obj("email", "mao.ns@namdan.example", "password", "DemoNamDan!2026");
 
         try (WorkspaceService service = WorkspaceService.withStore(new PostgresStore(files, db), seed, CLOCK, Map.of())) {
             assertTrue(J.b(service.login(login), "ok"));

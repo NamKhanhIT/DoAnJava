@@ -54,7 +54,7 @@ class SampleDataTest {
 
     @Test
     void wordFilesOpenOnlyForPeopleInScope() throws Exception {
-        JsonObject duc = session("duc.hm@namdan.example");
+        JsonObject duc = session("quyen.nh@namdan.example");
         JsonObject task = row(duc, "tasks", "t7");
         JsonObject file = J.a(task, "files").get(0).getAsJsonObject();
         WorkspaceService.Download download = service.download(duc, J.s(file, "id"));
@@ -70,7 +70,7 @@ class SampleDataTest {
 
     @Test
     void everyFileOfTheChairmanIsStored() throws Exception {
-        JsonObject hoa = session("hoa.nv@namdan.example");
+        JsonObject hoa = session("khanh.nn@namdan.example");
         JsonObject workspace = J.o(service.workspaceResult(hoa), "workspace");
         for (String list : new String[] {"docs", "tasks"}) {
             for (JsonElement raw : J.a(workspace, list)) {
@@ -83,7 +83,7 @@ class SampleDataTest {
 
     @Test
     void datesInsideTextFollowToday() throws Exception {
-        JsonObject lan = session("lan.ttm@namdan.example");
+        JsonObject lan = session("mao.ns@namdan.example");
         assertTrue(J.s(row(lan, "docs", "d1"), "summary").contains("11-01-2027"));   // 10-11-2026 dời 62 ngày
         assertTrue(J.s(row(lan, "docs", "d3"), "title").contains("quý IV/2026"));
         assertTrue(J.s(row(lan, "docs", "d5"), "title").contains("01/2027"));
@@ -91,7 +91,7 @@ class SampleDataTest {
 
     @Test
     void textHasNoLeftoverMarkersOrBannedWords() throws Exception {
-        String shown = service.workspaceResult(session("hoa.nv@namdan.example")).toString();
+        String shown = service.workspaceResult(session("khanh.nn@namdan.example")).toString();
         assertFalse(Pattern.compile("\\{[dmnq]:").matcher(shown).find());
         Matcher banned = BANNED.matcher(shown.replace("\"ioffice\":", ""));
         assertFalse(banned.find(), () -> "Còn từ: " + banned.group());
@@ -99,7 +99,7 @@ class SampleDataTest {
 
     @Test
     void sampleMeetingHasADraftConclusionReadyToAssign() throws Exception {
-        JsonObject hoa = session("hoa.nv@namdan.example");
+        JsonObject hoa = session("khanh.nn@namdan.example");
         JsonObject before = J.o(row(hoa, "events", "e16"), "conclusion");
         assertEquals("draft", J.s(before, "status"));
         assertTrue(J.b(service.eventActions(hoa, row(hoa, "events", "e16")), "mayAssignAll"));

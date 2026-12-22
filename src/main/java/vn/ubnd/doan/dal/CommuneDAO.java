@@ -9,7 +9,6 @@ import java.util.List;
 import vn.ubnd.doan.model.Commune;
 import vn.ubnd.doan.model.Department;
 
-// Đọc và ghi bảng trong PostgreSQL
 public final class CommuneDAO {
     private final DBContext db;
 

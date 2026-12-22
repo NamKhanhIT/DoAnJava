@@ -57,8 +57,8 @@ final class HandoverAndDelegationTest {
     void pausedCommuneBlocksLoginSessionAndInviteUserWhileKeepingInviteLeaderConflict(@TempDir Path dir) throws Exception {
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, clock);
-        JsonObject ad1 = login(svc, "bao.tq@dev.example");
-        String u1Cookie = loginCookie(svc, "hoa.nv@namdan.example");
+        JsonObject ad1 = login(svc, "hanhchinhso@pmcv.com");
+        String u1Cookie = loginCookie(svc, "khanh.nn@namdan.example");
         JsonObject u1 = svc.authenticateToken(u1Cookie);
 
         // Trước khi tạm dừng, u1 có phiên hợp lệ
@@ -72,7 +72,7 @@ final class HandoverAndDelegationTest {
         // Tạm dừng xã namdan (id trong bảng communes là "nd") -> login bị chặn 403 và phiên đang mở bị vô hiệu (401)
         cmd(svc, ad1, "updateCommune", "nd", J.obj("status", "paused"));
         ApiError loginErr = assertThrows(ApiError.class, () ->
-            svc.login(J.obj("email", "hoa.nv@namdan.example", "password", "DemoNamDan!2026")));
+            svc.login(J.obj("email", "khanh.nn@namdan.example", "password", "DemoNamDan!2026")));
         assertEquals(403, loginErr.status);
         ApiError authErr = assertThrows(ApiError.class, () -> svc.authenticateToken(u1Cookie));
         assertEquals(401, authErr.status);
@@ -81,7 +81,7 @@ final class HandoverAndDelegationTest {
 
         // Mở lại xã -> hoạt động lại và có thể mời + tạo lại / hủy lời mời
         cmd(svc, ad1, "updateCommune", "nd", J.obj("status", "active"));
-        JsonObject u1Again = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1Again = login(svc, "khanh.nn@namdan.example");
         JsonObject invited = cmd(svc, u1Again, "inviteUser", J.obj(
             "name", "Nguyễn Thị Mới",
             "email", "moi.nt@namdan.example",
@@ -108,7 +108,7 @@ final class HandoverAndDelegationTest {
     void handoverBlocksAncestorGrantorOutOfDeptAndReviewAssignerDeadlockAndUpdatesApprovers(@TempDir Path dir) throws Exception {
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, clock);
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         JsonObject u3 = login(svc, "huy.lq@namdan.example");
 
         // u3 được u1 ủy quyền cấp trên -> u3 không được bàn giao tạm ngưng u1 (403)
@@ -128,7 +128,7 @@ final class HandoverAndDelegationTest {
             "owner", "u5",
             "due", "2026-11-03T17:00")).getAsJsonObject("result");
         String taskId = J.s(task, "id");
-        JsonObject u5 = login(svc, "duc.hm@namdan.example");
+        JsonObject u5 = login(svc, "quyen.nh@namdan.example");
         cmd(svc, u5, "submitResult", taskId, J.obj("note", "Xin duyệt"));
 
         // Không được bàn giao việc đang review sang chính assigner (u3) vì sẽ tự duyệt mình (400)
@@ -159,7 +159,7 @@ final class HandoverAndDelegationTest {
         }
         cmd(svc, u1, "confirmHandover", J.obj("uid", "u3", "choices", hoU3Choices, "reason", "Đi công tác"));
 
-        JsonObject wsU2 = ws(svc, login(svc, "lan.ttm@namdan.example"));
+        JsonObject wsU2 = ws(svc, login(svc, "mao.ns@namdan.example"));
         assertTrue(wsU2.has("handover"));
         JsonObject updatedTask = null;
         for (JsonElement raw : J.a(wsU2, "tasks")) {
@@ -194,7 +194,7 @@ final class HandoverAndDelegationTest {
     @Test
     void cancelledEmailCanBeInvitedAgainAndLogIn(@TempDir Path dir) throws Exception {
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         long before = J.n(J.a(ws(svc, u1), "communes").get(0).getAsJsonObject(), "accounts");
 
         JsonObject first = cmd(svc, u1, "inviteUser", J.obj("name", "Cán bộ mới", "email", "moi.nt@namdan.example",
@@ -210,7 +210,7 @@ final class HandoverAndDelegationTest {
     @Test
     void reviewTaskGoesToLeaderWhenOnlyPeerIsItsAssigner(@TempDir Path dir) throws Exception {
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         // Phòng hcc chỉ có u20 và u21: u20 giao việc, u21 đã nộp và chờ u20 duyệt.
         cmd(svc, u1, "createGrant", J.obj("to", "u20", "dept", "hcc", "perms", List.of("view", "assign"),
             "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Phụ trách phòng"));
@@ -233,21 +233,21 @@ final class HandoverAndDelegationTest {
     @Test
     void openTasksOfLeavingAssignerCanStillBeApproved(@TempDir Path dir) throws Exception {
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         String taskId = J.s(cmd(svc, login(svc, "huy.lq@namdan.example"), "createTask", J.obj("title", "Việc đang làm",
             "dept", "vhxh", "owner", "u5", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
         cmd(svc, u1, "confirmHandover", J.obj("uid", "u3", "choices", choices(svc, u1, "u3", "u4"), "reason", "Đi công tác"));
-        cmd(svc, login(svc, "duc.hm@namdan.example"), "submitResult", taskId, J.obj("note", "Xong"));
+        cmd(svc, login(svc, "quyen.nh@namdan.example"), "submitResult", taskId, J.obj("note", "Xong"));
         cmd(svc, u1, "approve", taskId, J.obj());
     }
 
     @Test
     void leaderMustPickAnotherApproverForOwnWork(@TempDir Path dir) throws Exception {
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN));
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
         cmd(svc, u1, "createGrant", J.obj("to", "u2", "dept", "ld", "perms", List.of("view", "assign", "approve"),
             "start", "2026-10-29", "end", "2026-12-31", "regrant", false, "reason", "Giúp việc lãnh đạo"));
-        String taskId = J.s(cmd(svc, login(svc, "lan.ttm@namdan.example"), "createTask", J.obj("title", "Việc của Chủ tịch",
+        String taskId = J.s(cmd(svc, login(svc, "mao.ns@namdan.example"), "createTask", J.obj("title", "Việc của Chủ tịch",
             "dept", "ld", "owner", "u1", "due", "2026-11-03T17:00")).getAsJsonObject("result"), "id");
         String docId = J.s(cmd(svc, u1, "saveOutgoing", J.obj("title", "Văn bản của Chủ tịch", "type", "Công văn", "date", "2026-10-29",
             "to", "UBND tỉnh", "summary", "Tóm tắt", "body", "Nội dung", "dept", "ld", "approver", "u2")).getAsJsonObject("result"), "id");
@@ -274,7 +274,7 @@ final class HandoverAndDelegationTest {
     void regrantConsistencyDoubleRevokeAndSupportDataViewer(@TempDir Path dir) throws Exception {
         MutableClock clock = new MutableClock(Instant.parse("2026-10-29T02:00:00Z"), VN);
         WorkspaceService svc = new WorkspaceService(dir, SEED, true, clock);
-        JsonObject u1 = login(svc, "hoa.nv@namdan.example");
+        JsonObject u1 = login(svc, "khanh.nn@namdan.example");
 
         // Cấp quyền chỉ truyền regrant=true (không truyền "regrant" trong perms) -> vẫn cấp tiếp được & Access nhận ra
         JsonObject grant = cmd(svc, u1, "createGrant", J.obj(
@@ -297,7 +297,7 @@ final class HandoverAndDelegationTest {
         assertEquals(409, doubleRevoke.status);
 
         // Hỗ trợ kỹ thuật: duyệt rồi đọc dữ liệu, sau khi hết hạn hoặc thu hồi thì chặn 403
-        JsonObject ad1 = login(svc, "bao.tq@dev.example");
+        JsonObject ad1 = login(svc, "hanhchinhso@pmcv.com");
         JsonObject req = cmd(svc, ad1, "adminRequest", J.obj(
             "commune", "namdan",
             "durReq", "1 giờ",

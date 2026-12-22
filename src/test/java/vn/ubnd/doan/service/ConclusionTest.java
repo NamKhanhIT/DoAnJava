@@ -34,8 +34,8 @@ class ConclusionTest {
     @BeforeEach
     void open() throws Exception {
         service = new WorkspaceService(data, Path.of("src/main/resources/demo/seed.json"), true, clock);
-        creator = login(service, "hoa.nv@namdan.example");   // u1
-        host = login(service, "lan.ttm@namdan.example");     // u2, chỉ có quyền giao ở vhxh
+        creator = login(service, "khanh.nn@namdan.example");   // u1
+        host = login(service, "mao.ns@namdan.example");     // u2, chỉ có quyền giao ở vhxh
         guest = login(service, "huy.lq@namdan.example");     // u3
         meeting = J.s(command(service, creator, "createEvent", J.obj("title", "Họp giao ban", "host", "u2",
             "att", List.of("u1", "u2", "u3"), "start", "2026-10-29T07:00", "end", "2026-10-29T08:00")).getAsJsonObject(), "id");
@@ -112,7 +112,7 @@ class ConclusionTest {
         assertFalse(J.b(byCreator, "mayAssignAll"));
         assertTrue(J.b(service.eventActions(host, row(host, "events", meeting)), "mayAssignAll"));
 
-        JsonObject outsider = login(service, "duc.hm@namdan.example");
+        JsonObject outsider = login(service, "quyen.nh@namdan.example");
         assertNull(row(outsider, "events", meeting));
         rejected(404, () -> command(service, outsider, "saveConclusion", "event", meeting, J.obj("text", "x")), "ngoài danh sách dự");
         JsonObject otherCommune = login(service, "hoa.nv@minhhoa.example");
@@ -192,7 +192,7 @@ class ConclusionTest {
 
     @Test
     void incomingDocumentUsesTheSameDraftTable() throws Exception {
-        rejected(403, () -> command(service, login(service, "tam.ntt@namdan.example"), "saveConclusion", "doc", "g1", J.obj("text", "x")), "văn thư không có quyền giao");
+        rejected(403, () -> command(service, login(service, "truc.ptt@namdan.example"), "saveConclusion", "doc", "g1", J.obj("text", "x")), "văn thư không có quyền giao");
         command(service, host, "saveConclusion", "doc", "g1", J.obj("text", KET_LUAN, "split", true));
         JsonArray rows = new JsonArray();
         for (JsonElement raw : J.a(J.o(row(host, "docs", "g1"), "conclusion"), "items")) {

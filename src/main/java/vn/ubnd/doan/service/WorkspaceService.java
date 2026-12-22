@@ -39,6 +39,7 @@ public final class WorkspaceService implements AutoCloseable {
     private final EmailCheck emailCheck = new EmailCheck(this);
     private final Digest digest = new Digest(this);
     private final AdminDesk adminDesk = new AdminDesk(this);
+    private WebPush push = new WebPush(this);
     private MailSender mail = new MailSender("", "", "", "");
 
     WorkspaceService(Path directory, Path seedPath, boolean demo, Clock clock) throws Exception {
@@ -113,6 +114,7 @@ public final class WorkspaceService implements AutoCloseable {
             if (addReminderSwitches(J.o(workspace(), "prefs"))) migrated = true;
             for (JsonElement prefs : J.o(state, "userPrefs").asMap().values()) if (addReminderSwitches(prefs.getAsJsonObject())) migrated = true;
             if (migrated) save();
+            push.start();
         } catch (Exception err) {
             try { store.close(); } catch (Exception closeErr) { err.addSuppressed(closeErr); }
             throw err;
@@ -166,7 +168,7 @@ public final class WorkspaceService implements AutoCloseable {
     }
 
     private static final Set<String> SAMPLE_DATE_FIELDS = Set.of("at", "date", "start", "end", "due", "created",
-        "received", "importedAt", "updatedAt", "completedAt", "issuedAt", "origStart", "decidedAt", "expiresAt", "from", "to");
+        "received", "importedAt", "updatedAt", "completedAt", "issuedAt", "origStart", "decidedAt", "expiresAt", "from", "to", "replyDue", "firstReplyAt");
     // Đổi ngày trong dữ liệu mẫu theo hôm nay
     private static final java.util.regex.Pattern DATE_IN_TEXT = java.util.regex.Pattern.compile("\\{([dmnq]):(\\d{4}-\\d{2}-\\d{2})}");
 
@@ -242,7 +244,7 @@ public final class WorkspaceService implements AutoCloseable {
             for (JsonElement raw : J.a(seed, key)) raw.getAsJsonObject().addProperty("tenantId", "namdan");
         }
         seed.add("sessions", new JsonArray());
-        list("users").add(J.obj("id", "ad1", "name", "Trịnh Quốc Bảo", "title", "Cán bộ vận hành", "dept", "platform", "role", "admin", "email", "bao.tq@dev.example", "status", "active", "tenantId", null, "skills", new JsonArray(), "cf", new JsonObject(), "color", 6));
+        list("users").add(J.obj("id", "ad1", "name", "Trịnh Quốc Bảo", "title", "Cán bộ vận hành", "dept", "platform", "role", "admin", "email", "hanhchinhso@pmcv.com", "status", "active", "tenantId", null, "skills", new JsonArray(), "cf", new JsonObject(), "color", 6));
         list("users").add(J.obj("id", "mh_u1", "name", "Nguyễn Văn Hòa (xã Minh Họa)", "title", "Chủ tịch xã Minh Họa", "dept", "mh_ld", "role", "ct", "email", "hoa.nv@minhhoa.example", "status", "active", "tenantId", "minhhoa", "commune", "minhhoa", "skills", new JsonArray(), "cf", new JsonObject(), "color", 0));
         list("depts").add(J.obj("id", "mh_ld", "name", "Lãnh đạo xã Minh Họa", "head", "mh_u1", "tenantId", "minhhoa"));
         list("grants").add(J.obj("id", "mh_g0", "from", "platform", "to", "mh_u1", "title", "Chủ tài khoản Minh Họa", "perms", PERMS, "dept", "*", "start", "2026-09-01", "end", null, "regrant", true, "revoked", null, "tenantId", "minhhoa"));
@@ -254,6 +256,7 @@ public final class WorkspaceService implements AutoCloseable {
             storeSampleFiles("document", d, d.has("author") ? J.s(d, "author") : "u7", J.s(d, "updatedAt"));
         }
         for (JsonElement raw : list("tasks")) storeSampleFiles("task", raw.getAsJsonObject(), J.s(raw.getAsJsonObject(), "assigner"), J.s(raw.getAsJsonObject(), "created"));
+        for (JsonElement raw : list("events")) storeSampleFiles("event", raw.getAsJsonObject(), J.s(raw.getAsJsonObject(), "host"), now());
         for (JsonElement raw : list("imports")) { raw.getAsJsonObject().addProperty("simulated", true); raw.getAsJsonObject().addProperty("stored", false); }
         if (!shared) {
             setPassword("u1", "DemoNamDan!2026");                  // băm một lần, dùng chung cho các tài khoản có sẵn
@@ -364,6 +367,7 @@ public final class WorkspaceService implements AutoCloseable {
     void save() throws IOException {
         pruneState();
         store.save(J.GSON.toJson(state));
+        push.afterSave();
     }
     JsonObject state() { return state; }
     void restore(JsonObject backup) { state = backup; }
@@ -606,6 +610,13 @@ public final class WorkspaceService implements AutoCloseable {
     // Dùng dịch vụ gửi thư đã cấu hình
     public void useMail(MailSender sender) { mail = sender; }
     MailSender mail() { return mail; }
+    void usePush(WebPush sender) { push = sender; push.start(); }
+    // Khóa công khai để trình duyệt đăng ký nhận thông báo đẩy
+    public synchronized String pushKey() throws Exception { return push.publicKey(); }
+    public synchronized void setPush(JsonObject session, String endpoint, boolean on) throws Exception {
+        String uid = J.s(me(ensureSession(session)), "id");
+        if (on) push.turnOn(uid, endpoint); else push.turnOff(endpoint);
+    }
     public boolean mailReady() { return mail.ready(); }
     public JsonObject sendEmailCode(JsonObject session, String email, String password) throws Exception { return emailCheck.send(session, email, password); }
     public JsonObject confirmEmailCode(JsonObject session, String code) throws Exception { return emailCheck.confirm(session, code); }
@@ -980,8 +991,8 @@ public final class WorkspaceService implements AutoCloseable {
     static boolean groupOn(JsonObject prefs, String group) {
         return !prefs.has("master") || J.b(J.o(prefs, "master"), group);
     }
-    private boolean inQuietHours(JsonObject u) {
-        if (u == null) return false;
+    boolean inQuietHours(JsonObject u) {
+        if (u == null || admin(u)) return false;   // quản trị không có mục giờ yên lặng
         JsonObject prefs = J.o(J.o(state, "userPrefs"), J.s(u, "id"));
         if (prefs.size() == 0) prefs = J.o(workspace(), "prefs");
         JsonObject quiet = J.o(prefs, "quiet");
@@ -2414,7 +2425,7 @@ public final class WorkspaceService implements AutoCloseable {
         JsonObject im = tenantObject(u, "imports", argString(args, 0)); String dept = J.s(im, "dept").isBlank() ? defaultDept(tenant(u)) : J.s(im, "dept");
         J.check(has(u, "docImport", dept), 403, "FORBIDDEN", "Bản nhập nằm ngoài phạm vi văn thư của bạn.");
         if (action.equals("runImport") || action.equals("retryImport")) {
-            J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa thiết lập việc đọc tệp tự động."); J.check(!Set.of("done", "dup").contains(J.s(im, "status")), 409, "WORKFLOW_CONFLICT", "Bản nhập đã được duyệt hoặc bị trùng.");
+            J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa thiết lập việc đọc tệp tự động."); J.check(!Set.of("done", "dup").contains(J.s(im, "status")), 409, "WORKFLOW_CONFLICT", "Văn bản này đã có trong sổ đến.");
             im.addProperty("simulated", true); im.addProperty("status", "ready"); im.addProperty("progress", 100); im.add("error", JsonNull.INSTANCE); im.addProperty("notice", "Nội dung chưa được đọc tự động. Cần nhập và kiểm tra trước khi duyệt."); return im;
         }
         J.check(J.s(im, "status").equals("ready") && J.s(im, "dupOf").isBlank(), 409, "IMPORT_CONFLICT", "Bản nhập chưa sẵn sàng, bị trùng hoặc đã được duyệt.");
@@ -2541,7 +2552,7 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject t = task(u, id);
             if (write) {
                 mutable(t);
-                J.check(Set.of("todo", "doing").contains(J.s(t, "st")), 409, "WORKFLOW_CONFLICT", "Chỉ đính kèm tệp khi công việc đang thực hiện.");
+                J.check(Set.of("draft", "todo", "doing").contains(J.s(t, "st")), 409, "WORKFLOW_CONFLICT", "Chỉ đính kèm tệp khi công việc đang thực hiện.");
                 J.check(involved(u, t) || has(u, "edit", J.s(t, "dept")), 403, "FORBIDDEN", "Không được tải tệp vào công việc này.");
             }
         } else if (type.equals("document")) {
@@ -2554,6 +2565,12 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject ticket = tickets.open(u, id);
             if (write) J.check(J.s(ticket, "by").equals(J.s(u, "id")) && J.a(ticket, "files").isEmpty() && !J.s(ticket, "status").equals("closed"), 403, "FORBIDDEN", "Chỉ người gửi được đính kèm một ảnh.");
         } else throw new ApiError(400, "VALIDATION", "Ngữ cảnh tệp phải là task, document, event hoặc ticket.");
+    }
+    // Kiểm tra tên và loại tệp trước khi lưu
+    public void checkFile(byte[] bytes, String name) {
+        validateName(name);
+        try { mime(bytes, name); }
+        catch (ApiError loi) { throw new ApiError(400, "UNSUPPORTED_FILE", "Tệp " + name + " không đúng định dạng. Hãy dùng Word, Excel, PowerPoint, PDF, ảnh hoặc .txt."); }
     }
     // Kiểm tra ảnh trước khi gửi phiếu
     public void checkImage(byte[] bytes, String name) {
@@ -2603,11 +2620,12 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject record = J.obj("id", id, "name", name, "size", bytes.length + " B", "bytes", bytes.length, "kind", kind, "mime", mime, "contextType", type, "contextId", contextId, "tenantId", tenant(u), "by", J.s(u, "id"), "at", now());
             J.a(state, "fileRecords").add(record);
             if (attach) {
-                J.check(Set.of("task", "document", "ticket").contains(type), 400, "VALIDATION", "Chỉ đính kèm tệp vào công việc, văn bản hoặc yêu cầu hỗ trợ.");
+                J.check(Set.of("task", "document", "event", "ticket").contains(type), 400, "VALIDATION", "Chỉ đính kèm tệp vào công việc, văn bản, lịch hoặc yêu cầu hỗ trợ.");
                 if (type.equals("ticket")) checkImage(bytes, name);
                 JsonObject holder = switch (type) {
                     case "task" -> task(u, contextId);
                     case "document" -> document(u, contextId);
+                    case "event" -> event(u, contextId);
                     default -> tickets.open(u, contextId);
                 };
                 J.a(holder, "files").add(publicFile(record));
