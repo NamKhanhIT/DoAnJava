@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.Nav;
 import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
@@ -117,7 +118,8 @@ final class WorkspacePage {
             .filter(doc -> J.s(doc, "dir").equals("out") && J.s(doc, "status").equals("Chờ trình duyệt")
                 && J.b(service.documentActions(session, doc), "mayReview")).count();
         request.setAttribute("menu", Nav.build(workspace, account, navCurrent,
-            service.may(session, "docImport", null), leader, docsOut, time));
+            service.may(session, "docImport", null), leader, docsOut,
+            Dashboard.canXuLy(workspace, J.s(account, "id"), service.may(session, "assign", null), time), time));
         request.setAttribute("tenant", Views.tenant(workspace, account));
         request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
         return new Context(service, session, workspace, account, uid, time, people, tasks, admin, leader);

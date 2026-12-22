@@ -28,10 +28,11 @@ public final class Nav {
 
     /**
      * {@code canImport}: được tiếp nhận văn bản; {@code isLeader}: lãnh đạo xã, được vào Bàn giao;
-     * {@code docsOut}: số văn bản đi đang chờ người này duyệt, tính cả duyệt thay.
+     * {@code docsOut}: số văn bản đi đang chờ người này duyệt, tính cả duyệt thay;
+     * {@code todo}: số mục ở trang Việc cần xử lý.
      */
     public static Menu build(JsonObject workspace, JsonObject account, String current, boolean canImport, boolean isLeader,
-            long docsOut, LocalDateTime now) {
+            long docsOut, long todo, LocalDateTime now) {
         String uid = J.s(account, "id");
         if (J.s(account, "role").equals("admin")) {
             return new Menu(List.of(group("qt", "Quản trị các xã", "i-shield", current, List.of(
@@ -61,7 +62,7 @@ public final class Nav {
         List<Group> groups = List.of(
             group("tq", "Tổng quan", "i-home", current, List.of(
                 item("bang", "Bảng tổng quan", "/", "i-home", 0, false),
-                item("can-xu-ly", "Việc cần xử lý", "/viec-can-xu-ly", "i-list", 0, false))),
+                item("can-xu-ly", "Việc cần xử lý", "/viec-can-xu-ly", "i-list", todo, true))),
             group("viec", "Công việc", "i-tasks", current, List.of(
                 item("viec-giao", "Việc tôi giao", "/cong-viec?pham-vi=assigned", "i-tasks", assigned, false),
                 item("duyet", "Chờ tôi duyệt", "/cho-duyet", "i-check", review, review > 0),
