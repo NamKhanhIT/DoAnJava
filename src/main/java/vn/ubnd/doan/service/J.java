@@ -28,8 +28,17 @@ public final class J {
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
     public static boolean constant(String a, String b) { return a != null && b != null && MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8)); }
+    /** Tên dễ hiểu của các ô hay bị bỏ trống, dùng trong câu báo lỗi. */
+    private static final Map<String, String> LABELS = Map.ofEntries(Map.entry("title", "tên hoặc trích yếu"), Map.entry("name", "họ tên"),
+        Map.entry("reason", "lý do"), Map.entry("dept", "phòng"), Map.entry("owner", "người phụ trách"), Map.entry("due", "hạn"),
+        Map.entry("start", "ngày bắt đầu"), Map.entry("end", "ngày kết thúc"), Map.entry("startAt", "giờ bắt đầu"), Map.entry("date", "ngày"),
+        Map.entry("email", "email"), Map.entry("password", "mật khẩu"), Map.entry("host", "người chủ trì"), Map.entry("no", "số, ký hiệu"),
+        Map.entry("issuer", "cơ quan gửi"), Map.entry("issued", "ngày ban hành"), Map.entry("to", "nơi nhận"), Map.entry("approver", "người duyệt"));
     public static String required(JsonObject o, String key) {
-        String s = s(o, key).trim(); check(!s.isBlank() && s.length() <= 10_000, 400, "VALIDATION", "Thiếu hoặc sai trường " + key + "."); return s;
+        String s = s(o, key).trim(), label = LABELS.getOrDefault(key, key);
+        check(!s.isBlank(), 400, "VALIDATION", "Bạn chưa nhập " + label + ".");
+        check(s.length() <= 10_000, 400, "VALIDATION", "Nội dung quá dài ở ô " + label + ".");
+        return s;
     }
     public static void allow(JsonObject o, String... keys) {
         Set<String> allowed = Set.of(keys);
