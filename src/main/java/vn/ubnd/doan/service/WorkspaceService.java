@@ -609,6 +609,8 @@ public final class WorkspaceService implements AutoCloseable {
             "move", editable && (owner || assigner || has(user, "edit", J.s(selected, "dept"))),
             "changeDue", !status.equals("done") && (assigner || has(user, "changeDue", J.s(selected, "dept"))),
             "editDraft", status.equals("draft") && assigner && has(user, "assign", J.s(selected, "dept")),
+            "mayReject", owner && !assigner && editable && J.o(selected, "wrong").isEmpty(),
+            "mayEdit", !status.equals("done") && (assigner || has(user, "edit", J.s(selected, "dept"))),
             "mayUpload", editable && canModify,
             "mayComment", !status.equals("done") && canModify
         );
@@ -721,6 +723,7 @@ public final class WorkspaceService implements AutoCloseable {
         return switch (action) {
             case "createTask" -> createTask(u, argObj(args, 0), clientId);
             case "updateTask" -> updateTask(u, argString(args, 0), argObj(args, 1), optionalString(args, 2));
+            case "rejectTask" -> rejectTask(u, argString(args, 0), argString(args, 1));
             case "moveTask" -> moveTask(u, argString(args, 0), argString(args, 1));
             case "toggleCheck", "togglePart" -> toggleTask(u, action, argString(args, 0), argString(args, 1));
             case "submitResult", "approve", "returnTask" -> reviewTask(u, action, argString(args, 0), argObj(args, 1));
@@ -887,9 +890,15 @@ public final class WorkspaceService implements AutoCloseable {
         if (!draft) notifyUsers(u, recipients, "assign", "Bạn được giao việc: " + J.s(t, "title"), "task", id); return t;
     }
     private JsonElement updateTask(JsonObject u, String id, JsonObject patch, String reason) {
-        J.allow(patch, "title", "desc", "pr", "due", "owner", "collab", "approver");
+        J.allow(patch, "title", "desc", "pr", "due", "dept", "owner", "collab", "approver");
         JsonObject t = task(u, id); mutable(t); String dept = J.s(t, "dept"); boolean assigner = J.s(t, "assigner").equals(J.s(u, "id"));
-        for (String key : patch.keySet()) { String permission = key.equals("due") ? "changeDue" : Set.of("owner", "collab", "approver").contains(key) ? "changeAssignee" : "edit"; J.check(assigner || has(u, permission, dept), 403, "FORBIDDEN", "Bạn không có quyền sửa trường này."); }
+        patch.entrySet().removeIf(field -> field.getValue().equals(t.get(field.getKey()))); // form gửi đủ các ô, chỉ xét ô thật sự đổi
+        J.check(assigner || has(u, "edit", dept) || has(u, "changeDue", dept) || has(u, "changeAssignee", dept), 403, "FORBIDDEN", "Bạn không có quyền sửa công việc này.");
+        for (String key : patch.keySet()) { String permission = key.equals("due") ? "changeDue" : Set.of("dept", "owner", "collab", "approver").contains(key) ? "changeAssignee" : "edit"; J.check(assigner || has(u, permission, dept), 403, "FORBIDDEN", "Bạn không có quyền sửa trường này."); }
+        if (patch.has("dept")) {
+            J.check(has(u, "assign", J.s(patch, "dept")), 403, "FORBIDDEN", "Bạn không có quyền giao việc trong phòng mới.");
+            if (!patch.has("approver")) patch.add("approver", t.get("assigner")); // người duyệt cũ có thể không có quyền ở phòng mới
+        }
         JsonObject candidate = t.deepCopy(); for (var field : patch.entrySet()) candidate.add(field.getKey(), field.getValue().deepCopy());
         validateTaskForm(u, candidate, J.s(t, "st").equals("draft"));
         boolean dueChanged = patch.has("due") && !J.s(patch, "due").equals(J.s(t, "due"));
@@ -903,13 +912,27 @@ public final class WorkspaceService implements AutoCloseable {
         boolean assigneeChanged = patch.has("owner") && !J.s(patch, "owner").equals(J.s(t, "owner")) || patch.has("collab");
         for (var field : patch.entrySet()) t.add(field.getKey(), field.getValue().deepCopy());
         if (patch.has("collab")) { JsonArray parts = new JsonArray(); for (String member : strings(J.a(t, "collab"))) { JsonObject previous = null; for (JsonElement raw : J.a(t, "collabParts")) if (J.s(raw.getAsJsonObject(), "uid").equals(member)) previous = raw.getAsJsonObject(); parts.add(previous == null ? J.obj("uid", member, "part", "Phối hợp theo yêu cầu", "done", false) : previous); } t.add("collabParts", parts); }
-        if (!J.s(t, "st").equals("draft") && (dueChanged || assigneeChanged)) {
+        boolean answered = !J.o(t, "wrong").isEmpty() && !J.s(t, "owner").equals(J.s(u, "id")); // người giao đã xem lại báo "giao chưa đúng"
+        if (answered) t.add("wrong", JsonNull.INSTANCE);
+        if (!J.s(t, "st").equals("draft") && (dueChanged || assigneeChanged || answered)) {
             List<String> recips = new ArrayList<>(strings(J.a(t, "collab")));
             recips.add(J.s(t, "owner"));
-            String msg = dueChanged ? "Cập nhật hạn xử lý: " + J.s(t, "title") : "Cập nhật phân công: " + J.s(t, "title");
+            String msg = dueChanged ? "Cập nhật hạn xử lý: " + J.s(t, "title") : assigneeChanged ? "Cập nhật phân công: " + J.s(t, "title") : "Người giao đã xem lại việc: " + J.s(t, "title");
             notifyUsers(u, recips, "assign", msg, "task", id);
         }
         history(t, u, "edit", reason.isBlank() ? "Cập nhật thông tin công việc" : reason); return new JsonPrimitive(true);
+    }
+    /** "Giao chưa đúng": người phụ trách báo lại người giao kèm lý do khi chưa nộp kết quả. */
+    private JsonElement rejectTask(JsonObject u, String id, String reason) {
+        JsonObject t = task(u, id);
+        J.check(J.s(t, "owner").equals(J.s(u, "id")), 403, "FORBIDDEN", "Chỉ người phụ trách được báo giao chưa đúng.");
+        J.check(Set.of("todo", "doing").contains(J.s(t, "st")), 409, "WORKFLOW_CONFLICT", "Chỉ báo giao chưa đúng khi việc chưa nộp kết quả.");
+        J.check(J.o(t, "wrong").isEmpty(), 409, "WORKFLOW_CONFLICT", "Bạn đã báo rồi, hãy đợi người giao xem lại.");
+        J.check(!reason.isBlank() && reason.length() <= 2000, 400, "VALIDATION", "Cần ghi lý do giao chưa đúng (tối đa 2000 ký tự).");
+        t.add("wrong", J.obj("by", J.s(u, "id"), "at", now(), "reason", reason.trim()));
+        history(t, u, "reject", "Báo giao chưa đúng: " + reason.trim());
+        notifyUsers(u, List.of(J.s(t, "assigner")), "assign", "Báo giao chưa đúng: " + J.s(t, "title"), "task", id);
+        return J.obj("id", id);
     }
     private JsonElement moveTask(JsonObject u, String id, String target) {
         JsonObject t = task(u, id); mutable(t); String from = J.s(t, "st");
@@ -975,7 +998,7 @@ public final class WorkspaceService implements AutoCloseable {
                 if (existingFiles.add(J.s(file.getAsJsonObject(), "id"))) J.a(t, "files").add(file);
             }
             for (JsonElement c : J.a(t, "cl")) c.getAsJsonObject().add("verified", JsonNull.INSTANCE);
-            t.addProperty("st", "review"); t.add("returned", JsonNull.INSTANCE);
+            t.addProperty("st", "review"); t.add("returned", JsonNull.INSTANCE); t.add("wrong", JsonNull.INSTANCE);
             List<String> reviewers = new ArrayList<>();
             reviewers.add(J.s(t, "assigner"));
             if (!J.s(t, "approver").isBlank()) reviewers.add(J.s(t, "approver"));
