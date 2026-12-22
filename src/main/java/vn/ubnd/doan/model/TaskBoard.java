@@ -48,7 +48,7 @@ public final class TaskBoard {
         return "ok";
     }
 
-    /** Bổ sung trường hiển thị cho một công việc: dueState, dueLabel, progress (%), checklist đã xong. */
+    /** Bổ sung trường hiển thị cho một công việc: dueState, dueLabel, progress (%), checklist đã xong, lần nộp mới nhất. */
     public static Map<String, Object> decorate(JsonObject task, LocalDateTime now) {
         Map<String, Object> row = Views.map(task);
         String state = dueState(task, now);
@@ -69,7 +69,9 @@ public final class TaskBoard {
         row.put("clDone", done);
         int progress = J.s(task, "st").equals("done") ? 100 : total == 0 ? (int) J.n(task, "progress") : Math.round(done * 100f / total);
         row.put("pct", progress);
-        row.put("subCount", J.a(task, "subs").size());
+        List<JsonObject> submissions = Views.rows(J.a(task, "subs"));
+        row.put("subCount", submissions.size());
+        row.put("submission", submissions.isEmpty() ? null : Views.map(submissions.getLast()));
         return row;
     }
 

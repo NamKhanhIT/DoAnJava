@@ -94,6 +94,14 @@ class WorkboardTest {
     }
 
     @Test
+    void decorateExposesTheLatestSubmission() {
+        JsonObject task = task("1", "review", "u5", "2026-11-28T17:00", "med");
+        assertEquals(null, TaskBoard.decorate(task, NOW).get("submission"));
+        task.add("subs", J.GSON.toJsonTree(List.of(J.obj("n", 1, "note", "Lần đầu"), J.obj("n", 2, "note", "Đã bổ sung"))));
+        assertEquals("Đã bổ sung", ((Map<?, ?>) TaskBoard.decorate(task, NOW).get("submission")).get("note"));
+    }
+
+    @Test
     void dashboardSummarisesOpenLateAndReviewWork() {
         JsonObject workspace = new JsonObject();
         JsonArray tasks = new JsonArray();
