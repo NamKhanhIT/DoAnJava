@@ -1,9 +1,10 @@
-<%-- Các ô điểm của một dòng KPI (biến row; biến pre là tiền tố id khung chi tiết), dùng chung cho bảng cán bộ, bảng phòng ban và dòng tổng. Thứ tự cột theo trọng số. --%>
-<td class="ta-c"><span class="score score-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.score}"/></span></td>
-<td><span class="grade grade-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.rating}"/></span></td>
-<td><t:bar pct="${row.onTimePct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.onTime}"/> đúng hạn<c:if test="${row.late gt 0}">, <b class="due-late"><c:out value="${row.late}"/> trễ</b></c:if></span></td>
-<td><t:bar pct="${row.donePct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.approved}"/>/<c:out value="${row.total}"/> việc đã duyệt</span></td>
-<td><t:bar pct="${row.qualityPct}" tone="ok" label="${true}"/><span class="kpi-sub num"><c:out value="${row.returned}"/>/<c:out value="${row.submitted}"/> lần nộp bị trả</span></td>
-<td class="ta-c"><c:choose><c:when test="${empty row.id}"><span class="num"><c:out value="${row.total}"/> việc</span></c:when>
-    <c:otherwise><button class="btn btn-sm btn-g kpi-eye" type="button" popovertarget="${pre}${row.id}" aria-label="Xem <c:out value='${row.total}'/> việc của <c:out value='${row.person}'/>">
-        <svg class="ic"><use href="#i-eye"/></svg><span class="num"><c:out value="${row.total}"/></span></button></c:otherwise></c:choose></td>
+<%-- Các ô của một dòng KPI (biến row, pre): dùng cho bảng cán bộ, bảng phòng và dòng tổng. Dòng tổng không có id nên không có khung chi tiết. --%>
+<td class="c-viec"><c:choose><c:when test="${empty row.squares}"><c:out value="${row.total}"/> việc</c:when><c:otherwise>
+    <button class="xem-viec" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" aria-label="Xem <c:out value='${row.total}'/> việc của <c:out value='${row.person}'/>">
+        <span class="o-hang" aria-hidden="true"><c:forEach var="q" items="${row.squares}"><span class="o mau-${q.tone}" title="<c:out value='${q.title}'/>"></span></c:forEach></span><span class="link">${row.total} việc</span></button></c:otherwise></c:choose></td>
+<td class="c-diem"><c:choose><c:when test="${empty row.grade}"><span class="muted">Chưa có việc chốt hạn</span></c:when><c:otherwise>
+    <span class="diem"><b><c:out value="${row.score}"/></b><svg class="bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="tr" width="100" height="8"/><rect class="fl" width="${row.score}" height="8"/></svg></span></c:otherwise></c:choose></td>
+<td class="c-loai"><span class="loai loai-${row.grade}"><c:out value="${empty row.grade ? 'Chưa xếp loại' : fn:replace(row.rating, ' nhiệm vụ', '')}"/></span></td>
+<td class="ta-r" data-l="Đúng hạn"><c:choose><c:when test="${empty row.grade}"><span aria-label="chưa có">–</span></c:when><c:otherwise><c:out value="${row.onTimePct}"/>%</c:otherwise></c:choose></td>
+<td class="ta-r" data-l="Hoàn thành"><c:out value="${row.donePct}"/>%</td>
+<td class="ta-r" data-l="Chất lượng"><c:choose><c:when test="${row.submitted eq 0}"><span aria-label="chưa có">–</span></c:when><c:otherwise><c:out value="${row.qualityPct}"/>%</c:otherwise></c:choose></td>

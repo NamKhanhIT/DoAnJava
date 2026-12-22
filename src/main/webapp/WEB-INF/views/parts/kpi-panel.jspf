@@ -1,24 +1,18 @@
-<%-- Khung bên (1/3 màn hình) liệt kê các việc dùng để chấm điểm của một dòng KPI (biến row, pre, dept). --%>
-<aside class="kpi-panel" id="${pre}<c:out value='${row.id}'/>" popover aria-labelledby="${pre}<c:out value='${row.id}'/>-h">
-    <div class="kpi-panel-h">
-        <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:choose><c:when test="${dept}"><c:out value="${row.person}"/></c:when><c:otherwise><t:av uid="${row.id}" name="${true}"/></c:otherwise></c:choose></h2>
-            <span><span class="score score-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.score}"/></span> <span class="grade grade-${empty row.grade ? 'none' : row.grade}"><c:out value="${row.rating}"/></span></span>
-            <span class="kpi-sub num"><c:out value="${row.total}"/> việc: <c:out value="${row.approved}"/> đã duyệt, <c:out value="${row.review}"/> chờ duyệt, <c:out value="${row.open}"/> đang làm<c:if test="${dept}">; <c:out value="${row.people}"/> cán bộ</c:if></span></div>
-        <button class="btn btn-sm btn-g btn-ic" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" popovertargetaction="hide" aria-label="Đóng"><svg class="ic"><use href="#i-close"/></svg></button>
+<%-- Khung bên liệt kê các việc dùng để chấm một dòng KPI (biến row, pre, dept). Là popover của trình duyệt nên không cần JavaScript. --%>
+<aside class="kpi-khung" id="${pre}<c:out value='${row.id}'/>" popover aria-labelledby="${pre}<c:out value='${row.id}'/>-h">
+    <div class="kpi-dau">
+        <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:out value="${row.person}"/></h2>
+            <p><c:choose><c:when test="${empty row.grade}">Chưa có việc chốt hạn nên chưa có điểm.</c:when><c:otherwise><b><c:out value="${row.score}"/> điểm</b>, <c:out value="${fn:toLowerCase(fn:replace(row.rating, ' nhiệm vụ', ''))}"/>. Đúng hạn <c:out value="${row.onTime}"/> trong <c:out value="${row.onTime + row.late}"/> việc đã xét.</c:otherwise></c:choose>
+                Xong <c:out value="${row.approved}"/> trong <c:out value="${row.total}"/> việc<c:if test="${row.submitted gt 0}">, bị trả <c:out value="${row.returned}"/> trong <c:out value="${row.submitted}"/> lần nộp</c:if>.</p></div>
+        <button class="btn btn-g btn-ic" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" popovertargetaction="hide" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
-    <ol class="kpi-panel-b">
-    <c:forEach var="k" items="${row.tasks}">
+    <ul class="kpi-viec"><c:forEach var="k" items="${row.tasks}">
         <c:url value="/cong-viec/chi-tiet" var="taskUrl"><c:param name="id" value="${k.id}"/></c:url>
-        <li class="kpi-task">
-            <div class="kpi-task-t"><a class="strong" href="<c:out value='${taskUrl}'/>"><c:out value="${k.title}"/></a><span class="stp st-${k.st}"><c:out value="${statuses[k.st]}"/></span></div>
-            <span class="kpi-sub num"><c:out value="${k.code}"/><c:if test="${dept}"> · <c:out value="${people[k.owner]}" default="Chưa phân công"/></c:if> · Hạn <c:out value="${ui:dt(k.due)}"/><c:if test="${not empty k.markAt}"> · <c:out value="${k.mark}"/> <c:out value="${ui:dt(k.markAt)}"/></c:if></span>
-            <dl>
-                <div><dt>Đúng hạn <span class="kpi-w">50%</span></dt><dd><span class="kpi-t kpi-t-${k.timing}"><c:out value="${k.timingLabel}"/></span></dd></div>
-                <div><dt>Hoàn thành <span class="kpi-w">30%</span></dt><dd><span class="kpi-t kpi-t-${k.done ? 'ok' : 'wait'}">${k.done ? 'Đã duyệt' : 'Chưa duyệt'}</span></dd></div>
-                <div><dt>Chất lượng <span class="kpi-w">20%</span></dt><dd><c:choose><c:when test="${k.submitted eq 0}"><span class="kpi-t kpi-t-wait">Chưa nộp</span></c:when>
-                    <c:otherwise><span class="kpi-t kpi-t-${k.returned gt 0 ? 'late' : 'ok'}"><c:out value="${k.returned}"/>/<c:out value="${k.submitted}"/> lần bị trả</span></c:otherwise></c:choose></dd></div>
-            </dl>
-        </li>
-    </c:forEach>
-    </ol>
+        <li><a href="<c:out value='${taskUrl}'/>"><c:out value="${k.title}"/></a>
+            <span class="row-m"><t:status st="${k.st}" late="${k.timing eq 'late'}"/><c:if test="${dept}"><span><c:out value="${people[k.owner]}" default="Chưa phân công"/></span></c:if>
+                <span><c:choose><c:when test="${empty k.due}">Không có hạn</c:when><c:otherwise>Hạn <c:out value="${ui:dt(k.due)}"/></c:otherwise></c:choose></span></span>
+            <span class="row-m"><span class="${k.timing eq 'late' ? 'do' : ''}"><c:out value="${k.timingLabel}"/></span>
+                <c:if test="${not empty k.markAt}"><span><c:out value="${k.mark}"/> <c:out value="${ui:dt(k.markAt)}"/></span></c:if>
+                <span><c:choose><c:when test="${k.submitted eq 0}">Chưa nộp</c:when><c:otherwise>Nộp <c:out value="${k.submitted}"/> lần<c:if test="${k.returned gt 0}">, bị trả <c:out value="${k.returned}"/> lần</c:if></c:otherwise></c:choose></span></span></li>
+    </c:forEach></ul>
 </aside>
