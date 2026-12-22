@@ -249,7 +249,6 @@ kbd{padding:1px 6px;border:1px solid var(--ke-nut);border-radius:4px;background:
 .stat.bad .stat-v{color:var(--do)}
 
 /* Trang lỗi */
-.standalone{min-height:100vh;display:grid;place-items:center;padding:16px}
 .err-card{width:min(100%,480px);padding:28px;border:1px solid var(--line);border-radius:10px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
 
 @media (max-width:1100px){.grid-2{grid-template-columns:minmax(0,1fr)}}

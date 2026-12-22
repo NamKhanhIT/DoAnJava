@@ -121,36 +121,6 @@
     fold.addEventListener('click', () => setMini(!isMini()));
   }
 
-  // Nền trống đồng xoay: tự tạm dừng khi ẩn tab hoặc cuộn ra khỏi màn hình, và cho phép tự dừng/chạy lại (WCAG 2.2.2).
-  const drum = document.querySelector('.drum-img');
-  if (drum) {
-    let userPaused = store.get('drumPaused', false) === true;
-    let inView = true;
-    const motionButtons = [...document.querySelectorAll('[data-toggle-motion]')];
-    const applyDrumMotion = () => {
-      document.documentElement.classList.toggle('motion-paused', userPaused || document.hidden || !inView);
-      motionButtons.forEach((btn) => {
-        btn.textContent = userPaused ? 'Chạy lại nền xoay' : 'Tạm dừng nền xoay';
-      });
-    };
-    applyDrumMotion();
-    document.addEventListener('visibilitychange', applyDrumMotion);
-    if ('IntersectionObserver' in window) {
-      const hero = drum.closest('section') || drum;
-      new IntersectionObserver((entries) => {
-        inView = entries.some((entry) => entry.isIntersecting);
-        applyDrumMotion();
-      }, { threshold: 0 }).observe(hero);
-    }
-    motionButtons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        userPaused = !userPaused;
-        store.set('drumPaused', userPaused);
-        applyDrumMotion();
-      });
-    });
-  }
-
   // Xác thực sau tương tác cho biểu mẫu đăng nhập và kích hoạt: đồng bộ aria-invalid, aria-describedby và fallback :user-invalid.
   const validatedForms = [...document.querySelectorAll('form[data-validate-after]')];
   if (validatedForms.length) {
@@ -298,7 +268,7 @@
     });
   }
 
-  // Mục lục tự sáng theo cuộn ở trang Chính sách và Minh bạch: ưu tiên scroll-target-group, có fallback IntersectionObserver.
+  // Mục lục tự sáng theo cuộn ở trang Chính sách bảo mật: ưu tiên scroll-target-group, có fallback IntersectionObserver.
   document.querySelectorAll('nav[data-scrollspy]').forEach((toc) => {
     const links = [...toc.querySelectorAll('a[href^="#"]')];
     if (!links.length) return;

@@ -127,7 +127,7 @@ public final class AuthServlet extends HttpServlet {
         request.setAttribute("errorMessage", error);
         request.setAttribute("activated", done);
         request.setAttribute("pageTitle", "Kích hoạt tài khoản");
-        request.setAttribute("pageDescription", "Kích hoạt tài khoản nội bộ trên Phần mềm Quản lý công vụ.");
+        request.setAttribute("pageDescription", "Kích hoạt tài khoản nội bộ trên phần mềm Hành chính số.");
         Web.view(request, response, "activate");
     }
 
@@ -145,7 +145,7 @@ public final class AuthServlet extends HttpServlet {
         request.setAttribute("returning", request.getAttribute("forgetReturning") == null ? Returning.read(request) : null);
         request.setAttribute("pageTitle", "Đăng nhập");
         request.setAttribute("pageDescription",
-            "Đăng nhập Phần mềm Quản lý công vụ do Nguyễn Nam Khánh phát triển.");
+            "Đăng nhập phần mềm Hành chính số do Nguyễn Nam Khánh phát triển.");
         Web.view(request, response, "login");
     }
 
@@ -157,7 +157,7 @@ public final class AuthServlet extends HttpServlet {
         request.setAttribute("sentAt", Returning.vnTime(J.n(status, "sentEpoch")));
         request.setAttribute("expiresAt", Returning.vnTime(J.n(status, "expiresEpoch")));
         request.setAttribute("pageTitle", "Liên kết kích hoạt đã hết hạn");
-        request.setAttribute("pageDescription", "Liên kết kích hoạt tài khoản Phần mềm Quản lý công vụ đã hết hiệu lực.");
+        request.setAttribute("pageDescription", "Liên kết kích hoạt tài khoản phần mềm Hành chính số đã hết hiệu lực.");
         Web.view(request, response, "activate");
     }
 }

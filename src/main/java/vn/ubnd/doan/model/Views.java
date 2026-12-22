@@ -141,9 +141,9 @@ public final class Views {
 
     /** Tên đơn vị hiện trên menu: xã của người đăng nhập (dữ liệu đã lọc chỉ còn xã đó), hoặc khu quản trị. */
     public static Map<String, String> tenant(JsonObject workspace, JsonObject account) {
-        if (J.s(account, "role").equals("admin")) return Map.of("name", "Phần mềm Quản lý công vụ", "province", "Quản trị các xã");
+        if (J.s(account, "role").equals("admin")) return Map.of("name", "Hành chính số", "province", "Quản trị các xã");
         List<JsonObject> communes = rows(J.a(workspace, "communes"));
-        if (communes.isEmpty()) return Map.of("name", "Phần mềm Quản lý công vụ", "province", "");
+        if (communes.isEmpty()) return Map.of("name", "Hành chính số", "province", "");
         JsonObject commune = communes.get(0);
         String name = J.s(commune, "display").isBlank() ? J.s(commune, "name") : J.s(commune, "display");
         return Map.of("name", name, "province", J.s(commune, "province"));
