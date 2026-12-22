@@ -1,1 +1,64 @@
-/* Bảng nháp tách kết luận họp hoặc văn bản thành nhiều công việc (parts/bang-nhap.jspf). */
+/* Bảng nháp tách kết luận họp hoặc văn bản thành nhiều công việc (parts/bang-nhap.jspf).
+   Đủ rộng thì là bảng, hẹp thì mỗi dòng thành một khối; xét theo bề rộng của khối, không theo màn hình. */
+.bn { container-type: inline-size; }
+.bn-so { display: flex; flex-wrap: wrap; gap: 16px; }
+.bn-so .fld { flex: 0 1 240px; }
+.bn-tre { color: var(--do); font-weight: 600; }
+.bn-goc > summary { width: fit-content; padding: 6px 0; color: var(--nhan); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.bn-goc > .form { margin-top: 6px; }
+.card-f .bn-goc { margin-top: 4px; }
+.bn-goc p { margin: 2px 0 0; font-size: 14px; color: var(--chu-2); overflow-wrap: anywhere; }
+
+.bn-bang { width: 100%; border-collapse: collapse; table-layout: fixed; border: 1px solid var(--ke); font-size: 14.5px; }
+.bn-bang thead th { padding: 9px 8px; background: var(--mem); color: var(--chu-2); font-size: 13.5px; font-weight: 500; text-align: left; }
+.bn-bang th:nth-child(1) { width: 62px; padding-left: 12px; }
+.bn-bang th:nth-child(3) { width: 20%; }
+.bn-bang th:nth-child(4) { width: 15%; }
+.bn-bang th:nth-child(5) { width: 164px; }
+.bn-bang th:nth-child(6) { width: 18%; }
+.bn-bang tbody tr { border-top: 1px solid var(--ke); }
+.bn-bang td { position: relative; padding: 12px 8px; vertical-align: top; }
+.bn-bang td > label:not(.check) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bn-bang :is(textarea, select, input[type="date"]) { width: 100%; font-size: 14.5px; }
+.bn-bang textarea { display: block; padding: 7px 10px; field-sizing: content; min-height: 84px; }
+.bn-ai select + label + select { margin-top: 8px; }
+.bn-chon .check { min-height: 40px; padding-left: 4px; color: var(--chu-2); }
+.bn-hoi { list-style: none; margin: 6px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--vang-nhat); font-size: 13.5px; }
+.bn-bang tr:not(:has(.bn-chon :checked)) > td:not(.bn-chon) { opacity: .6; }
+.bn-loi { background: var(--do-nhat); }
+.bn-nut { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.bn-nut .hint { flex: 1 1 220px; }
+
+@container (max-width: 940px) {
+  .bn-bang, .bn-bang tbody { display: block; border: 0; }
+  .bn-bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .bn-bang tbody { display: grid; gap: 12px; }
+  .bn-bang tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; padding: 12px 14px 14px; border: 1px solid var(--ke); border-radius: 8px; }
+  .bn-bang td { padding: 0; min-width: 0; }
+  .bn-bang td > label:not(.check) { position: static; display: block; width: auto; height: auto; margin-bottom: 5px; clip-path: none; font-size: 14px; font-weight: 500; }
+  .bn-bang .bn-ai label ~ label { margin-top: 12px; }
+  .bn-ai select + label + select { margin-top: 0; }
+  .bn-chon, .bn-viec { grid-column: 1 / -1; }
+  .bn-chon .check { min-height: 32px; padding: 0; color: var(--chu); font-weight: 500; }
+  .bn-chon .check .sr-only { position: static; width: auto; height: auto; margin: 0; clip: auto; }
+  .bn-ai { grid-row: span 2; }
+}
+@container (max-width: 560px) {
+  .bn-bang tbody tr { grid-template-columns: minmax(0, 1fr); }
+  .bn-ai { grid-row: auto; }
+  .bn-bang tr:not(:has(.bn-chon :checked)) > :is(.bn-ai, .bn-cung, .bn-han, .bn-kq) { display: none; }
+  .bn-so .fld { flex-basis: 100%; }
+  .bn-nut .btn { flex: 1 1 100%; min-height: 44px; }
+}
+
+/* Hộp chọn nhiều người (tags/chonNguoi.tag) */
+.cn-ten { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; line-height: 1.4; }
+.cn details { position: relative; }
+.cn summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 40px; padding: 7px 12px; border: 1px solid var(--ke-nhap); border-radius: 6px; background: var(--men); font-size: 14.5px; list-style: none; cursor: pointer; overflow-wrap: anywhere; }
+.cn summary .ic { width: 16px; height: 16px; }
+.cn summary::-webkit-details-marker { display: none; }
+.cn summary:hover { border-color: var(--chu-2); }
+.cn-ds { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; width: max(100%, 260px); max-width: calc(100vw - 48px); max-height: 300px; padding: 10px 14px; overflow-y: auto; border-radius: 8px; background: var(--men); box-shadow: var(--sh-pop); }
+.cn-ds legend { margin: 8px 0 2px; color: var(--chu-2); font-size: 13.5px; font-weight: 400; }
+.cn-ds .check { min-height: 36px; font-size: 14.5px; }
+@container (min-width: 941px) { .bn-bang .cn-ten { display: none; } }

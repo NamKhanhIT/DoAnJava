@@ -1,0 +1,107 @@
+<%@ page pageEncoding="UTF-8" %>
+<%--
+  Khối "Kết luận" dùng chung cho cuộc họp và văn bản đến: dán nội dung, tách thành bảng nháp, sửa rồi giao một lần.
+  Cách gọi (đặt khối này ngoài mọi form khác, ở chỗ rộng hết trang nếu được):
+      <c:set var="ketLuanLoai" value="event"/>                     event = lịch họp, doc = văn bản đến
+      <c:set var="ketLuanMa" value="${event.id}"/>
+      <c:set var="ketLuan" value="${event.conclusion}"/>
+      <c:set var="ketLuanGoc" value="${event.desc}"/>              không bắt buộc: điền sẵn vào ô dán khi chưa có nháp
+      <%@ include file="parts/bang-nhap.jspf" %>
+  Servlet phải gọi ConclusionPage.prepare trước (maySplit, mayAssignAll, staffByDept, conclusionTasks...).
+  Khối tự ẩn khi người xem không được soạn và cũng chưa có việc nào được giao.
+--%>
+<c:set var="bnDaGiao" value="${ketLuan.status eq 'assigned'}"/>
+<c:set var="bnSoDong" value="${fn:length(ketLuan.items)}"/>
+<c:if test="${bnDaGiao or maySplit}">
+<section class="card bn" id="ket-luan" aria-labelledby="bn-ten">
+<c:choose>
+<c:when test="${bnDaGiao}">
+    <div class="card-h"><h2 id="bn-ten">Việc đã giao từ ${ketLuanLoai eq 'doc' ? 'văn bản' : 'cuộc họp'}</h2>
+        <c:if test="${conclusionProgress.total gt 0}"><span class="meta">Xong ${conclusionProgress.done} trên ${conclusionProgress.total} việc<c:if test="${conclusionProgress.late gt 0}">, <b class="bn-tre">${conclusionProgress.late} việc trễ</b></c:if></span></c:if></div>
+    <c:if test="${conclusionProgress.total gt 0}"><div class="card-b"><t:bar pct="${conclusionProgress.done * 100 / conclusionProgress.total}" label="${true}"/></div></c:if>
+    <c:if test="${empty conclusionTasks}"><p class="empty">Các việc này nằm ngoài phạm vi bạn được xem.</p></c:if>
+    <ul class="rows">
+    <c:forEach var="viec" items="${conclusionTasks}">
+        <c:url value="/cong-viec/chi-tiet" var="viecUrl"><c:param name="id" value="${viec.id}"/></c:url>
+        <li class="row"><div class="row-t"><a href="<c:out value='${viecUrl}'/>"><c:out value="${viec.title}"/></a>
+            <span class="row-m"><span><c:out value="${people[viec.owner]}"/>, <c:out value="${departments[viec.dept]}"/></span><t:due row="${viec}"/></span></div>
+            <t:status st="${viec.st}" late="${viec.dueState eq 'late'}"/></li>
+    </c:forEach>
+    </ul>
+    <div class="card-f"><p class="meta"><c:out value="${people[ketLuan.by]}"/> giao lúc <c:out value="${ui:dt(ketLuan.at)}"/><c:if test="${not empty ketLuan.noticeNo}">, thông báo số <c:out value="${ketLuan.noticeNo}"/><c:if test="${not empty ketLuan.noticeDate}"> ngày <c:out value="${ui:d(ketLuan.noticeDate)}"/></c:if></c:if>.</p>
+        <c:if test="${not empty ketLuan.text}"><details class="bn-goc"><summary>Xem nội dung đã tách</summary><p class="prose"><c:out value="${ketLuan.text}"/></p></details></c:if></div>
+</c:when>
+<c:otherwise>
+    <div class="card-h"><h2 id="bn-ten">${ketLuanLoai eq 'doc' ? 'Tách văn bản thành việc' : 'Kết luận cuộc họp'}</h2>
+        <c:if test="${not empty ketLuan.at}"><span class="meta"><c:out value="${people[ketLuan.by]}"/> lưu nháp lúc <c:out value="${ui:dt(ketLuan.at)}"/></span></c:if></div>
+    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>" data-bang-nhap>
+        <%-- Bấm Enter trong ô chữ sẽ chạy nút gửi đầu tiên, nên nút đầu tiên phải là Lưu nháp. --%>
+        <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true">Lưu nháp</button>
+        <%@ include file="command.jspf" %>
+        <input type="hidden" name="kind" value="<c:out value='${ketLuanLoai}'/>">
+        <input type="hidden" name="id" value="<c:out value='${ketLuanMa}'/>">
+        <input type="hidden" name="rowCount" value="${bnSoDong}">
+        <c:if test="${not empty conclusionError}"><p class="callout bad" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><b>Chưa giao việc nào.</b> <c:out value="${conclusionError}"/></span></p></c:if>
+
+        <c:if test="${ketLuanLoai ne 'doc'}">
+        <div class="bn-so">
+            <div class="fld"><label for="bn-no">Số thông báo kết luận</label><input id="bn-no" name="noticeNo" value="<c:out value='${ketLuan.noticeNo}'/>" maxlength="100" placeholder="Ví dụ: 45/TB-UBND"></div>
+            <div class="fld"><label for="bn-date">Ngày thông báo</label><input id="bn-date" name="noticeDate" type="date" value="<c:out value='${ketLuan.noticeDate}'/>"></div>
+        </div>
+        </c:if>
+        <details class="bn-goc" ${bnSoDong eq 0 ? 'open' : ''}>
+            <summary>${bnSoDong eq 0 ? 'Dán nội dung cần tách' : 'Nội dung đã dán'}</summary>
+            <div class="form">
+                <div class="fld"><label for="bn-text">Mỗi nhiệm vụ một dòng hoặc đánh số (1), (2)</label>
+                    <textarea id="bn-text" name="text" rows="8" maxlength="10000"><c:out value="${empty ketLuan.text ? ketLuanGoc : ketLuan.text}"/></textarea></div>
+                <div class="form-foot"><button class="btn${bnSoDong eq 0 ? ' btn-p' : ''}" type="submit" name="split" value="1"
+                    <c:if test="${bnSoDong gt 0}">data-confirm="Tách lại sẽ thay toàn bộ các dòng đang có. Bạn tiếp tục chứ?"</c:if>>${bnSoDong eq 0 ? 'Tách thành từng việc' : 'Tách lại từ đầu'}</button>
+                    <c:choose><c:when test="${bnSoDong gt 0}"><span class="hint">Các dòng bên dưới sẽ bị thay mới.</span></c:when>
+                    <c:otherwise><button class="btn" type="submit" name="addRow" value="1">Tự nhập từng dòng</button></c:otherwise></c:choose></div>
+            </div>
+        </details>
+
+        <c:if test="${bnSoDong gt 0}">
+        <table class="bn-bang">
+            <caption class="sr-only">Bảng nháp các việc sẽ giao</caption>
+            <thead><tr><th scope="col">Giao</th><th scope="col">Tên việc</th><th scope="col">Phòng và người phụ trách</th><th scope="col">Phối hợp</th><th scope="col">Hạn</th><th scope="col">Kết quả phải nộp</th></tr></thead>
+            <tbody>
+            <c:forEach var="dong" items="${ketLuan.items}" varStatus="vs">
+                <c:set var="i" value="${vs.index}"/>
+                <c:set var="bnLoi" value="Dòng ${vs.count}:"/>
+                <tr class="${not empty conclusionError and fn:startsWith(conclusionError, bnLoi) ? 'bn-loi' : ''}">
+                    <td class="bn-chon"><label class="check"><input type="checkbox" name="on_${i}" value="1" ${dong.on ? 'checked' : ''}><span><span class="sr-only">Giao dòng </span>${vs.count}</span></label></td>
+                    <td class="bn-viec"><label for="bn-title-${i}">Tên việc</label>
+                        <textarea id="bn-title-${i}" name="title_${i}" rows="3" maxlength="300"><c:out value="${dong.title}"/></textarea>
+                        <c:if test="${not empty dong.ask}"><ul class="bn-hoi" aria-label="Cần xem lại"><c:forEach var="hoi" items="${dong.ask}"><li><c:out value="${hoi}"/></li></c:forEach></ul></c:if>
+                        <c:if test="${not empty dong.source}"><details class="bn-goc"><summary>Câu gốc</summary><p><c:out value="${dong.source}"/></p></details></c:if></td>
+                    <td class="bn-ai"><label for="bn-dept-${i}">Phòng</label>
+                        <select id="bn-dept-${i}" name="dept_${i}" data-phong><option value="">Chọn phòng</option>
+                            <c:forEach var="phong" items="${departments}"><option value="<c:out value='${phong.key}'/>" ${phong.key eq dong.dept ? 'selected' : ''}><c:out value="${phong.value}"/></option></c:forEach></select>
+                        <label for="bn-owner-${i}">Người phụ trách</label>
+                        <select id="bn-owner-${i}" name="owner_${i}" data-nguoi><option value="">Chọn người phụ trách</option>
+                            <c:forEach var="phong" items="${departments}"><c:if test="${not empty staffByDept[phong.key]}"><optgroup label="<c:out value='${phong.value}'/>" data-ma="<c:out value='${phong.key}'/>">
+                                <c:forEach var="nguoi" items="${staffByDept[phong.key]}"><option value="<c:out value='${nguoi.id}'/>" ${nguoi.id eq dong.owner ? 'selected' : ''}><c:out value="${nguoi.name}"/></option></c:forEach></optgroup></c:if></c:forEach></select></td>
+                    <td class="bn-cung"><t:chonNguoi field="collab_${i}" label="Phối hợp" chosen="${dong.collab}"/></td>
+                    <td class="bn-han"><label for="bn-due-${i}">Hạn</label><input id="bn-due-${i}" name="due_${i}" type="date" value="<c:out value='${fn:substring(dong.due, 0, 10)}'/>"></td>
+                    <td class="bn-kq"><label for="bn-product-${i}">Kết quả phải nộp</label><textarea id="bn-product-${i}" name="product_${i}" rows="3" maxlength="500"><c:out value="${dong.product}"/></textarea></td>
+                </tr>
+            </c:forEach>
+            </tbody>
+        </table>
+        <div class="bn-nut">
+            <button class="btn" type="submit" name="addRow" value="1"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm dòng</button>
+            <span class="hint">Dòng bỏ chọn vẫn nằm trong nháp, không giao.<c:if test="${not mayAssignAll}"> ${ketLuanLoai eq 'doc' ? 'Người có quyền giao việc sẽ giao bảng này.' : 'Người chủ trì cuộc họp sẽ giao bảng này.'}</c:if></span>
+            <button class="btn" type="submit">Lưu nháp</button>
+            <c:if test="${mayAssignAll}"><button class="btn btn-p" type="submit" name="action" value="assignConclusion">Giao các việc đã chọn</button></c:if>
+        </div>
+        </c:if>
+        <%-- Đặt sau nút giao: máy chủ lấy action đầu tiên, nên các nút khác đều là lưu nháp. --%>
+        <input type="hidden" name="action" value="saveConclusion">
+    </form>
+    <script src="<c:url value='/assets/chon-nguoi.js?v=${v}'/>" defer></script>
+    <script src="<c:url value='/assets/bang-nhap.js?v=${v}'/>" defer></script>
+</c:otherwise>
+</c:choose>
+</section>
+</c:if>
