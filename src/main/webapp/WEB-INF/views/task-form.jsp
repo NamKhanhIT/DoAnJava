@@ -40,7 +40,7 @@
                 <input class="ten-viec" id="title" name="title" value="<c:out value='${tenSan}'/>" maxlength="300" required></div>
             <div class="fld"><label for="description">Kết quả cần nộp</label>
                 <textarea id="description" name="description" rows="3" maxlength="4000"><c:out value="${goiY.result}"/></textarea></div>
-            <%-- Tắt JavaScript: gõ mỗi dòng một đầu việc. Có JavaScript: giao-viec.js đổi thành danh sách thêm, xóa. --%>
+            <%-- Tắt JavaScript: gõ mỗi dòng một đầu việc --%>
             <div class="fld" id="dau-viec"><label for="checklist">Đầu việc <span class="hint">Mỗi dòng một đầu việc, làm đủ mới nộp được kết quả</span></label>
                 <textarea id="checklist" name="checklist" rows="4" maxlength="2000"></textarea></div>
         </section>

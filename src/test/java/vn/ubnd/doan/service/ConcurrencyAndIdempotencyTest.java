@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import vn.ubnd.doan.model.Views;
 
-/** Kiểm thử hồi quy token form, idempotency replay, rate limit đăng nhập, nhắc tự động và synchronizeAccounts. */
+// Kiểm tra gửi trùng, giới hạn đăng nhập và nhắc tự động
 final class ConcurrencyAndIdempotencyTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -110,7 +110,7 @@ final class ConcurrencyAndIdempotencyTest {
         assertTrue(ok.has("challengeId"));
     }
 
-    /** Số lần bị chặn 429 khi gửi cùng lúc các lần đăng nhập sai vào những email này. */
+    // Số lần bị chặn 429 khi gửi cùng lúc các lần đăng nhập sai vào những email này
     private static long throttled(WorkspaceService svc, List<String> emails) {
         return emails.parallelStream().filter(email -> assertThrows(ApiError.class, () ->
             svc.login(J.obj("email", email, "password", "SaiMatKhau#1"))).status == 429).count();

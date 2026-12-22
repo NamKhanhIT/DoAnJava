@@ -7,7 +7,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Cộng ngày làm việc: bỏ thứ Bảy, Chủ nhật và ngày nghỉ của đơn vị. */
+// Cộng ngày làm việc: bỏ thứ Bảy, Chủ nhật và ngày nghỉ của đơn vị
 class NgayLamViecTest {
     private static LocalDate ngay(String value) { return LocalDate.parse(value); }
 

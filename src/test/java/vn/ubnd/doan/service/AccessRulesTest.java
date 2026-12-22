@@ -14,15 +14,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Ba quy tắc phân quyền trong phiếu giao việc US-4.2:
- * 1. Người được mời hoặc được ủy quyền không có quyền cao hơn người mời.
- * 2. Quản trị nền tảng không đọc dữ liệu nghiệp vụ của xã khi lãnh đạo xã chưa cho phép.
- * 3. Bàn giao phải chuyển đủ mọi việc đang mở của người nghỉ.
- *
- * Dữ liệu mẫu (seed.json): u1 Chủ tịch, u2 Phó Chủ tịch, u3 Trưởng phòng VH-XH,
- * u5 và u6 là chuyên viên VH-XH. u3 chỉ được cấp tiếp ba quyền: view, assign, changeDue.
- */
+// Kiểm tra ba quy tắc phân quyền
 class AccessRulesTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final String REPORT_SCOPE = "Báo cáo điều hành (chỉ xem)";
@@ -182,14 +174,14 @@ class AccessRulesTest {
             "start", "2026-10-29", "end", end, "regrant", false, "reason", "Kiểm thử");
     }
 
-    /** Danh sách bản ghi mà tài khoản này được thấy (đã lọc theo quyền). */
+    // Danh sách bản ghi mà tài khoản này được thấy (đã lọc theo quyền)
     private static List<JsonObject> rows(WorkspaceService service, JsonObject session, String key) {
         List<JsonObject> rows = new ArrayList<>();
         for (JsonElement raw : J.a(J.o(service.workspaceResult(session), "result"), key)) rows.add(raw.getAsJsonObject());
         return rows;
     }
 
-    /** Việc chưa xong mà người này là người phụ trách hoặc người phối hợp. */
+    // Việc chưa xong mà người này là người phụ trách hoặc người phối hợp
     private static List<String> openTasksOf(WorkspaceService service, JsonObject session, String uid) {
         List<String> ids = new ArrayList<>();
         for (JsonObject task : rows(service, session, "tasks")) {

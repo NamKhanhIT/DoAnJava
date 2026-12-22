@@ -1,6 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Việc cần xử lý: kết quả chờ duyệt, việc trễ hạn, văn bản đến chưa giao. Bảng nào rỗng thì không hiện.
-     Dữ liệu lấy từ Dashboard.build, tổng số dòng luôn khớp số đếm trên menu. --%>
+<%-- Việc cần xử lý: kết quả chờ duyệt, việc trễ hạn, văn bản đến chưa giao --%>
 <c:set var="b" value="${board}"/>
 <div class="phead"><div class="phead-t"><h1>Việc cần xử lý</h1><p class="psub"><c:out value="${b.todayLabel}"/></p></div>
     <div class="actions">

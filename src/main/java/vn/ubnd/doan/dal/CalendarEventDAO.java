@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.CalendarEvent;
 
-/** DAO CRUD bảng calendar_events trên PostgreSQL. */
+// Đọc và ghi bảng trong PostgreSQL
 public final class CalendarEventDAO {
     private static final String COLUMNS =
         "event_id, tenant_id, tieu_de, mo_ta, dia_diem, host_id, bat_dau, ket_thuc, trang_thai, pham_vi";

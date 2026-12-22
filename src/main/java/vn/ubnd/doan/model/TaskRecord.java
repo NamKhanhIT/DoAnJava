@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Công việc (bảng tasks). */
+// Thực thể Công việc (bảng tasks)
 public class TaskRecord {
     private String id;
     private String tenantId;

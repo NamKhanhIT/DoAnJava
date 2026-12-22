@@ -13,24 +13,19 @@ import java.util.Map;
 import java.util.TreeMap;
 import vn.ubnd.doan.service.J;
 
-/**
- * Dữ liệu cho trang Tổng quan và trang Việc cần xử lý.
- * Đầu vào là workspace đã lọc theo quyền của người đăng nhập.
- *
- * <p>Người có quyền giao việc theo dõi mọi việc mình được xem; người khác chỉ thấy số liệu việc của mình.
- */
+// Dữ liệu cho trang Tổng quan và trang Việc cần xử lý
 public final class Dashboard {
     private static final List<String> OPEN = List.of("todo", "doing", "review");
     private static final int MAX_DUE_COLUMNS = 9;
 
-    /** Ba bảng của trang Việc cần xử lý. Mỗi việc chỉ nằm ở một bảng. */
+    // Ba bảng của trang Việc cần xử lý
     private record ToDo(List<JsonObject> review, List<JsonObject> late, List<JsonObject> docs) {
         long count() { return review.size() + late.size() + docs.size(); }
     }
 
     private Dashboard() {}
 
-    /** Tổng số dòng trên trang Việc cần xử lý; menu dùng hàm này nên luôn khớp với trang. */
+    // Tổng số dòng trên trang Việc cần xử lý
     public static long canXuLy(JsonObject workspace, String uid, boolean canAssign, LocalDateTime now) {
         return toDo(workspace, uid, canAssign, now).count();
     }
@@ -49,7 +44,7 @@ public final class Dashboard {
         return new ToDo(review, late, docs);
     }
 
-    /** Việc đã giao mà người này theo dõi, không gồm bản nháp. */
+    // Việc đã giao mà người này theo dõi, không gồm bản nháp
     private static List<JsonObject> scoped(JsonObject workspace, String uid, boolean canAssign, LocalDateTime now) {
         return Views.rows(J.a(workspace, "tasks")).stream()
             .filter(task -> !J.s(task, "st").equals("draft"))
@@ -128,13 +123,13 @@ public final class Dashboard {
         return result;
     }
 
-    /** "Thứ Ba, ngày 22 tháng 12 năm 2026". */
+    // "Thứ Ba, ngày 22 tháng 12 năm 2026"
     static String todayLabel(LocalDate day) {
         return Agenda.WEEKDAYS[day.getDayOfWeek().getValue() - 1] + ", ngày " + day.getDayOfMonth()
             + " tháng " + day.getMonthValue() + " năm " + day.getYear();
     }
 
-    /** Mốc giờ dễ đọc: "17:00 hôm nay", "11:00 ngày mai", "16:20 hôm qua" hoặc "17:00, 24/12". */
+    // Đổi giờ thành câu dễ đọc
     static String when(LocalDateTime time, LocalDateTime now) {
         if (time == null) return "Chưa có hạn";
         String clock = Views.hm(time);
@@ -151,10 +146,7 @@ public final class Dashboard {
         return row;
     }
 
-    /**
-     * Hạn của việc đang mở: cột đã trễ, cột hôm nay, rồi từng ngày có việc. Mỗi việc là một ô vuông.
-     * Quá {@value #MAX_DUE_COLUMNS} cột thì phần còn lại ghi thành câu trong {@code dueNote}.
-     */
+    // Hạn của việc đang mở: cột đã trễ, cột hôm nay, rồi từng ngày có việc
     private static void dueColumns(Map<String, Object> result, List<JsonObject> open, LocalDateTime now) {
         LocalDate today = now.toLocalDate();
         // Khóa là ngày đến hạn; việc trễ gom vào hôm qua để đứng đầu.
@@ -196,7 +188,7 @@ public final class Dashboard {
         result.put("dueNote", note);
     }
 
-    /** Bốn kết quả vừa nộp gần nhất đang chờ duyệt. */
+    // Bốn kết quả vừa nộp gần nhất đang chờ duyệt
     private static List<Map<String, Object>> recentSubmissions(List<JsonObject> tasks, String uid, boolean canAssign, LocalDateTime now) {
         return tasks.stream()
             .filter(task -> J.s(task, "st").equals("review") && !J.a(task, "subs").isEmpty())
@@ -219,10 +211,7 @@ public final class Dashboard {
         return J.s(Views.rows(J.a(task, "subs")).getLast(), "at");
     }
 
-    /**
-     * Lịch hôm nay trên lưới giờ. {@code row}, {@code span} tính theo ô 15 phút, hàng 1 là giờ đầu tiên trong
-     * {@code hours}; {@code lane} là làn khi lịch chồng giờ (dùng chung lớp gs-, gl-, ln- với trang Lịch).
-     */
+    // Lịch hôm nay trên lưới giờ, mỗi hàng 15 phút
     @SuppressWarnings("unchecked")
     private static Map<String, Object> agenda(List<JsonObject> all, String uid, LocalDateTime now) {
         List<JsonObject> events = all.stream().filter(event -> !J.s(event, "status").equals("cancelled")
@@ -266,7 +255,7 @@ public final class Dashboard {
         return Map.of("hours", hours, "events", rows, "clashes", clashes(clashing, now));
     }
 
-    /** Từng cặp lịch trùng giờ chưa qua; {@code id} là lịch bắt đầu sau, để mở và đổi giờ. */
+    // Các lịch trùng giờ chưa qua
     private static List<Map<String, Object>> clashes(List<JsonObject> events, LocalDateTime now) {
         List<Map<String, Object>> result = new ArrayList<>();
         for (int i = 0; i < events.size(); i++) {

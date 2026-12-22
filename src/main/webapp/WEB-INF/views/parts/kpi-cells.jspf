@@ -1,4 +1,4 @@
-<%-- Các ô của một dòng KPI (biến row, pre): dùng cho bảng cán bộ, bảng phòng và dòng tổng. Dòng tổng không có id nên không có khung chi tiết. --%>
+<%-- Các ô của một dòng KPI: dùng cho bảng cán bộ, bảng phòng và dòng tổng --%>
 <td class="c-viec"><c:choose><c:when test="${empty row.squares}"><c:out value="${row.total}"/> việc</c:when><c:otherwise>
     <button class="xem-viec" type="button" popovertarget="${pre}<c:out value='${row.id}'/>" aria-label="Xem <c:out value='${row.total}'/> việc của <c:out value='${row.person}'/>">
         <span class="o-hang" aria-hidden="true"><c:forEach var="q" items="${row.squares}"><span class="o mau-${q.tone}" title="<c:out value='${q.title}'/>"></span></c:forEach></span><span class="link">${row.total} việc</span></button></c:otherwise></c:choose></td>

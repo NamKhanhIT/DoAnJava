@@ -1,4 +1,4 @@
-<%-- Khung bên liệt kê các việc dùng để chấm một dòng KPI (biến row, pre, dept). Là popover của trình duyệt nên không cần JavaScript. --%>
+<%-- Khung bên liệt kê các việc dùng để chấm một dòng KPI (biến row, pre, dept) --%>
 <aside class="kpi-khung" id="${pre}<c:out value='${row.id}'/>" popover aria-labelledby="${pre}<c:out value='${row.id}'/>-h">
     <div class="kpi-dau">
         <div><h2 id="${pre}<c:out value='${row.id}'/>-h"><c:out value="${row.person}"/></h2>

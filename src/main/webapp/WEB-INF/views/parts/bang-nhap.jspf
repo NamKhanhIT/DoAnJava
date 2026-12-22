@@ -1,15 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%--
-  Khối "Kết luận" dùng chung cho cuộc họp và văn bản đến: dán nội dung, tách thành bảng nháp, sửa rồi giao một lần.
-  Cách gọi (đặt khối này ngoài mọi form khác, ở chỗ rộng hết trang nếu được):
-      <c:set var="ketLuanLoai" value="event"/>                     event = lịch họp, doc = văn bản đến
-      <c:set var="ketLuanMa" value="${event.id}"/>
-      <c:set var="ketLuan" value="${event.conclusion}"/>
-      <c:set var="ketLuanGoc" value="${event.desc}"/>              không bắt buộc: điền sẵn vào ô dán khi chưa có nháp
-      <%@ include file="parts/bang-nhap.jspf" %>
-  Servlet phải gọi ConclusionPage.prepare trước (maySplit, mayAssignAll, staffByDept, conclusionTasks...).
-  Khối tự ẩn khi người xem không được soạn và cũng chưa có việc nào được giao.
---%>
+<%-- Khối kết luận: dán nội dung, tách thành bảng nháp, sửa rồi giao. Cần các biến ketLuan... --%>
 <c:set var="bnDaGiao" value="${ketLuan.status eq 'assigned'}"/>
 <c:set var="bnSoDong" value="${fn:length(ketLuan.items)}"/>
 <c:if test="${bnDaGiao or maySplit}">
@@ -35,7 +25,7 @@
     <div class="card-h"><h2 id="bn-ten">${ketLuanLoai eq 'doc' ? 'Tách văn bản thành việc' : 'Kết luận cuộc họp'}</h2>
         <c:if test="${not empty ketLuan.at}"><span class="meta"><c:out value="${people[ketLuan.by]}"/> lưu nháp lúc <c:out value="${ui:dt(ketLuan.at)}"/></span></c:if></div>
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>" data-bang-nhap>
-        <%-- Bấm Enter trong ô chữ sẽ chạy nút gửi đầu tiên, nên nút đầu tiên phải là Lưu nháp. --%>
+        <%-- Bấm Enter trong ô chữ sẽ chạy nút gửi đầu tiên, nên nút đầu tiên phải là Lưu nháp --%>
         <button class="sr-only" type="submit" tabindex="-1" aria-hidden="true">Lưu nháp</button>
         <%@ include file="command.jspf" %>
         <input type="hidden" name="kind" value="<c:out value='${ketLuanLoai}'/>">

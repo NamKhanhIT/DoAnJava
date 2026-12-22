@@ -19,11 +19,7 @@ import vn.ubnd.doan.model.UserAccount;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/**
- * Adapter lưu trữ PostgreSQL cho seam StateStore.
- * Lưu bản chụp đầy đủ vào app_snapshot và đồng thời đồng bộ nguyên tử (1 giao dịch)
- * sang 6 bảng quan hệ (communes, departments, users, documents, tasks, calendar_events) qua bộ *DAO.
- */
+// Lưu dữ liệu vào PostgreSQL
 public final class PostgresStore implements StateStore {
     private static final String SNAPSHOT_KEY = "primary";
 
@@ -105,7 +101,7 @@ public final class PostgresStore implements StateStore {
         }
     }
 
-    /** Chỉ một lần ghi được chạy tại một thời điểm; khóa tự nhả khi giao dịch kết thúc. */
+    // Chỉ một lần ghi được chạy tại một thời điểm
     private static void acquireAppLock(Connection conn) throws SQLException {
         try (Statement st = conn.createStatement()) {
             st.execute("SET LOCAL lock_timeout = '15s'");

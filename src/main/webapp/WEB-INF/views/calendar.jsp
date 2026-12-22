@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Lịch công tác: ngày, tuần (lưới giờ), tháng, danh sách. Dữ liệu dựng sẵn trong Agenda.view (biến cal). --%>
+<%-- Lịch công tác: ngày, tuần (lưới giờ), tháng, danh sách --%>
 <%-- Tiêu đề: tuần lấy ngày đầu và ngày cuối; ngày và tháng dùng tiêu đề có sẵn. --%>
 <c:set var="dsNgay" value="${empty cal.grid ? cal.agenda : cal.grid.days}"/>
 <c:set var="tieuDe" value="${cal.title}"/>
@@ -32,7 +32,7 @@
     </div>
 </section>
 
-<%-- Biểu mẫu tạo lịch chỉ hiện khi địa chỉ có #tao-lich (nút Tạo lịch, hoặc từ trang văn bản). --%>
+<%-- Biểu mẫu tạo lịch chỉ hiện khi địa chỉ có #tao-lich --%>
 <section class="card mo-khi-goi" id="tao-lich" aria-labelledby="tao-h">
     <div class="card-h"><h2 id="tao-h">Tạo lịch</h2><a class="btn btn-g btn-ic" href="#noi-dung" aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
     <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>">
@@ -62,7 +62,7 @@
 <div class="lich-chinh">
 <c:choose>
 <c:when test="${not empty cal.grid}">
-    <%-- Mọi sự kiện nằm trong 7 giờ đến 18 giờ thì chỉ hiện khoảng đó; có lịch ngoài giờ thì hiện cả ngày và cuộn. --%>
+    <%-- Chỉ hiện giờ hành chính khi không có lịch ngoài giờ --%>
     <c:set var="gon" value="${true}"/>
     <c:forEach var="d" items="${cal.grid.days}"><c:forEach var="b" items="${d.blocks}"><c:if test="${b.row lt 29 or b.row + b.span gt 73}"><c:set var="gon" value="${false}"/></c:if></c:forEach></c:forEach>
     <div class="card tg-the"><div class="tg-cuon" tabindex="0" role="group" aria-label="Lưới lịch theo giờ">

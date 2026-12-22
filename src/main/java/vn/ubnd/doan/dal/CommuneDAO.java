@@ -9,7 +9,7 @@ import java.util.List;
 import vn.ubnd.doan.model.Commune;
 import vn.ubnd.doan.model.Department;
 
-/** DAO thao tác bảng communes và departments trên PostgreSQL. */
+// Đọc và ghi bảng trong PostgreSQL
 public final class CommuneDAO {
     private final DBContext db;
 

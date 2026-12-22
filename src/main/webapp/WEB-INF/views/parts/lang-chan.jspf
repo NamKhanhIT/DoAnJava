@@ -1,4 +1,4 @@
-<%-- Cuối thẻ trắng: liên hệ hỗ trợ (hiện khi bấm liên kết #ho-tro) và liên kết công khai. --%>
+<%-- Cuối thẻ trắng: liên hệ hỗ trợ và liên kết công khai --%>
     <section class="ho-tro" id="ho-tro" tabindex="-1" aria-labelledby="ho-tro-h">
       <h2 id="ho-tro-h">Cần hỗ trợ đăng nhập</h2>
       <p>Liên hệ kỹ sư Nguyễn Nam Khánh để được cấp lại mật khẩu hoặc liên kết kích hoạt.</p>

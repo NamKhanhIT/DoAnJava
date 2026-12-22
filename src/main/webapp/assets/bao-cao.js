@@ -1,4 +1,4 @@
-// Trang Thống kê, báo cáo: nút in và kiểm tra khoảng ngày trước khi gửi. Tắt JavaScript thì máy chủ vẫn kiểm tra.
+// Nút in và kiểm tra khoảng ngày của báo cáo
 (() => {
   const print = document.querySelector('[data-in]');
   if (print) {

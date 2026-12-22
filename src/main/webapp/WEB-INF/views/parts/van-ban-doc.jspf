@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- Phần đọc một văn bản: các mốc chính, nội dung, tệp. Dùng ở Kho văn bản và trang chi tiết; trang gọi đặt sẵn document. --%>
+<%-- Phần đọc một văn bản: các mốc chính, nội dung, tệp --%>
 <dl class="vb-moc">
 <c:choose><c:when test="${document.dir eq 'in'}">
     <div><dt>Số đến</dt><dd><c:out value="${document.inNo}" default="Chưa có"/></dd></div>

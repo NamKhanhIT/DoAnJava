@@ -16,7 +16,7 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Màn hình tổng quan, việc cần xử lý, tìm kiếm toàn hệ thống, trợ lý hỏi nhanh và hướng dẫn sử dụng. */
+// Màn hình tổng quan, việc cần xử lý, tìm kiếm toàn hệ thống
 @WebServlet({"", "/viec-can-xu-ly", "/tim-kiem", "/tro-ly", "/tro-ly/hoi", "/huong-dan"})
 public final class DashboardServlet extends HttpServlet {
     public record Hit(String kind, String text, Map<String, Object> row) {}
@@ -64,7 +64,7 @@ public final class DashboardServlet extends HttpServlet {
                 }
                 case "/tro-ly" -> {
                     J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
-                    // Trang sổ hỏi đáp: assets/tro-ly.js gọi /tro-ly/hoi để lấy câu trả lời, giờ hỏi lấy theo đồng hồ máy người dùng.
+                    // Trang trợ lý, câu trả lời lấy qua /tro-ly/hoi
                     request.setAttribute("cards", Assistant.CARDS);
                     request.setAttribute("groups", Assistant.GROUPS);
                     request.setAttribute("counts", Assistant.counts(ctx.workspace(), ctx.uid(), ctx.time()));

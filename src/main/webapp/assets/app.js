@@ -62,13 +62,13 @@
     });
   });
 
-  // Lưới giờ của lịch mở ở quanh giờ hiện tại (hoặc 07:00) thay vì nửa đêm; mỗi hàng 15 phút cao 12px.
+  // Lịch mở ở quanh giờ hiện tại
   document.querySelectorAll('.tg-body[data-scroll-row]').forEach((body) => {
     const row = Math.max(1, Number(body.dataset.scrollRow) || 1);
     body.scrollTop = (row - 1) * 12;
   });
 
-  // Trang Cấu hình, mục Giao diện: đánh dấu lựa chọn đang dùng, đổi là lưu và áp dụng ngay (xem giao-dien.js).
+  // Đổi giao diện là lưu và áp dụng ngay
   const display = document.querySelector('[data-display]');
   if (display && window.giaoDien) {
     const defaults = { theme: 'sang', co: 'vua', font: 'mac-dinh' };
@@ -84,7 +84,7 @@
     select.addEventListener('change', () => select.form.requestSubmit());
   });
   // Menu chia nhóm. Nhóm là <details> nên vẫn mở được khi tắt JavaScript.
-  // Nhớ trên máy này: menu có thu gọn không, nhóm nào đang mở. Đang thu gọn mà bấm một nhóm thì menu mở rộng ra.
+  // Nhớ menu đang thu gọn và nhóm đang mở
   const store = {
     get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* chế độ riêng tư */ } },
@@ -121,7 +121,7 @@
     fold.addEventListener('click', () => setMini(!isMini()));
   }
 
-  // Xác thực sau tương tác cho biểu mẫu đăng nhập và kích hoạt: đồng bộ aria-invalid, aria-describedby và fallback :user-invalid.
+  // Báo lỗi ô nhập sau khi người dùng đã gõ
   const validatedForms = [...document.querySelectorAll('form[data-validate-after]')];
   if (validatedForms.length) {
     const nativeUserInvalid = CSS.supports('selector(:user-invalid)');
@@ -268,7 +268,7 @@
     });
   }
 
-  // Mục lục tự sáng theo cuộn ở trang Chính sách bảo mật: ưu tiên scroll-target-group, có fallback IntersectionObserver.
+  // Mục lục tự sáng theo mục đang đọc
   document.querySelectorAll('nav[data-scrollspy]').forEach((toc) => {
     const links = [...toc.querySelectorAll('a[href^="#"]')];
     if (!links.length) return;
@@ -305,7 +305,7 @@
     targets.forEach((item) => observer.observe(item.el));
   });
 
-  // Hộp chọn ngày, ngày giờ và giờ bật lên: giữ nguyên input gốc để kiểm tra hợp lệ và gửi biểu mẫu.
+  // Hộp chọn ngày và giờ
   const dateTimeInputs = [...document.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="time"]')];
   if (dateTimeInputs.length) {
     const SVG_NS = 'http://www.w3.org/2000/svg';

@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import vn.ubnd.doan.filter.PublicRoutes;
 
-/** Các trang công khai giới thiệu phần mềm và công bố chính sách minh bạch. */
+// Các trang công khai giới thiệu phần mềm và công bố chính sách minh bạch
 @WebServlet({PublicRoutes.LANDING, PublicRoutes.POLICY})
 public final class PublicServlet extends HttpServlet {
     private static final String LANDING_DESC =

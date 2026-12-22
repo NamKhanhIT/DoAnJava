@@ -18,10 +18,10 @@
     <meta property="og:title" content="<c:out value='${resolvedTitle}'/> · ${tenPhanMem}">
     <meta property="og:description" content="<c:out value='${metaDesc}'/>">
     <title><c:out value="${resolvedTitle}"/> · ${tenPhanMem}</title>
-    <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>" type="image/webp">
+    <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>?v=2" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122206"/>
+    <c:set var="v" value="2026122207"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">
@@ -60,7 +60,7 @@
 <c:choose><c:when test="${not empty menu and isAdmin}">
 <div class="qt-khung" id="shell">
     <header class="qt-top"><div class="qt-in">
-        <a class="qt-ten" href="<c:url value='/quan-tri'/>"><span><img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="" width="45" height="30"></span>Quản trị nền tảng</a>
+        <a class="qt-ten" href="<c:url value='/quan-tri'/>"><span><img src="<c:url value='/assets/img/logo-nho.webp'/>?v=2" alt="" width="41" height="30"></span>Quản trị nền tảng</a>
         <nav aria-label="Khu quản trị">
         <c:forEach var="i" items="${menu.groups()[0].items()}">
             <a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><c:out value="${i.label()}"/></a>
@@ -81,7 +81,7 @@
             <span><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></span></button>
         <div class="mhead">
             <a class="unit" href="<c:url value='/'/>">
-                <img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="${tenPhanMem}" width="52" height="35">
+                <img src="<c:url value='/assets/img/logo-nho.webp'/>?v=2" alt="${tenPhanMem}" width="50" height="37">
                 <span class="lbl"><b title="<c:out value='${tenant.name}'/>"><c:out value="${tenant.name}"/></b><small><c:if test="${tenant.province ne '' and not fn:startsWith(tenant.province, 'Đơn vị') and not fn:startsWith(tenant.province, 'Tỉnh')}">${fn:contains('Cần Thơ,Đà Nẵng,Hà Nội,Hải Phòng,Hồ Chí Minh,Huế', tenant.province) ? 'Thành phố' : 'Tỉnh'} </c:if><c:out value="${tenant.province}"/></small></span>
             </a>
             <button class="close-btn" type="button" data-close-sidebar aria-label="Đóng menu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>

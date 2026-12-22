@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Bốn nhóm: duyet (việc chờ duyệt), van-ban, tra, toi. Không còn việc chờ mà có văn bản đi chờ thì mở nhóm văn bản. --%>
+<%-- Bốn nhóm: duyet (việc chờ duyệt), van-ban, tra, toi --%>
 <c:set var="nhom" value="${param.nhom eq 'tra' or param.nhom eq 'toi' or param.nhom eq 'van-ban' or param.nhom eq 'duyet' ? param.nhom : (empty reviewTasks and not empty outDocs ? 'van-ban' : 'duyet')}"/>
 <h1>Duyệt kết quả</h1>
 <nav class="tabs" aria-label="Nhóm kết quả">
@@ -55,7 +55,7 @@
             </c:if>
             <div class="fld"><label for="nhan-xet">Nhận xét (bắt buộc khi trả lại)</label>
                 <textarea id="nhan-xet" name="comment" rows="3" maxlength="4000" aria-describedby="loi-duyet"></textarea></div>
-            <%-- Duyệt gửi ô comment, trả lại gửi ô reason. Có JavaScript thì duyet-viec.js đổi tên ô nhận xét theo nút bấm. --%>
+            <%-- Duyệt gửi ô comment, trả lại gửi ô reason --%>
             <noscript><div class="fld"><label for="ly-do">Lý do trả lại (chỉ điền khi trả lại)</label><textarea id="ly-do" name="reason" rows="2" maxlength="4000"></textarea></div></noscript>
             <p class="do" id="loi-duyet" role="alert"></p>
             <div class="nut-duyet">

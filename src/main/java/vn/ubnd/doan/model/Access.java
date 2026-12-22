@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import vn.ubnd.doan.service.J;
 
-/** Ủy quyền: nhãn quyền, trạng thái hiệu lực và chiều cấp/nhận của từng ủy quyền. */
+// Ủy quyền: nhãn quyền, trạng thái hiệu lực và chiều cấp/nhận của từng ủy quyền
 public final class Access {
     public static final Map<String, String> PERMS = ordered(
         "view", "Xem", "edit", "Sửa", "assign", "Giao việc", "changeDue", "Đổi hạn", "changeAssignee", "Đổi người làm",
@@ -17,7 +17,7 @@ public final class Access {
 
     private Access() {}
 
-    /** Ủy quyền đã lọc quyền, sắp mới nhất trước; state = active | upcoming | expired | revoked. */
+    // Danh sách ủy quyền, mới nhất trước
     public static List<Map<String, Object>> grants(List<JsonObject> grants, String uid, LocalDate today) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (JsonObject grant : grants) {

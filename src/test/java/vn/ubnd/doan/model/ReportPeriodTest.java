@@ -14,7 +14,7 @@ import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Báo cáo theo kỳ: lọc việc, tách xong đúng hạn và xong trễ, dữ liệu cho các biểu đồ. */
+// Báo cáo theo kỳ: lọc việc, tách xong đúng hạn và xong trễ, dữ liệu cho các biểu đồ
 class ReportPeriodTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 22, 12, 0);   // thứ Ba
     private static final LocalDate TODAY = NOW.toLocalDate();

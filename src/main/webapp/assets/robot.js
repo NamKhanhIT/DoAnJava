@@ -11,7 +11,7 @@
   const doc = () => { try { return JSON.parse(sessionStorage.getItem(khoa)) || {}; } catch { return {}; } };
   const luu = (moi) => { try { sessionStorage.setItem(khoa, JSON.stringify({ ...doc(), ...moi })); } catch { /* trình duyệt chặn lưu: bỏ qua */ } };
 
-  // Một tin nhắn: { toi, chu, dong: [{ ten, phu, link }], them }. Dùng textContent nên dữ liệu không thành mã HTML.
+  // Thêm một tin nhắn vào khung
   function inTin(tin) {
     const hop = document.createElement('div');
     if (tin.toi) hop.className = 'toi';

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import vn.ubnd.doan.model.Access;
 
-/** Kiểm thử hồi quy bàn giao, ủy quyền, tạm dừng xã, gia hạn lời mời và quyền hỗ trợ. */
+// Kiểm tra các quy trình chính
 final class HandoverAndDelegationTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -172,7 +172,7 @@ final class HandoverAndDelegationTest {
         assertEquals("u1", J.s(updatedTask, "approver"));
     }
 
-    /** Mời một cán bộ rồi kích hoạt bằng mật khẩu chung của dữ liệu kiểm thử, trả về mã tài khoản. */
+    // Mời một cán bộ rồi kích hoạt bằng mật khẩu chung của dữ liệu kiểm thử, trả về mã tài khoản
     private static String join(WorkspaceService svc, JsonObject inviter, String email, String dept) throws Exception {
         JsonObject invited = cmd(svc, inviter, "inviteUser", J.obj("name", "Cán bộ mới", "email", email,
             "title", "Chuyên viên", "dept", dept)).getAsJsonObject("result");
@@ -180,7 +180,7 @@ final class HandoverAndDelegationTest {
         return J.s(invited, "id");
     }
 
-    /** Chọn cùng một người nhận cho mọi việc đang mở của người nghỉ. */
+    // Chọn cùng một người nhận cho mọi việc đang mở của người nghỉ
     private static JsonObject choices(WorkspaceService svc, JsonObject viewer, String uid, String to) throws Exception {
         JsonObject result = J.obj();
         for (JsonElement raw : J.a(ws(svc, viewer), "tasks")) {

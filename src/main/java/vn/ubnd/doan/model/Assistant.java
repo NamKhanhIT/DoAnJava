@@ -20,27 +20,16 @@ import java.util.Map;
 import java.util.Set;
 import vn.ubnd.doan.service.J;
 
-/**
- * Trợ lý hỏi nhanh: trả lời các câu hỏi thường gặp bằng chính dữ liệu người dùng được xem.
- * Không gọi dịch vụ AI nào; mọi câu trả lời là truy vấn tại chỗ trên dữ liệu đã lọc quyền.
- *
- * <p>Câu hỏi gợi ý chia theo 4 nhóm (Công việc, Văn bản, Lịch công tác, Cán bộ); mỗi nhóm là một thẻ
- * trên trang /tro-ly. Ô hỏi tự do tìm theo từ khóa và lọc được theo nhóm (tham số {@code nhom}).
- *
- * <p>Mỗi mục trả lời có hai lớp: {@code label/meta/href/kind} (dòng gọn) và các trường hiển thị cho
- * "sổ hỏi đáp" (assets/tro-ly.js): {@code type, title, sub, when, flag, tone, action, facts}, kèm
- * {@code remind} cho việc quá hạn do chính người hỏi giao. Câu trả lời có {@code sources} (đã tra
- * những sổ nào), {@code basis} (căn cứ, có đường dẫn) và {@code stamp} (dấu đối chiếu).
- */
+// Trợ lý hỏi nhanh: trả lời các câu hỏi thường gặp bằng chính dữ liệu người dùng được xem
 public final class Assistant {
-    /** Nhóm lọc trên trang: khóa tham số nhom và nhãn chip. */
+    // Nhóm lọc trên trang: khóa tham số nhom và nhãn chip
     public static final Map<String, String> GROUPS = ordered(
         "viec", "Công việc",
         "van-ban", "Văn bản",
         "lich", "Lịch công tác",
         "can-bo", "Cán bộ");
 
-    /** Câu hỏi gợi ý: khóa tham số hoi và câu hỏi hiển thị. */
+    // Câu hỏi gợi ý: khóa tham số hoi và câu hỏi hiển thị
     public static final Map<String, String> QUESTIONS = ordered(
         "tre-han", "Kiểm tra các đầu việc quá hạn cần đôn đốc và xử lý gấp",
         "hom-nay", "Tổng hợp việc đến hạn và lịch công tác hôm nay của tôi",
@@ -51,17 +40,17 @@ public final class Assistant {
         "nhieu-viec", "Cán bộ nào đang được giao nhiều việc nhất?",
         "can-bo-tre", "Cán bộ nào đang có việc trễ hạn cần nhắc?");
 
-    /** Thẻ gợi ý trên trang: nhóm, tiêu đề, biểu tượng (id trong icons.jspf) và các câu hỏi. */
+    // Thẻ gợi ý trên trang: nhóm, tiêu đề, biểu tượng và các câu hỏi
     public static final List<Map<String, Object>> CARDS = List.of(
         card("viec", "Công việc & Tiến độ", "i-tasks", "tre-han", "hom-nay"),
         card("van-ban", "Kho văn bản & Phê duyệt", "i-doc", "van-ban", "cho-duyet"),
         card("lich", "Lịch trình & Tiếp dân", "i-cal", "tiep-dan", "tuan-nay"),
         card("can-bo", "Cán bộ & Phân công", "i-users", "nhieu-viec", "can-bo-tre"));
 
-    /** Nhóm của từng câu hỏi gợi ý, để trang tô sáng đúng thẻ và chip. */
+    // Nhóm của từng câu hỏi gợi ý, để trang tô sáng đúng thẻ và chip
     private static final Map<String, String> GROUP_OF = groupOf();
 
-    /** Trạng thái công việc không còn tính là đang mở. */
+    // Trạng thái công việc không còn tính là đang mở
     private static final Set<String> CLOSED = Set.of("done", "draft");
 
     private static final Map<String, String> TASK_STATUS = ordered(
@@ -74,19 +63,17 @@ public final class Assistant {
 
     private Assistant() {}
 
-    /** Nhóm lọc hợp lệ, hoặc chuỗi rỗng (Tất cả) khi tham số trống hay sai. */
+    // Nhóm lọc hợp lệ, hoặc chuỗi rỗng (Tất cả) khi tham số trống hay sai
     public static String group(String raw) {
         return raw != null && GROUPS.containsKey(raw) ? raw : "";
     }
 
-    /** Nhóm của một câu hỏi gợi ý; chuỗi rỗng khi không phải câu gợi ý. */
+    // Nhóm của một câu hỏi gợi ý; chuỗi rỗng khi không phải câu gợi ý
     public static String groupOf(String key) {
         return key == null ? "" : GROUP_OF.getOrDefault(key, "");
     }
 
-    /**
-     * Nhãn số liệu ngắn cạnh từng câu gợi ý ("3 quá hạn", "5 chưa đọc"), tính trên dữ liệu thật của người xem.
-     */
+    // Số liệu cạnh từng câu gợi ý
     public static Map<String, String> counts(JsonObject workspace, String uid, LocalDateTime now) {
         Map<String, String> counts = new LinkedHashMap<>();
         for (String key : QUESTIONS.keySet()) {
@@ -109,15 +96,12 @@ public final class Assistant {
         return counts;
     }
 
-    /** Như {@link #answer(String, String, String, JsonObject, String, LocalDateTime)}, không lọc nhóm. */
+    // Trả lời, không lọc nhóm
     public static Map<String, Object> answer(String key, String query, JsonObject workspace, String uid, LocalDateTime now) {
         return answer(key, query, "", workspace, uid, now);
     }
 
-    /**
-     * Câu trả lời cho câu hỏi gợi ý {@code key} hoặc câu hỏi tự do {@code query}; null khi chưa hỏi.
-     * {@code group} chỉ áp dụng cho câu hỏi tự do: giới hạn kết quả trong một nhóm.
-     */
+    // Trả lời câu hỏi gợi ý hoặc câu hỏi tự do
     public static Map<String, Object> answer(String key, String query, String group, JsonObject workspace, String uid, LocalDateTime now) {
         Data data = new Data(workspace, uid, now);
         List<Map<String, Object>> items = new ArrayList<>();
@@ -336,13 +320,13 @@ public final class Assistant {
         return result;
     }
 
-    /** Lịch tiếp công dân: tiêu đề hoặc mô tả có "tiếp dân" hay "tiếp công dân". */
+    // Lịch tiếp công dân
     static boolean isCitizenReception(Map<String, Object> event) {
         String text = (event.get("title") + " " + event.getOrDefault("desc", "")).toLowerCase(Locale.ROOT);
         return text.contains("tiếp dân") || text.contains("tiếp công dân");
     }
 
-    /** "Mục sắp tới là ..." cho lịch trong tuần; rỗng khi mọi mục đã qua. */
+    // "Mục sắp tới là ..." cho lịch trong tuần; rỗng khi mọi mục đã qua
     private static String nextUp(List<Map<String, Object>> events, LocalDateTime now) {
         for (Map<String, Object> event : events) {
             if (!"muted".equals(event.get("tone"))) return "Mục sắp tới: " + event.get("title") + ", " + event.get("sub") + ".";
@@ -365,7 +349,7 @@ public final class Assistant {
         return String.join(" ", fields).toLowerCase(Locale.ROOT).contains(needle);
     }
 
-    /** Công việc xếp theo hạn sớm nhất; việc chưa có hạn xuống cuối. */
+    // Công việc xếp theo hạn sớm nhất; việc chưa có hạn xuống cuối
     private static List<JsonObject> byDue(List<JsonObject> tasks) {
         List<JsonObject> sorted = new ArrayList<>(tasks);
         sorted.sort(Comparator.comparing((JsonObject task) -> J.s(task, "due").isEmpty() ? "9999" : J.s(task, "due")));
@@ -391,7 +375,7 @@ public final class Assistant {
         return row;
     }
 
-    /** Trường hiển thị của sổ hỏi đáp. {@code tone}: late, urgent, today, done, muted hoặc rỗng. */
+    // Một dòng kết quả của trợ lý
     private static void view(Map<String, Object> row, String id, String type, String title, String sub, String when,
             String flag, String tone, String open, List<List<String>> facts) {
         row.put("id", id);
@@ -407,7 +391,7 @@ public final class Assistant {
 
     private static List<String> fact(String key, String value) { return List.of(key, value == null ? "" : value); }
 
-    /** Dữ liệu đã lọc quyền của một lần hỏi, kèm cách dựng từng loại mục. */
+    // Dữ liệu đã lọc quyền của một lần hỏi, kèm cách dựng từng loại mục
     private static final class Data {
         final List<JsonObject> tasks;
         final List<JsonObject> events;
@@ -618,7 +602,7 @@ public final class Assistant {
         return time == null ? raw : DAY_MONTH.format(time);
     }
 
-    /** Dòng phụ của văn bản: văn bản đến ghi cơ quan gửi, văn bản đi ghi trạng thái và nơi nhận. */
+    // Dòng phụ của văn bản
     private static String docMeta(JsonObject doc) {
         if (J.s(doc, "dir").equals("in")) return J.s(doc, "issuer");
         String to = J.s(doc, "to");

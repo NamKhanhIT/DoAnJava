@@ -1,5 +1,4 @@
-/* Bảng nháp tách kết luận họp hoặc văn bản thành nhiều công việc (parts/bang-nhap.jspf).
-   Đủ rộng thì là bảng, hẹp thì mỗi dòng thành một khối; xét theo bề rộng của khối, không theo màn hình. */
+/* Bảng nháp tách kết luận họp hoặc văn bản thành nhiều công việc */
 .bn { container-type: inline-size; }
 .bn-so { display: flex; flex-wrap: wrap; gap: 16px; }
 .bn-so .fld { flex: 0 1 240px; }

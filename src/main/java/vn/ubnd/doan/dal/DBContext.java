@@ -12,14 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
-/**
- * Cấu hình và cấp kết nối JDBC tới PostgreSQL (theo mẫu dal/DBContext, mở-đóng an toàn qua try-with-resources).
- *
- * Thứ tự ưu tiên đọc cấu hình:
- * 1. Biến môi trường: UBND_STORAGE, UBND_DB_URL, UBND_DB_USER, UBND_DB_PASSWORD
- * 2. Tệp cục bộ db.local.properties (không commit Git; trỏ qua UBND_DB_CONFIG / -Dubnd.db.config / thư mục gốc)
- * 3. Mặc định: localhost:5432, CSDL quanlycongvu, tài khoản postgres
- */
+// Tạo kết nối tới PostgreSQL
 public class DBContext {
     public static final String DRIVER = "org.postgresql.Driver";
     public static final String LOCAL_CONFIG_FILE = "db.local.properties";
@@ -40,7 +33,7 @@ public class DBContext {
         this.password = password == null ? "" : password;
     }
 
-    /** Tìm tệp db.local.properties nếu tồn tại (ưu tiên UBND_DB_CONFIG -> system property ubnd.db.config -> CWD). */
+    // Tìm tệp db.local.properties
     public static Path resolveLocalConfig(Map<String, String> env) {
         String configured = env == null ? null : env.get("UBND_DB_CONFIG");
         if (configured == null || configured.isBlank()) {
@@ -56,7 +49,7 @@ public class DBContext {
         return isDatabaseEnabled(env, null);
     }
 
-    /** Có dùng PostgreSQL không; false nghĩa là lưu bằng tệp JSON. */
+    // Có dùng PostgreSQL không; false nghĩa là lưu bằng tệp JSON
     public static boolean isDatabaseEnabled(Map<String, String> env, Path localConfig) {
         if (env != null) {
             String storage = env.getOrDefault("UBND_STORAGE", "").trim().toLowerCase(Locale.ROOT);
@@ -122,7 +115,7 @@ public class DBContext {
         return user;
     }
 
-    /** Mở kết nối mới để caller quản lý đóng tự động bằng try-with-resources. */
+    // Mở kết nối mới, nơi gọi tự đóng
     public Connection openConnection() throws SQLException {
         try {
             Class.forName(DRIVER);
@@ -133,7 +126,7 @@ public class DBContext {
         return DriverManager.getConnection(url, user, password);
     }
 
-    /** Chạy nhanh trong VS Code hoặc qua scripts/Setup-MemberDb.ps1 để kiểm tra kết nối PostgreSQL. */
+    // Kiểm tra kết nối PostgreSQL
     public static void main(String[] args) {
         Map<String, String> env = System.getenv();
         Path localConfig = resolveLocalConfig(env);

@@ -8,16 +8,13 @@ import java.util.List;
 import java.util.Map;
 import vn.ubnd.doan.model.Views;
 
-/**
- * Bảng nháp của một kết luận họp hoặc văn bản đến, dùng chung cho cả hai.
- * Mỗi dòng: {source, on, title, dept, owner, collab[], due, product, ask[], taskId}.
- */
+// Bảng nháp của một kết luận họp hoặc văn bản đến, dùng chung cho cả hai
 final class Conclusion {
     static final int MAX_ROWS = 50;
 
     private Conclusion() {}
 
-    /** Tách nội dung thành các dòng nháp. depts: mã phòng -> tên; heads: mã phòng -> trưởng phòng để gợi ý người phụ trách. */
+    // Tách nội dung thành các dòng nháp
     static JsonArray split(String text, Map<String, String> depts, Map<String, String> heads) {
         JsonArray items = new JsonArray();
         for (TachKetLuan.Dong d : TachKetLuan.tach(text, depts)) {
@@ -34,7 +31,7 @@ final class Conclusion {
             "ask", List.of(), "taskId", null);
     }
 
-    /** Ghép các ô người dùng vừa sửa vào nháp đã lưu. Câu gốc và điểm cần hỏi luôn lấy từ nháp, không lấy từ form. */
+    // Ghép ô vừa sửa vào bản nháp
     static JsonArray merge(JsonArray saved, JsonArray rows) {
         J.check(rows.size() >= saved.size(), 400, "VALIDATION", "Bảng nháp thiếu dòng. Hãy tải lại trang; dòng không giao thì bỏ chọn.");
         JsonArray items = new JsonArray();
@@ -57,19 +54,19 @@ final class Conclusion {
         return !J.s(row, key).isBlank() && !J.s(row, key).equals(J.s(item, key));
     }
 
-    /** Người dùng đã trả lời thì bỏ câu hỏi tương ứng. */
+    // Người dùng đã trả lời thì bỏ câu hỏi tương ứng
     private static void removeAsk(JsonObject item, String prefix) {
         List<String> left = new ArrayList<>();
         for (JsonElement ask : J.a(item, "ask")) if (!ask.getAsString().startsWith(prefix)) left.add(ask.getAsString());
         item.add("ask", J.GSON.toJsonTree(left));
     }
 
-    /** Dòng tự thêm mà chưa nhập gì. */
+    // Dòng tự thêm mà chưa nhập gì
     private static boolean blank(JsonObject item) {
         return (J.s(item, "source") + J.s(item, "title") + J.s(item, "dept") + J.s(item, "owner") + J.s(item, "due") + J.s(item, "product")).isBlank();
     }
 
-    /** Đổi một dòng nháp thành dữ liệu giao việc; thiếu ô bắt buộc thì báo rõ ô nào. */
+    // Đổi một dòng nháp thành dữ liệu giao việc
     static JsonObject taskForm(JsonObject item, JsonObject conclusion, String link, String linkId) {
         need(item, "title", "thiếu tên việc.");
         need(item, "dept", "chưa chọn phòng chủ trì.");

@@ -13,7 +13,7 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Danh bạ chỉ dùng người và việc đã lọc quyền trong WorkspacePage. */
+// Danh bạ chỉ dùng người và việc đã lọc quyền trong WorkspacePage
 public record StaffDirectory(List<Group> groups, int count, int active, int open, int late, int waiting) {
     public record Group(String name, List<Map<String, Object>> members, int open, int late) {}
 

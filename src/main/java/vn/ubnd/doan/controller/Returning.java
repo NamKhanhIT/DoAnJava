@@ -10,10 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.Map;
 
-/**
- * Trợ giúp cho màn đăng nhập (design-template bf-login, bf-login-back, bf-login-err):
- * nhớ người đã vào trên máy này để hiện "Chào mừng quay trở lại", kiểm tra dạng email trước khi gửi đi.
- */
+// Nhớ người đã đăng nhập trên máy này
 final class Returning {
     static final String COOKIE = "da_vao";
     private static final int ONE_YEAR = 365 * 24 * 3600;
@@ -21,12 +18,12 @@ final class Returning {
 
     private Returning() {}
 
-    /** Email phải có phần tên, dấu @ và tên miền có ít nhất một dấu chấm. */
+    // Email phải có phần tên, dấu @ và tên miền có ít nhất một dấu chấm
     static boolean emailLooksValid(String email) {
         return email != null && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+");
     }
 
-    /** Chỉ nhớ người đã vào khi họ tích "Ghi nhớ đăng nhập 14 ngày" (máy ở UBND thường dùng chung). */
+    // Chỉ nhớ khi người dùng tích "Ghi nhớ đăng nhập"
     static boolean keepsReturning(String rememberParam) {
         return "true".equals(rememberParam);
     }
@@ -35,7 +32,7 @@ final class Returning {
         return Base64.getUrlEncoder().withoutPadding().encodeToString((name + "\n" + email).getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Tên, email và hai chữ đầu của tên gọi; null khi cookie không hợp lệ. */
+    // Tên, email và hai chữ đầu của tên gọi; null khi cookie không hợp lệ
     static Map<String, String> decode(String value) {
         if (value == null || value.isBlank()) return null;
         try {

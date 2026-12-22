@@ -1,5 +1,5 @@
-<%-- Các ô của biểu mẫu tạo và sửa lịch. Có biến event là đang sửa: mọi ô phải điền sẵn, ô thiếu sẽ bị ghi trống. --%>
-<%-- Hộp chọn người (tags/chonNguoi.tag) cần staffByDept; trang lịch chưa có thì tự nhóm theo phòng ở đây. --%>
+<%-- Các ô của biểu mẫu tạo và sửa lịch --%>
+<%-- Hộp chọn người cần staffByDept; trang lịch chưa có thì tự nhóm theo phòng ở đây --%>
 <c:if test="${empty staffByDept}">
     <jsp:useBean id="nhomPhong" class="java.util.LinkedHashMap"/>
     <c:forEach var="d" items="${departments}"><c:set target="${nhomPhong}" property="${d.key}" value="${workspace.users.stream().filter(u -> u.dept eq d.key and u.status eq 'active').toList()}"/></c:forEach>
@@ -20,7 +20,7 @@
         <option value="shared">Người được mời cùng xem</option>
         <option value="personal" <c:if test="${event.scope eq 'personal'}">selected</c:if>>Chỉ chủ trì và người tạo</option></select></div>
 </div>
-<%-- Ô doc trống gửi kèm để bỏ hết văn bản vẫn lưu được. Văn bản đã gắn mà người sửa không xem được vẫn hiện một dòng, không tự mất. --%>
+<%-- Ô doc trống gửi kèm để bỏ hết văn bản vẫn lưu được --%>
 <fieldset class="fld chon-vb" data-chon-vb><legend>Văn bản kèm theo</legend><input type="hidden" name="doc" value="">
     <c:set var="maVanBan" value="${workspace.docs.stream().map(x -> x.id).toList()}"/>
     <input type="search" aria-label="Lọc văn bản" placeholder="Lọc theo số hiệu hoặc tên" data-loc hidden>

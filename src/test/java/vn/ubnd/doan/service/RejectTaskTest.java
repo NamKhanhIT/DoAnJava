@@ -17,7 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** "Giao chưa đúng" và sửa việc đã giao. */
+// "Giao chưa đúng" và sửa việc đã giao
 class RejectTaskTest {
     private static final String DUE = "2026-11-05T17:00";
 

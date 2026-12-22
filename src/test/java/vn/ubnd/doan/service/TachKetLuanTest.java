@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Ba kết luận mẫu tự soạn trong docs/nghien-cuu/02-van-ban-ket-luan-hop.md. */
+// Kiểm tra tách ba kết luận mẫu
 class TachKetLuanTest {
     private static final String MAU_1 = "(1) Ghi nhận kết quả thu ngân sách hai tháng đầu năm, biểu dương các thôn rà soát xong sớm. "
         + "(2) Giao Phòng Kinh tế chủ trì, phối hợp với Văn phòng HĐND và UBND, Công an xã và các trưởng thôn rà soát điểm đổ rác tự phát, "
@@ -28,7 +28,7 @@ class TachKetLuanTest {
         + "báo cáo trong quý II. "
         + "(4) Các nội dung khác thực hiện theo chương trình công tác tháng.";
 
-    /** Tên phòng như trong dữ liệu của xã, có gạch ngang dài. */
+    // Tên phòng như trong dữ liệu của xã, có gạch ngang dài
     private static Map<String, String> phong() {
         Map<String, String> phong = new LinkedHashMap<>();
         phong.put("ld", "Lãnh đạo UBND xã");

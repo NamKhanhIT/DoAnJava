@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.UserAccount;
 
-/** DAO CRUD bảng users trên PostgreSQL (dùng PreparedStatement). */
+// Đọc và ghi bảng trong PostgreSQL
 public final class UserDAO {
     private static final String COLUMNS =
         "user_id, tenant_id, dept_id, ho_ten, chuc_vu, vai_tro, email, dien_thoai, trang_thai, mau_avatar";

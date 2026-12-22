@@ -11,7 +11,7 @@
     <a class="tab" href="<c:url value='/van-ban?huong=out'/>" <c:if test="${docTab eq 'out'}">aria-current="page"</c:if>>Văn bản đi<span class="sb-cnt">${docCounts.out}</span></a>
     <a class="tab" href="<c:url value='/van-ban?chua-doc=1'/>" <c:if test="${docTab eq 'unseen'}">aria-current="page"</c:if>>Chưa đọc<span class="sb-cnt">${docCounts.unseen}</span></a>
 </nav>
-<%-- Điện thoại: chưa chọn thì hiện danh sách, đã chọn (?id=) thì chỉ hiện văn bản kèm nút quay lại. --%>
+<%-- Điện thoại: chưa chọn thì hiện danh sách, đã chọn thì chỉ hiện văn bản kèm nút quay lại --%>
 <div class="card vb-kho${empty param.id ? '' : ' dang-xem'}">
 <section class="vb-ds" aria-label="Danh sách văn bản">
     <form method="get" role="search" action="<c:url value='/van-ban'/>">

@@ -9,10 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import vn.ubnd.doan.service.J;
 
-/**
- * Cán bộ, phòng ban và bàn giao: dựng dữ liệu hiển thị từ danh sách đã lọc quyền.
- * Số liệu việc chỉ tính trên các việc người xem được thấy.
- */
+// Cán bộ, phòng ban và bàn giao
 public final class People {
     public static final Map<String, String> STATUS = Map.of("active", "Đang làm việc", "invited", "Chờ kích hoạt",
         "suspended", "Tạm ngưng", "cancelled", "Đã hủy lời mời");
@@ -20,7 +17,7 @@ public final class People {
 
     private People() {}
 
-    /** Mỗi phòng kèm thành viên và khối lượng việc: đang mở, trễ hạn, chờ duyệt, đã xong. */
+    // Mỗi phòng kèm thành viên và khối lượng việc
     public static List<Map<String, Object>> departments(List<JsonObject> depts, List<JsonObject> users,
             List<JsonObject> tasks, LocalDateTime now) {
         List<Map<String, Object>> result = new ArrayList<>();
@@ -50,7 +47,7 @@ public final class People {
         return result;
     }
 
-    /** Một cán bộ kèm số việc theo trạng thái. */
+    // Một cán bộ kèm số việc theo trạng thái
     public static Map<String, Object> member(JsonObject user, List<JsonObject> tasks, LocalDateTime now) {
         String uid = J.s(user, "id");
         int open = 0;
@@ -77,10 +74,7 @@ public final class People {
         return row;
     }
 
-    /**
-     * Phần việc đang mở của một cán bộ cần bàn giao trước khi tạm ngưng tài khoản,
-     * kèm người nhận hợp lệ (đang làm việc, cùng phòng với việc, khác người bàn giao).
-     */
+    // Việc đang mở của người nghỉ và người có thể nhận
     public static List<Map<String, Object>> handover(String uid, List<JsonObject> users, List<JsonObject> tasks) {
         List<Map<String, Object>> rows = new ArrayList<>();
         for (JsonObject task : tasks) {

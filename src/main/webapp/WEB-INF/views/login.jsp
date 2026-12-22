@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Đăng nhập hai bước: email và mật khẩu, sau đó mã 6 số. Máy chủ dùng chung (shared) thì không có bước mã. --%>
+<%-- Đăng nhập hai bước: email và mật khẩu, sau đó mã 6 số --%>
 <c:set var="quenThuoc" value="${not empty returning and not emailInvalid}"/>
 <c:set var="emailDaNhap" value="${pageContext.request.method eq 'POST' ? param.email : ''}"/>
 <c:set var="canHoTro" value="${otpStep}"/>

@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Sau khi mời: hiện liên kết kích hoạt để người mời tự gửi. Nút sao chép chạy nhờ app.js (data-copy-brief). --%>
+<%-- Sau khi mời: hiện liên kết kích hoạt để người mời tự gửi --%>
 <c:set var="activationPort" value="${(pageContext.request.scheme eq 'http' and pageContext.request.serverPort eq 80) or (pageContext.request.scheme eq 'https' and pageContext.request.serverPort eq 443) ? '' : ':'.concat(pageContext.request.serverPort)}"/>
 <c:set var="activationUrl" value="${pageContext.request.scheme}://${pageContext.request.serverName}${activationPort}${pageContext.request.contextPath}/kich-hoat?token=${invited.activation.token}"/>
 <%@ include file="parts/lang-dau.jspf" %>

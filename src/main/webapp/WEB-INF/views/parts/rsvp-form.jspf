@@ -1,6 +1,4 @@
-<%-- Trả lời lời mời. Tham dự: một nút. Từ chối: mở ô nhập lý do (bắt buộc).
-     Đã từ chối và có lý do thì chỉ còn sửa lý do; từ chối cũ chưa có lý do vẫn hiện nút Tham dự để sửa lại.
-     Biến: rid (mã lịch), mine (câu trả lời hiện tại), note (lý do đã gửi), back (trang quay lại, có thể rỗng). --%>
+<%-- Trả lời lời mời --%>
 <div class="rsvp">
     <c:if test="${mine eq 'declined'}"><p class="do">Bạn đã từ chối<c:if test="${not empty note}">, lý do: <c:out value="${note}"/></c:if><c:if test="${empty note}"> nhưng chưa ghi lý do</c:if>.</p></c:if>
     <c:if test="${mine ne 'declined' or empty note}">

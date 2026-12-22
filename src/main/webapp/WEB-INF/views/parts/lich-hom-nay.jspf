@@ -1,4 +1,4 @@
-<%-- Lịch hôm nay vẽ trên lưới giờ, dùng ở Tổng quan và Việc cần xử lý. Dữ liệu: board.agenda. --%>
+<%-- Lịch hôm nay vẽ trên lưới giờ, dùng ở Tổng quan và Việc cần xử lý --%>
 <div class="dau"><h2 id="lich-h">Lịch hôm nay</h2><a class="link" href="<c:url value='/lich'/>">Xem cả tuần</a></div>
 <c:choose>
     <c:when test="${empty b.agenda.events}"><p class="muted">Hôm nay bạn không có lịch.</p></c:when>

@@ -1,8 +1,8 @@
-/* Trang trợ lý, ba cột: lịch sử hỏi | hỏi đáp | đã tra cứu (assistant.jsp, assets/tro-ly.js). */
+/* Trang trợ lý, ba cột: lịch sử hỏi | hỏi đáp | đã tra cứu */
 
 .page:has(> .tl) { max-width: none; margin: 0; padding: 0; }
 .tl { display: grid; grid-template-columns: minmax(0, 1fr); height: calc(100vh / var(--phong, 1) - 60px); min-height: 480px; line-height: 1.55; }
-/* Cỡ chữ trong Cài đặt phóng to cả trang (app.css), chiều cao chia lại cho vừa màn hình. */
+/* Cỡ chữ trong Cài đặt phóng to cả trang, chiều cao chia lại cho vừa màn hình */
 html[data-co="nho"] .tl { --phong: .92; }
 html[data-co="lon"] .tl { --phong: 1.1; }
 html[data-co="rat-lon"] .tl { --phong: 1.22; }
@@ -88,7 +88,7 @@ html[data-co="rat-lon"] .tl { --phong: 1.22; }
 .sg a:hover { background: var(--mem); color: var(--nhan-dam); }
 .sg-c { flex: none; color: var(--chu-2); font-size: 14px; }
 
-/* Hỏi đáp. --sbw là bề rộng thanh cuộn do tro-ly.js đo, để thanh hỏi thẳng hàng với tin nhắn. */
+/* Hỏi đáp */
 .ledger { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .entries { position: relative; flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable both-edges; }
 .tl .entries { margin: 0 -24px; padding: 4px 24px 16px; }
@@ -220,7 +220,7 @@ button.fchip { cursor: pointer; }
 .pv-pdf { width: 100%; height: 60vh; margin-top: 14px; border: 1px solid var(--ke); }
 .pv-text { margin: 14px 0 0; padding: 12px; border: 1px solid var(--ke); border-radius: 6px; background: var(--mem); font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Màn hẹp: cột bên trượt đè lên trang. Mốc 1500 và 1200 khớp với wide(), histDocked() trong tro-ly.js. */
+/* Màn hẹp: cột bên trượt đè lên trang */
 .tl-scrim { display: none; }
 @media (max-width: 1499px) {
   .tl.panel-on { grid-template-columns: minmax(0, 1fr); }

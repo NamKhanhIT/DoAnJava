@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Khu quản trị nền tảng, ba trang dùng chung tệp này: các xã, yêu cầu hỗ trợ, nhật ký. Thanh chuyển trang nằm ở header.jspf. --%>
+<%-- Khu quản trị nền tảng, ba trang dùng chung tệp này --%>
 <c:choose>
 <c:when test="${adminTab eq 'communes'}">
 <div class="phead"><div class="phead-t"><h1>Các xã, phường đang dùng phần mềm</h1>

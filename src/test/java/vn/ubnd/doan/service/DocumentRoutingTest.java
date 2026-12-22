@@ -17,7 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Chuyển văn bản đến cho người xử lý và kết thúc văn bản. Văn bản g1 thuộc phòng vhxh, chưa giao việc. */
+// Chuyển văn bản đến cho người xử lý và kết thúc văn bản
 class DocumentRoutingTest {
     private static final String DOC = "g1";
 

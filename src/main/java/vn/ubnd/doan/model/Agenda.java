@@ -22,13 +22,9 @@ import java.util.Set;
 import java.util.function.Function;
 import vn.ubnd.doan.service.J;
 
-/**
- * Lịch công tác: bốn kiểu xem (ngày, tuần, tháng, danh sách), lịch của tôi hoặc lịch chung,
- * hạn công việc trên lịch, lời mời chờ phản hồi và cảnh báo trùng giờ.
- * Chỉ dựng dữ liệu hiển thị từ những gì service đã lọc theo quyền; không tự quyết định quyền ghi.
- */
+// Dữ liệu cho trang Lịch công tác
 public final class Agenda {
-    /** Lưới giờ chia 96 hàng, mỗi hàng 15 phút. */
+    // Lưới giờ chia 96 hàng, mỗi hàng 15 phút
     public static final int SLOTS = 96;
     private static final int MAX_LANES = 4;
     static final String[] WEEKDAYS = {"Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"};
@@ -37,20 +33,13 @@ public final class Agenda {
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Map<String, String> VIEWS = ordered("ngay", "Ngày", "tuan", "Tuần", "thang", "Tháng", "ds", "Danh sách");
     private static final Map<String, String> SCOPES = ordered("toi", "Lịch của tôi", "chung", "Lịch chung");
-    /**
-     * Nhãn phản hồi tham dự: chỉ còn Tham dự hoặc Từ chối. Giá trị cũ "tentative"/"maybe" (nút Chờ đã gỡ)
-     * được coi như chưa phản hồi, nên lời mời đó hiện lại trong "Lời mời chờ phản hồi".
-     */
+    // Nhãn phản hồi tham dự: chỉ còn Tham dự hoặc Từ chối
     public static final Map<String, String> RSVP = ordered("accepted", "Tham dự", "declined", "Từ chối",
         "pending", "Chưa phản hồi", "tentative", "Chưa phản hồi", "maybe", "Chưa phản hồi");
 
     private Agenda() {}
 
-    /**
-     * Bộ lọc đọc từ tham số truy vấn; giá trị lạ đưa về mặc định.
-     * xem=ngay|tuan|thang|ds, ngay=yyyy-MM-dd (nhận cả tham số cũ tuan), pham-vi=toi|chung,
-     * su-kien=0 ẩn sự kiện, han=0 ẩn hạn công việc, chon=mã sự kiện đang mở bên cạnh.
-     */
+    // Bộ lọc của trang lịch, đọc từ địa chỉ trang
     public record Filter(String view, LocalDate date, String scope, boolean events, boolean deadlines, String selected) {
         public static Filter from(Function<String, String> param, LocalDate today) {
             String view = VIEWS.containsKey(param.apply("xem")) ? param.apply("xem") : "tuan";
@@ -62,7 +51,7 @@ public final class Agenda {
                 !"0".equals(param.apply("han")), selected.length() > 80 ? "" : selected);
         }
 
-        /** Địa chỉ của chính trạng thái này (giữ sự kiện đang mở). */
+        // Địa chỉ của chính trạng thái này (giữ sự kiện đang mở)
         public String href() { return link(view, date, selected); }
 
         Filter with(String newView, LocalDate newDate) { return new Filter(newView, newDate, scope, events, deadlines, ""); }
@@ -83,7 +72,7 @@ public final class Agenda {
         String scoped(String newScope) { return new Filter(view, date, newScope, events, deadlines, "").href(); }
     }
 
-    /** Toàn bộ dữ liệu một màn lịch công tác cho người xem {@code uid} tại thời điểm {@code now}. */
+    // Toàn bộ dữ liệu một màn lịch công tác cho người xem uid tại thời điểm now
     public static Map<String, Object> view(List<JsonObject> allEvents, List<JsonObject> tasks, Filter f, String uid, LocalDateTime now) {
         LocalDate today = now.toLocalDate();
         List<JsonObject> events = visibleTo(allEvents, uid);
@@ -161,7 +150,7 @@ public final class Agenda {
         return result;
     }
 
-    /** Sự kiện diễn ra trong ngày, sắp theo giờ bắt đầu. Kèm phản hồi của người xem (dùng ở Tổng quan). */
+    // Sự kiện diễn ra trong ngày, sắp theo giờ bắt đầu
     public static List<Map<String, Object>> on(List<JsonObject> events, LocalDate day, String uid) {
         return visibleTo(events, uid).stream()
             .filter(event -> overlaps(event, day.atStartOfDay(), day.plusDays(1).atStartOfDay()))
@@ -175,26 +164,19 @@ public final class Agenda {
             }).toList();
     }
 
-    /**
-     * Dữ liệu trang chi tiết một sự kiện cho người xem {@code uid}: thông tin sự kiện, danh sách lịch trùng giờ,
-     * phản hồi của người xem và quyền phản hồi/sửa. Trả {@code null} khi không có sự kiện hoặc đó là lịch riêng
-     * tư của người khác (Servlet trả 404 để không lộ là sự kiện có tồn tại).
-     */
+    // Dữ liệu trang chi tiết lịch
     public static Map<String, Object> detail(List<JsonObject> allEvents, String id, String uid) {
         List<JsonObject> events = visibleTo(allEvents, uid);
         return selected(events, id == null ? "" : id.trim(), conflicts(events, uid), uid);
     }
 
-    /**
-     * Lịch riêng tư (scope = personal) chỉ chủ lịch xem được: người chủ trì hoặc người tạo.
-     * Lịch chung (shared) giữ nguyên quyền xem mà service đã lọc (chủ trì, người tạo, người được mời).
-     */
+    // Lịch riêng tư chỉ chủ lịch xem được: người chủ trì hoặc người tạo
     public static boolean visible(JsonObject event, String uid) {
         if (!personal(event)) return true;
         return uid != null && !uid.isBlank() && (uid.equals(J.s(event, "host")) || uid.equals(J.s(event, "createdBy")));
     }
 
-    /** Lịch cá nhân khi scope = personal; mọi giá trị khác (kể cả để trống ở dữ liệu cũ) coi là lịch chung. */
+    // Kiểm tra có phải lịch cá nhân không
     private static boolean personal(JsonObject event) {
         return J.s(event, "scope").equals("personal");
     }
@@ -203,7 +185,7 @@ public final class Agenda {
         return events.stream().filter(event -> visible(event, uid)).toList();
     }
 
-    /** Đọc tham số ngày; sai định dạng thì lấy ngày hôm nay. */
+    // Đọc tham số ngày; sai định dạng thì lấy ngày hôm nay
     public static LocalDate anchor(String raw, LocalDate today) {
         if (raw == null || raw.isBlank()) return today;
         try {
@@ -376,11 +358,7 @@ public final class Agenda {
         return row;
     }
 
-    /**
-     * Mã sự kiện → tên các sự kiện trùng giờ với nó, chỉ xét lịch người xem tham dự và chưa từ chối.
-     * Hai khoảng [a.start, a.end) và [b.start, b.end) trùng khi a.start &lt; b.end và b.start &lt; a.end,
-     * nên lịch kết thúc 09:00 và lịch bắt đầu 09:00 (sát mép) không bị tính là trùng.
-     */
+    // Mã sự kiện → tên các sự kiện trùng giờ với nó, chỉ xét lịch người xem tham dự và chưa từ chối
     private static Map<String, List<String>> conflicts(List<JsonObject> events, String uid) {
         List<JsonObject> mine = events.stream().filter(event -> !J.s(event, "status").equals("cancelled")
             && (uid.equals(J.s(event, "host")) || J.contains(J.a(event, "att"), uid))

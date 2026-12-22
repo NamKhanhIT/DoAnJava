@@ -21,28 +21,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import vn.ubnd.doan.service.J;
 
-/**
- * Báo cáo công việc và điểm KPI tham khảo theo người phụ trách và theo phòng ban.
- *
- * <p>Quy tắc đúng/trễ hạn giữ nguyên bản cũ: việc chờ duyệt so mốc lần nộp gần nhất, việc hoàn thành so mốc
- * duyệt cuối, việc đang mở so thời điểm hiện tại.
- *
- * <p>Điểm KPI (0–100) = 50% tỷ lệ đúng hạn + 30% tỷ lệ hoàn thành + 20% chất lượng (lần nộp không bị trả).
- * Ba phần này ứng với tiến độ, số lượng, chất lượng sản phẩm trong phần "kết quả thực hiện nhiệm vụ" của
- * Nghị định 335/2025/NĐ-CP (áp dụng từ 01/01/2026). Phần "tiêu chí chung" (phẩm chất, kỷ luật, thái độ phục vụ)
- * do lãnh đạo nhận xét nên hệ thống không tự chấm. Xếp loại tham khảo theo bốn mức của nghị định:
- * từ 90 xuất sắc, từ 70 tốt, từ 50 hoàn thành, dưới 50 không hoàn thành. Xếp loại chính thức do người có
- * thẩm quyền quyết định.
- */
+// Báo cáo công việc và điểm KPI tham khảo theo người phụ trách và theo phòng ban
 public final class Reports {
     private Reports() {}
 
-    /** Trọng số KPI (phần trăm), cộng lại đúng 100. */
+    // Trọng số KPI (phần trăm), cộng lại đúng 100
     public static final int WEIGHT_ON_TIME = 50;
     public static final int WEIGHT_COMPLETION = 30;
     public static final int WEIGHT_QUALITY = 20;
 
-    /** Bốn mức xếp loại, từ cao xuống thấp (khóa dùng cho màu trên giao diện). */
+    // Bốn mức xếp loại, từ cao xuống thấp (khóa dùng cho màu trên giao diện)
     public static final Map<String, String> GRADES = new LinkedHashMap<>();
     static {
         GRADES.put("a", "Hoàn thành xuất sắc nhiệm vụ");
@@ -51,10 +39,7 @@ public final class Reports {
         GRADES.put("d", "Không hoàn thành nhiệm vụ");
     }
 
-    /**
-     * Lấy các việc cần báo cáo: thuộc kỳ (xem {@link KyBaoCao#coViec}), đúng phòng, đúng người phụ trách.
-     * Phòng hoặc người để trống là lấy tất cả. Bản nháp chưa giao nên không tính.
-     */
+    // Lấy các việc cần báo cáo: thuộc kỳ, đúng phòng, đúng người phụ trách
     public static JsonArray filter(JsonArray tasks, JsonArray users, KyBaoCao period, String dept, String owner) {
         Map<String, String> userDept = userDepts(users);
         JsonArray result = new JsonArray();
@@ -80,11 +65,7 @@ public final class Reports {
         return result;
     }
 
-    /**
-     * Tổng hợp theo phòng ban. Phòng của một việc lấy theo trường {@code dept} của việc; việc cũ chưa ghi phòng
-     * thì lấy theo phòng của người phụ trách. Điểm KPI của phòng tính trên tổng số liệu của phòng,
-     * không lấy trung bình điểm từng người (người ít việc không kéo lệch điểm cả phòng).
-     */
+    // Tổng hợp theo phòng ban
     public static List<Map<String, Object>> departments(JsonArray tasks, JsonArray depts, JsonArray users, LocalDateTime now) {
         Map<String, String> deptNames = new LinkedHashMap<>();
         for (JsonElement dept : depts) deptNames.put(J.s(dept.getAsJsonObject(), "id"), J.s(dept.getAsJsonObject(), "name"));
@@ -112,7 +93,7 @@ public final class Reports {
         return dept.isBlank() ? userDept.getOrDefault(J.s(task, "owner"), "") : dept;
     }
 
-    /** Dòng tổng cộng của toàn bộ phạm vi đang xem (cả cơ quan nếu người xem là lãnh đạo). */
+    // Dòng tổng cộng của toàn bộ phạm vi đang xem
     public static Map<String, Object> total(List<Map<String, Object>> rows) {
         Counts sum = new Counts();
         for (Map<String, Object> row : rows) {
@@ -130,7 +111,7 @@ public final class Reports {
         return sum.asRow("", "Toàn bộ phạm vi");
     }
 
-    /** Các con số trong câu tóm tắt đầu trang báo cáo. {@code judged}: số việc đã đến lúc xét hạn. */
+    // Các con số trong câu tóm tắt đầu trang báo cáo. judged
     public static Map<String, Object> summary(Map<String, Object> total) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("done", total.get("approved"));
@@ -141,7 +122,7 @@ public final class Reports {
         return result;
     }
 
-    /** Số việc theo mức ưu tiên từ cao xuống thấp, mỗi việc một ô vuông. Mức không có việc thì bỏ qua. */
+    // Số việc theo mức ưu tiên từ cao xuống thấp, mỗi việc một ô vuông
     public static List<Map<String, Object>> priorities(JsonArray tasks, LocalDateTime now) {
         List<Map<String, Object>> result = new ArrayList<>();
         for (String priority : List.of("urgent", "high", "med", "low")) {
@@ -154,7 +135,7 @@ public final class Reports {
         return result;
     }
 
-    /** Văn bản đến theo nơi gửi: 5 nơi gửi nhiều nhất, còn lại gộp vào "Cơ quan khác". {@code pct} so với dòng dài nhất. */
+    // Văn bản đến theo nơi gửi
     public static Map<String, Object> senders(List<JsonObject> docs) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         int other = 0;
@@ -174,10 +155,7 @@ public final class Reports {
         return Map.of("total", docs.size(), "rows", rows);
     }
 
-    /**
-     * Số cán bộ ở từng mức xếp loại, và có vượt hạn mức hay không: số "xuất sắc" không quá 20% số "tốt"
-     * trong cùng cơ quan (Nghị định 335/2025/NĐ-CP). Cán bộ chưa có việc không được tính.
-     */
+    // Số cán bộ ở từng mức xếp loại
     public static Map<String, Object> grades(List<Map<String, Object>> rows) {
         Map<String, Integer> count = new LinkedHashMap<>();
         GRADES.keySet().forEach(key -> count.put(key, 0));
@@ -197,11 +175,7 @@ public final class Reports {
         return (int) Math.round(WEIGHT_ON_TIME * timeliness + WEIGHT_COMPLETION * completion + WEIGHT_QUALITY * quality);
     }
 
-    /**
-     * Một việc được tính vào điểm thế nào, để người xem kiểm lại điểm: mốc so hạn (việc chờ duyệt lấy lần nộp gần
-     * nhất, việc đã duyệt lấy lúc duyệt, việc đang làm lấy thời điểm hiện tại), kết quả tiến độ ({@code timing}:
-     * ok đúng hạn, late trễ, wait chưa tính) và số lần nộp, số lần bị trả.
-     */
+    // Cách tính điểm của một việc
     static Map<String, Object> check(JsonObject task, LocalDateTime now) {
         String status = J.s(task, "st");
         JsonArray submissions = J.a(task, "subs");
@@ -248,18 +222,18 @@ public final class Reports {
         return row;
     }
 
-    /** Việc chưa xong mà đã trễ. */
+    // Việc chưa xong mà đã trễ
     private static boolean openLate(Map<String, Object> check) {
         return check.get("timing").equals("late") && !(Boolean) check.get("done");
     }
 
-    /** Khoảng trễ dễ đọc: "5 giờ" dưới một ngày, còn lại tính theo ngày. */
+    // Khoảng trễ dễ đọc: "5 giờ" dưới một ngày, còn lại tính theo ngày
     private static String overdue(LocalDateTime due, LocalDateTime reference) {
         long hours = Math.max(1, Duration.between(due, reference).toHours());
         return hours < 24 ? hours + " giờ" : hours / 24 + " ngày";
     }
 
-    /** Khóa mức xếp loại: a từ 90, b từ 70, c từ 50, d dưới 50. */
+    // Khóa mức xếp loại: a từ 90, b từ 70, c từ 50, d dưới 50
     public static String grade(int score) {
         if (score >= 90) return "a";
         if (score >= 70) return "b";
@@ -273,7 +247,7 @@ public final class Reports {
 
     // ---- Xuất Excel (.xlsx) ----
 
-    /** Cột của tệp Excel: tiêu đề và khóa trong dòng báo cáo. */
+    // Cột của tệp Excel: tiêu đề và khóa trong dòng báo cáo
     private static final String[][] COLUMNS = {
         {"Tên", "person"}, {"Điểm KPI", "score"}, {"Xếp loại tham khảo", "rating"}, {"Số cán bộ", "people"},
         {"Được giao", "total"}, {"Đã duyệt", "approved"}, {"Tỷ lệ hoàn thành (%)", "donePct"},
@@ -282,11 +256,7 @@ public final class Reports {
         {"Số lần nộp", "submitted"}, {"Số lần bị trả", "returned"}, {"Chất lượng (%)", "qualityPct"},
         {"Đang mở", "open"}, {"Chờ duyệt", "review"}};
 
-    /**
-     * Tệp Excel thật (Office Open XML) gồm hai trang "Cán bộ" và "Phòng ban", mỗi trang có dòng tổng in đậm.
-     * Viết tay bằng java.util.zip để không thêm thư viện: một tệp .xlsx là tệp zip chứa vài tệp XML.
-     * Chữ ghi dạng chuỗi (inlineStr) nên Excel không bao giờ hiểu thành công thức.
-     */
+    // Tệp Excel thật gồm hai trang "Cán bộ" và "Phòng ban", mỗi trang có dòng tổng in đậm
     public static byte[] xlsx(List<Map<String, Object>> rows, List<Map<String, Object>> departments, Map<String, Object> total) {
         String ns = "xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"";
         String rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -331,7 +301,7 @@ public final class Reports {
         zip.closeEntry();
     }
 
-    /** Một trang tính: dòng tiêu đề cố định khi cuộn, các dòng dữ liệu, dòng tổng. */
+    // Một trang tính: dòng tiêu đề cố định khi cuộn, các dòng dữ liệu, dòng tổng
     private static String sheet(String ns, List<Map<String, Object>> rows, Map<String, Object> total) {
         StringBuilder out = new StringBuilder("<worksheet ").append(ns).append("><sheetViews><sheetView workbookViewId=\"0\">"
             + "<pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>"
@@ -353,7 +323,7 @@ public final class Reports {
         out.append("</row>");
     }
 
-    /** Một ô: số ghi thẳng, chữ ghi dạng inlineStr đã thoát ký tự XML. Dùng được đến cột Z (26 cột). */
+    // Một ô: số ghi thẳng, chữ ghi dạng inlineStr đã thoát ký tự XML
     private static void cell(StringBuilder out, int c, int r, Object value, int style) {
         out.append("<c r=\"").append((char) ('A' + c)).append(r).append('"');
         if (style > 0) out.append(" s=\"").append(style).append('"');
@@ -361,7 +331,7 @@ public final class Reports {
         else out.append(" t=\"inlineStr\"><is><t xml:space=\"preserve\">").append(xml(value)).append("</t></is></c>");
     }
 
-    /** Thoát ký tự đặc biệt của XML và bỏ ký tự điều khiển XML không cho phép. */
+    // Thoát ký tự đặc biệt của XML và bỏ ký tự điều khiển XML không cho phép
     static String xml(Object value) {
         String text = value == null ? "" : value.toString();
         StringBuilder out = new StringBuilder(text.length());

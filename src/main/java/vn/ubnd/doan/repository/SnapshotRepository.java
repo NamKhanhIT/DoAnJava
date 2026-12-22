@@ -11,7 +11,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import vn.ubnd.doan.dal.StateStore;
 
-/** Stores one workspace snapshot and holds the writer lock for this application instance. */
+// Lưu một bản dữ liệu và giữ khóa ghi
 public final class SnapshotRepository implements StateStore {
     private final Path directory;
     private final FileChannel lockChannel;

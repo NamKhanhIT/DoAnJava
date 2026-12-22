@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Văn thư ghi sổ văn bản đến, tải tệp gốc; hệ thống nhắc văn bản chưa giao; lịch gắn nhiều văn bản. */
+// Văn thư ghi sổ văn bản đến, tải tệp gốc
 class IncomingDocumentTest {
     @TempDir Path data;
     private final UxClockTest.MutableClock clock = new UxClockTest.MutableClock();   // 08:30 ngày 29/10/2026

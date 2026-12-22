@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Cán bộ / Tài khoản sử dụng (bảng users). */
+// Thực thể Cán bộ / Tài khoản sử dụng (bảng users)
 public class UserAccount {
     private String id;
     private String tenantId;

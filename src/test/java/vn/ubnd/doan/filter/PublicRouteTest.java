@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-/** Kiểm tra phân loại đường dẫn công khai, đường dẫn gốc và Cache-Control. */
+// Kiểm tra phân loại đường dẫn công khai, đường dẫn gốc và Cache-Control
 class PublicRouteTest {
     @Test
     void businessRoutesAndLookalikesRequireSession() {

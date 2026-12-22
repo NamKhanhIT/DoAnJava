@@ -3,19 +3,15 @@ package vn.ubnd.doan.dal;
 import java.io.IOException;
 import java.nio.file.Path;
 
-/**
- * Seam lưu trữ trạng thái của ứng dụng.
- * Cho phép thay thế adapter (file JSON cục bộ cho test hoặc PostgreSQL qua JDBC)
- * mà không phải sửa logic nghiệp vụ trong WorkspaceService.
- */
+// Nơi lưu dữ liệu của phần mềm
 public interface StateStore extends AutoCloseable {
-    /** Thư mục dùng để lưu tệp đính kèm tải lên. */
+    // Thư mục dùng để lưu tệp đính kèm tải lên
     Path directory();
 
-    /** Đọc bản chụp JSON hiện tại, trả null nếu kho chưa có dữ liệu. */
+    // Đọc bản chụp JSON hiện tại, trả null nếu kho chưa có dữ liệu
     String load() throws IOException;
 
-    /** Lưu bản chụp JSON mới (kèm đồng bộ sang các bảng quan hệ nếu dùng adapter PostgreSQL). */
+    // Lưu bản chụp JSON mới
     void save(String json) throws IOException;
 
     @Override

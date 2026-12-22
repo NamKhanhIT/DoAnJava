@@ -1,4 +1,4 @@
-/* Tiện ích dùng ở nhiều trang: ô tìm và phân trang, chuông thông báo, thông báo thành công. */
+/* Tiện ích dùng ở nhiều trang */
 .list-card { overflow: hidden; }
 .list-controls { padding: 14px 20px; border-bottom: 1px solid var(--ke); }
 .list-controls form { display: flex; gap: 8px; margin: 0; }

@@ -12,7 +12,7 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Tổng hợp từ dữ liệu đã phân quyền, không thay đổi trạng thái của văn bản. */
+// Tổng hợp từ dữ liệu đã phân quyền, không thay đổi trạng thái của văn bản
 public record DocumentFollowUp(List<Map<String, Object>> tasks, List<Map<String, Object>> events,
         int done, int late, int pending, String deadline, String tone, String hint,
         String nextId, String nextTitle, String brief) {

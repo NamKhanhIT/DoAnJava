@@ -1,4 +1,4 @@
-// Bảng nháp kết luận: chọn phòng nào thì chỉ hiện người của phòng đó. Tắt JavaScript bảng vẫn dùng được.
+// Chọn phòng nào thì chỉ hiện người của phòng đó
 document.querySelectorAll('[data-bang-nhap] .bn-bang tbody tr').forEach((dong) => {
   const phong = dong.querySelector('[data-phong]');
   const nguoi = dong.querySelector('[data-nguoi]');

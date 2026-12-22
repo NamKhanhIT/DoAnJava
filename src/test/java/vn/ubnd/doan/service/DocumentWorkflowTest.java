@@ -12,7 +12,7 @@ import java.time.ZoneId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Kiểm thử hồi quy quy trình văn bản đến, văn bản đi và xuất bản việc bản nháp. */
+// Kiểm tra các quy trình chính
 final class DocumentWorkflowTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");

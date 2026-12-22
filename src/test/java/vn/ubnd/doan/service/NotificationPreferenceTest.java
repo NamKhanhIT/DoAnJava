@@ -16,7 +16,7 @@ import static vn.ubnd.doan.service.UxClockTest.login;
 import static vn.ubnd.doan.service.UxClockTest.rejected;
 import static vn.ubnd.doan.service.UxClockTest.task;
 
-/** Công tắc "Trong ứng dụng" ở trang Cấu hình phải quyết định người dùng có nhận thông báo hay không. */
+// Kiểm tra công tắc thông báo
 class NotificationPreferenceTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final String DUE = "2026-10-29T10:00";

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import vn.ubnd.doan.model.DocumentRecord;
 
-/** DAO CRUD bảng documents trên PostgreSQL. */
+// Đọc và ghi bảng trong PostgreSQL
 public final class DocumentDAO {
     private static final String COLUMNS =
         "doc_id, tenant_id, huong, so_ky_hieu, trich_yeu, co_quan, ngay_vb, han_xu_ly, dept_id, author_id, approver_id, trang_thai, tom_tat";

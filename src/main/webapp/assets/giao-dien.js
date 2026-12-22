@@ -1,4 +1,4 @@
-// Giao diện chọn ở trang Cấu hình (sáng/tối/theo hệ thống, cỡ chữ, phông chữ) và menu thu gọn, lưu trên máy này.
+// Áp dụng giao diện đã chọn trên máy này
 // Tệp nạp trong <head> không có defer để áp dụng trước khi trang hiện ra, tránh nháy màu sáng.
 (() => {
   const root = document.documentElement;

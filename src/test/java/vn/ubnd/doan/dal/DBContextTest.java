@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
-/** Kiểm tra cấu hình DBContext và tính thay thế được của seam StateStore. */
+// Kiểm tra cấu hình kết nối cơ sở dữ liệu
 class DBContextTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-25T02:15:00Z"), ZoneOffset.UTC);

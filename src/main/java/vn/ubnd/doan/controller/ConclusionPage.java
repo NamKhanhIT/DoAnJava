@@ -10,14 +10,14 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Dữ liệu cho khối kết luận và bảng nháp, dùng chung ở trang chi tiết lịch và chi tiết văn bản. */
+// Dữ liệu cho khối kết luận và bảng nháp, dùng chung ở trang chi tiết lịch và chi tiết văn bản
 final class ConclusionPage {
-    /** Lỗi khi giao, giữ qua một lần chuyển trang để hiện cạnh bảng nháp vừa lưu. */
+    // Lỗi khi giao, giữ qua một lần chuyển trang để hiện cạnh bảng nháp vừa lưu
     static final String ERROR = "conclusionError";
 
     private ConclusionPage() {}
 
-    /** link là trường nối trong công việc: "event" hoặc "doc". */
+    // Dữ liệu kết luận của lịch họp hoặc văn bản
     static void prepare(HttpServletRequest request, WorkspacePage.Context ctx, JsonObject actions, String link, String id) {
         request.setAttribute("maySplit", J.b(actions, "maySplit"));
         request.setAttribute("mayAssignAll", J.b(actions, "mayAssignAll"));

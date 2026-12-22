@@ -25,10 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
-/**
- * Chạy trên PostgreSQL thật khi đặt UBND_TEST_DB_URL (và _USER, _PASSWORD).
- * CSDL này bị xóa sạch trước mỗi ca nên tên phải kết thúc bằng "_test".
- */
+// Chạy trên PostgreSQL thật khi đặt UBND_TEST_DB_URL
 @EnabledIfEnvironmentVariable(named = "UBND_TEST_DB_URL", matches = ".+_test(\\?.*)?")
 class PostgresStoreTest {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-25T02:15:00Z"), ZoneOffset.UTC);

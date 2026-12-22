@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Kết luận họp hoặc văn bản đến -> bảng nháp -> giao một lần. Lịch họp do u1 tạo, u2 chủ trì, u3 dự. */
+// Kết luận họp hoặc văn bản đến -> bảng nháp -> giao một lần
 class ConclusionTest {
     private static final String KET_LUAN = "(1) Ghi nhận kết quả thu ngân sách. "
         + "(2) Phòng Văn hóa - Xã hội rà soát hộ nghèo, báo cáo trước ngày 10/11/2026. "
@@ -55,7 +55,7 @@ class ConclusionTest {
     private JsonObject conclusion() { return J.o(row(host, "events", meeting), "conclusion"); }
     private void split(String text) throws Exception { command(service, creator, "saveConclusion", "event", meeting, J.obj("text", text, "split", true)); }
 
-    /** Các dòng đang lưu, điền đủ hạn và kết quả như người dùng làm trên bảng nháp. */
+    // Các dòng đang lưu, điền đủ hạn và kết quả như người dùng làm trên bảng nháp
     private JsonArray filled() {
         JsonArray rows = new JsonArray();
         for (JsonElement raw : J.a(conclusion(), "items")) {

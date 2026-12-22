@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Chi tiết một đơn vị trong khu quản trị nền tảng. Dữ liệu: commune, provinceLabel, communeSupport. --%>
+<%-- Chi tiết một đơn vị trong khu quản trị nền tảng --%>
 <c:set var="c" value="${commune}"/>
 <c:set var="paused" value="${c.status eq 'paused'}"/>
 <c:set var="daDung" value="${not empty c.since and c.since ne '—'}"/>
@@ -8,7 +8,7 @@
 <div class="phead">
   <div class="phead-t"><h1><c:out value="${empty c.display ? c.name : c.display}"/></h1>
     <p class="psub"><c:out value="${empty c.province ? 'Chưa ghi tỉnh' : provinceLabel}"/><c:if test="${daDung}">, bắt đầu dùng từ <c:out value="${fn:replace(c.since, '-', '/')}"/></c:if></p></div>
-  <%-- Một form, mỗi nút gửi một trạng thái mới. Nút tạm dừng hỏi lại trước khi gửi (app.js, data-confirm). --%>
+  <%-- Một form, mỗi nút gửi một trạng thái mới --%>
   <form class="actions" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
     <input type="hidden" name="action" value="updateCommune"><input type="hidden" name="id" value="<c:out value='${c.id}'/>">
     <input type="hidden" name="back" value="/quan-tri/xa?id=<c:out value='${c.id}'/>">

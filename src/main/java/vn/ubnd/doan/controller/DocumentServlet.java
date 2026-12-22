@@ -14,7 +14,7 @@ import vn.ubnd.doan.model.IncomingSample;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Phân hệ văn bản: sổ văn bản đến/đi, tiếp nhận văn bản đến, chi tiết và soạn văn bản đi. */
+// Phân hệ văn bản: sổ văn bản đến/đi, tiếp nhận văn bản đến, chi tiết và soạn văn bản đi
 @WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan"})
 public final class DocumentServlet extends HttpServlet {
     private static final int PAGE_SIZE = 7;

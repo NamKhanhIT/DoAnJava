@@ -1,10 +1,10 @@
 package vn.ubnd.doan.dal;
 
-/** Chuẩn hóa chuỗi trước khi ghi vào cột VARCHAR của PostgreSQL. */
+// Chuẩn hóa chuỗi trước khi ghi vào cột VARCHAR của PostgreSQL
 final class SqlText {
     private SqlText() {}
 
-    /** Bỏ ký tự NUL (PostgreSQL không nhận) và cắt vừa cột, không cắt đôi một emoji. */
+    // Bỏ ký tự NUL và cắt vừa cột, không cắt đôi một emoji
     static String cut(String value, int max) {
         if (value == null) return "";
         String text = value.replace("\0", "");

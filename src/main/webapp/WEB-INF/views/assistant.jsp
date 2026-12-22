@@ -1,6 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Trang trợ lý, ba cột: lịch sử hỏi | hỏi đáp | đã tra cứu. Trang dựng khung và câu gợi ý;
-     assets/tro-ly.js gọi /tro-ly/hoi để lấy câu trả lời và lưu lịch sử trên máy này (localStorage). --%>
+<%-- Trang trợ lý, ba cột: lịch sử hỏi | hỏi đáp | đã tra cứu --%>
 <div class="tl is-blank" id="tl"
      data-uid="<c:out value='${account.id}'/>"
      data-name="<c:out value='${account.name}'/>"
@@ -92,7 +91,7 @@
             </div>
         </section>
 
-        <%-- Hỏi đáp dạng trò chuyện: câu hỏi bên phải, trợ lý trả lời bên trái, mỗi câu ghi giờ thật. --%>
+        <%-- Hỏi đáp dạng trò chuyện --%>
         <section class="ledger" id="ledger" aria-label="Hỏi đáp với trợ lý">
             <ol class="entries" id="entries"></ol>
             <div class="chat-foot" id="chatFoot"></div>
@@ -113,7 +112,7 @@
 <div class="tl-pop" id="histMenu" role="menu" hidden></div>
 <div id="tlLive" class="sr-only" aria-live="polite"></div>
 
-<%-- Đôn đốc: gửi thành ý kiến trong phiếu việc (thao tác addComment), quay lại trang trợ lý. tro-ly.js điền id và nội dung. --%>
+<%-- Đôn đốc: gửi thành ý kiến trong phiếu việc --%>
 <form id="remindForm" method="post" action="<c:url value='/thao-tac'/>" hidden><%@ include file="parts/command.jspf" %>
     <input type="hidden" name="action" value="addComment"><input type="hidden" name="id" value="">
     <input type="hidden" name="comment" value=""><input type="hidden" name="back" value="/tro-ly">

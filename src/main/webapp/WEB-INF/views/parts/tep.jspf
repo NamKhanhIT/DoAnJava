@@ -1,4 +1,4 @@
-<%-- Một tệp: đặt biến "tep" trước khi chèn. Tệp chưa lưu trong phần mềm thì chỉ hiện tên. --%>
+<%-- Một tệp: đặt biến "tep" trước khi chèn --%>
 <div class="tep"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-doc"/></svg>
     <span><b><c:out value="${tep.name}"/></b><c:if test="${not empty tep.size}"><span class="meta"><c:out value="${tep.size}"/></span></c:if></span>
     <c:if test="${tep.stored}"><c:url value="/tep" var="taiVe"><c:param name="id" value="${tep.id}"/></c:url>

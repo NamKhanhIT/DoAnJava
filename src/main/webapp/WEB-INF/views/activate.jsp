@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Kích hoạt tài khoản từ liên kết mời. Bốn trường hợp: đã quá 24 giờ, đã xong, liên kết sai, đặt mật khẩu. --%>
+<%-- Kích hoạt tài khoản từ liên kết mời --%>
 <c:set var="canHoTro" value="${true}"/>
 <%@ include file="parts/lang-dau.jspf" %>
 <c:choose>

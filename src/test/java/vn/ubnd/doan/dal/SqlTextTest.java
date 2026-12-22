@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** Chuỗi ghi vào cột VARCHAR phải vừa cột và là UTF-8 hợp lệ. */
+// Chuỗi ghi vào cột VARCHAR phải vừa cột và là UTF-8 hợp lệ
 class SqlTextTest {
     @Test
     void cutsToColumnLength() {

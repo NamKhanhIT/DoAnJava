@@ -6,7 +6,7 @@ import com.google.gson.*;
 import java.nio.file.*;
 import java.time.*;
 
-/** Real WorkspaceService with an injectable clock: security expiry never follows the frozen demo date. */
+// Kiểm tra hạn của mã, phiên và lời mời theo đồng hồ giả
 public class AuthClockTest {
     static final class MutableClock extends Clock {
         Instant current = Instant.parse("2026-10-26T00:00:00Z");

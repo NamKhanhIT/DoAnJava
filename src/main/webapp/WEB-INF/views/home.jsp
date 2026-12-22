@@ -1,6 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Tổng quan. Dữ liệu lấy từ Dashboard.build.
-     scope = all: người có quyền giao, số liệu gồm mọi việc được xem. scope = mine: chỉ việc của chính mình. --%>
+<%-- Tổng quan --%>
 <c:set var="b" value="${board}"/>
 <c:set var="cuaMinh" value="${b.scope eq 'mine'}"/>
 <c:url value="/cong-viec" var="uMo"><c:param name="pham-vi" value="${b.scope}"/></c:url>
@@ -12,9 +11,6 @@
 <c:url value="/van-ban" var="uChuaDoc"><c:param name="huong" value="in"/><c:param name="chua-doc" value="1"/></c:url>
 
 <section class="chao" aria-labelledby="chao-h">
-    <svg class="nen" viewBox="0 0 460 176" preserveAspectRatio="none" aria-hidden="true"><path d="M0 176C70 120 150 118 230 134S390 128 460 92V176z"/></svg>
-    <img class="may" src="<c:url value='/assets/img/dam-may.svg'/>" alt="" width="84" height="34">
-    <img class="nguoi" src="<c:url value='/assets/img/can-bo-chao.svg'/>" alt="" width="232" height="136">
     <div class="loi">
         <h1 id="chao-h"><c:out value="${b.greeting}"/>, <c:out value="${ui:given(account.name)}"/></h1>
         <p><c:choose>
@@ -52,8 +48,7 @@
                     <li><span class="o mau-todo"></span>Chưa thực hiện</li><li><span class="o mau-doing"></span>Đang thực hiện</li>
                     <li><span class="o mau-review"></span>Chờ duyệt</li><li><span class="o mau-late"></span>Trễ hạn</li>
                 </ul></div>
-            <%-- <wbr>: cột quá hẹp thì ngày tháng xuống dòng thay vì đè lên nhau.
-                 Ngày nào có quá 6 việc thì vẽ ô nhỏ, ba ô một hàng, để biểu đồ không cao quá. --%>
+            <%-- Cột hẹp thì ngày tháng xuống dòng --%>
             <c:set var="day" value=""/>
             <c:forEach var="d" items="${b.dueDays}"><c:if test="${d.count gt 6}"><c:set var="day" value=" day"/></c:if></c:forEach>
             <ul class="han${day}">

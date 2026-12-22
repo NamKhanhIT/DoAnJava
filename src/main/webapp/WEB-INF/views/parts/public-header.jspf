@@ -1,7 +1,7 @@
 <%-- Thanh trên của trang công khai. --%>
 <header class="ck-top">
   <div class="ck-in">
-    <a class="ck-ten" href="<c:url value='/gioi-thieu'/>"><img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="" width="57" height="38">${tenPhanMem}</a>
+    <a class="ck-ten" href="<c:url value='/gioi-thieu'/>"><img src="<c:url value='/assets/img/logo-nho.webp'/>?v=2" alt="" width="51" height="38">${tenPhanMem}</a>
     <nav aria-label="Trang công khai">
       <a href="<c:url value='/gioi-thieu'/>" <c:if test="${publicNav eq 'landing'}">aria-current="page"</c:if>>Giới thiệu</a>
       <a href="<c:url value='/chinh-sach'/>" <c:if test="${publicNav eq 'policy'}">aria-current="page"</c:if>>Chính sách bảo mật</a>

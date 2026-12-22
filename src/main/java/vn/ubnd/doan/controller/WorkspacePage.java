@@ -22,10 +22,7 @@ import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
-/**
- * Ngữ cảnh dùng chung cho các Servlet sau đăng nhập (Dashboard, Task, Document, Calendar, Report, Staff, Admin).
- * Giữ một điểm nạp dữ liệu phiên, menu và thuộc tính chung thay vì sao chép lặp lại qua từng Servlet.
- */
+// Dữ liệu dùng chung của các trang sau đăng nhập
 final class WorkspacePage {
     static final Map<String, String> STATUSES = ordered("draft", "Bản nháp", "todo", "Chưa thực hiện",
         "doing", "Đang thực hiện", "review", "Chờ duyệt", "done", "Hoàn thành");
@@ -149,7 +146,7 @@ final class WorkspacePage {
         return J.s(doc, "dir").equals("in") && !J.contains(J.a(doc, "seenBy"), uid);
     }
 
-    /** Phiên đăng nhập của người xem, giờ bắt đầu đổi sang giờ Việt Nam. */
+    // Phiên đăng nhập của người xem, giờ bắt đầu đổi sang giờ Việt Nam
     static List<Map<String, Object>> sessions(JsonObject workspace) {
         return Views.rows(J.a(workspace, "sessions")).stream().map(row -> {
             Map<String, Object> session = Views.map(row);

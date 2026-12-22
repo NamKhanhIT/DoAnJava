@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Chi tiết lịch: thông tin, trả lời lời mời, văn bản kèm, người tham dự và khối kết luận cuộc họp. --%>
+<%-- Chi tiết lịch công tác --%>
 <c:set var="daHuy" value="${event.status eq 'cancelled'}"/><c:set var="suaDuoc" value="${event.organiser and not daHuy}"/>
 <div class="phead">
     <div class="phead-t"><h1><c:out value="${event.title}"/></h1>

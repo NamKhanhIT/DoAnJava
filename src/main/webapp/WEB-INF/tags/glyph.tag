@@ -1,5 +1,5 @@
 <%@ tag pageEncoding="UTF-8" body-content="empty" %>
-<%-- Hình tròn trạng thái: st = draft | todo | doing | review | done; late = true thì viền đỏ. --%>
+<%-- Hình tròn trạng thái công việc --%>
 <%@ attribute name="st" required="true" %>
 <%@ attribute name="late" type="java.lang.Boolean" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>

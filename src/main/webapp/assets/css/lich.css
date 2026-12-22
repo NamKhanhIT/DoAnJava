@@ -1,6 +1,6 @@
-/* Lịch công tác và chi tiết lịch. Vị trí sự kiện đặt bằng lớp hàng lưới vì trang cấm style nội dòng. */
+/* Lịch công tác và chi tiết lịch */
 .mui { margin-inline: -4px; }
-/* Biểu mẫu chỉ hiện khi địa chỉ trang trỏ tới nó (#tao-lich, #sua-lich, #huy-lich). */
+/* Biểu mẫu chỉ hiện khi địa chỉ trang trỏ tới nó (#tao-lich, #sua-lich, #huy-lich) */
 .mo-khi-goi:not(:target) { display: none; }
 .lich-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .lich-bao { flex: 1 1 380px; font-size: 14.5px; }

@@ -1,4 +1,4 @@
-/* Đăng nhập, kích hoạt, kết quả mời, trang lỗi: thẻ trắng giữa nền làng quê (parts/lang-dau.jspf, lang-chan.jspf). */
+/* Đăng nhập, kích hoạt, kết quả mời, trang lỗi: thẻ trắng giữa nền làng quê */
 .lang { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px 110px; overflow: hidden; background: #EDF3F8; }
 
 /* Hình nền: đất, bụi cỏ, bên trái làng quê, bên phải trụ sở */
@@ -12,8 +12,9 @@
 /* Thẻ trắng */
 .the { position: relative; width: 100%; max-width: 420px; padding: 32px 32px 18px; border: 1px solid var(--ke); border-radius: 14px; background: var(--men); }
 .the-logo { margin-bottom: 20px; text-align: center; }
-.the-logo img { display: block; width: 210px; height: auto; margin: 0 auto; }
-.the-logo span { display: block; margin-top: 8px; font-size: 14px; color: var(--chu-2); }
+.the-logo img { display: block; width: 150px; height: auto; margin: 0 auto; }
+.the-logo strong { display: block; margin-top: 10px; font-size: 25px; font-weight: 700; line-height: 1.2; color: var(--nhan-dam); }
+.the-logo span { display: block; margin-top: 4px; font-size: 14px; color: var(--chu-2); }
 .the h1 { margin-bottom: 18px; font-size: 26px; line-height: 1.25; overflow-wrap: anywhere; }
 .the .mo-dau { margin: -8px 0 18px; color: var(--chu-2); overflow-wrap: anywhere; }
 .the .callout { margin: 0 0 16px; }
@@ -80,7 +81,7 @@
 }
 @media (max-width: 480px) {
   .the { padding: 28px 24px 14px; }
-  .the-logo img { width: 156px; }
+  .the-logo img { width: 124px; }
   .the-nav { gap: 0 18px; }
 }
 /* Màn thấp (máy tính xách tay): logo nhỏ lại, bớt khoảng trống */
@@ -88,7 +89,7 @@
   .lang { padding-block: 16px; }
   .the { padding-top: 20px; }
   .the-logo { margin-bottom: 12px; }
-  .the-logo img { width: 140px; }
+  .the-logo img { width: 104px; }
   .the-logo span { margin-top: 4px; }
   .the h1 { margin-bottom: 12px; font-size: 24px; }
   .the-nav { margin-top: 6px; }

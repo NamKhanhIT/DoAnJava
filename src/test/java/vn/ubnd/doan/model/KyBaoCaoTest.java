@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
 
-/** Kỳ báo cáo đọc từ tham số ky, tu, den. */
+// Kiểm tra kỳ báo cáo
 class KyBaoCaoTest {
     private static final LocalDate HOM_NAY = LocalDate.of(2026, 12, 22);
 

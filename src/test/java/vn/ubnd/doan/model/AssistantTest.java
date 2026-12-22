@@ -7,7 +7,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Trợ lý hỏi nhanh: mỗi câu hỏi gợi ý trả đúng dữ liệu, ô hỏi tự do lọc theo nhóm. */
+// Trợ lý hỏi nhanh: mỗi câu hỏi gợi ý trả đúng dữ liệu, ô hỏi tự do lọc theo nhóm
 class AssistantTest {
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 12, 15, 9, 0);   // thứ Ba
 

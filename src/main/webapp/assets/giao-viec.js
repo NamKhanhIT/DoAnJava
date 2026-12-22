@@ -1,6 +1,6 @@
-// Trang giao việc và ô "người phụ trách" ở form sửa việc. Tắt JavaScript thì các form vẫn gửi được.
+// Trang giao việc và sửa việc
 (() => {
-  // Form sửa việc: ô người phụ trách chỉ hiện cán bộ của phòng đang chọn; đổi hạn thì phải ghi lý do.
+  // Chỉ hiện cán bộ của phòng đang chọn
   const sua = document.getElementById('form-sua');
   if (sua) {
     const { dept, owner, due, reason } = sua.elements;
@@ -31,7 +31,7 @@
     return svg;
   };
 
-  /* Đầu việc: danh sách thêm, xóa; nội dung thật vẫn nằm ở ô checklist, mỗi dòng một đầu việc. */
+  // Đầu việc: danh sách thêm, xóa
   const dong = () => checklist.value.split('\n').map((d) => d.trim()).filter(Boolean);
   const ds = taoThe('ul', '', 'dau-viec');
   const moi = Object.assign(taoThe('input'), { type: 'text', maxLength: 300, placeholder: 'Viết đầu việc rồi bấm Thêm' });
@@ -65,7 +65,7 @@
   tim('dau-viec').append(ds);
   veDauViec();
 
-  /* Hạn: bấm mốc gợi ý là điền; báo khi rơi vào thứ Bảy, Chủ nhật hoặc ngày lễ. */
+  // Hạn: bấm mốc gợi ý là điền
   const THU = ['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'];
   const moc = [...document.querySelectorAll('[data-han]')];
   const canhBao = tim('ngay-nghi'), ngayLe = canhBao.dataset.nghi.split(' ');
@@ -85,7 +85,7 @@
   due.addEventListener('input', xetHan);
   due.addEventListener('change', xetHan);
 
-  /* Người làm: phòng đang chọn nằm trên, các phòng còn lại chỉ để chọn người phối hợp. */
+  // Người làm: phòng đang chọn nằm trên, các phòng còn lại chỉ để chọn người phối hợp
   const nhom = [...document.querySelectorAll('.nhom')];
   function chonPhong() {
     nhom.forEach((n) => {
@@ -109,7 +109,7 @@
   dept.addEventListener('change', chonPhong);
   form.addEventListener('change', (e) => { if (e.target.closest('.hang')) xetNguoi(); });
 
-  /* Dòng tóm tắt cạnh nút Giao việc. */
+  // Dòng tóm tắt cạnh nút Giao việc
   function tomTat() {
     const ten = (o) => o.closest('.hang').querySelector('b').textContent;
     const phuTrach = form.querySelector('[name=owner]:checked'), phoiHop = [...form.querySelectorAll('[name=collab]:checked')].map(ten);

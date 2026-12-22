@@ -19,7 +19,7 @@ import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.Reports;
 import vn.ubnd.doan.model.Views;
 
-/** Kiểm thử hồi quy lịch công tác, báo cáo KPI, Trợ lý và Tổng quan. */
+// Kiểm tra các quy trình chính
 final class CalendarAndReportsTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");

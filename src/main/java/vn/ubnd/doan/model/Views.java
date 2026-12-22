@@ -15,10 +15,7 @@ import java.util.List;
 import java.util.Map;
 import vn.ubnd.doan.service.J;
 
-/**
- * Chuyển dữ liệu JSON của workspace thành giá trị cho JSP và định dạng ngày giờ Việt Nam.
- * Các hàm tĩnh public cũng được đăng ký làm hàm EL trong {@code WEB-INF/ui.tld}.
- */
+// Chuyển dữ liệu JSON của workspace thành giá trị cho JSP và định dạng ngày giờ Việt Nam
 public final class Views {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -26,7 +23,7 @@ public final class Views {
 
     private Views() {}
 
-    /** Chuyển JsonElement thành Map/List/chuỗi/số để EL đọc được. */
+    // Chuyển JsonElement thành Map/List/chuỗi/số để EL đọc được
     public static Object of(JsonElement value) {
         if (value == null || value.isJsonNull()) return null;
         if (value.isJsonObject()) {
@@ -57,7 +54,7 @@ public final class Views {
         return list;
     }
 
-    /** Đọc "2026-10-30", "2026-10-30T17:00" hoặc có giây. Trả null nếu trống hoặc sai định dạng. */
+    // Đọc "2026-10-30", "2026-10-30T17:00" hoặc có giây
     public static LocalDateTime parse(String value, LocalTime dateOnlyTime) {
         if (value == null || value.isBlank()) return null;
         try {
@@ -67,13 +64,13 @@ public final class Views {
         }
     }
 
-    /** Phần ngày của một giá trị ngày giờ; null nếu trống hoặc sai định dạng. */
+    // Phần ngày của một giá trị ngày giờ; null nếu trống hoặc sai định dạng
     public static LocalDate day(String value) {
         LocalDateTime time = parse(value, LocalTime.MIN);
         return time == null ? null : time.toLocalDate();
     }
 
-    /** Hàm EL ui:dt — ngày giờ đầy đủ dd/MM/yyyy HH:mm, hoặc chỉ ngày nếu giá trị là ngày. */
+    // Hàm EL ui:dt — ngày giờ đầy đủ dd/MM/yyyy HH:mm, hoặc chỉ ngày nếu giá trị là ngày
     public static String dt(Object raw) {
         String value = raw == null ? "" : raw.toString();
         if (value.length() == 10) return d(value);
@@ -81,20 +78,20 @@ public final class Views {
         return time == null ? value : DATE_TIME.format(time);
     }
 
-    /** Hàm EL ui:d — chỉ ngày dd/MM/yyyy. */
+    // Hàm EL ui:d — chỉ ngày dd/MM/yyyy
     public static String d(Object raw) {
         String value = raw == null ? "" : raw.toString();
         LocalDateTime time = parse(value, LocalTime.MIN);
         return time == null ? value : DATE.format(time);
     }
 
-    /** Hàm EL ui:hm — giờ phút. */
+    // Hàm EL ui:hm — giờ phút
     public static String hm(Object raw) {
         LocalDateTime time = parse(raw == null ? "" : raw.toString(), LocalTime.MIN);
         return time == null ? "" : TIME.format(time);
     }
 
-    /** Hàm EL ui:initials — chữ cái đầu của họ và tên ("Hoàng Minh Đức" → "HĐ"). */
+    // Hàm EL ui:initials — chữ cái đầu của họ và tên
     public static String initials(Object raw) {
         String name = raw == null ? "" : raw.toString().trim();
         if (name.isEmpty()) return "?";
@@ -104,14 +101,14 @@ public final class Views {
         return (parts[0].substring(0, 1) + last.substring(0, 1)).toUpperCase();
     }
 
-    /** Hàm EL ui:given — tên gọi (từ cuối của họ tên) để chào: "Hoàng Minh Đức" → "Đức". */
+    // Hàm EL ui:given — tên gọi để chào: "Hoàng Minh Đức" → "Đức"
     public static String given(Object raw) {
         String name = raw == null ? "" : raw.toString().trim();
         int space = name.lastIndexOf(' ');
         return space < 0 ? name : name.substring(space + 1);
     }
 
-    /** Hàm EL ui:pct — phần trăm an toàn để dùng trong thuộc tính width của SVG. */
+    // Hàm EL ui:pct — phần trăm an toàn để dùng trong thuộc tính width của SVG
     public static int pct(Object raw) {
         try {
             int value = (int) Math.round(Double.parseDouble(String.valueOf(raw)));
@@ -121,12 +118,12 @@ public final class Views {
         }
     }
 
-    /** Hàm EL ui:token — sinh mã commandId riêng cho từng biểu mẫu trên cùng một trang. */
+    // Hàm EL ui:token — sinh mã commandId riêng cho từng biểu mẫu trên cùng một trang
     public static String token() {
         return J.token();
     }
 
-    /** Mô tả tương đối của hạn so với hiện tại: "Trễ 2 ngày", "Còn 5 giờ", "Hôm nay 17:00". */
+    // Đổi hạn thành câu như "Còn 5 giờ"
     public static String relative(LocalDateTime due, LocalDateTime now) {
         if (due == null) return "Chưa có hạn";
         Duration gap = Duration.between(now, due);
@@ -139,7 +136,7 @@ public final class Views {
         return late ? "Trễ " + amount : "Còn " + amount;
     }
 
-    /** Tên đơn vị hiện trên menu: xã của người đăng nhập (dữ liệu đã lọc chỉ còn xã đó), hoặc khu quản trị. */
+    // Tên đơn vị hiện trên menu: xã của người đăng nhập, hoặc khu quản trị
     public static Map<String, String> tenant(JsonObject workspace, JsonObject account) {
         if (J.s(account, "role").equals("admin")) return Map.of("name", "Hành chính số", "province", "Quản trị các xã");
         List<JsonObject> communes = rows(J.a(workspace, "communes"));

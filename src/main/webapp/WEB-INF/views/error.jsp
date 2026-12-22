@@ -1,10 +1,10 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="pageTitle" value="Chưa mở được trang" scope="request"/>
 <%@ include file="parts/header.jspf" %>
-<%-- Lỗi do máy chủ chuyển tới (404, 500) chưa có status, errorMessage: lấy mã từ thuộc tính lỗi của Servlet. --%>
+<%-- Lỗi do máy chủ chuyển tới chưa có status, errorMessage --%>
 <c:if test="${empty status}"><c:set var="status" value="${requestScope['jakarta.servlet.error.status_code']}"/></c:if>
 <c:if test="${empty errorMessage}"><c:set var="errorMessage" value="${status eq 404 ? 'Không tìm thấy trang này.' : 'Trang đang gặp lỗi, chưa xử lý được yêu cầu.'}"/></c:if>
-<%-- Trang lỗi thường không có menu nên dùng nền làng quê; lỗi giữa trang làm việc thì là một thẻ trong khung. --%>
+<%-- Trang lỗi thường không có menu nên dùng nền làng quê --%>
 <c:choose><c:when test="${empty menu}"><%@ include file="parts/lang-dau.jspf" %></c:when><c:otherwise><section class="err-card"></c:otherwise></c:choose>
 <h1><c:out value="${errorMessage}"/></h1>
 <p class="mo-dau"><c:choose>

@@ -7,18 +7,15 @@ import java.util.List;
 import java.util.Set;
 import vn.ubnd.doan.service.J;
 
-/**
- * Menu trái chia nhóm. Số trên từng mục đếm theo người đang đăng nhập, trên dữ liệu đã lọc quyền.
- * Mục có {@code hot} là mục cần xử lý ngay, trang hiện số trong chấm đỏ.
- */
+// Menu trái chia nhóm
 public final class Nav {
     private static final Set<String> OPEN = Set.of("todo", "doing", "review");
 
     public record Item(String key, String label, String href, String icon, long count, boolean hot) {}
 
-    /** Một nhóm thả xuống; {@code open} khi đang xem một mục trong nhóm. */
+    // Một nhóm thả xuống; open khi đang xem một mục trong nhóm
     public record Group(String key, String label, String icon, List<Item> items, boolean open) {
-        /** Số việc cần xử lý ngay, hiện cạnh tên nhóm khi nhóm đang đóng. */
+        // Số việc cần xử lý ngay, hiện cạnh tên nhóm khi nhóm đang đóng
         public long hotCount() { return items.stream().filter(Item::hot).mapToLong(Item::count).sum(); }
     }
 
@@ -26,11 +23,7 @@ public final class Nav {
 
     private Nav() {}
 
-    /**
-     * {@code canImport}: được tiếp nhận văn bản; {@code isLeader}: lãnh đạo xã, được vào Bàn giao;
-     * {@code docsOut}: số văn bản đi đang chờ người này duyệt, tính cả duyệt thay;
-     * {@code todo}: số mục ở trang Việc cần xử lý.
-     */
+    // Menu theo quyền của người đăng nhập
     public static Menu build(JsonObject workspace, JsonObject account, String current, boolean canImport, boolean isLeader,
             long docsOut, long todo, LocalDateTime now) {
         String uid = J.s(account, "id");
@@ -79,7 +72,7 @@ public final class Nav {
         return new Menu(groups, foot);
     }
 
-    /** Mục menu đang xem, suy ra từ đường dẫn và tham số {@code pham-vi}, {@code huong}; chuỗi rỗng khi không thuộc mục nào. */
+    // Mục menu đang xem, suy ra từ đường dẫn và tham số pham-vi, huong
     public static String current(String path, String scope, String direction) {
         String p = path == null ? "" : path;
         String s = scope == null ? "" : scope;

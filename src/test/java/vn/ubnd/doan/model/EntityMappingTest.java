@@ -12,7 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Kiểm tra ánh xạ dữ liệu mẫu sang các thực thể POJO trong vn.ubnd.doan.model. */
+// Kiểm tra đọc dữ liệu mẫu vào các lớp model
 class EntityMappingTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
 

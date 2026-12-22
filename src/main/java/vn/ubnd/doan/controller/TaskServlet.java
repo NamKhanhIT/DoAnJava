@@ -23,7 +23,7 @@ import vn.ubnd.doan.model.TaskBoard;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/** Phân hệ công việc: danh sách/Kanban, giao việc mới, chi tiết việc và màn chờ duyệt. */
+// Phân hệ công việc: danh sách/Kanban, giao việc mới, chi tiết việc và màn chờ duyệt
 @WebServlet({"/cong-viec", "/cong-viec/giao", "/cong-viec/chi-tiet", "/cho-duyet"})
 public final class TaskServlet extends HttpServlet {
     private static final LocalTime CLOSING = LocalTime.of(17, 0);
@@ -98,13 +98,13 @@ public final class TaskServlet extends HttpServlet {
         });
     }
 
-    /** Văn bản hoặc cuộc họp sinh ra việc. Workspace đã lọc theo quyền, nên null nghĩa là không có hoặc không được xem. */
+    // Văn bản hoặc cuộc họp sinh ra việc
     static Map<String, Object> source(JsonObject workspace, String collection, String id) {
         return Views.rows(J.a(workspace, collection)).stream()
             .filter(row -> !id.isBlank() && J.s(row, "id").equals(id)).findFirst().map(Views::map).orElse(null);
     }
 
-    /** Hạn gợi ý lúc 17 giờ. Bỏ gợi ý đã qua; {@code off} là true khi hạn rơi vào ngày nghỉ. */
+    // Hạn gợi ý lúc 17 giờ
     static List<Map<String, Object>> dueChoices(LocalDateTime now, String documentDue, Set<LocalDate> holidays) {
         LocalDate today = now.toLocalDate();
         List<Map<String, Object>> choices = new ArrayList<>();
@@ -125,7 +125,7 @@ public final class TaskServlet extends HttpServlet {
         choices.add(Map.of("label", label, "value", due.toString(), "off", !NgayLamViec.laNgayLam(due.toLocalDate(), holidays)));
     }
 
-    /** Cán bộ đang hoạt động của từng phòng được giao việc, kèm số việc đang mở và số việc trễ. */
+    // Cán bộ đang hoạt động của từng phòng được giao việc, kèm số việc đang mở và số việc trễ
     static List<Map<String, Object>> staffLoad(List<JsonObject> depts, List<JsonObject> users, List<JsonObject> tasks, LocalDateTime now) {
         List<JsonObject> active = users.stream().filter(user -> J.s(user, "status").equals("active")).toList();
         List<Map<String, Object>> result = new ArrayList<>();
@@ -142,7 +142,7 @@ public final class TaskServlet extends HttpServlet {
         return result;
     }
 
-    /** Việc đang mở ở trang duyệt: đúng mã trên địa chỉ, không thấy thì việc đầu tiên; null khi không có việc nào. */
+    // Việc đang mở ở trang duyệt
     static Map<String, Object> selected(List<Map<String, Object>> rows, String id) {
         return rows.stream().filter(row -> id.equals(row.get("id"))).findFirst()
             .orElse(rows.isEmpty() ? null : rows.getFirst());

@@ -11,11 +11,7 @@ import vn.ubnd.doan.model.Agenda;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/**
- * Phân hệ lịch công tác: xem theo ngày/tuần/tháng/danh sách và chi tiết sự kiện.
- * Tạo, sửa, hủy và phản hồi lịch vẫn gửi qua /thao-tac (WorkflowServlet); sau khi lưu, hệ thống quay về
- * /lich/chi-tiet, nơi trang chi tiết hiện cảnh báo nếu lịch vừa tạo hoặc sửa bị trùng giờ.
- */
+// Phân hệ lịch công tác
 @WebServlet({"/lich", "/lich/chi-tiet"})
 public final class CalendarServlet extends HttpServlet {
     @Override

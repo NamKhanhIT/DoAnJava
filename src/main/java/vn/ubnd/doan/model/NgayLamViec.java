@@ -9,7 +9,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import vn.ubnd.doan.service.J;
 
-/** Tính ngày làm việc: bỏ thứ Bảy, Chủ nhật và ngày nghỉ khai trong cấu hình đơn vị. */
+// Tính ngày làm việc
 public final class NgayLamViec {
     private static final DateTimeFormatter DMY = DateTimeFormatter.ofPattern("d-M-yyyy");
 
@@ -20,7 +20,7 @@ public final class NgayLamViec {
         return thu != DayOfWeek.SATURDAY && thu != DayOfWeek.SUNDAY && !nghi.contains(ngay);
     }
 
-    /** Ngày làm việc thứ {@code soNgay} sau ngày {@code tu} (không tính ngày {@code tu}). */
+    // Ngày làm việc thứ soNgay sau ngày tu (không tính ngày tu)
     public static LocalDate cong(LocalDate tu, int soNgay, Set<LocalDate> nghi) {
         LocalDate ngay = tu;
         while (soNgay > 0) {
@@ -30,7 +30,7 @@ public final class NgayLamViec {
         return ngay;
     }
 
-    /** Ngày nghỉ trong cấu hình đơn vị, dạng "01-01-2027". Dòng chưa rõ ngày như "Tháng 2-2027" được bỏ qua. */
+    // Ngày nghỉ trong cấu hình đơn vị, dạng "01-01-2027"
     public static Set<LocalDate> ngayNghi(JsonObject org) {
         Set<LocalDate> nghi = new TreeSet<>();
         for (JsonObject dong : Views.rows(J.a(org, "holidays"))) {

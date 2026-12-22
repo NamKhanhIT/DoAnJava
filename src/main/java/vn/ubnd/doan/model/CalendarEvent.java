@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Lịch công tác (bảng calendar_events). */
+// Thực thể Lịch công tác (bảng calendar_events)
 public class CalendarEvent {
     private String id;
     private String tenantId;
@@ -68,6 +68,6 @@ public class CalendarEvent {
     public String getScope() { return scope; }
     public void setScope(String scope) { this.scope = scope; }
 
-    /** Lịch riêng tư (pham_vi = personal): chỉ chủ lịch xem được. Giá trị khác coi là lịch chung. */
+    // Lịch riêng tư (pham_vi = personal): chỉ chủ lịch xem được
     public boolean isPersonal() { return "personal".equals(scope); }
 }

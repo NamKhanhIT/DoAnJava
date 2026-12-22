@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Chính sách bảo mật (/chinh-sach). Mục lục bên phải tự sáng theo mục đang đọc nhờ app.js (data-scrollspy). --%>
+<%-- Chính sách bảo mật (/chinh-sach) --%>
 <div class="ck">
 <%@ include file="parts/public-header.jspf" %>
 <div class="ck-than ck-chinh-sach">

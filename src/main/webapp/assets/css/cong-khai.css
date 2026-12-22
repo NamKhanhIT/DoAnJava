@@ -1,4 +1,4 @@
-/* Trang công khai: giới thiệu và chính sách bảo mật. Nền trắng, chữ cỡ 16, đường kẻ mảnh giữa các mục. */
+/* Trang công khai: giới thiệu và chính sách bảo mật */
 .ck { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--men); font-size: 16px; line-height: 1.6; }
 .ck-in, .ck-than { width: 100%; max-width: 1080px; margin: 0 auto; padding-inline: 24px; }
 .ck a { text-decoration: none; }
@@ -8,7 +8,7 @@
 .ck-top { border-bottom: 1px solid var(--ke); }
 .ck-top .ck-in { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 28px; padding-block: 10px; }
 .ck-ten { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--chu); font-size: 16.5px; font-weight: 600; white-space: nowrap; }
-.ck-ten img { width: 57px; height: 38px; object-fit: contain; }
+.ck-ten img { width: 51px; height: 38px; object-fit: contain; }
 .ck-top nav { display: flex; gap: 0 28px; }
 .ck-top nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--chu-2); font-size: 15px; font-weight: 500; white-space: nowrap; }
 .ck-top nav a[aria-current="page"] { color: var(--nhan-dam); font-weight: 600; }

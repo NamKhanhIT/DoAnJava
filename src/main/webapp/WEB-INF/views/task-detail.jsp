@@ -161,7 +161,7 @@
                         </optgroup></c:forEach></select></div>
                     </c:if>
                 </div>
-                <%-- Ô ẩn trống để bỏ hết người phối hợp vẫn được lưu; người đang phối hợp đứng trước. --%>
+                <%-- Ô ẩn trống để bỏ hết người phối hợp vẫn được lưu; người đang phối hợp đứng trước --%>
                 <input type="hidden" name="collab" value="">
                 <c:set var="dangPhoiHop" value=" "/>
                 <details class="mo-them" <c:if test="${not empty task.collab}">open</c:if>><summary>Người phối hợp<svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>

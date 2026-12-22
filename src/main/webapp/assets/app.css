@@ -1,5 +1,4 @@
-/* Thành phần dùng chung cho mọi trang: chữ, nút, thẻ, bảng, tab, biểu mẫu, nhãn trạng thái, biểu đồ.
-   Kiểu riêng của từng trang nằm trong assets/css/<tên>.css (xem parts/header.jspf). Màu lấy từ khung.css. */
+/* Thành phần dùng chung cho mọi trang */
 :root{
   color-scheme:light;
   --font:var(--sans);
@@ -96,7 +95,7 @@ small,.meta{font-size:13.5px;line-height:1.45;color:var(--ink-3)}
 .row-a{display:flex;align-items:center;gap:8px}
 .row-a form{margin:0}
 
-/* Trạng thái: hình tròn vẽ theo mức tiến độ kèm chữ (tags/status.tag, tags/glyph.tag) */
+/* Trạng thái: hình tròn vẽ theo mức tiến độ kèm chữ */
 .gl{flex:none;width:16px;height:16px}
 .gl-draft,.gl-todo{color:#8092AB}.gl-doing{color:#2F74C9}.gl-review{color:#B98900}.gl-done{color:#138A93}.gl-late{color:#B3261E}
 .stp{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 6px;border-radius:6px;font-size:14px;font-weight:500;line-height:1.45;white-space:nowrap;background:var(--surface-3);color:var(--ink)}
@@ -162,7 +161,7 @@ svg .cung{fill:none;stroke:var(--mau)}
 .chip:hover{background:var(--mem);color:var(--ink)}
 .chip:is(.on,[aria-current="true"],[aria-pressed="true"]){background:var(--nhat);border-color:var(--nhat-vien);color:var(--nhan-dam);font-weight:600}
 
-/* Bảng. relative: giữ nhãn ẩn (.sr-only) trong khung cuộn, tránh trang tràn ngang trên điện thoại */
+/* Bảng */
 .tbl-wrap{position:relative;overflow-x:auto}
 .card>.tbl-wrap:first-child{border-radius:8px 8px 0 0}
 .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14.5px}
@@ -272,8 +271,7 @@ kbd{padding:1px 6px;border:1px solid var(--ke-nut);border-radius:4px;background:
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.actions,.form-foot{display:none!important}.card{border:0}}
 
-/* Cỡ chữ và phông chọn ở Cài đặt (assets/giao-dien.js đặt data-theme, data-co, data-font trên thẻ html).
-   Các trang đặt cỡ theo px nên phóng cả vùng nội dung; menu trái giữ nguyên để không tràn chiều cao. */
+/* Cỡ chữ và phông chọn ở Cài đặt */
 html[data-co="nho"] .app-main{zoom:.92}
 html[data-co="lon"] .app-main{zoom:1.1}
 html[data-co="rat-lon"] .app-main{zoom:1.22}
@@ -289,9 +287,7 @@ html[data-theme="toi"]{color-scheme:dark;
   --sh-pop:0 10px 28px rgba(0,0,0,.5),0 0 0 1px var(--line)}
 html[data-theme="toi"] .mau-todo{--mau:#7386A2}
 
-/* ==========================================================================
-   Hộp chọn ngày, ngày giờ và giờ bật lên: nền trắng, ngày chọn nền xanh nhạt
-   ========================================================================== */
+/* Hộp chọn ngày, ngày giờ và giờ bật lên: nền trắng, ngày chọn nền xanh nhạt */
 .dp-wrap{position:relative;width:100%}
 .pref-inline .dp-wrap{display:inline-flex;width:auto}
 .form .dp-native,.pref-inline .dp-native,.dp-native{position:absolute;inset:0;width:100%!important;height:100%;min-height:0;padding:0;border:0;opacity:0;pointer-events:none;margin:0}

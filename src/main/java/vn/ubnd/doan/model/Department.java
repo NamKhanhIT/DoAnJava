@@ -3,7 +3,7 @@ package vn.ubnd.doan.model;
 import com.google.gson.JsonObject;
 import vn.ubnd.doan.service.J;
 
-/** Thực thể Phòng ban chuyên môn (bảng departments). */
+// Thực thể Phòng ban chuyên môn (bảng departments)
 public class Department {
     private String id;
     private String tenantId;

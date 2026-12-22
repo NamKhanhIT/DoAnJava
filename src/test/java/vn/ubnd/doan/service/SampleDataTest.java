@@ -19,7 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** Dữ liệu có sẵn: tệp Word mở được đúng quyền, ngày trong câu chữ dời theo hôm nay, không có từ ngữ bị cấm. */
+// Dữ liệu có sẵn: tệp Word mở được đúng quyền, ngày trong câu chữ dời theo hôm nay
 class SampleDataTest {
     private static final Pattern BANNED = Pattern.compile("(?iu:mô phỏng|thử nghiệm|kiểm thử|thí điểm|phần mềm|công nghệ"
         + "|hệ thống|trực tuyến|số hóa|chuyển đổi số|iOffice)|\\bOTP\\b|\\bAI\\b");

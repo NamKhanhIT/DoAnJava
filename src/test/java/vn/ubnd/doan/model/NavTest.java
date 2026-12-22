@@ -20,7 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.WorkspaceService;
 
-/** Menu chia nhóm: số đếm theo người đăng nhập, ẩn mục theo vai trò, mở nhóm đang xem. */
+// Menu chia nhóm: số đếm theo người đăng nhập, ẩn mục theo vai trò, mở nhóm đang xem
 class NavTest {
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-25T02:15:00Z"), ZoneOffset.UTC);

@@ -149,7 +149,7 @@ public final class AuthServlet extends HttpServlet {
         Web.view(request, response, "login");
     }
 
-    /** Màn "Liên kết kích hoạt đã hết hạn" (design-template/pages/bf-expired.html). */
+    // Trang báo liên kết kích hoạt đã hết hạn
     private void showExpired(HttpServletRequest request, HttpServletResponse response, JsonObject status)
             throws ServletException, IOException {
         request.setAttribute("expired", true);

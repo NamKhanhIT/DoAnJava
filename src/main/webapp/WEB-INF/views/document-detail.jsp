@@ -51,7 +51,7 @@
     </section>
 
     <c:if test="${den or not empty follow.tasks() or not empty follow.events()}">
-    <%-- Đã giao từ bảng nháp thì các việc hiện ở khối kết luận bên dưới, không liệt kê hai lần. --%>
+    <%-- Đã giao từ bảng nháp thì các việc hiện ở khối kết luận bên dưới, không liệt kê hai lần --%>
     <c:set var="viecORieng" value="${document.conclusion.status eq 'assigned'}"/>
     <section class="card" aria-labelledby="linked-work">
         <div class="card-h"><h2 id="linked-work">Công việc và lịch liên quan</h2>

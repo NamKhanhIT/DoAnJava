@@ -7,7 +7,7 @@ import java.nio.file.*;
 import java.time.*;
 import java.util.*;
 
-/** Deterministic execution against the real persisted Java engine, without an HTTP tick bypass. */
+// Kiểm tra nhắc việc theo đồng hồ giả
 public class UxClockTest {
     static final class MutableClock extends Clock {
         Instant current = Instant.parse("2026-10-29T01:30:00Z");

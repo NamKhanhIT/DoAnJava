@@ -1,11 +1,10 @@
 // Trang trợ lý: lịch sử hỏi | hỏi đáp | đã tra cứu (assistant.jsp, assets/css/tro-ly.css).
-// Câu trả lời lấy từ /tro-ly/hoi (đã lọc quyền, model/Assistant.java). Lịch sử lưu trong localStorage
-// theo từng tài khoản, giữ 90 ngày.
+// Lịch sử hỏi lưu trên máy này 90 ngày
 (() => {
   const root = document.getElementById('tl');
   if (!root) return;
 
-  /* ===================== Tiện ích ===================== */
+  // Tiện ích
   const $ = (s, r = document) => r.querySelector(s);
   const pad = (n) => String(n).padStart(2, '0');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,7 +46,7 @@
     return 'older';
   }
 
-  /* ===================== Dữ liệu trang ===================== */
+  // Dữ liệu trang
   const GROUPS = { '': 'Tất cả' };
   document.querySelectorAll('#scopeSel option').forEach((o) => { GROUPS[o.value] = o.textContent.trim(); });
   const SCOPE_TXT = (g) => (g ? lc(GROUPS[g] || 'tất cả dữ liệu') : 'tất cả dữ liệu');
@@ -69,7 +68,7 @@
     return null;
   }
 
-  /* ===================== Lưu trữ ===================== */
+  // Lưu trữ
   const KEEP_MS = 90 * 86400000;
   const STORE = 'tl-so-hoi-dap:' + (root.dataset.uid || 'khach');
   const TAB = 'tl-cuoc-hoi:' + (root.dataset.uid || 'khach');
@@ -100,7 +99,7 @@
     }
   }
 
-  /* ===================== Trạng thái ===================== */
+  // Trạng thái
   const files = {};           // tệp chọn trong lần mở trang này (File thật để xem trước)
   let uid = 0;
   const state = {
@@ -112,7 +111,7 @@
   const lastN = (c) => (c.entries.length ? c.entries[c.entries.length - 1].n : 0);
   function syncPanelToConv() { state.panel.open = wide() && state.panel.pref && conv().entries.some((e) => e.done); }
 
-  /* ===================== Câu trả lời ===================== */
+  // Câu trả lời
   function fileAnswer(e) {
     const recs = e.files;
     const fileCount = recs.reduce((s, r) => s + (r.kind === 'folder' ? r.count : 1), 0);
@@ -137,7 +136,7 @@
       (m, sp, phrase) => (n++ < 3 ? `${sp}<b>${phrase}</b>` : m));
   }
 
-  /* ===================== Cột trái: lịch sử ===================== */
+  // Cột trái: lịch sử
   function renderHistory() {
     const words = norm(state.histQ).split(/\s+/).filter(Boolean);
     const hit = (c) => { const hay = norm([c.title, ...c.entries.map((e) => e.q)].join(' ')); return words.every((w) => hay.includes(w)); };
@@ -160,7 +159,7 @@
       <button type="button" class="h-more" data-more="${esc(c.id)}" aria-label="Tùy chọn cho ${esc(c.title)}" aria-haspopup="menu" aria-expanded="false">${icon('i-more')}</button></li>`;
   }
 
-  /* ===================== Cột giữa ===================== */
+  // Cột giữa
   const composer = $('#composer');
   const q = $('#q');
   function convMeta(c) { return `${c.entries.length} câu hỏi, bắt đầu lúc ${hm(c.createdAt)}, ${weekday(c.createdAt)} ${dmy(c.createdAt)}`; }
@@ -209,7 +208,7 @@
     document.querySelectorAll('#scopeMenu [data-pick-scope]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.pickScope === state.scope)));
   }
 
-  /* Menu của thanh hỏi: nút + (đính kèm) và Tra trong (phạm vi). */
+  // Menu của thanh hỏi: nút + (đính kèm) và Tra trong (phạm vi)
   const MENUS = { plusBtn: 'plusMenu', scopeBtn: 'scopeMenu' };
   function closeMenus() {
     Object.entries(MENUS).forEach(([b, m]) => { $('#' + m).hidden = true; $('#' + b).setAttribute('aria-expanded', 'false'); });
@@ -328,7 +327,7 @@
     document.querySelectorAll('#entries [data-row]').forEach((li) => li.classList.toggle('is-open', li.dataset.row === id));
   }
 
-  /* ===================== Tệp đính kèm (chỉ trên máy người dùng) ===================== */
+  // Tệp đính kèm (chỉ trên máy người dùng)
   const MAX = 25 * 1024 * 1024;
   function fileRec(file, path) {
     const id = 'f' + Date.now().toString(36) + (++uid);
@@ -389,7 +388,7 @@
     return out;
   }
 
-  /* ===================== Cột phải: đã tra cứu ===================== */
+  // Cột phải: đã tra cứu
   function results() {
     return conv().entries.filter((e) => e.done && !e.error).slice().reverse().map((e) => {
       const seen = new Set();
@@ -518,7 +517,7 @@
   }
   function showList() { state.panel.view = 'list'; state.panel.item = null; renderPanel(); markOpenRows(); }
 
-  /* ===================== Bố cục ===================== */
+  // Bố cục
   function applyLayout() {
     root.classList.toggle('hist-on', state.histOpen);
     root.classList.toggle('panel-on', state.panel.open);
@@ -538,7 +537,7 @@
     applyLayout();
   }
 
-  /* ===================== Hỏi ===================== */
+  // Hỏi
   async function fetchAnswer(key, text, scope) {
     const params = new URLSearchParams();
     if (key) params.set('hoi', key); else params.set('q', text);
@@ -649,7 +648,7 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 6000);
   }
 
-  /* ===================== Sự kiện ===================== */
+  // Sự kiện
   q.addEventListener('input', () => { grow(); updateAsk(); });
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ask(q.value); } });
   composer.addEventListener('submit', (ev) => { ev.preventDefault(); ask(q.value); });
@@ -717,7 +716,7 @@
       const it = itemOf(entryOf(n), send.dataset.send);
       const text = $(`#e${n} .remind textarea`).value.trim();
       if (!it || !text) return;
-      // Gửi thành ý kiến trong phiếu việc qua biểu mẫu thường (có CSRF); máy chủ đưa về lại trang trợ lý.
+      // Gửi thành ý kiến trong phiếu việc
       db.sent[it.remind.taskId] = Date.now();
       save();
       sessionStorage.setItem(TAB, state.cur);
@@ -807,7 +806,7 @@
   const syncGutter = () => root.style.setProperty('--sbw', ((entriesEl.offsetWidth - entriesEl.clientWidth) / 2) + 'px');
   if ('ResizeObserver' in window) new ResizeObserver(syncGutter).observe(entriesEl);
 
-  /* ===================== Khởi tạo ===================== */
+  // Khởi tạo
   const resume = sessionStorage.getItem(TAB);
   if (resume && db.convs.some((c) => c.id === resume)) {
     state.cur = resume;
@@ -818,7 +817,7 @@
   } else {
     newChat(false);
   }
-  // Mở từ đường dẫn có câu hỏi (?hoi=… hoặc ?q=…): hỏi ngay trong một cuộc hỏi mới, rồi bỏ tham số khỏi địa chỉ.
+  // Có câu hỏi trên địa chỉ thì hỏi ngay
   const asked = root.dataset.asked;
   const typed = root.dataset.q;
   if ((asked && QUESTIONS[asked]) || (typed && typed.trim().length >= 2)) {

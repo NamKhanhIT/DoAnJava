@@ -1,6 +1,5 @@
 <%@ tag pageEncoding="UTF-8" body-content="empty" %>
-<%-- Hộp chọn nhiều cán bộ, xếp theo phòng. field = tên ô gửi đi; chosen = danh sách mã người đang chọn.
-     Trang gọi cần staffByDept (ConclusionPage.prepare), CSS bang-nhap.css và script chon-nguoi.js. --%>
+<%-- Hộp chọn nhiều cán bộ, xếp theo phòng --%>
 <%@ attribute name="field" required="true" %>
 <%@ attribute name="label" required="true" %>
 <%@ attribute name="chosen" type="java.util.List" %>

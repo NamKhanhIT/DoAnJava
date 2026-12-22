@@ -1,4 +1,4 @@
-// Trang duyệt: một ô nhận xét dùng cho cả hai nút. Trả lại thì ô này gửi đi là "lý do" và không được để trống.
+// Một ô nhận xét dùng cho cả Duyệt và Trả lại
 (() => {
   const form = document.getElementById('form-duyet');
   if (!form) return;

@@ -19,7 +19,7 @@ import java.util.zip.ZipInputStream;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Báo cáo KPI: công thức 50/30/20, xếp loại theo NĐ 335/2025, không chia cho 0, tổng hợp phòng ban, tệp Excel đúng cấu trúc. */
+// Kiểm tra cách tính điểm và tệp Excel
 class ReportsTest {
     private static final LocalDateTime NOW = LocalDateTime.parse("2026-11-25T09:00");
 
@@ -211,7 +211,7 @@ class ReportsTest {
 
     // ---- Xuất Excel (.xlsx) ----
 
-    /** Đọc một tệp bên trong tệp .xlsx (tệp zip). */
+    // Đọc một tệp bên trong tệp .xlsx (tệp zip)
     private static String entry(byte[] xlsx, String name) throws IOException {
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(xlsx), StandardCharsets.UTF_8)) {
             for (ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {

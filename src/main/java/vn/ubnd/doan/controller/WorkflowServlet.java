@@ -67,7 +67,7 @@ public final class WorkflowServlet extends HttpServlet {
         }
     }
 
-    /** Lưu nháp trước rồi mới giao: giao bị lỗi thì các ô vừa sửa vẫn còn, lỗi hiện ngay cạnh bảng nháp. */
+    // Lưu nháp trước rồi mới giao
     private static void assignConclusion(HttpServletRequest request, HttpServletResponse response, Form form) throws Exception {
         String kind = form.text("kind"), id = form.text("id"), commandId = form.text("commandId");
         JsonObject saved = Web.service(request).command(Web.session(request), J.obj("action", "saveConclusion",
@@ -201,7 +201,7 @@ public final class WorkflowServlet extends HttpServlet {
 
         boolean sent(String field) { return request.getParameter(field) != null; }
 
-        /** Chỉ sửa những ô có trên form. Muốn bỏ hết người phối hợp thì form gửi collab trống. */
+        // Chỉ sửa những ô có trên form
         JsonObject taskPatch() {
             JsonObject patch = new JsonObject();
             for (String field : List.of("title", "desc", "dept", "owner", "due")) {
@@ -212,7 +212,7 @@ public final class WorkflowServlet extends HttpServlet {
             return patch;
         }
 
-        /** Bảng nháp: dòng i (từ 0) có các ô on_i, title_i, dept_i, owner_i, collab_i, due_i, product_i; tổng số dòng ở rowCount. */
+        // Đọc các dòng của bảng nháp trên form
         JsonObject conclusion() {
             JsonObject form = J.obj("split", text("split").equals("1"), "addRow", text("addRow").equals("1"));
             for (String field : List.of("text", "noticeNo", "noticeDate")) if (sent(field)) form.addProperty(field, text(field));

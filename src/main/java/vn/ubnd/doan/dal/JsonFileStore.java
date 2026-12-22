@@ -4,10 +4,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import vn.ubnd.doan.repository.SnapshotRepository;
 
-/**
- * Adapter lưu trữ bằng file state.json có khóa tiến trình.
- * Mặc định dùng cho unit test, bản chạy local không bật PostgreSQL.
- */
+// Lưu dữ liệu vào tệp state.json
 public final class JsonFileStore implements StateStore {
     private final SnapshotRepository repository;
 

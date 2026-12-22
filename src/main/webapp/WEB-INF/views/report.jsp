@@ -1,5 +1,5 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Thống kê, báo cáo: câu tóm tắt, biểu đồ SVG in từ máy chủ, bảng điểm KPI theo cán bộ và theo phòng. --%>
+<%-- Thống kê, báo cáo --%>
 <c:set var="tot" value="${reportTotal}"/>
 <c:set var="tuyChon" value="${period.khoa() eq 'tuy-chon'}"/>
 <c:set var="phamVi" value="${not empty people[reportFilter.person] ? people[reportFilter.person]
@@ -30,7 +30,7 @@
         <c:set var="coTrongDanhSach" value="${false}"/>
         <c:forEach var="p" items="${reportPeople}"><c:if test="${p.id eq reportFilter.person}"><c:set var="coTrongDanhSach" value="${true}"/></c:if>
             <option value="<c:out value='${p.id}'/>" <c:if test="${p.id eq reportFilter.person}">selected</c:if>><c:out value="${p.name}"/></option></c:forEach>
-        <%-- Người đang chọn không thuộc phòng đang chọn: vẫn hiện tên để biết vì sao không có số liệu. --%>
+        <%-- Người đang chọn không thuộc phòng đang chọn --%>
         <c:if test="${not empty reportFilter.person and not coTrongDanhSach}"><option value="<c:out value='${reportFilter.person}'/>" selected><c:out value="${people[reportFilter.person]}" default="Không rõ"/></option></c:if></select></label>
     <button class="btn" type="submit">Xem</button>
     <p class="do loi" role="alert" hidden>Từ ngày phải trước hoặc bằng đến ngày.</p>

@@ -40,7 +40,7 @@ class DashboardTest {
             "created", "2026-12-15T08:00");
     }
 
-    /** Hai việc chờ "me" duyệt (một đã trễ), một việc trễ, hai việc còn hạn, một việc xong; ba văn bản đến. */
+    // Dữ liệu thử cho trang Tổng quan
     private static JsonObject workspace() {
         var overdue = task("duyet-tre", "u5", "me", "review", "2026-12-21T17:00");
         overdue.add("subs", J.GSON.toJsonTree(List.of(J.obj("n", 1, "at", "2026-12-20T09:00"), J.obj("n", 2, "at", "2026-12-21T16:20"))));

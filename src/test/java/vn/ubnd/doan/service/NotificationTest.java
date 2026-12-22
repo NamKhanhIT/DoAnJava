@@ -15,10 +15,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Thông báo trong ứng dụng có đến đúng người không: lời mời họp, hủy lịch, giao việc, nộp và duyệt kết quả.
- * Chạy trên WorkspaceService thật với dữ liệu mẫu và lưu ra thư mục tạm (giống khi chạy Tomcat không có SQL Server).
- */
+// Kiểm tra thông báo đến đúng người
 class NotificationTest {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-10-29T01:30:00Z"), ZoneOffset.UTC);   // 08:30 giờ VN
     private static final Path SEED = Path.of("src/main/resources/demo/seed.json");
@@ -36,7 +33,7 @@ class NotificationTest {
             "expectedVersion", J.n(service.workspaceResult(session), "version"))).get("result");
     }
 
-    /** Thông báo người này nhìn thấy, chỉ những cái trỏ tới đối tượng {@code targetId}. */
+    // Thông báo người này nhìn thấy, chỉ những cái trỏ tới đối tượng targetId
     private static List<JsonObject> inbox(WorkspaceService service, JsonObject session, String targetId) {
         return J.a(J.o(service.workspaceResult(session), "result"), "notifs").asList().stream()
             .map(JsonElement::getAsJsonObject)

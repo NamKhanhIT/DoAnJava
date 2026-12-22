@@ -28,7 +28,7 @@ public final class J {
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
     public static boolean constant(String a, String b) { return a != null && b != null && MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8), b.getBytes(StandardCharsets.UTF_8)); }
-    /** Tên dễ hiểu của các ô hay bị bỏ trống, dùng trong câu báo lỗi. */
+    // Tên dễ hiểu của các ô hay bị bỏ trống, dùng trong câu báo lỗi
     private static final Map<String, String> LABELS = Map.ofEntries(Map.entry("title", "tên hoặc trích yếu"), Map.entry("name", "họ tên"),
         Map.entry("reason", "lý do"), Map.entry("dept", "phòng"), Map.entry("owner", "người phụ trách"), Map.entry("due", "hạn"),
         Map.entry("start", "ngày bắt đầu"), Map.entry("end", "ngày kết thúc"), Map.entry("startAt", "giờ bắt đầu"), Map.entry("date", "ngày"),

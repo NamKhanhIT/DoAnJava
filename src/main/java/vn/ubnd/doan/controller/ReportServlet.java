@@ -16,10 +16,7 @@ import vn.ubnd.doan.model.Reports;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/**
- * Phân hệ báo cáo điều hành theo kỳ: KPI theo cán bộ và theo phòng ban, xuất tệp Excel (.xlsx) ở /bao-cao/xuat.
- * Cả hai đường dẫn nhận cùng tham số ky, tu, den, phong, nguoi.
- */
+// Phân hệ báo cáo điều hành theo kỳ
 @WebServlet({"/bao-cao", "/bao-cao/xuat"})
 public final class ReportServlet extends HttpServlet {
     @Override
@@ -66,7 +63,7 @@ public final class ReportServlet extends HttpServlet {
         });
     }
 
-    /** Văn bản đến nhận trong kỳ của phòng đang chọn. */
+    // Văn bản đến nhận trong kỳ của phòng đang chọn
     private static List<JsonObject> incoming(WorkspacePage.Context ctx, KyBaoCao period, String dept) {
         return Views.rows(J.a(ctx.workspace(), "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("in"))

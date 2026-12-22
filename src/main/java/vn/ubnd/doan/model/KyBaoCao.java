@@ -7,14 +7,11 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import vn.ubnd.doan.service.J;
 
-/**
- * Kỳ báo cáo. {@code tu} hoặc {@code den} bằng null nghĩa là không giới hạn phía đó.
- * {@code khoa}: thang, quy, nam, tuy-chon, tat-ca.
- */
+// Kỳ báo cáo
 public record KyBaoCao(String khoa, LocalDate tu, LocalDate den, String nhan) {
     private static final List<String> LA_MA = List.of("I", "II", "III", "IV");
 
-    /** Đọc tham số trên địa chỉ trang; kỳ trống hoặc lạ thì lấy quý hiện tại. */
+    // Đọc tham số trên địa chỉ trang; kỳ trống hoặc lạ thì lấy quý hiện tại
     public static KyBaoCao doc(String khoa, String tu, String den, LocalDate homNay) {
         if (khoa.isBlank() && !(tu + den).isBlank()) khoa = "tuy-chon";
         int nam = homNay.getYear();
@@ -32,7 +29,7 @@ public record KyBaoCao(String khoa, LocalDate tu, LocalDate den, String nhan) {
         };
     }
 
-    /** Các kỳ có sẵn cho ô chọn; "tùy chọn" do trang tự thêm vì cần hai ô ngày. */
+    // Các kỳ có sẵn cho ô chọn
     public static List<KyBaoCao> cacKy(LocalDate homNay) {
         return List.of("thang", "quy", "nam", "tat-ca").stream().map(khoa -> doc(khoa, "", "", homNay)).toList();
     }
@@ -45,7 +42,7 @@ public record KyBaoCao(String khoa, LocalDate tu, LocalDate den, String nhan) {
         return ngay != null && (tu == null || !ngay.isBefore(tu)) && (den == null || !ngay.isAfter(den));
     }
 
-    /** Việc thuộc kỳ khi ngày giao, hạn hoặc ngày hoàn thành nằm trong kỳ. */
+    // Việc thuộc kỳ khi ngày giao, hạn hoặc ngày hoàn thành nằm trong kỳ
     public boolean coViec(JsonObject viec) {
         return khongGioiHan() || chua(Views.day(J.s(viec, "created")))
             || chua(Views.day(J.s(viec, "due"))) || chua(Views.day(J.s(viec, "completedAt")));

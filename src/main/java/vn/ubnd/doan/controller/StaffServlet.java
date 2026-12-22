@@ -15,12 +15,7 @@ import vn.ubnd.doan.model.People;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
-/**
- * Các trang về con người, mỗi đường dẫn một hàm:
- * /can-bo (cán bộ và phòng ban), /ban-giao (bàn giao khi tạm ngưng), /uy-quyen (tài khoản và ủy quyền),
- * /ho-so (hồ sơ cá nhân), /cai-dat (cấu hình), /thong-bao (thông báo).
- * Servlet chỉ chuẩn bị dữ liệu cho JSP; mọi thao tác thay đổi đi qua /thao-tac (WorkflowServlet).
- */
+// Trang cán bộ, bàn giao, ủy quyền, hồ sơ, cài đặt, thông báo
 @WebServlet({"/can-bo", "/ban-giao", "/uy-quyen", "/ho-so", "/cai-dat", "/thong-bao"})
 public final class StaffServlet extends HttpServlet {
     @Override
@@ -38,7 +33,7 @@ public final class StaffServlet extends HttpServlet {
         });
     }
 
-    /** Danh sách phòng ban, mỗi phòng kèm cán bộ và số việc đang làm. */
+    // Danh sách phòng ban, mỗi phòng kèm cán bộ và số việc đang làm
     private static void showStaff(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         List<JsonObject> users = users(ctx);
@@ -53,16 +48,13 @@ public final class StaffServlet extends HttpServlet {
         WorkspacePage.page(request, response, "staff", "Danh bạ và lịch cán bộ", "staff");
     }
 
-    /**
-     * Bàn giao: lãnh đạo chọn người sắp nghỉ (tham số cb), trang liệt kê mọi việc đang mở của người đó
-     * để chọn người nhận cho từng việc.
-     */
+    // Chọn người nghỉ và người nhận từng việc
     private static void showHandover(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         J.check(ctx.leader(), 403, "FORBIDDEN", "Chỉ lãnh đạo xã được quyết định bàn giao.");
         List<JsonObject> users = users(ctx);
 
-        // Người có thể bàn giao: đang hoạt động, không phải chính mình, không phải cấp trên đang ủy quyền cho mình, trong phạm vi được giao.
+        // Những người có thể bàn giao việc
         List<Map<String, Object>> staff = users.stream()
             .filter(user -> ctx.service().canHandoverTarget(ctx.session(), J.s(user, "id")))
             .map(Views::map).toList();
@@ -81,7 +73,7 @@ public final class StaffServlet extends HttpServlet {
         WorkspacePage.page(request, response, "handover", "Bàn giao", "handover");
     }
 
-    /** Ủy quyền đã cấp và đã nhận, danh sách quyền, phiên đăng nhập và người có thể nhận ủy quyền. */
+    // Ủy quyền đã cấp và đã nhận, danh sách quyền, phiên đăng nhập và người có thể nhận ủy quyền
     private static void showAccess(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         List<JsonObject> grants = Views.rows(J.a(ctx.workspace(), "grants"));
@@ -100,7 +92,7 @@ public final class StaffServlet extends HttpServlet {
         WorkspacePage.page(request, response, "access", "Ủy quyền", "access");
     }
 
-    /** Hồ sơ của chính người đăng nhập và các quyền họ đang được nhận. */
+    // Hồ sơ của chính người đăng nhập và các quyền họ đang được nhận
     private static void showProfile(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         JsonObject me = WorkspacePage.find(ctx.workspace(), "users", ctx.uid());
@@ -115,7 +107,7 @@ public final class StaffServlet extends HttpServlet {
         WorkspacePage.page(request, response, "profile", "Hồ sơ cá nhân", "profile");
     }
 
-    /** Tùy chọn cá nhân, cấu hình của xã và các yêu cầu hỗ trợ chờ lãnh đạo quyết định. */
+    // Tùy chọn cá nhân, cấu hình của xã và các yêu cầu hỗ trợ chờ lãnh đạo quyết định
     private static void showSettings(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         request.setAttribute("prefs", Views.of(J.o(ctx.workspace(), "prefs")));
@@ -142,7 +134,7 @@ public final class StaffServlet extends HttpServlet {
         WorkspacePage.page(request, response, "settings", "Cài đặt", "settings");
     }
 
-    /** Thông báo của người đăng nhập, mới nhất lên đầu. */
+    // Thông báo của người đăng nhập, mới nhất lên đầu
     private static void showNotifications(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx)
             throws IOException, ServletException {
         var notes = WorkspacePage.notifications(ctx.workspace()).stream().map(Views::map).toList();

@@ -13,7 +13,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import vn.ubnd.doan.service.J;
 
-/** Kiểm thử các model hiển thị mới qua đúng giao diện mà Servlet dùng. */
+// Kiểm tra dữ liệu hiển thị trên trang
 class WorkboardTest {
     private static final LocalDateTime NOW = LocalDateTime.parse("2026-11-25T09:00");
 

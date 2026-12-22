@@ -1,4 +1,4 @@
-<%-- Mở đầu trang có nền làng quê: hình nền, thẻ trắng giữa trang, logo. Đóng lại bằng lang-chan.jspf. --%>
+<%-- Mở đầu trang có nền làng quê: hình nền, thẻ trắng giữa trang, logo --%>
 <div class="lang">
   <div class="lang-nen" aria-hidden="true">
     <img class="dong-co" src="<c:url value='/assets/img/dong-co.svg'/>" alt="" width="1440" height="200">
@@ -8,6 +8,7 @@
   </div>
   <div class="the">
     <div class="the-logo">
-      <img src="<c:url value='/assets/img/logo-chu.webp'/>" alt="${tenPhanMem}" width="640" height="460">
+      <img src="<c:url value='/assets/img/logo.webp'/>" alt="" width="560" height="415">
+      <strong>${tenPhanMem}</strong>
       <span>Quản lý công việc, phục vụ người dân</span>
     </div>

@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 
-/** Chỉ nhận dữ liệu đã lọc quyền. Dùng cùng listFilter.tag và pager.tag. */
+// Chỉ nhận dữ liệu đã lọc quyền
 public record ListPage<T>(String path, String query, String filter, List<T> items,
         List<Tab> tabs, int total, int number, int pages, int first, int last) {
     public record Tab(String key, String label, int count) {}

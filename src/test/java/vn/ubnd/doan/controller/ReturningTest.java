@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Màn đăng nhập: kiểm tra dạng email, nhớ người đã vào để hiện "Chào mừng quay trở lại". */
+// Màn đăng nhập: kiểm tra dạng email, nhớ người đã vào để hiện "Chào mừng quay trở lại"
 class ReturningTest {
     @Test
     void emailNeedsFullDomain() {
