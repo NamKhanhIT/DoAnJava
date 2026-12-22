@@ -28,7 +28,18 @@ public final class WorkspaceService implements AutoCloseable {
     private JsonObject state;
     private final Instant boot;
     private final Map<String, long[]> failedLoginWindows = new HashMap<>();
-    static final List<String> PERMS = List.of("view", "edit", "assign", "changeDue", "changeAssignee", "approve", "export", "regrant", "docImport");
+    // Quyền cấp trong một xã
+    static final List<String> PERMS = List.of("view", "edit", "assign", "changeDue", "changeAssignee", "approve", "export", "regrant", "docImport",
+        "orgSettings", "handover", "dataAccess");
+    // Quyền chỉ cấp cho quản trị viên
+    static final List<String> ADMIN_PERMS = List.of("qtDonVi", "qtTaiKhoan", "qtHoTro", "qtGopY", "qtCapQuyen", "qtNhatKy");
+    static final String ROOT_ADMIN = "ad1";
+    private static final Set<String> INVITE_ACTIONS = Set.of("inviteUser", "inviteLeader", "inviteAdmin", "getInvitation", "reinviteUser");
+    private final Tickets tickets = new Tickets(this);
+    private final EmailCheck emailCheck = new EmailCheck(this);
+    private final Digest digest = new Digest(this);
+    private final AdminDesk adminDesk = new AdminDesk(this);
+    private MailSender mail = new MailSender("", "", "", "");
 
     WorkspaceService(Path directory, Path seedPath, boolean demo, Clock clock) throws Exception {
         this(new JsonFileStore(directory), () -> Files.readString(seedPath, StandardCharsets.UTF_8), demo, clock, false, Map.of());
@@ -88,7 +99,11 @@ public final class WorkspaceService implements AutoCloseable {
             if (shared && synchronizeAccounts(teamPasswords)) {
                 migrated = true;
             }
-            for (String key : List.of("invitations", "reminderCursors", "alertCursors")) if (!state.has(key)) { state.add(key, new JsonObject()); migrated = true; }
+            for (String key : List.of("invitations", "reminderCursors", "alertCursors", "emailChecks", "otpEmails", "digestSent")) if (!state.has(key)) { state.add(key, new JsonObject()); migrated = true; }
+            if (!workspace().has("tickets")) { workspace().add("tickets", new JsonArray()); migrated = true; }
+            if (addNewPermissions()) migrated = true;
+            for (JsonElement org : J.o(state, "orgSettings").asMap().values()) if (addOrgSwitches(org.getAsJsonObject())) migrated = true;
+            if (addOrgSwitches(J.o(workspace(), "org"))) migrated = true;
             for (JsonElement raw : list("events")) {
                 JsonObject event = raw.getAsJsonObject();
                 if (!event.has("files")) { event.add("files", new JsonArray()); migrated = true; }
@@ -110,7 +125,44 @@ public final class WorkspaceService implements AutoCloseable {
         for (String key : List.of("d3", "docDue")) {
             if (prefs.has("remind") && !J.o(prefs, "remind").has(key)) { J.o(prefs, "remind").addProperty(key, true); added = true; }
         }
+        if (prefs.has("types") && !prefs.has("master")) {
+            prefs.add("master", J.obj("types", true, "remind", true, "digest", true)); // công tắc chính của từng nhóm
+            J.a(prefs, "types").add(J.obj("key", "support", "label", "Trả lời yêu cầu hỗ trợ, góp ý", "app", true, "push", false, "email", false, "zalo", false));
+            added = true;
+        }
         return added;
+    }
+
+    // Công tắc nhắc hạn chung của xã
+    private static boolean addOrgSwitches(JsonObject org) {
+        boolean added = false;
+        for (String key : List.of("remindOn", "remindDocs")) {
+            if (!org.isEmpty() && !org.has(key)) { org.addProperty(key, true); added = true; }
+        }
+        return added;
+    }
+
+    // Thêm quyền mới cho lãnh đạo xã và quản trị viên gốc, chỉ chạy một lần
+    private boolean addNewPermissions() {
+        if (J.n(state, "permVersion") >= 2) return false;
+        List<String> added = List.of("orgSettings", "handover", "dataAccess");
+        for (JsonElement raw : list("grants")) {
+            JsonObject g = raw.getAsJsonObject(), to = user(J.s(g, "to"));
+            if (to == null || !Set.of("ct", "pct").contains(J.s(to, "role")) || !J.contains(J.a(g, "perms"), "regrant")) continue;
+            JsonObject parent = find("grants", J.s(g, "parentId"));
+            boolean fromRoot = J.s(g, "from").equals("platform");
+            if (!fromRoot && (parent == null || !strings(J.a(parent, "perms")).containsAll(added))) continue;
+            for (String p : added) {
+                if (!J.contains(J.a(g, "perms"), p)) J.a(g, "perms").add(p);
+                if (g.has("grantable") && !J.contains(J.a(g, "grantable"), p)) J.a(g, "grantable").add(p);
+            }
+        }
+        if (user(ROOT_ADMIN) != null) {
+            list("grants").add(J.obj("id", "qt_g0", "from", "platform", "to", ROOT_ADMIN, "title", "Quản trị viên gốc", "perms", ADMIN_PERMS,
+                "dept", "*", "start", "2026-09-01", "end", null, "regrant", true, "revoked", null, "platformRoot", true, "tenantId", ""));
+        }
+        state.addProperty("permVersion", 2);
+        return true;
     }
 
     private static final Set<String> SAMPLE_DATE_FIELDS = Set.of("at", "date", "start", "end", "due", "created",
@@ -261,7 +313,7 @@ public final class WorkspaceService implements AutoCloseable {
         return !changed.isEmpty() || listUpdated;
     }
 
-    private static String passwordHash(String password, String salt) throws GeneralSecurityException {
+    static String passwordHash(String password, String salt) throws GeneralSecurityException {
         PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), Base64.getUrlDecoder().decode(salt), 210000, 256);
         try { return Base64.getEncoder().encodeToString(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded()); }
         finally { spec.clearPassword(); }
@@ -309,28 +361,30 @@ public final class WorkspaceService implements AutoCloseable {
             oldKeys.forEach(commands::remove);
         }
     }
-    private void save() throws IOException {
+    void save() throws IOException {
         pruneState();
         store.save(J.GSON.toJson(state));
     }
-    private JsonObject workspace() { return J.o(state, "workspace"); }
-    private JsonArray list(String name) { return J.a(workspace(), name); }
-    private JsonObject find(String name, String id) { for (JsonElement raw : list(name)) if (J.s(raw.getAsJsonObject(), "id").equals(id)) return raw.getAsJsonObject(); return null; }
-    private JsonObject user(String id) { return find("users", id); }
+    JsonObject state() { return state; }
+    void restore(JsonObject backup) { state = backup; }
+    JsonObject workspace() { return J.o(state, "workspace"); }
+    JsonArray list(String name) { return J.a(workspace(), name); }
+    JsonObject find(String name, String id) { for (JsonElement raw : list(name)) if (J.s(raw.getAsJsonObject(), "id").equals(id)) return raw.getAsJsonObject(); return null; }
+    JsonObject user(String id) { return find("users", id); }
     private long version() { return J.n(state, "version"); }
-    private long epoch() { return clock.instant().getEpochSecond(); }
-    private LocalDateTime businessNow() { return demo && !realBusinessClock ? LocalDateTime.parse("2026-10-29T08:30").plusSeconds(Duration.between(boot, clock.instant()).getSeconds()) : LocalDateTime.ofInstant(clock.instant(), ZoneId.of("Asia/Ho_Chi_Minh")); }
+    long epoch() { return clock.instant().getEpochSecond(); }
+    LocalDateTime businessNow() { return demo && !realBusinessClock ? LocalDateTime.parse("2026-10-29T08:30").plusSeconds(Duration.between(boot, clock.instant()).getSeconds()) : LocalDateTime.ofInstant(clock.instant(), ZoneId.of("Asia/Ho_Chi_Minh")); }
     public LocalDateTime currentBusinessTime() { return businessNow(); }
     public boolean isShared() { return shared; }
-    private String now() { return businessNow().withNano(0).toString(); }
+    String now() { return businessNow().withNano(0).toString(); }
     private static LocalDateTime localMinute(String value) {
         J.check(value.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"), 400, "VALIDATION", "Ngày giờ Việt Nam phải có định dạng YYYY-MM-DDTHH:mm."); return date(value, false);
     }
-    private JsonObject me(JsonObject session) { return user(J.s(session, "uid")); }
-    private String tenant(JsonObject user) { return J.s(user, "tenantId"); }
-    private boolean active(JsonObject u) { return u != null && J.s(u, "status").equals("active"); }
-    private boolean admin(JsonObject u) { return J.s(u, "role").equals("admin"); }
-    private boolean communePaused(JsonObject u) {
+    JsonObject me(JsonObject session) { return user(J.s(session, "uid")); }
+    String tenant(JsonObject user) { return J.s(user, "tenantId"); }
+    boolean active(JsonObject u) { return u != null && J.s(u, "status").equals("active"); }
+    boolean admin(JsonObject u) { return J.s(u, "role").equals("admin"); }
+    boolean communePaused(JsonObject u) {
         if (u == null || admin(u) || tenant(u).isBlank()) return false;
         JsonObject c = find("communes", communeId(tenant(u)));
         return c != null && J.s(c, "status").equals("paused");
@@ -343,7 +397,7 @@ public final class WorkspaceService implements AutoCloseable {
         return null;
     }
     // Giới hạn số lần thử đăng nhập
-    private void reserveLogin(String email) {
+    void reserveLogin(String email) {
         long nowEpoch = epoch();
         failedLoginWindows.entrySet().removeIf(e -> e.getValue()[0] <= nowEpoch);
         long[] own = failedLoginWindows.getOrDefault(email, new long[]{nowEpoch + 60, 0});
@@ -355,12 +409,12 @@ public final class WorkspaceService implements AutoCloseable {
         failedLoginWindows.put("", all);
     }
     // Mật khẩu đúng thì trả lại chỗ đã giữ, chỉ lần sai mới bị tính
-    private void releaseLogin(String email) {
+    void releaseLogin(String email) {
         failedLoginWindows.remove(email);
         long[] all = failedLoginWindows.get("");
         if (all != null && all[1] > 0) all[1]--;
     }
-    private void audit(JsonObject u, String action, String object, String tenantId) { list("logs").add(J.obj("at", now(), "actor", J.s(u, "name"), "uid", J.s(u, "id"), "tenantId", tenantId, "area", admin(u) ? "Khu quản trị" : "Khu nghiệp vụ", "action", action, "object", object)); }
+    void audit(JsonObject u, String action, String object, String tenantId) { list("logs").add(J.obj("at", now(), "actor", J.s(u, "name"), "uid", J.s(u, "id"), "tenantId", tenantId, "area", admin(u) ? "Khu quản trị" : "Khu nghiệp vụ", "action", action, "object", object)); }
     public JsonObject login(JsonObject input) throws Exception {
         J.allow(input, "email", "password", "remember");
         String email = J.required(input, "email").toLowerCase(Locale.ROOT), password = J.required(input, "password");
@@ -374,6 +428,8 @@ public final class WorkspaceService implements AutoCloseable {
             expectedHash = J.s(credential, "hash");
         }
         boolean matches;
+        String sendTo, code;
+        JsonObject answer;
         if (!salt.isEmpty()) matches = J.constant(expectedHash, passwordHash(password, salt));
         else { passwordHash(password, Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[32])); matches = false; }
         synchronized (this) {
@@ -381,22 +437,26 @@ public final class WorkspaceService implements AutoCloseable {
             J.check(active(u) && matches, 401, "INVALID_CREDENTIALS", "Email, mật khẩu hoặc trạng thái tài khoản không hợp lệ.");
             releaseLogin(email);
             J.check(!communePaused(u), 403, "COMMUNE_PAUSED", "Đơn vị đang tạm dừng dịch vụ.");
-            if (shared) {
+            sendTo = mail.ready() ? emailCheck.verified(J.s(u, "id")) : "";
+            if (shared && sendTo.isBlank()) {
                 return createSession(u, J.b(input, "remember"), "Đăng nhập bằng tài khoản được cấp");
             }
-            J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình gửi mã xác minh qua email, nên chưa đăng nhập được.");
+            J.check(demo || !sendTo.isBlank(), 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình gửi mã xác minh qua email, nên chưa đăng nhập được.");
             JsonObject attempts = J.o(state, "challenges"); int recent = 0;
             for (JsonElement raw : attempts.asMap().values()) { JsonObject c = raw.getAsJsonObject(); if (J.s(c, "uid").equals(J.s(u, "id")) && J.n(c, "created") > epoch() - 300) recent++; }
-            J.check(recent < 20, 429, "RATE_LIMITED", "Đã yêu cầu mã xác minh quá nhiều lần. Vui lòng đợi ít phút.");
-            String id = J.token(), code = String.format(Locale.ROOT, "%06d", J.RANDOM.nextInt(1_000_000));
+            J.check(recent < (sendTo.isBlank() ? 20 : 5), 429, "RATE_LIMITED", "Đã yêu cầu mã xác minh quá nhiều lần. Vui lòng đợi ít phút.");
+            String id = J.token();
+            code = EmailCheck.newCode();
             JsonObject backup = state.deepCopy();
             try {
                 attempts.add(id, J.obj("uid", J.s(u, "id"), "hash", J.sha(id + ":" + code), "created", epoch(), "expires", epoch() + 300, "attempts", 0, "remember", J.b(input, "remember"), "used", false));
                 save();
             } catch (Exception err) { state = backup; throw err; }
-            String masked = email.substring(0, 1) + "***" + email.substring(email.indexOf('@'));
-            return J.ok(J.obj("challengeId", id, "maskedEmail", masked, "expiresInSeconds", 300, "demoOtp", code));
+            answer = J.obj("challengeId", id, "maskedEmail", EmailCheck.mask(sendTo.isBlank() ? email : sendTo), "expiresInSeconds", 300);
         }
+        if (sendTo.isBlank()) answer.addProperty("demoOtp", code);
+        else emailCheck.deliver(sendTo, "Mã đăng nhập", code, 5); // gửi ngoài khóa để không chặn người khác
+        return J.ok(answer);
     }
     public synchronized JsonObject verify(JsonObject input) throws Exception {
         J.allow(input, "challengeId", "code"); String id = J.required(input, "challengeId"), code = J.required(input, "code");
@@ -497,7 +557,7 @@ public final class WorkspaceService implements AutoCloseable {
             && active(user) && !communePaused(user), 401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
         return session.deepCopy();
     }
-    private JsonObject ensureSession(JsonObject session) {
+    JsonObject ensureSession(JsonObject session) {
         JsonObject stored = null; for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "id").equals(J.s(session, "id"))) { stored = raw.getAsJsonObject(); break; }
         JsonObject user = stored == null ? null : me(stored);
         J.check(stored != null && !J.b(stored, "revoked") && J.n(stored, "expires") > epoch() && active(user) && !communePaused(user), 401, "UNAUTHENTICATED", "Vui lòng đăng nhập lại.");
@@ -518,6 +578,40 @@ public final class WorkspaceService implements AutoCloseable {
         ensureSession(session);
         return has(me(session), permission, department);
     }
+
+    // Mọi quyền đang có hiệu lực của người đăng nhập, ở bất kỳ phòng nào
+    public synchronized Set<String> permissions(JsonObject session) {
+        ensureSession(session);
+        JsonObject u = me(session);
+        Set<String> result = new HashSet<>();
+        for (String p : admin(u) ? ADMIN_PERMS : PERMS) if (has(u, p, null)) result.add(p);
+        return result;
+    }
+
+    // Những quyền người đăng nhập được cấp lại cho người khác
+    public synchronized Set<String> grantablePerms(JsonObject session) {
+        ensureSession(session);
+        JsonObject u = me(session);
+        Set<String> result = new HashSet<>();
+        for (JsonElement raw : list("grants")) {
+            JsonObject g = raw.getAsJsonObject();
+            if (!J.s(g, "to").equals(J.s(u, "id")) || !J.b(g, "regrant") || !live(g)) continue;
+            List<String> perms = strings(J.a(g, "perms"));
+            if (g.has("grantable")) perms.retainAll(strings(J.a(g, "grantable")));
+            result.addAll(perms);
+        }
+        return result;
+    }
+
+    // Dùng dịch vụ gửi thư đã cấu hình
+    public void useMail(MailSender sender) { mail = sender; }
+    MailSender mail() { return mail; }
+    public boolean mailReady() { return mail.ready(); }
+    public JsonObject sendEmailCode(JsonObject session, String email, String password) throws Exception { return emailCheck.send(session, email, password); }
+    public JsonObject confirmEmailCode(JsonObject session, String code) throws Exception { return emailCheck.confirm(session, code); }
+    public void removeOtpEmail(JsonObject session, String password) throws Exception { emailCheck.remove(session, password); }
+    public synchronized int processDigests() throws IOException { return digest.run(); }
+    public synchronized JsonObject adminDesk(JsonObject session) { ensureSession(session); return adminDesk.read(me(session)); }
 
     public synchronized JsonObject documentActions(JsonObject session, JsonObject doc) {
         ensureSession(session);
@@ -625,11 +719,18 @@ public final class WorkspaceService implements AutoCloseable {
     }
     private JsonObject filtered(JsonObject session) {
         JsonObject u = me(session), result = workspace().deepCopy(); String t = tenant(u);
-        for (String key : List.of("users", "depts", "docs", "tasks", "events", "grants", "notifs", "imports", "aiLog", "support", "logs", "leaders")) {
+        for (String key : List.of("users", "depts", "docs", "tasks", "events", "grants", "notifs", "imports", "aiLog", "support", "logs", "leaders", "tickets")) {
             JsonArray visible = new JsonArray();
             for (JsonElement raw : list(key)) {
                 JsonObject item = raw.getAsJsonObject(); boolean permitted = !admin(u) && !t.isBlank() && J.s(item, "tenantId").equals(t);
-                if (admin(u)) permitted = key.equals("support") && J.s(item, "requestedBy").equals(J.s(u, "id")) || key.equals("logs") && J.s(item, "uid").equals(J.s(u, "id"));
+                if (admin(u)) permitted = switch (key) {
+                    case "support" -> has(u, "qtHoTro", null);
+                    case "logs" -> J.s(item, "uid").equals(J.s(u, "id")) || has(u, "qtNhatKy", null) && J.s(item, "area").equals("Khu quản trị");
+                    case "notifs" -> J.s(item, "to").equals(J.s(u, "id"));
+                    case "grants" -> ADMIN_PERMS.containsAll(strings(J.a(item, "perms"))) && (J.s(item, "to").equals(J.s(u, "id")) || has(u, "qtCapQuyen", null));
+                    case "tickets" -> tickets.canSee(u, item);
+                    default -> false;
+                };
                 else if (permitted) permitted = switch (key) {
                     case "tasks" -> canSeeTask(u, item);
                     case "docs" -> canSeeDocument(u, item);
@@ -637,7 +738,9 @@ public final class WorkspaceService implements AutoCloseable {
                     case "notifs" -> J.s(item, "to").equals(J.s(u, "id"));
                     case "grants" -> J.s(item, "to").equals(J.s(u, "id")) || J.s(item, "from").equals(J.s(u, "id")) || has(u, "regrant", J.s(item, "dept"));
                     case "imports" -> J.s(item, "by").equals(J.s(u, "id")) || has(u, "docImport", J.s(item, "dept").isBlank() ? defaultDept(t) : J.s(item, "dept"));
-                    case "support", "leaders" -> leader(u);
+                    case "support" -> has(u, "dataAccess", null);
+                    case "tickets" -> tickets.canSee(u, item);
+                    case "leaders" -> leader(u);
                     case "logs" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
                     case "aiLog" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
                     default -> true;
@@ -669,10 +772,12 @@ public final class WorkspaceService implements AutoCloseable {
         result.add("prefs", ownPreferences);
         JsonObject handovers = J.o(workspace(), "handovers");
         JsonObject h = handovers.has(t) ? J.o(handovers, t) : J.o(workspace(), "handover");
-        result.add("handover", leader(u) && t.equals(J.s(h, "tenantId")) ? h.deepCopy() : JsonNull.INSTANCE);
+        result.add("handover", has(u, "handover", null) && t.equals(J.s(h, "tenantId")) ? h.deepCopy() : JsonNull.INSTANCE);
         JsonArray sessions = new JsonArray();
         for (JsonElement raw : J.o(state, "sessions").asMap().values()) { JsonObject s = raw.getAsJsonObject(); if (J.s(s, "uid").equals(J.s(u, "id")) && !J.b(s, "revoked") && J.n(s, "expires") > epoch()) sessions.add(J.obj("id", J.s(s, "id"), "dev", "Phiên trình duyệt", "place", "Cục bộ", "last", Instant.ofEpochSecond(J.n(s, "created")).toString(), "current", J.s(s, "id").equals(J.s(session, "id")), "icon", "monitor")); }
         result.add("sessions", sessions);
+        result.addProperty("otpEmail", emailCheck.verified(J.s(u, "id")));
+        result.addProperty("pendingEmail", emailCheck.pending(J.s(u, "id")));
         if (!admin(u)) { result.add("backups", new JsonArray()); result.add("restoreTests", new JsonArray()); JsonArray communes = new JsonArray(); for (JsonElement raw : list("communes")) if (J.s(raw.getAsJsonObject(), "id").equals(t.equals("namdan") ? "nd" : t)) communes.add(raw.deepCopy()); result.add("communes", communes); }
         return result;
     }
@@ -700,9 +805,9 @@ public final class WorkspaceService implements AutoCloseable {
             JsonElement result = dispatch(session, action, args, J.s(input, "clientId"));
             state.addProperty("version", version() + 1);
             JsonElement receipt = result.deepCopy();
-            if (Set.of("inviteUser", "inviteLeader", "getInvitation", "reinviteUser").contains(action) && receipt.isJsonObject()) J.o(receipt.getAsJsonObject(), "activation").remove("token");
+            if (INVITE_ACTIONS.contains(action) && receipt.isJsonObject()) J.o(receipt.getAsJsonObject(), "activation").remove("token");
             J.o(state, "commands").add(scopeKey, J.obj("hash", hash, "result", receipt, "version", version()));
-            audit(u, action, commandId, tenant(u));
+            audit(u, action, admin(u) ? logObject(args, result) : commandId, tenant(u));
             save();
             return J.obj("ok", true, "result", result, "workspace", filtered(session), "version", version());
         } catch (Exception err) {
@@ -719,6 +824,21 @@ public final class WorkspaceService implements AutoCloseable {
             if (err instanceof IllegalStateException || err instanceof UnsupportedOperationException || err instanceof ClassCastException) throw new ApiError(400, "VALIDATION", "Kiểu dữ liệu không hợp lệ.");
             throw err;
         }
+    }
+    // Tên đối tượng ghi vào nhật ký khu quản trị
+    private String logObject(JsonArray args, JsonElement result) {
+        JsonObject target = result.isJsonObject() ? result.getAsJsonObject() : new JsonObject();
+        if (target.isEmpty() && !args.isEmpty() && args.get(0).isJsonPrimitive()) {
+            for (String key : List.of("users", "communes", "tickets", "grants")) {
+                JsonObject found = find(key, args.get(0).getAsString());
+                if (found != null) target = found;
+            }
+        }
+        String code = J.s(target, "code");
+        for (String key : List.of("display", "name", "title", "reason")) {
+            if (!J.s(target, key).isBlank()) return code.startsWith("HT-") || code.startsWith("GY-") ? code + ", " + J.s(target, key) : J.s(target, key);
+        }
+        return "";
     }
     private static String canonical(JsonElement value) {
         if (value == null || value.isJsonNull()) return "null";
@@ -760,6 +880,15 @@ public final class WorkspaceService implements AutoCloseable {
             case "saveProfile" -> saveProfile(u, argString(args, 0), argObj(args, 1));
             case "setPref" -> setPref(u, argString(args, 0), argString(args, 1), arg(args, 2));
             case "saveOrgSettings" -> saveOrgSettings(u, argObj(args, 0));
+            case "setOrgSwitch" -> setOrgSwitch(u, argString(args, 0), arg(args, 1).getAsBoolean());
+            case "createTicket" -> tickets.create(u, argObj(args, 0));
+            case "replyTicket" -> tickets.reply(u, argString(args, 0), argObj(args, 1));
+            case "assignTicket" -> tickets.assign(u, argString(args, 0), argString(args, 1));
+            case "rateTicket" -> tickets.rate(u, argString(args, 0), arg(args, 1).getAsInt(), optionalString(args, 2));
+            case "inviteAdmin" -> adminDesk.invite(session, u, argObj(args, 0));
+            case "lockUser" -> adminDesk.lock(u, argString(args, 0));
+            case "unlockUser" -> adminDesk.unlock(u, argString(args, 0));
+            case "logoutUser" -> adminDesk.logout(u, argString(args, 0));
             case "createCommune", "updateCommune" -> commune(u, action, args, clientId);
             case "addImportFile", "runImport", "retryImport", "approveImport" -> importAction(u, action, args, clientId);
             case "registerIncoming" -> registerIncoming(u, argObj(args, 0));
@@ -776,10 +905,10 @@ public final class WorkspaceService implements AutoCloseable {
     private static JsonObject argObj(JsonArray a, int i) { JsonElement v = arg(a, i); J.check(v.isJsonObject(), 400, "VALIDATION", "Tham số phải là đối tượng."); return v.getAsJsonObject(); }
     private static String argString(JsonArray a, int i) { JsonElement v = arg(a, i); J.check(v.isJsonPrimitive() && v.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Tham số phải là chuỗi."); return v.getAsString(); }
     private static String optionalString(JsonArray a, int i) { return i < a.size() && !a.get(i).isJsonNull() ? argString(a, i) : ""; }
-    private String newId(String prefix, String proposed) {
+    String newId(String prefix, String proposed) {
         String id = proposed.isBlank() ? prefix + "_" + UUID.randomUUID() : proposed;
         J.check(id.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,95}"), 400, "VALIDATION", "Mã đối tượng không hợp lệ.");
-        for (String key : List.of("tasks", "events", "docs", "users", "grants", "imports", "support", "communes")) J.check(find(key, id) == null, 409, "ID_CONFLICT", "Mã đối tượng đã tồn tại."); return id;
+        for (String key : List.of("tasks", "events", "docs", "users", "grants", "imports", "support", "communes", "tickets")) J.check(find(key, id) == null, 409, "ID_CONFLICT", "Mã đối tượng đã tồn tại."); return id;
     }
     private JsonObject tenantObject(JsonObject u, String collection, String id) {
         JsonObject item = find(collection, id);
@@ -806,31 +935,50 @@ public final class WorkspaceService implements AutoCloseable {
         if (!J.s(parent, "end").isBlank() && (J.s(g, "end").isBlank() || date(J.s(g, "end"), true).isAfter(date(J.s(parent, "end"), true)))) return false;
         return live(parent, visited);
     }
-    private boolean live(JsonObject g) { return live(g, new HashSet<>()); }
-    private boolean has(JsonObject u, String permission, String dept) {
-        if (!active(u) || admin(u)) return false;
+    boolean live(JsonObject g) { return live(g, new HashSet<>()); }
+    boolean has(JsonObject u, String permission, String dept) {
+        if (!active(u) || admin(u) != ADMIN_PERMS.contains(permission)) return false;
         for (JsonElement raw : list("grants")) { JsonObject g = raw.getAsJsonObject(); if (tenant(u).equals(J.s(g, "tenantId")) && J.s(g, "to").equals(J.s(u, "id")) && J.contains(J.a(g, "perms"), permission) && (dept == null || scope(J.s(g, "dept"), dept)) && live(g)) return true; } return false;
+    }
+    // Mã những người đang có một quyền; tenantId rỗng là quản trị viên
+    List<String> holders(String permission, String tenantId) {
+        List<String> ids = new ArrayList<>();
+        for (JsonElement raw : list("users")) {
+            JsonObject u = raw.getAsJsonObject();
+            if (tenant(u).equals(tenantId) && has(u, permission, null)) ids.add(J.s(u, "id"));
+        }
+        return ids;
     }
     private boolean leader(JsonObject u) { return !admin(u) && Set.of("ct", "pct").contains(J.s(u, "role")) && has(u, "regrant", null); }
     private boolean involved(JsonObject u, JsonObject t) { String uid = J.s(u, "id"); return J.s(t, "owner").equals(uid) || J.s(t, "assigner").equals(uid) || J.contains(J.a(t, "collab"), uid) || J.s(t, "approver").equals(uid) && delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept")); }
-    private boolean canSeeTask(JsonObject u, JsonObject t) { return !admin(u) && tenant(u).equals(J.s(t, "tenantId")) && (J.s(t, "st").equals("draft") ? J.s(t, "assigner").equals(J.s(u, "id")) : involved(u, t) || has(u, "view", J.s(t, "dept"))); }
+    boolean canSeeTask(JsonObject u, JsonObject t) { return !admin(u) && tenant(u).equals(J.s(t, "tenantId")) && (J.s(t, "st").equals("draft") ? J.s(t, "assigner").equals(J.s(u, "id")) : involved(u, t) || has(u, "view", J.s(t, "dept"))); }
     private JsonObject task(JsonObject u, String id) { JsonObject t = tenantObject(u, "tasks", id); J.check(canSeeTask(u, t), 404, "NOT_FOUND", "Không tìm thấy công việc trong phạm vi của bạn."); return t; }
     private boolean delegates(JsonObject u, String assigner, String permission, String dept) {
         for (JsonElement raw : list("grants")) { JsonObject g = raw.getAsJsonObject(); if (!J.s(g, "to").equals(J.s(u, "id")) || !J.contains(J.a(g, "perms"), permission) || !scope(J.s(g, "dept"), dept) || !live(g)) continue;
             JsonObject cursor = g; Set<String> seen = new HashSet<>(); while (cursor != null && seen.add(J.s(cursor, "id"))) { if (J.s(cursor, "from").equals(assigner)) return true; cursor = find("grants", J.s(cursor, "parentId")); }
         } return false;
     }
-    private boolean approver(JsonObject u, JsonObject t) { return !J.s(t, "owner").equals(J.s(u, "id")) && (J.s(t, "assigner").equals(J.s(u, "id")) || delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept"))); }
+    boolean approver(JsonObject u, JsonObject t) { return !J.s(t, "owner").equals(J.s(u, "id")) && (J.s(t, "assigner").equals(J.s(u, "id")) || delegates(u, J.s(t, "assigner"), "approve", J.s(t, "dept"))); }
     private void mutable(JsonObject t) { J.check(!J.s(t, "st").equals("done"), 409, "WORKFLOW_CONFLICT", "Công việc đã hoàn thành; không thể mở lại hoặc sửa âm thầm."); }
     private void history(JsonObject t, JsonObject u, String type, String text) { J.a(t, "history").add(J.obj("at", now(), "by", J.s(u, "id"), "type", type, "text", text)); }
     // Người nhận có bật loại thông báo này không
-    private boolean wantsInApp(String userId, String type) {
-        JsonObject own = J.o(J.o(state, "userPrefs"), userId);
-        for (JsonElement raw : J.a(own.has("types") ? own : J.o(workspace(), "prefs"), "types")) {
+    boolean wantsInApp(String userId, String type) {
+        JsonObject prefs = prefsOf(userId);
+        boolean groupOn = groupOn(prefs, "types");
+        for (JsonElement raw : J.a(prefs, "types")) {
             JsonObject row = raw.getAsJsonObject();
-            if (J.s(row, "key").equals(type)) return J.b(row, "locked") || J.b(row, "app");
+            if (J.s(row, "key").equals(type)) return J.b(row, "locked") || groupOn && J.b(row, "app");
         }
-        return true;
+        return groupOn;
+    }
+    // Lựa chọn của một người; chưa chỉnh gì thì dùng mặc định
+    JsonObject prefsOf(String uid) {
+        JsonObject own = J.o(J.o(state, "userPrefs"), uid);
+        return own.isEmpty() ? J.o(workspace(), "prefs") : own;
+    }
+    // Công tắc chính của nhóm types, remind hoặc digest
+    static boolean groupOn(JsonObject prefs, String group) {
+        return !prefs.has("master") || J.b(J.o(prefs, "master"), group);
     }
     private boolean inQuietHours(JsonObject u) {
         if (u == null) return false;
@@ -850,10 +998,10 @@ public final class WorkspaceService implements AutoCloseable {
             return false;
         }
     }
-    private void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) {
+    void notifyUsers(JsonObject u, Collection<String> to, String type, String title, String kind, String id) {
         for (String target : new LinkedHashSet<>(to)) {
-            if (target.isBlank() || target.equals(J.s(u, "id")) || !wantsInApp(target, type)) continue;
-            list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(u), "target", J.obj("kind", kind, "id", id)));
+            if (target.isBlank() || target.equals(J.s(u, "id")) || user(target) == null || !wantsInApp(target, type)) continue;
+            list("notifs").add(J.obj("id", "n_" + UUID.randomUUID(), "to", target, "type", type, "title", title, "body", "", "at", now(), "read", false, "tenantId", tenant(user(target)), "target", J.obj("kind", kind, "id", id)));
         }
     }
     private List<String> strings(JsonArray items) { List<String> result = new ArrayList<>(); for (JsonElement raw : items) { J.check(raw.isJsonPrimitive() && raw.getAsJsonPrimitive().isString(), 400, "VALIDATION", "Danh sách phải gồm các chuỗi."); J.check(!result.contains(raw.getAsString()), 400, "VALIDATION", "Danh sách bị trùng."); result.add(raw.getAsString()); } return result; }
@@ -1070,20 +1218,21 @@ public final class WorkspaceService implements AutoCloseable {
         J.allow(f, "to", "title", "perms", "dept", "start", "end", "regrant", "grantable", "reason", "parentId");
         String recipient = J.required(f, "to");
         String dept = J.required(f, "dept");
-        participant(u, recipient); // người nhận phải cùng xã
+        if (admin(u)) J.check(has(u, "qtCapQuyen", null) && active(user(recipient)) && admin(user(recipient)), 403, "FORBIDDEN", "Quyền quản trị chỉ cấp cho quản trị viên đang hoạt động.");
+        else participant(u, recipient); // người nhận phải cùng xã
         J.check(!recipient.equals(J.s(u, "id")), 403, "FORBIDDEN", "Không được tự cấp hoặc tạo vòng ủy quyền.");
 
         // 1. Kiểm tra danh sách quyền và thời hạn.
         J.check(f.has("perms") && f.get("perms").isJsonArray() && !J.a(f, "perms").isEmpty(), 400, "VALIDATION", "Phải chọn ít nhất một quyền.");
         List<String> perms = new ArrayList<>(strings(J.a(f, "perms")));
-        for (String p : perms) J.check(PERMS.contains(p), 400, "VALIDATION", "Quyền không được hỗ trợ.");
-        boolean allowRegrant = J.b(f, "regrant");
-        if (allowRegrant && !f.has("grantable") && !perms.contains("regrant")) perms.add("regrant");
+        for (String p : perms) J.check((admin(u) ? ADMIN_PERMS : PERMS).contains(p), 400, "VALIDATION", "Quyền không được hỗ trợ.");
+        boolean allowRegrant = admin(u) ? perms.contains("qtCapQuyen") : J.b(f, "regrant");
+        if (!admin(u) && allowRegrant && !f.has("grantable") && !perms.contains("regrant")) perms.add("regrant");
         LocalDateTime start = date(J.required(f, "start"), false);
         String endText = J.required(f, "end");
         LocalDateTime end = date(endText, true);
         J.check(end.isAfter(start), 400, "VALIDATION", "Ngày hết hạn phải sau ngày bắt đầu.");
-        if (!dept.equals("*")) tenantObject(u, "depts", dept);
+        if (!dept.equals("*")) tenantObject(u, "depts", dept); // quản trị viên không có phòng nên chỉ dùng "*"
 
         // 2. Tìm ủy quyền cha bao trùm được lần cấp này. Không có thì là cấp vượt quyền.
         JsonObject parent = null;
@@ -1129,7 +1278,7 @@ public final class WorkspaceService implements AutoCloseable {
             if (p.equals("regrant")) continue;
             if (!J.contains(J.a(g, "perms"), p) || !J.contains(grantable, p)) return false;
         }
-        if (regrant && !(J.b(g, "regrant") && (J.contains(grantable, "regrant") || J.contains(J.a(g, "perms"), "regrant")))) return false;
+        if (regrant && !admin(u) && !(J.b(g, "regrant") && (J.contains(grantable, "regrant") || J.contains(J.a(g, "perms"), "regrant")))) return false;
 
         boolean startsTooEarly = start.isBefore(date(J.s(g, "start"), false));
         boolean endsTooLate = !J.s(g, "end").isBlank() && end.isAfter(date(J.s(g, "end"), true));
@@ -1145,10 +1294,12 @@ public final class WorkspaceService implements AutoCloseable {
             if (J.s(cursor, "from").equals(J.s(u, "id"))) ancestor = true;
             cursor = find("grants", J.s(cursor, "parentId"));
         }
+        if (admin(u)) return ancestor && has(u, "qtCapQuyen", null);
         return (ancestor || leader(u)) && has(u, "regrant", J.s(grant, "dept"));
     }
     private JsonElement revokeGrant(JsonObject u, String id, String reason) {
-        JsonObject grant = tenantObject(u, "grants", id);
+        JsonObject grant = find("grants", id);
+        J.check(grant != null && tenant(u).equals(J.s(grant, "tenantId")), 404, "NOT_FOUND", "Không tìm thấy ủy quyền trong phạm vi của bạn.");
         J.check(!J.s(grant, "from").equals("platform"), 403, "FORBIDDEN", "Không thể thu hồi tài khoản gốc bằng thao tác này.");
         J.check(!(grant.has("revoked") && !grant.get("revoked").isJsonNull()), 409, "ALREADY_REVOKED", "Ủy quyền này đã được thu hồi trước đó.");
         J.check(canRevokeGrant(u, grant), 403, "FORBIDDEN", "Bạn không có quyền thu hồi ủy quyền này.");
@@ -1176,7 +1327,7 @@ public final class WorkspaceService implements AutoCloseable {
 
     // Quản trị tạo tài khoản Chủ tịch hoặc Phó Chủ tịch xã
     private JsonObject inviteLeader(JsonObject session, JsonObject u, JsonObject f, String clientId) throws Exception {
-        J.check(admin(u), 403, "FORBIDDEN", "Chỉ bộ phận vận hành được tạo tài khoản lãnh đạo xã.");
+        J.check(has(u, "qtTaiKhoan", null), 403, "FORBIDDEN", "Bạn chưa có quyền tạo tài khoản lãnh đạo xã.");
         J.allow(f, "commune", "name", "email", "role");
 
         // 1. Xã phải tồn tại và không bị tạm dừng.
@@ -1218,7 +1369,7 @@ public final class WorkspaceService implements AutoCloseable {
     }
 
     // Chuẩn hóa email, kiểm tra đúng dạng và chưa ai dùng
-    private String newEmail(String value) {
+    String newEmail(String value) {
         String email = value.toLowerCase(Locale.ROOT);
         J.check(email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+"), 400, "VALIDATION", "Email không hợp lệ.");
         for (JsonElement raw : list("users")) {
@@ -1248,10 +1399,10 @@ public final class WorkspaceService implements AutoCloseable {
     }
 
     // Mã xã ứng với mã dữ liệu
-    private static String communeId(String tenantId) { return tenantId.equals("namdan") ? "nd" : tenantId; }
+    static String communeId(String tenantId) { return tenantId.equals("namdan") ? "nd" : tenantId; }
 
     // Tạo lời mời dùng một lần, hết hạn sau 24 giờ, và trả về tài khoản kèm liên kết kích hoạt
-    private JsonObject withActivationLink(JsonObject session, JsonObject creator, JsonObject invited) throws GeneralSecurityException {
+    JsonObject withActivationLink(JsonObject session, JsonObject creator, JsonObject invited) throws GeneralSecurityException {
         JsonObject invitation = J.obj("id", J.token(), "uid", J.s(invited, "id"), "creatorSessionId", J.s(session, "id"),
             "createdBy", J.s(creator, "id"), "created", epoch(), "expires", epoch() + INVITATION_SECONDS, "used", false);
         String token = invitationToken(invitation);
@@ -1268,15 +1419,16 @@ public final class WorkspaceService implements AutoCloseable {
     }
     private JsonObject activationDetails(JsonObject invitation, String token) { return J.obj("token", token, "expiresAt", Instant.ofEpochSecond(J.n(invitation, "expires")).toString(), "delivery", "manual"); }
     private JsonObject liveInvitation(String uid) { for (JsonElement raw : J.o(state, "invitations").asMap().values()) { JsonObject invitation = raw.getAsJsonObject(); if (J.s(invitation, "uid").equals(uid) && !J.b(invitation, "used") && J.n(invitation, "expires") > epoch()) return invitation; } return null; }
+    private boolean mayInvite(JsonObject u, JsonObject target) { return admin(u) ? has(u, "qtTaiKhoan", null) : has(u, "regrant", J.s(target, "dept")); }
     private JsonObject getInvitation(JsonObject u, String id) throws GeneralSecurityException {
         JsonObject target = admin(u) ? find("users", id) : tenantObject(u, "users", id);
-        J.check(target != null && (admin(u) || has(u, "regrant", J.s(target, "dept"))), 403, "FORBIDDEN", "Bạn không có quyền lấy liên kết kích hoạt trong phòng này.");
+        J.check(target != null && mayInvite(u, target), 403, "FORBIDDEN", "Bạn không có quyền lấy liên kết kích hoạt trong phòng này.");
         JsonObject invitation = liveInvitation(id); J.check(J.s(target, "status").equals("invited") && invitation != null, 409, "INVITATION_EXPIRED", "Liên kết kích hoạt đã hết hạn hoặc tài khoản không còn chờ kích hoạt.");
         JsonObject result = target.deepCopy(); result.add("activation", activationDetails(invitation, invitationToken(invitation))); return result;
     }
     private JsonObject reinviteUser(JsonObject session, JsonObject u, String id) throws GeneralSecurityException {
         JsonObject target = admin(u) ? find("users", id) : tenantObject(u, "users", id);
-        J.check(target != null && (admin(u) || has(u, "regrant", J.s(target, "dept"))), 403, "FORBIDDEN", "Bạn không có quyền tạo lại liên kết kích hoạt.");
+        J.check(target != null && mayInvite(u, target), 403, "FORBIDDEN", "Bạn không có quyền tạo lại liên kết kích hoạt.");
         J.check(J.s(target, "status").equals("invited"), 409, "WORKFLOW_CONFLICT", "Chỉ tạo lại liên kết cho tài khoản đang chờ kích hoạt.");
         for (JsonElement raw : J.o(state, "invitations").asMap().values()) {
             JsonObject inv = raw.getAsJsonObject();
@@ -1286,7 +1438,7 @@ public final class WorkspaceService implements AutoCloseable {
     }
     private JsonElement cancelInvitation(JsonObject u, String id) {
         JsonObject target = admin(u) ? find("users", id) : tenantObject(u, "users", id);
-        J.check(target != null && (admin(u) || has(u, "regrant", J.s(target, "dept"))), 403, "FORBIDDEN", "Bạn không có quyền hủy lời mời này.");
+        J.check(target != null && mayInvite(u, target), 403, "FORBIDDEN", "Bạn không có quyền hủy lời mời này.");
         J.check(J.s(target, "status").equals("invited"), 409, "WORKFLOW_CONFLICT", "Chỉ hủy lời mời cho tài khoản đang chờ kích hoạt.");
         target.addProperty("status", "cancelled");
         JsonObject commune = find("communes", communeId(tenant(target)));
@@ -1301,7 +1453,7 @@ public final class WorkspaceService implements AutoCloseable {
         return new JsonPrimitive(true);
     }
     private JsonElement replayResult(JsonObject session, String action, JsonElement receipt) throws GeneralSecurityException {
-        if (!Set.of("inviteUser", "inviteLeader", "getInvitation", "reinviteUser").contains(action) || !receipt.isJsonObject()) return receipt;
+        if (!INVITE_ACTIONS.contains(action) || !receipt.isJsonObject()) return receipt;
         return getInvitation(me(session), J.s(receipt.getAsJsonObject(), "id"));
     }
     private JsonObject personalPrefs(JsonObject u) {
@@ -1388,8 +1540,8 @@ public final class WorkspaceService implements AutoCloseable {
     }
     // Công tắc nhắc việc (nhóm "remind") của một người
     private boolean remindOn(String uid, String key) {
-        JsonObject own = J.o(J.o(state, "userPrefs"), uid);
-        return J.b(J.o(own.isEmpty() ? J.o(workspace(), "prefs") : own, "remind"), key);
+        JsonObject prefs = prefsOf(uid);
+        return groupOn(prefs, "remind") && J.b(J.o(prefs, "remind"), key);
     }
     private JsonObject dueNote(String to, String title, JsonObject item, String kind) {
         return J.obj("id", "n_" + UUID.randomUUID(), "to", to, "type", "due", "title", title + J.s(item, "title"),
@@ -1428,7 +1580,7 @@ public final class WorkspaceService implements AutoCloseable {
             }
             key = "esc:" + assigner + ":" + mark + J.s(t, "due");
             if (step.equals("overdue") && !alertCursors.has(key) && !assigner.equals(owner) && receivesAlerts(assigner)
-                    && J.b(J.o(J.o(state, "orgSettings"), J.s(t, "tenantId")), "escalateLate")) {
+                    && orgReminds(J.s(t, "tenantId"), "escalateLate")) {
                 cursorKeys.add(key);
                 pendingNotifs.add(dueNote(assigner, "Báo quá hạn: ", t, "task"));
             }
@@ -1436,7 +1588,7 @@ public final class WorkspaceService implements AutoCloseable {
         for (JsonElement raw : list("docs")) {
             JsonObject d = raw.getAsJsonObject();
             boolean finished = closed(d) || Set.of("Đã xử lý xong", "Để biết").contains(J.s(d, "status"));
-            if (!J.s(d, "dir").equals("in") || finished || J.s(d, "due").isBlank()) continue;
+            if (!J.s(d, "dir").equals("in") || finished || J.s(d, "due").isBlank() || !orgReminds(J.s(d, "tenantId"), "remindDocs")) continue;
             LocalDateTime due;
             try { due = date(J.s(d, "due"), true); } catch (RuntimeException invalid) { continue; }
             String step = alertStep(Duration.between(current, due).toMinutes());
@@ -1458,7 +1610,7 @@ public final class WorkspaceService implements AutoCloseable {
         }
         return pendingNotifs.size();
     }
-    private boolean isAncestorGrantor(JsonObject u, String targetUid) {
+    boolean isAncestorGrantor(JsonObject u, String targetUid) {
         if (targetUid == null || targetUid.isBlank()) return false;
         String uid = J.s(u, "id");
         for (JsonElement raw : list("grants")) {
@@ -1477,31 +1629,32 @@ public final class WorkspaceService implements AutoCloseable {
     public synchronized boolean canHandoverTarget(JsonObject session, String targetUid) {
         ensureSession(session);
         JsonObject u = me(session);
-        if (!leader(u) || targetUid.equals(J.s(u, "id"))) return false;
+        if (targetUid.equals(J.s(u, "id"))) return false;
         JsonObject target = find("users", targetUid);
         if (!active(target) || admin(target) || !tenant(u).equals(tenant(target))) return false;
         if (isAncestorGrantor(u, targetUid)) return false;
-        return has(u, "regrant", "*") || has(u, "regrant", J.s(target, "dept"));
+        return has(u, "handover", J.s(target, "dept"));
     }
 
     private JsonElement reactivate(JsonObject u, String id) {
-        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo có quyền khôi phục tài khoản."); JsonObject target = tenantObject(u, "users", id);
-        J.check(has(u, "regrant", "*") || has(u, "regrant", J.s(target, "dept")), 403, "FORBIDDEN", "Bạn không có quyền khôi phục tài khoản ngoài phạm vi phòng.");
+        JsonObject target = tenantObject(u, "users", id);
+        J.check(has(u, "handover", J.s(target, "dept")), 403, "FORBIDDEN", "Bạn chưa có quyền khôi phục tài khoản trong phòng này.");
+        J.check(!J.b(target, "lockedByAdmin"), 403, "FORBIDDEN", "Tài khoản do quản trị hệ thống khóa. Hãy gửi yêu cầu hỗ trợ để mở lại.");
         J.check(J.s(target, "status").equals("suspended"), 409, "WORKFLOW_CONFLICT", "Chỉ khôi phục tài khoản đang tạm ngưng."); target.addProperty("status", "active"); return new JsonPrimitive(true);
     }
     private JsonElement revokeSession(JsonObject u, String id) {
         JsonObject target = null; for (JsonElement raw : J.o(state, "sessions").asMap().values()) if (J.s(raw.getAsJsonObject(), "id").equals(id)) target = raw.getAsJsonObject();
-        J.check(target != null && (J.s(target, "uid").equals(J.s(u, "id")) || leader(u) && user(J.s(target, "uid")) != null && tenant(user(J.s(target, "uid"))).equals(tenant(u))), 404, "NOT_FOUND", "Không tìm thấy phiên đăng nhập trong phạm vi của bạn."); target.addProperty("revoked", true); return new JsonPrimitive(true);
+        J.check(target != null && (J.s(target, "uid").equals(J.s(u, "id")) || user(J.s(target, "uid")) != null && tenant(user(J.s(target, "uid"))).equals(tenant(u)) && has(u, "handover", J.s(user(J.s(target, "uid")), "dept"))), 404, "NOT_FOUND", "Không tìm thấy phiên đăng nhập trong phạm vi của bạn."); target.addProperty("revoked", true); return new JsonPrimitive(true);
     }
     // Bàn giao việc của người nghỉ rồi tạm ngưng tài khoản
     private JsonElement handover(JsonObject u, JsonObject f) {
-        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo được quyết định bàn giao.");
+        J.check(has(u, "handover", null), 403, "FORBIDDEN", "Bạn chưa có quyền bàn giao công việc của cán bộ.");
         J.allow(f, "uid", "choices", "items", "approver", "reason");
         String uid = J.required(f, "uid");
         JsonObject outgoing = tenantObject(u, "users", uid);
         J.check(active(outgoing) && !uid.equals(J.s(u, "id")), 403, "FORBIDDEN", "Không thể bàn giao tài khoản này.");
         J.check(!isAncestorGrantor(u, uid), 403, "FORBIDDEN", "Không thể tạm ngưng cấp trên đang ủy quyền cho bạn.");
-        J.check(has(u, "regrant", "*") || has(u, "regrant", J.s(outgoing, "dept")), 403, "FORBIDDEN", "Không thể bàn giao cán bộ ngoài phạm vi quyền được cấp.");
+        J.check(has(u, "handover", J.s(outgoing, "dept")), 403, "FORBIDDEN", "Không thể bàn giao cán bộ ngoài phạm vi quyền được cấp.");
 
         // 1. Đọc lựa chọn "việc -> người nhận".
         Map<String, String> choices = handoverChoices(f);
@@ -1647,7 +1800,7 @@ public final class WorkspaceService implements AutoCloseable {
         task.add("collabParts", parts);
     }
     // Lịch cá nhân (personal) chỉ người chủ trì và người tạo xem được
-    private boolean canSeeEvent(JsonObject u, JsonObject e) { return !admin(u) && tenant(u).equals(J.s(e, "tenantId")) && (J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")) || !J.s(e, "scope").equals("personal") && J.contains(J.a(e, "att"), J.s(u, "id"))); }
+    boolean canSeeEvent(JsonObject u, JsonObject e) { return !admin(u) && tenant(u).equals(J.s(e, "tenantId")) && (J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id")) || !J.s(e, "scope").equals("personal") && J.contains(J.a(e, "att"), J.s(u, "id"))); }
     // Người nhận thông báo của một lịch
     private List<String> eventAudience(JsonObject e) { return J.s(e, "scope").equals("personal") ? List.of(J.s(e, "host"), J.s(e, "createdBy")) : strings(J.a(e, "att")); }
     private JsonObject event(JsonObject u, String id) { JsonObject e = tenantObject(u, "events", id); J.check(canSeeEvent(u, e), 404, "NOT_FOUND", "Không tìm thấy lịch trong phạm vi của bạn."); return e; }
@@ -1977,19 +2130,19 @@ public final class WorkspaceService implements AutoCloseable {
     private JsonElement markRead(JsonObject u, String action, JsonArray args) {
         if (action.equals("markDocSeen")) { JsonObject d = document(u, argString(args, 0)); if (!J.contains(J.a(d, "seenBy"), J.s(u, "id"))) J.a(d, "seenBy").add(J.s(u, "id")); JsonObject route = routeOf(d, J.s(u, "id")); if (route != null && J.s(route, "seenAt").isBlank()) route.addProperty("seenAt", now()); }
         else if (action.equals("markAllRead")) { for (JsonElement raw : list("notifs")) if (tenant(u).equals(J.s(raw.getAsJsonObject(), "tenantId")) && J.s(raw.getAsJsonObject(), "to").equals(J.s(u, "id"))) raw.getAsJsonObject().addProperty("read", true); }
-        else { JsonObject n = tenantObject(u, "notifs", argString(args, 0)); J.check(J.s(n, "to").equals(J.s(u, "id")), 404, "NOT_FOUND", "Không tìm thấy thông báo của bạn."); n.addProperty("read", true); }
+        else { JsonObject n = find("notifs", argString(args, 0)); J.check(n != null && J.s(n, "to").equals(J.s(u, "id")), 404, "NOT_FOUND", "Không tìm thấy thông báo của bạn."); n.addProperty("read", true); }
         return new JsonPrimitive(true);
     }
     private static final Set<String> SUPPORT_SCOPES = Set.of("Báo cáo điều hành (chỉ xem)", "Cấu hình hiển thị báo cáo", "Cấu hình thông báo email");
-    private String tenantAlias(String commune) { return commune.equals("nd") || commune.equals("namdan") ? "namdan" : commune; }
+    String tenantAlias(String commune) { return commune.equals("nd") || commune.equals("namdan") ? "namdan" : commune; }
     private double hoursRequested(String value) {
         try { String n = value.replace("giờ", "").trim().replace(',', '.'); double hours = Double.parseDouble(n); J.check(Double.isFinite(hours) && hours > 0 && hours <= 24, 400, "VALIDATION", "Thời lượng hỗ trợ phải từ trên 0 đến 24 giờ."); return hours; }
         catch (NumberFormatException err) { throw new ApiError(400, "VALIDATION", "Thời lượng hỗ trợ không hợp lệ."); }
     }
     // Quản trị nền tảng xin xem một phần dữ liệu của xã để hỗ trợ
     private JsonObject requestSupport(JsonObject u, JsonObject f, String clientId) {
-        J.check(admin(u), 403, "FORBIDDEN", "Chỉ bộ phận vận hành được gửi yêu cầu hỗ trợ.");
-        J.allow(f, "commune", "reason", "scopeReq", "durReq");
+        J.check(has(u, "qtHoTro", null), 403, "FORBIDDEN", "Bạn chưa có quyền xử lý hỗ trợ.");
+        J.allow(f, "commune", "reason", "scopeReq", "durReq", "ticket");
 
         String commune = J.required(f, "commune");
         String target = tenantAlias(commune);
@@ -1999,18 +2152,25 @@ public final class WorkspaceService implements AutoCloseable {
         J.check(!scopes.isEmpty() && SUPPORT_SCOPES.containsAll(scopes), 400, "UNSUPPORTED_SCOPE", "Phạm vi hỗ trợ không được triển khai.");
         hoursRequested(J.required(f, "durReq")); // chỉ để kiểm tra số giờ hợp lệ
 
-        JsonObject request = J.obj("id", newId("sr", clientId), "commune", communeId(commune),
+        String ticketId = J.s(f, "ticket");
+        if (!ticketId.isBlank()) tickets.checkDataRequest(u, ticketId, target);
+
+        JsonObject request = J.obj("id", newId("sr", clientId), "ticket", ticketId, "commune", communeId(commune),
             "by", J.s(u, "name"), "requestedBy", J.s(u, "id"), "reason", J.required(f, "reason"),
             "scopeReq", scopes, "durReq", J.s(f, "durReq"), "status", "pending", "at", now(),
             "decidedBy", null, "decidedAt", null, "expiresAt", null, "scopeGranted", null,
             "log", new JsonArray(), "tenantId", target);
         list("support").add(request);
+        String what = "Xin xem " + String.join(", ", scopes).toLowerCase(Locale.ROOT) + " trong " + J.s(f, "durReq");
+        tickets.note(ticketId, u, what + ". Lý do: " + J.s(request, "reason"));
+        notifyUsers(u, holders("dataAccess", target), "support", "Quản trị xin xem dữ liệu: " + J.s(request, "reason"),
+            ticketId.isBlank() ? "support" : "ticket", ticketId.isBlank() ? J.s(request, "id") : ticketId);
         return request;
     }
 
     // Lãnh đạo xã cho phép hoặc từ chối yêu cầu hỗ trợ. args
     private JsonElement decideSupport(JsonObject u, JsonArray args) {
-        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được quyết định quyền hỗ trợ.");
+        J.check(has(u, "dataAccess", null), 403, "FORBIDDEN", "Bạn chưa có quyền cho quản trị xem dữ liệu.");
         JsonObject request = tenantObject(u, "support", argString(args, 0));
         J.check(!J.s(request, "requestedBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Không được tự duyệt yêu cầu hỗ trợ.");
         J.check(J.s(request, "status").equals("pending"), 409, "WORKFLOW_CONFLICT", "Yêu cầu đã được quyết định.");
@@ -2050,13 +2210,23 @@ public final class WorkspaceService implements AutoCloseable {
         request.addProperty("decidedBy", J.s(u, "id"));
         request.addProperty("decidedAt", now());
         J.a(request, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "text", "Quyết định: " + decision));
+        boolean granted = J.s(request, "status").equals("granted");
+        tellRequester(u, request, granted ? "Đã cho phép xem dữ liệu đến " + vn.ubnd.doan.model.Views.dt(J.s(request, "expiresAt")) : "Đã từ chối cho xem dữ liệu");
         return new JsonPrimitive(true);
+    }
+
+    // Báo cho quản trị viên đã xin xem dữ liệu
+    private void tellRequester(JsonObject u, JsonObject request, String text) {
+        String ticketId = J.s(request, "ticket");
+        tickets.note(ticketId, u, text + ".");
+        notifyUsers(u, List.of(J.s(request, "requestedBy")), "support", text + ": " + J.s(request, "reason"),
+            ticketId.isBlank() ? "support" : "ticket", ticketId.isBlank() ? J.s(request, "id") : ticketId);
     }
 
     // Quản trị nền tảng đọc dữ liệu trong phạm vi lãnh đạo xã đã cho phép
     private JsonElement supportAccess(JsonObject u, String id, String scope) {
         JsonObject request = find("support", id);
-        J.check(admin(u) && request != null && J.s(request, "requestedBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Không có quyền truy cập hỗ trợ.");
+        J.check(has(u, "qtHoTro", null) && request != null && J.s(request, "requestedBy").equals(J.s(u, "id")), 403, "FORBIDDEN", "Không có quyền truy cập hỗ trợ.");
 
         boolean granted = J.s(request, "status").equals("granted") && J.contains(J.a(request, "scopeGranted"), scope);
         boolean notExpired = !J.s(request, "expiresAt").isBlank()
@@ -2065,7 +2235,7 @@ public final class WorkspaceService implements AutoCloseable {
         J.check(SUPPORT_SCOPES.contains(scope) && granted && notExpired, 403, "FORBIDDEN", "Quyền hỗ trợ chưa cấp, hết hạn, bị thu hồi hoặc không đúng phạm vi.");
 
         JsonObject grantor = user(J.s(request, "decidedBy"));
-        J.check(active(grantor) && leader(grantor) && tenant(grantor).equals(J.s(request, "tenantId")), 403, "FORBIDDEN", "Thẩm quyền cấp hỗ trợ không còn hiệu lực.");
+        J.check(active(grantor) && has(grantor, "dataAccess", null) && tenant(grantor).equals(J.s(request, "tenantId")), 403, "FORBIDDEN", "Thẩm quyền cấp hỗ trợ không còn hiệu lực.");
         J.a(request, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "scope", scope, "allowed", true, "text", "Đọc đúng phạm vi được cấp: " + scope));
 
         String target = J.s(request, "tenantId");
@@ -2091,17 +2261,17 @@ public final class WorkspaceService implements AutoCloseable {
         return J.obj("scope", scope, "readOnly", true, "configuration", configuration);
     }
     private JsonElement revokeSupport(JsonObject u, String id) {
-        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được thu hồi hỗ trợ."); JsonObject sr = tenantObject(u, "support", id);
+        J.check(has(u, "dataAccess", null), 403, "FORBIDDEN", "Bạn chưa có quyền thu hồi việc xem dữ liệu."); JsonObject sr = tenantObject(u, "support", id);
         J.check(J.s(sr, "status").equals("granted"), 409, "WORKFLOW_CONFLICT", "Chỉ thu hồi được yêu cầu hỗ trợ đang hiệu lực.");
-        sr.addProperty("status", "revoked"); J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "text", "Thu hồi quyền hỗ trợ")); return new JsonPrimitive(true);
+        sr.addProperty("status", "revoked"); J.a(sr, "log").add(J.obj("at", now(), "by", J.s(u, "id"), "text", "Thu hồi quyền hỗ trợ")); tellRequester(u, sr, "Đã thu hồi quyền xem dữ liệu"); return new JsonPrimitive(true);
     }
     private JsonElement saveProfile(JsonObject u, String id, JsonObject patch) {
-        JsonObject target = tenantObject(u, "users", id); J.check(id.equals(J.s(u, "id")), 403, "FORBIDDEN", "Bạn chỉ được sửa hồ sơ cá nhân.");
+        J.check(id.equals(J.s(u, "id")), 403, "FORBIDDEN", "Bạn chỉ được sửa hồ sơ cá nhân.");
         J.allow(patch, "name", "phone", "skills", "cf"); if (patch.has("name")) J.required(patch, "name");
         if (patch.has("phone")) J.check(J.s(patch, "phone").length() <= 40, 400, "VALIDATION", "Số điện thoại quá dài.");
         if (patch.has("skills")) { J.check(patch.get("skills").isJsonArray() && J.a(patch, "skills").size() <= 30, 400, "VALIDATION", "Danh sách chuyên môn không hợp lệ."); strings(J.a(patch, "skills")); }
         if (patch.has("cf")) { J.check(patch.get("cf").isJsonObject() && J.o(patch, "cf").size() <= 30, 400, "VALIDATION", "Thông tin bổ sung không hợp lệ."); for (var field : J.o(patch, "cf").entrySet()) J.check(field.getValue().isJsonPrimitive() && field.getValue().getAsJsonPrimitive().isString() && field.getKey().length() <= 100 && field.getValue().getAsString().length() <= 1000, 400, "VALIDATION", "Thông tin bổ sung phải là văn bản ngắn."); }
-        for (var field : patch.entrySet()) target.add(field.getKey(), field.getValue().deepCopy()); return target;
+        for (var field : patch.entrySet()) u.add(field.getKey(), field.getValue().deepCopy()); return u;
     }
     private JsonElement setPref(JsonObject u, String group, String key, JsonElement value) {
         JsonObject preferences = J.o(J.o(state, "userPrefs"), J.s(u, "id")); if (preferences.size() == 0) { preferences = J.o(workspace(), "prefs").deepCopy(); J.o(state, "userPrefs").add(J.s(u, "id"), preferences); }
@@ -2127,7 +2297,7 @@ public final class WorkspaceService implements AutoCloseable {
         settings.add(key, value.deepCopy()); return preferences;
     }
     private JsonElement saveOrgSettings(JsonObject u, JsonObject patch) {
-        J.check(leader(u), 403, "FORBIDDEN", "Chỉ lãnh đạo đơn vị được lưu cấu hình tổ chức.");
+        J.check(has(u, "orgSettings", null), 403, "FORBIDDEN", "Bạn chưa có quyền sửa cài đặt của đơn vị.");
         J.allow(patch, "workFrom", "workTo", "lunch", "workDays", "holidays", "books", "dueDefault", "remindBefore", "escalateLate", "requireReturnReason", "allowSelfApprove", "ai", "integ");
         J.check(!patch.has("allowSelfApprove") || !J.b(patch, "allowSelfApprove"), 400, "VALIDATION", "Không cho phép tự duyệt công việc.");
         J.check(!patch.has("requireReturnReason") || J.b(patch, "requireReturnReason"), 400, "VALIDATION", "Trả lại kết quả bắt buộc có lý do.");
@@ -2147,9 +2317,25 @@ public final class WorkspaceService implements AutoCloseable {
         for (var field : patch.entrySet()) { if (field.getValue().isJsonObject()) { JsonObject destination = J.o(current, field.getKey()); for (var nested : field.getValue().getAsJsonObject().entrySet()) destination.add(nested.getKey(), nested.getValue().deepCopy()); } else current.add(field.getKey(), field.getValue().deepCopy()); }
         return current;
     }
+    // Bật hoặc tắt một công tắc của xã
+    private JsonElement setOrgSwitch(JsonObject u, String key, boolean on) {
+        J.check(has(u, "orgSettings", null), 403, "FORBIDDEN", "Bạn chưa có quyền sửa cài đặt của đơn vị.");
+        JsonObject org = J.o(J.o(state, "orgSettings"), tenant(u));
+        switch (key) {
+            case "remindOn", "escalateLate", "remindDocs" -> org.addProperty(key, on);
+            case "assistant" -> J.o(org, "ai").addProperty(key, on);
+            default -> throw new ApiError(400, "VALIDATION", "Công tắc không được hỗ trợ.");
+        }
+        return new JsonPrimitive(on);
+    }
+    // Nhắc hạn chung của xã có đang bật mục này không
+    private boolean orgReminds(String tenantId, String key) {
+        JsonObject org = J.o(J.o(state, "orgSettings"), tenantId);
+        return J.b(org, "remindOn") && J.b(org, key);
+    }
     // Thêm xã hoặc sửa thông tin xã
     private JsonElement commune(JsonObject u, String action, JsonArray args, String clientId) {
-        J.check(admin(u), 403, "FORBIDDEN", "Chỉ bộ phận vận hành được sửa thông tin đơn vị.");
+        J.check(has(u, "qtDonVi", null), 403, "FORBIDDEN", "Bạn chưa có quyền quản lý đơn vị.");
         boolean creating = action.equals("createCommune");
         JsonObject form = argObj(args, creating ? 0 : 1);
         J.allow(form, "name", "province", "status", "short", "display", "code", "address", "abbr", "plan");
@@ -2364,7 +2550,15 @@ public final class WorkspaceService implements AutoCloseable {
         } else if (type.equals("event")) {
             JsonObject e = event(u, id);
             if (write) J.check(!J.s(e, "status").equals("cancelled") && (J.s(e, "host").equals(J.s(u, "id")) || J.s(e, "createdBy").equals(J.s(u, "id"))), 403, "FORBIDDEN", "Chỉ người tổ chức hoặc chủ trì được tải tài liệu sự kiện.");
-        } else throw new ApiError(400, "VALIDATION", "Ngữ cảnh tệp phải là task, document hoặc event.");
+        } else if (type.equals("ticket")) {
+            JsonObject ticket = tickets.open(u, id);
+            if (write) J.check(J.s(ticket, "by").equals(J.s(u, "id")) && J.a(ticket, "files").isEmpty() && !J.s(ticket, "status").equals("closed"), 403, "FORBIDDEN", "Chỉ người gửi được đính kèm một ảnh.");
+        } else throw new ApiError(400, "VALIDATION", "Ngữ cảnh tệp phải là task, document, event hoặc ticket.");
+    }
+    // Kiểm tra ảnh trước khi gửi phiếu
+    public void checkImage(byte[] bytes, String name) {
+        validateName(name);
+        J.check(mime(bytes, name).startsWith("image/"), 400, "UNSUPPORTED_FILE", "Chỉ đính kèm được ảnh PNG, JPG, GIF hoặc WEBP.");
     }
     private String mime(byte[] bytes, String name) {
         String extension = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT) : "";
@@ -2409,10 +2603,15 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject record = J.obj("id", id, "name", name, "size", bytes.length + " B", "bytes", bytes.length, "kind", kind, "mime", mime, "contextType", type, "contextId", contextId, "tenantId", tenant(u), "by", J.s(u, "id"), "at", now());
             J.a(state, "fileRecords").add(record);
             if (attach) {
-                J.check(Set.of("task", "document").contains(type), 400, "VALIDATION", "Chỉ đính kèm tệp vào công việc hoặc văn bản.");
-                JsonObject holder = type.equals("task") ? task(u, contextId) : document(u, contextId);
+                J.check(Set.of("task", "document", "ticket").contains(type), 400, "VALIDATION", "Chỉ đính kèm tệp vào công việc, văn bản hoặc yêu cầu hỗ trợ.");
+                if (type.equals("ticket")) checkImage(bytes, name);
+                JsonObject holder = switch (type) {
+                    case "task" -> task(u, contextId);
+                    case "document" -> document(u, contextId);
+                    default -> tickets.open(u, contextId);
+                };
                 J.a(holder, "files").add(publicFile(record));
-                history(holder, u, "file", "Đính kèm " + name);
+                if (!type.equals("ticket")) history(holder, u, "file", "Đính kèm " + name);
             }
             state.addProperty("version", version() + 1); audit(u, "upload", id, tenant(u)); save();
             return J.obj("ok", true, "result", publicFile(record), "workspace", filtered(session), "version", version());
@@ -2423,7 +2622,8 @@ public final class WorkspaceService implements AutoCloseable {
         ensureSession(session); JsonObject u = me(session), record = null;
         J.check(id.matches("f_[a-f0-9-]{36}"), 404, "NOT_FOUND", "Không tìm thấy tệp.");
         for (JsonElement raw : J.a(state, "fileRecords")) if (J.s(raw.getAsJsonObject(), "id").equals(id)) record = raw.getAsJsonObject();
-        J.check(record != null && !tenant(u).isBlank() && tenant(u).equals(J.s(record, "tenantId")), 404, "NOT_FOUND", "Không tìm thấy tệp trong phạm vi của bạn.");
+        boolean ofTicket = record != null && J.s(record, "contextType").equals("ticket"); // quản trị được mở ảnh của phiếu mình xử lý
+        J.check(record != null && (ofTicket || !tenant(u).isBlank() && tenant(u).equals(J.s(record, "tenantId"))), 404, "NOT_FOUND", "Không tìm thấy tệp trong phạm vi của bạn.");
         fileContext(u, J.s(record, "contextType"), J.s(record, "contextId"), false);
         Path file = directory.resolve("files").resolve(id + ".blob"); J.check(Files.isRegularFile(file), 404, "NOT_FOUND", "Tệp chưa có dữ liệu lưu trữ."); return new Download(publicFile(record), Files.readAllBytes(file));
     }
