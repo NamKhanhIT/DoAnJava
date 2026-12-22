@@ -91,7 +91,8 @@
         </table>
         <div class="bn-nut">
             <button class="btn" type="submit" name="addRow" value="1"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm dòng</button>
-            <span class="hint">Dòng bỏ chọn vẫn nằm trong nháp, không giao.<c:if test="${not mayAssignAll}"> ${ketLuanLoai eq 'doc' ? 'Người có quyền giao việc sẽ giao bảng này.' : 'Người chủ trì cuộc họp sẽ giao bảng này.'}</c:if></span>
+            <span class="hint">Dòng bỏ chọn vẫn nằm trong nháp, không giao.<c:if test="${not mayAssignAll}"> ${ketLuanLoai eq 'doc' ? 'Người có quyền giao việc sẽ giao bảng này.' : 'Người chủ trì cuộc họp sẽ giao bảng này.'}</c:if>
+                <c:if test="${mayAssignAll and fn:length(assignDepts) lt fn:length(departments)}"> Bạn được giao việc cho: <c:forEach var="phong" items="${assignDepts}" varStatus="vs"><c:out value="${phong.name}"/>${vs.last ? '.' : ', '}</c:forEach></c:if></span>
             <button class="btn" type="submit">Lưu nháp</button>
             <c:if test="${mayAssignAll}"><button class="btn btn-p" type="submit" name="action" value="assignConclusion">Giao các việc đã chọn</button></c:if>
         </div>

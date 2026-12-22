@@ -3,6 +3,7 @@
 .bn { container-type: inline-size; }
 .bn-so { display: flex; flex-wrap: wrap; gap: 16px; }
 .bn-so .fld { flex: 0 1 240px; }
+.bn .pbar { max-width: 420px; }
 .bn-tre { color: var(--do); font-weight: 600; }
 .bn-goc > summary { width: fit-content; padding: 6px 0; color: var(--nhan); font-size: 14.5px; font-weight: 500; cursor: pointer; }
 .bn-goc > .form { margin-top: 6px; }

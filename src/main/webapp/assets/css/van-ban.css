@@ -1,26 +1,82 @@
-/* Kho văn bản: văn bản đến, tiếp nhận, văn bản đi, chi tiết. */
-.doc-follow {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
-  align-items: start;
-  gap: 20px;
-  padding: 20px;
-  border-left: 4px solid var(--nhan);
-  overflow-wrap: anywhere;
-}
-.doc-follow-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.doc-follow-head h2 { margin: 0; font-size: 19.5px; }
-.doc-deadline { padding: 3px 10px; background: var(--nhat); color: var(--nhan-dam); font-size: 15px; border-radius: 20px; font-weight: 600; }
-.doc-soon { background: var(--vang-nhat); color: var(--warn); }
-.doc-late { background: var(--do-nhat); color: var(--do); }
-.doc-follow p { margin: 9px 0; }
-.doc-next-link { display: block; margin-bottom: 10px; font-weight: 600; }
-.doc-progress { display: grid; gap: 7px; background: var(--mem); padding: 14px 16px; border-radius: 10px; font-size: 15px; }
-.doc-progress progress { width: 100%; height: 10px; accent-color: var(--ngoc); }
-.doc-brief summary { width: fit-content; font-weight: 600; cursor: pointer; color: var(--nhan); }
-.doc-brief textarea { display: block; width: 100%; padding: 10px; border: 1px solid var(--ke-nhap); border-radius: 8px; margin: 10px 0; resize: vertical; font: inherit; }
-.doc-brief [role=status] { font-size: 15px; color: var(--ok); }
-@media (max-width: 820px) {
-  .doc-follow { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
-}
+/* Kho văn bản: danh sách kèm xem trước, chi tiết, tiếp nhận, soạn văn bản đi. */
+.vb-ve { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 30px; color: var(--nhan); font-size: 14.5px; font-weight: 500; text-decoration: none; }
+.vb-ve:hover { text-decoration: underline; }
+.page > .vb-ve { margin-bottom: -12px; }
+.vb-nguon { color: var(--chu-2); font-size: 14.5px; overflow-wrap: anywhere; }
+.vb-han { white-space: nowrap; }
+.vb-khan { color: var(--do); font-weight: 600; }
 
+/* Danh sách bên trái, văn bản đang xem bên phải */
+.vb-kho { display: grid; grid-template-columns: 360px minmax(0, 1fr); margin-top: -4px; }
+.vb-ds { min-width: 0; padding: 14px 12px; border-right: 1px solid var(--ke); }
+.vb-ds form { margin: 0; }
+.vb-ds ul { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; }
+.vb-ds li a { display: block; padding: 11px 12px; border-radius: 6px; color: var(--chu); font-size: 13.5px; line-height: 1.45; text-decoration: none; }
+.vb-ds li a:hover { background: var(--mem); }
+.vb-ds li a[aria-current] { background: var(--nhat); }
+.vb-hang { display: flex; justify-content: space-between; gap: 8px; color: var(--chu-2); }
+.vb-hang > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.vb-hang > :last-child:not(:first-child) { flex: none; }
+.vb-phu { display: block; color: var(--chu-2); overflow-wrap: anywhere; }
+.vb-ten { display: block; margin: 3px 0; font-size: 14.5px; }
+.vb-ds .moi :is(.vb-so, .vb-ten) { color: var(--chu); font-weight: 600; }
+.vb-rong { padding: 24px 12px; color: var(--chu-2); }
+.vb-trang { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 0 12px; color: var(--chu-2); font-size: 13.5px; }
+.vb-trang a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--nhan); font-size: 14.5px; font-weight: 500; text-decoration: none; }
+.vb-xem { min-width: 0; padding: 24px 30px; }
+.vb-xem h2 { margin-top: 6px; font-size: 22px; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
+.vb-xem h2 a { color: inherit; text-decoration: none; }
+.vb-xem h2 a:hover { text-decoration: underline; }
+.vb-xem > .vb-ve { display: none; }
+.vb-nut { margin-top: 22px; }
+
+/* Phần đọc văn bản (parts/van-ban-doc.jspf) */
+.vb-moc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 16px; margin: 22px 0 0; padding: 16px 0; border-block: 1px solid var(--ke); }
+.vb-moc dt { color: var(--chu-2); font-size: 13.5px; }
+.vb-moc dd { margin: 2px 0 0; font-weight: 500; overflow-wrap: anywhere; }
+.vb-muc { margin: 22px 0 6px; font-size: 16px; }
+.vb-chu { max-width: 66ch; font-size: 16px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vb-chu + .vb-chu { margin-top: 10px; }
+.vb-tep { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding: 12px 14px; border-radius: 6px; background: var(--mem); }
+.vb-tep > .ic { width: 26px; height: 26px; color: var(--nhan); }
+.vb-tep-ten { flex: 1 1 200px; min-width: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.vb-tep b { font-weight: 600; }
+.vb-tep small { color: var(--chu-2); font-size: 13.5px; }
+
+/* Trang chi tiết */
+.vb-doc { padding: 4px 20px 20px; }
+.vb-doc .vb-moc { margin-top: 0; border-top: 0; }
+.vb-tai { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+.vb-tai .fld { flex: 1 1 240px; }
+.vb-nhan b { font-weight: 500; }
+.vb-chuyen > summary { padding: 8px 0; color: var(--nhan); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+details.vb-chuyen { padding-block: 6px; border-top: 1px solid var(--ke); }
+details.vb-chuyen > form { margin: 6px 0; }
+.card-f .vb-chu { margin-bottom: 4px; font-size: 14.5px; }
+.vb-buoc { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; color: var(--chu-2); }
+.vb-buoc li { display: flex; align-items: center; gap: 9px; }
+.vb-buoc .xong { color: var(--chu); font-weight: 500; }
+.doc-brief { margin-top: 8px; }
+.doc-brief summary { width: fit-content; padding: 6px 0; color: var(--nhan); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.doc-brief textarea { display: block; width: 100%; margin: 6px 0 10px; }
+.doc-brief [role=status] { color: var(--chu-2); font-size: 14px; }
+
+/* Tiếp nhận và soạn */
+.vb-o-han { max-width: 320px; }
+.vb-soan { display: grid; gap: 16px; }
+.vb-luu { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; padding: 12px 100px 12px 20px; font-size: 14.5px; }
+
+@media (max-width: 1000px) {
+  .vb-kho { grid-template-columns: minmax(0, 1fr); }
+  .vb-ds { border-right: 0; }
+  .vb-kho:not(.dang-xem) .vb-xem, .dang-xem .vb-ds { display: none; }
+  .vb-kho:not(.dang-xem) li a[aria-current] { background: none; }
+  .vb-xem { padding: 14px 16px 20px; }
+  .vb-xem > .vb-ve { display: inline-flex; margin-bottom: 8px; }
+}
+@media (max-width: 760px) {
+  .vb-doc { padding-inline: 16px; }
+  .vb-luu { padding-inline: 16px; }
+  .row > .tag { justify-self: start; }
+  .vb-moc { grid-template-columns: 1fr 1fr; }
+}

@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import vn.ubnd.doan.model.IncomingSample;
 import vn.ubnd.doan.model.Views;
@@ -18,6 +17,8 @@ import vn.ubnd.doan.service.J;
 /** Phân hệ văn bản: sổ văn bản đến/đi, tiếp nhận văn bản đến, chi tiết và soạn văn bản đi. */
 @WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan"})
 public final class DocumentServlet extends HttpServlet {
+    private static final int PAGE_SIZE = 7;
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         WorkspacePage.handle(request, response, ctx -> {
@@ -25,13 +26,15 @@ public final class DocumentServlet extends HttpServlet {
             switch (request.getServletPath()) {
                 case "/van-ban/tiep-nhan" -> {
                     J.check(ctx.service().may(ctx.session(), "docImport", null), 403, "FORBIDDEN", "Bạn chưa có quyền tiếp nhận văn bản.");
-                    IncomingSample sample = IncomingSample.fromKey(Web.text(request, "mau"));
-                    request.setAttribute("sample", sample == null ? IncomingSample.DATED : sample);
-                    WorkspacePage.page(request, response, "incoming", "Tiếp nhận văn bản", "docs");
+                    // Mặc định văn thư tự nhập (sample = null); ?mau= điền sẵn theo một mẫu.
+                    request.setAttribute("sample", IncomingSample.fromKey(Web.text(request, "mau")));
+                    request.setAttribute("samples", IncomingSample.values());
+                    WorkspacePage.page(request, response, "incoming", "Tiếp nhận văn bản đến", "docs");
                 }
                 case "/van-ban/chi-tiet" -> {
                     JsonObject document = WorkspacePage.find(ctx.workspace(), "docs", id);
                     request.setAttribute("document", Views.of(document));
+                    if (J.s(document, "dir").equals("out")) request.setAttribute("navCurrent", "vb-di");
                     request.setAttribute("follow", DocumentFollowUp.build(document, ctx.tasks(),
                         Views.rows(J.a(ctx.workspace(), "events")), ctx.uid(), ctx.time(),
                         Boolean.TRUE.equals(request.getAttribute("canAssign"))));
@@ -60,27 +63,39 @@ public final class DocumentServlet extends HttpServlet {
                     WorkspacePage.page(request, response, "outgoing", "Soạn văn bản đi", "docs");
                 }
                 default -> {
-                    String direction = Web.text(request, "huong");
-                    String query = Web.text(request, "q").toLowerCase(Locale.ROOT);
                     boolean unseen = Web.text(request, "chua-doc").equals("1");
-                    List<JsonObject> docs = Views.rows(J.a(ctx.workspace(), "docs"));
+                    String direction = Web.text(request, "huong");
+                    if (!direction.equals("in") && !direction.equals("out")) {
+                        // Mở kho là xem văn bản đến; chỉ có từ khóa thì tìm trong cả văn bản đến và đi.
+                        direction = unseen || !Web.text(request, "q").isBlank() ? "" : "in";
+                    }
+                    String shown = direction;
+                    List<JsonObject> docs = Views.rows(J.a(ctx.workspace(), "docs")).stream()
+                        .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "date")).reversed()).toList();
                     request.setAttribute("docCounts", Map.of(
-                        "all", (long) docs.size(),
                         "in", docs.stream().filter(doc -> J.s(doc, "dir").equals("in")).count(),
                         "out", docs.stream().filter(doc -> J.s(doc, "dir").equals("out")).count(),
                         "unseen", docs.stream().filter(doc -> WorkspacePage.unseen(doc, ctx.uid())).count()));
-                    request.setAttribute("docs", docs.stream()
-                        .filter(doc -> direction.isBlank() || J.s(doc, "dir").equals(direction))
-                        .filter(doc -> !unseen || WorkspacePage.unseen(doc, ctx.uid()))
-                        .filter(doc -> query.isBlank() || (J.s(doc, "no") + " " + J.s(doc, "title") + " "
-                            + J.s(doc, "issuer") + " " + J.s(doc, "to") + " " + J.s(doc, "summary")).toLowerCase(Locale.ROOT).contains(query))
-                        .sorted(Comparator.comparing((JsonObject doc) -> J.s(doc, "date")).reversed())
-                        .map(doc -> {
-                            Map<String, Object> row = Views.map(doc);
-                            row.put("unseen", WorkspacePage.unseen(doc, ctx.uid()));
-                            return row;
-                        }).toList());
-                    WorkspacePage.page(request, response, "documents", "Văn bản", "docs");
+                    ListPage<JsonObject> list = ListPage.from(request, docs.stream()
+                            .filter(doc -> shown.isEmpty() || J.s(doc, "dir").equals(shown))
+                            .filter(doc -> !unseen || WorkspacePage.unseen(doc, ctx.uid())).toList(),
+                        doc -> String.join(" ", J.s(doc, "no"), J.s(doc, "title"), J.s(doc, "issuer"), J.s(doc, "to"), J.s(doc, "summary")),
+                        List.of(), PAGE_SIZE, 0);
+                    request.setAttribute("list", list);
+                    request.setAttribute("docTab", unseen ? "unseen" : direction);
+                    request.setAttribute("docs", list.items().stream().map(doc -> {
+                        Map<String, Object> row = Views.map(doc);
+                        row.put("unseen", WorkspacePage.unseen(doc, ctx.uid()));
+                        return row;
+                    }).toList());
+                    // Văn bản xem trước ở cột phải: theo ?id=, không có thì lấy dòng đầu.
+                    JsonObject picked = !id.isBlank() ? WorkspacePage.find(ctx.workspace(), "docs", id)
+                        : list.items().isEmpty() ? null : list.items().getFirst();
+                    if (picked != null) {
+                        request.setAttribute("document", Views.of(picked));
+                        request.setAttribute("unseen", WorkspacePage.unseen(picked, ctx.uid()));
+                    }
+                    WorkspacePage.page(request, response, "documents", "Kho văn bản", "docs");
                 }
             }
         });
