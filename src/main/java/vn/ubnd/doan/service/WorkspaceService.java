@@ -522,7 +522,12 @@ public final class WorkspaceService implements AutoCloseable {
             && (approverId.equals(uid) || delegates(u, approverId, "approve", dept))
             && has(u, "approve", dept);
         boolean mayIssue = mayReview || has(u, "docImport", dept);
-        return J.obj("dept", dept, "author", author, "mayReview", mayReview, "mayIssue", mayIssue);
+        boolean handles = handlesDocument(u, doc) && !closed(doc);
+        boolean maySplit = handles && (has(u, "assign", dept) || leads(u, doc)) && !J.s(J.o(doc, "conclusion"), "status").equals("assigned");
+        boolean mayUpload = J.s(doc, "dir").equals("in") ? has(u, "docImport", dept) : author && J.s(doc, "status").equals("Dự thảo");
+        return J.obj("dept", dept, "author", author, "mayReview", mayReview, "mayIssue", mayIssue,
+            "mayRoute", handles, "mayClose", handles, "maySplit", maySplit, "mayAssignAll", maySplit && has(u, "assign", null),
+            "mayUpload", mayUpload, "openTasks", openTasks(doc));
     }
 
     public synchronized JsonArray permittedDepartments(JsonObject session, String permission, boolean includeOwnDept) {
@@ -612,7 +617,7 @@ public final class WorkspaceService implements AutoCloseable {
                     case "events" -> canSeeEvent(u, item);
                     case "notifs" -> J.s(item, "to").equals(J.s(u, "id"));
                     case "grants" -> J.s(item, "to").equals(J.s(u, "id")) || J.s(item, "from").equals(J.s(u, "id")) || has(u, "regrant", J.s(item, "dept"));
-                    case "imports" -> J.s(item, "by").equals(J.s(u, "id")) || has(u, "docImport", J.s(item, "dept").isBlank() ? "vhxh" : J.s(item, "dept"));
+                    case "imports" -> J.s(item, "by").equals(J.s(u, "id")) || has(u, "docImport", J.s(item, "dept").isBlank() ? defaultDept(t) : J.s(item, "dept"));
                     case "support", "leaders" -> leader(u);
                     case "logs" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
                     case "aiLog" -> J.s(item, "uid").equals(J.s(u, "id")) || leader(u);
@@ -738,6 +743,8 @@ public final class WorkspaceService implements AutoCloseable {
             case "createCommune", "updateCommune" -> commune(u, action, args, clientId);
             case "addImportFile", "runImport", "retryImport", "approveImport" -> importAction(u, action, args, clientId);
             case "registerIncoming" -> registerIncoming(u, argObj(args, 0));
+            case "routeDocument" -> routeDocument(u, argString(args, 0), argObj(args, 1));
+            case "closeDocument" -> closeDocument(u, argString(args, 0), argObj(args, 1));
             case "saveOutgoing" -> saveOutgoing(u, argObj(args, 0), clientId);
             case "transitionOutgoing" -> transitionOutgoing(u, argString(args, 0), argString(args, 1), optionalString(args, 2));
             default -> throw new ApiError(400, "UNKNOWN_COMMAND", "Lệnh không được hỗ trợ.");
@@ -860,16 +867,10 @@ public final class WorkspaceService implements AutoCloseable {
         String id = newId("t", clientId); JsonArray checklist = new JsonArray(), parts = new JsonArray(); int index = 0;
         for (String text : strings(J.a(fields, "cl"))) if (!text.trim().isBlank()) checklist.add(J.obj("id", "c" + (++index), "text", text.trim(), "done", false, "verified", null));
         for (String member : strings(J.a(fields, "collab"))) parts.add(J.obj("uid", member, "part", "Phối hợp theo yêu cầu của người phụ trách chính", "done", false));
-        String docId = J.s(f, "doc"); if (!docId.isBlank()) document(u, docId);
+        String docId = J.s(f, "doc"); if (!docId.isBlank()) checkNotClosed(document(u, docId));
         JsonObject t = J.obj("id", id, "code", draft ? "Bản nháp" : "CV-" + UUID.randomUUID().toString().substring(0, 8), "title", J.required(f, "title"), "desc", J.s(f, "desc"), "pr", J.s(f, "pr").isBlank() ? "med" : J.s(f, "pr"), "st", draft ? "draft" : "todo", "owner", J.s(f, "owner").isBlank() ? null : J.s(f, "owner"), "assigner", J.s(u, "id"), "createdBy", J.s(u, "id"), "dept", dept, "due", J.s(f, "due").isBlank() ? null : J.s(f, "due"), "created", now(), "collab", J.a(f, "collab"), "collabParts", parts, "cl", checklist, "files", fileMetadata(u, J.a(f, "files"), "task", id), "comments", new JsonArray(), "history", new JsonArray(), "subs", new JsonArray(), "dueHist", new JsonArray(), "tags", strings(J.a(f, "tags")), "doc", docId.isBlank() ? null : docId, "event", null, "approver", J.s(f, "approver").isBlank() ? J.s(u, "id") : J.s(f, "approver"), "returned", null, "progress", 0, "tenantId", tenant(u));
         history(t, u, "create", draft ? "Lưu bản nháp" : "Giao công việc"); list("tasks").add(t);
-        if (!draft && !docId.isBlank()) {
-            JsonObject srcDoc = find("docs", docId);
-            if (srcDoc != null) {
-                if (!J.contains(J.a(srcDoc, "tasks"), id)) J.a(srcDoc, "tasks").add(id);
-                if (J.s(srcDoc, "dir").equals("in")) { srcDoc.addProperty("status", "Đã giao việc"); srcDoc.addProperty("updatedAt", now()); }
-            }
-        }
+        if (!draft && !docId.isBlank()) attachTaskToDocument(docId, id);
         List<String> recipients = strings(J.a(t, "collab")); recipients.add(J.s(t, "owner"));
         if (!draft) notifyUsers(u, recipients, "assign", "Bạn được giao việc: " + J.s(t, "title"), "task", id); return t;
     }
@@ -909,13 +910,7 @@ public final class WorkspaceService implements AutoCloseable {
                 t.addProperty("code", "CV-" + UUID.randomUUID().toString().substring(0, 8));
             }
             String docId = J.s(t, "doc");
-            if (!docId.isBlank()) {
-                JsonObject srcDoc = find("docs", docId);
-                if (srcDoc != null) {
-                    if (!J.contains(J.a(srcDoc, "tasks"), id)) J.a(srcDoc, "tasks").add(id);
-                    if (J.s(srcDoc, "dir").equals("in")) { srcDoc.addProperty("status", "Đã giao việc"); srcDoc.addProperty("updatedAt", now()); }
-                }
-            }
+            if (!docId.isBlank()) attachTaskToDocument(docId, id);
             List<String> recipients = new ArrayList<>(strings(J.a(t, "collab")));
             recipients.add(J.s(t, "owner"));
             notifyUsers(u, recipients, "assign", "Bạn được giao việc: " + J.s(t, "title"), "task", id);
@@ -1708,20 +1703,127 @@ public final class WorkspaceService implements AutoCloseable {
         if (!J.s(d, "dept").isBlank()) return J.s(d, "dept");
         JsonObject recipient = user(J.s(d, "recipient")); if (recipient != null) return J.s(recipient, "dept");
         for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if (J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"))) return J.s(t, "dept"); }
-        return J.s(d, "tenantId").equals("minhhoa") ? "mh_ld" : "vhxh";
+        return defaultDept(J.s(d, "tenantId"));
+    }
+    /** Phòng dùng khi dữ liệu chưa ghi phòng: phòng đầu tiên của xã không có lãnh đạo xã; xã chỉ có phòng lãnh đạo thì dùng phòng đó. */
+    private String defaultDept(String tenantId) {
+        String first = "";
+        for (JsonElement raw : list("depts")) {
+            String id = J.s(raw.getAsJsonObject(), "id");
+            if (!tenantId.equals(J.s(raw.getAsJsonObject(), "tenantId"))) continue;
+            if (first.isBlank()) first = id;
+            boolean hasLeader = false;
+            for (JsonElement person : list("users")) {
+                JsonObject p = person.getAsJsonObject();
+                if (J.s(p, "dept").equals(id) && Set.of("ct", "pct").contains(J.s(p, "role"))) hasLeader = true;
+            }
+            if (!hasLeader) return id;
+        }
+        return first;
     }
     private boolean canSeeDocument(JsonObject u, JsonObject d) {
         if (admin(u) || !tenant(u).equals(J.s(d, "tenantId"))) return false;
         String uid = J.s(u, "id"), approverId = J.s(d, "approver"), dept = docDept(d);
-        if (J.s(d, "author").equals(uid) || J.s(d, "recipient").equals(uid) || approverId.equals(uid)
+        if (J.s(d, "author").equals(uid) || J.s(d, "recipient").equals(uid) || approverId.equals(uid) || routeOf(d, uid) != null
                 || (!approverId.isBlank() && delegates(u, approverId, "approve", dept))
                 || has(u, "view", dept)) return true;
         for (JsonElement raw : list("tasks")) { JsonObject t = raw.getAsJsonObject(); if ((J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"))) && canSeeTask(u, t)) return true; }
         for (JsonElement raw : list("events")) { JsonObject e = raw.getAsJsonObject(); if (J.contains(J.a(e, "docs"), J.s(d, "id")) && canSeeEvent(u, e)) return true; } return false;
     }
     private JsonObject document(JsonObject u, String id) { JsonObject d = tenantObject(u, "docs", id); J.check(canSeeDocument(u, d), 404, "NOT_FOUND", "Không tìm thấy văn bản trong phạm vi của bạn."); return d; }
+    private static final String CLOSED = "Đã kết thúc";
+    private boolean closed(JsonObject d) { return J.s(d, "status").equals(CLOSED); }
+    private void checkNotClosed(JsonObject d) { J.check(!closed(d), 409, "WORKFLOW_CONFLICT", "Văn bản đã kết thúc, không chuyển hoặc giao việc thêm."); }
+    /** Dòng chuyển xử lý của một người trong văn bản, null nếu không được chuyển. */
+    private JsonObject routeOf(JsonObject d, String uid) {
+        for (JsonElement raw : J.a(d, "routes")) if (J.s(raw.getAsJsonObject(), "to").equals(uid)) return raw.getAsJsonObject();
+        return null;
+    }
+    private boolean leads(JsonObject u, JsonObject d) {
+        JsonObject route = routeOf(d, J.s(u, "id"));
+        return route != null && J.s(route, "role").equals("lead");
+    }
+    /** Người được chuyển và kết thúc văn bản đến: văn thư, người có quyền giao việc ở phòng của văn bản, hoặc người đang chủ trì. */
+    private boolean handlesDocument(JsonObject u, JsonObject d) {
+        String dept = docDept(d);
+        return J.s(d, "dir").equals("in") && (has(u, "docImport", dept) || has(u, "assign", dept) || leads(u, d));
+    }
+    /** Số việc của văn bản đã giao mà chưa hoàn thành; bản nháp chưa giao cho ai nên không tính. */
+    private int openTasks(JsonObject d) {
+        int open = 0;
+        for (JsonElement raw : list("tasks")) {
+            JsonObject t = raw.getAsJsonObject();
+            boolean linked = J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"));
+            if (linked && !Set.of("done", "draft").contains(J.s(t, "st"))) open++;
+        }
+        return open;
+    }
+    /** Gắn việc vừa giao vào văn bản nguồn; văn bản đến chuyển sang "Đã giao việc". */
+    private void attachTaskToDocument(String docId, String taskId) {
+        JsonObject d = find("docs", docId);
+        if (d == null) return;
+        checkNotClosed(d);
+        if (!J.contains(J.a(d, "tasks"), taskId)) J.a(d, "tasks").add(taskId);
+        if (J.s(d, "dir").equals("in")) { d.addProperty("status", "Đã giao việc"); d.addProperty("updatedAt", now()); }
+    }
+
+    /** Chuyển văn bản đến: đúng một người chủ trì (lead), nhiều người phối hợp (collab), nhiều người để biết (inform). */
+    private JsonElement routeDocument(JsonObject u, String id, JsonObject f) {
+        J.allow(f, "lead", "collab", "inform", "note");
+        JsonObject d = document(u, id);
+        J.check(handlesDocument(u, d), 403, "FORBIDDEN", "Bạn không có quyền chuyển văn bản này.");
+        checkNotClosed(d);
+        String lead = J.s(f, "lead"), note = J.s(f, "note").trim();
+        J.check(!lead.isBlank(), 400, "VALIDATION", "Phải chọn một người chủ trì xử lý.");
+        J.check(note.length() <= 2000, 400, "VALIDATION", "Ý kiến chuyển văn bản quá dài.");
+
+        // 1. Gom người nhận theo vai trò, mỗi người chỉ có một vai trò.
+        Map<String, String> roles = new LinkedHashMap<>();
+        roles.put(lead, "lead");
+        for (String role : List.of("collab", "inform")) {
+            for (String to : strings(J.a(f, role))) {
+                J.check(roles.put(to, role) == null, 400, "VALIDATION", "Mỗi người chỉ nhận một vai trò trong văn bản.");
+            }
+        }
+        for (String to : roles.keySet()) participant(u, to);
+
+        // 2. Cất danh sách cũ vào lịch sử rồi thay bằng danh sách mới.
+        String at = now(), uid = J.s(u, "id");
+        if (!J.a(d, "routes").isEmpty()) {
+            if (!d.has("routeHistory")) d.add("routeHistory", new JsonArray());
+            J.a(d, "routeHistory").add(J.obj("at", at, "by", uid, "routes", J.a(d, "routes")));
+        }
+        JsonArray routes = new JsonArray(), seenBy = new JsonArray();
+        roles.forEach((to, role) -> routes.add(J.obj("to", to, "role", role, "note", note, "by", uid, "at", at,
+            "seenAt", to.equals(uid) ? at : null)));
+        for (String seen : strings(J.a(d, "seenBy"))) if (seen.equals(uid) || !roles.containsKey(seen)) seenBy.add(seen); // người nhận phải mở lại
+        d.add("routes", routes);
+        d.add("seenBy", seenBy);
+        d.addProperty("updatedAt", at);
+
+        // 3. Báo từng người theo vai trò.
+        Map<String, String> titles = Map.of("lead", "Bạn chủ trì xử lý văn bản: ", "collab", "Bạn phối hợp xử lý văn bản: ", "inform", "Văn bản chuyển để biết: ");
+        roles.forEach((to, role) -> notifyUsers(u, List.of(to), "doc", titles.get(role) + J.s(d, "title"), "document", id));
+        return J.obj("id", id);
+    }
+
+    /** Kết thúc văn bản đến: phải ghi kết quả và mọi việc của văn bản đã hoàn thành. */
+    private JsonElement closeDocument(JsonObject u, String id, JsonObject f) {
+        J.allow(f, "result");
+        JsonObject d = document(u, id);
+        J.check(handlesDocument(u, d), 403, "FORBIDDEN", "Bạn không có quyền kết thúc văn bản này.");
+        J.check(!closed(d), 409, "WORKFLOW_CONFLICT", "Văn bản đã kết thúc.");
+        String result = J.s(f, "result").trim();
+        J.check(!result.isBlank() && result.length() <= 4000, 400, "VALIDATION", "Cần ghi kết quả xử lý (tối đa 4000 ký tự).");
+        int open = openTasks(d);
+        J.check(open == 0, 409, "WORKFLOW_CONFLICT", "Văn bản còn " + open + " công việc chưa hoàn thành nên chưa kết thúc được.");
+        d.addProperty("status", CLOSED);
+        d.addProperty("updatedAt", now());
+        d.add("closed", J.obj("by", J.s(u, "id"), "at", now(), "result", result));
+        return J.obj("id", id);
+    }
     private JsonElement markRead(JsonObject u, String action, JsonArray args) {
-        if (action.equals("markDocSeen")) { JsonObject d = document(u, argString(args, 0)); if (!J.contains(J.a(d, "seenBy"), J.s(u, "id"))) J.a(d, "seenBy").add(J.s(u, "id")); }
+        if (action.equals("markDocSeen")) { JsonObject d = document(u, argString(args, 0)); if (!J.contains(J.a(d, "seenBy"), J.s(u, "id"))) J.a(d, "seenBy").add(J.s(u, "id")); JsonObject route = routeOf(d, J.s(u, "id")); if (route != null && J.s(route, "seenAt").isBlank()) route.addProperty("seenAt", now()); }
         else if (action.equals("markAllRead")) { for (JsonElement raw : list("notifs")) if (tenant(u).equals(J.s(raw.getAsJsonObject(), "tenantId")) && J.s(raw.getAsJsonObject(), "to").equals(J.s(u, "id"))) raw.getAsJsonObject().addProperty("read", true); }
         else { JsonObject n = tenantObject(u, "notifs", argString(args, 0)); J.check(J.s(n, "to").equals(J.s(u, "id")), 404, "NOT_FOUND", "Không tìm thấy thông báo của bạn."); n.addProperty("read", true); }
         return new JsonPrimitive(true);
@@ -1962,7 +2064,7 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject d = raw.getAsJsonObject();
             if (tenant(u).equals(J.s(d, "tenantId")) && has(u, "docImport", J.s(d, "id"))) return J.s(d, "id");
         }
-        return ownDept.isBlank() ? "vhxh" : ownDept;
+        return ownDept.isBlank() ? defaultDept(tenant(u)) : ownDept;
     }
 
     private JsonElement importAction(JsonObject u, String action, JsonArray args, String clientId) {
@@ -1976,7 +2078,7 @@ public final class WorkspaceService implements AutoCloseable {
             for (JsonElement raw : list("imports")) { JsonObject old = raw.getAsJsonObject(); if (tenant(u).equals(J.s(old, "tenantId")) && identity.equals(J.s(old, "sourceIdentity")) && J.s(old, "status").equals("done")) duplicate = J.s(old, "docId"); }
             JsonObject im = J.obj("id", newId("i", clientId), "file", name, "kind", kind, "size", "Bản giấy", "status", duplicate.isBlank() ? "queued" : "dup", "progress", 0, "by", J.s(u, "id"), "dept", importDept(u), "at", now(), "from", from.isBlank() ? "upload" : from, "dupOf", duplicate.isBlank() ? null : duplicate, "lines", new JsonArray(), "head", new JsonObject(), "fields", new JsonObject(), "sugTasks", new JsonArray(), "sugEvents", new JsonArray(), "simulated", true, "stored", false, "sourceIdentity", identity, "tenantId", tenant(u), "integrationStatus", "not_configured"); list("imports").add(im); return im;
         }
-        JsonObject im = tenantObject(u, "imports", argString(args, 0)); String dept = J.s(im, "dept").isBlank() ? "vhxh" : J.s(im, "dept");
+        JsonObject im = tenantObject(u, "imports", argString(args, 0)); String dept = J.s(im, "dept").isBlank() ? defaultDept(tenant(u)) : J.s(im, "dept");
         J.check(has(u, "docImport", dept), 403, "FORBIDDEN", "Bản nhập nằm ngoài phạm vi văn thư của bạn.");
         if (action.equals("runImport") || action.equals("retryImport")) {
             J.check(demo, 501, "INTEGRATION_NOT_CONFIGURED", "Chưa thiết lập việc đọc tệp tự động."); J.check(!Set.of("done", "dup").contains(J.s(im, "status")), 409, "WORKFLOW_CONFLICT", "Bản nhập đã được duyệt hoặc bị trùng.");
