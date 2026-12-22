@@ -89,8 +89,8 @@
     }
   });
 
-  const panel = document.querySelector('.bell-panel');
-  if (panel) {
+  // Chuông và menu người dùng: bấm ra ngoài hoặc Esc thì đóng
+  document.querySelectorAll('.bell-panel, .me-menu').forEach(panel => {
     document.addEventListener('click', event => {
       if (!panel.contains(event.target)) panel.open = false;
     });
@@ -100,6 +100,17 @@
         panel.querySelector('summary').focus();
       }
     });
+  });
+
+  // Bấm công tắc xong thì trang giữ nguyên chỗ đang xem
+  document.querySelectorAll('[data-cong-tac]').forEach(form => form.addEventListener('submit', () => {
+    sessionStorage.setItem('cong-tac', JSON.stringify([form.querySelector('.tgl').id, scrollY]));
+  }));
+  const vuaBam = JSON.parse(sessionStorage.getItem('cong-tac') || 'null');
+  if (vuaBam) {
+    sessionStorage.removeItem('cong-tac');
+    document.getElementById(vuaBam[0])?.focus({preventScroll: true});
+    scrollTo(0, vuaBam[1]);
   }
 
   const popup = document.querySelector('[data-success]');

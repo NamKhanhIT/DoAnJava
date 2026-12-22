@@ -10,6 +10,7 @@ import jakarta.servlet.http.Part;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.List;
 import vn.ubnd.doan.model.IncomingSample;
 import vn.ubnd.doan.service.ApiError;
 import vn.ubnd.doan.service.J;
@@ -74,8 +75,10 @@ public final class FilesServlet extends HttpServlet {
 
     private static void send(HttpServletResponse response, String type, String name, byte[] bytes) throws IOException {
         response.setContentType(type);
+        // Ảnh cho xem ngay trên trang, tệp khác thì tải về
+        boolean image = List.of("image/png", "image/jpeg", "image/gif", "image/webp").contains(type);
         response.setHeader("Content-Disposition",
-            "attachment; filename=\"download\"; filename*=UTF-8''" + Web.urlPart(name));
+            (image ? "inline" : "attachment") + "; filename=\"download\"; filename*=UTF-8''" + Web.urlPart(name));
         response.setContentLength(bytes.length);
         response.getOutputStream().write(bytes);
     }

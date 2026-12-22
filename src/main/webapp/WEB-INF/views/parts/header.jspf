@@ -21,7 +21,7 @@
     <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>?v=2" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
     <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122207"/>
+    <c:set var="v" value="2026122209"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">
@@ -34,10 +34,11 @@
         <c:when test="${section eq 'docs'}"><c:set var="cssTrang" value="van-ban,bang-nhap"/></c:when>
         <c:when test="${section eq 'calendar'}"><c:set var="cssTrang" value="lich,bang-nhap"/></c:when>
         <c:when test="${section eq 'report'}"><c:set var="cssTrang" value="bao-cao"/></c:when>
-        <c:when test="${section eq 'admin'}"><c:set var="cssTrang" value="quan-tri"/></c:when>
+        <c:when test="${section eq 'admin'}"><c:set var="cssTrang" value="dieu-hanh,ho-tro,quan-tri"/></c:when>
+        <c:when test="${section eq 'support'}"><c:set var="cssTrang" value="ho-tro"/></c:when>
         <c:when test="${section eq 'assistant'}"><c:set var="cssTrang" value="tro-ly"/></c:when>
-        <c:when test="${section eq 'settings'}"><c:set var="cssTrang" value="dieu-hanh,cai-dat"/></c:when>
-        <c:when test="${section eq 'staff' or section eq 'access' or section eq 'handover' or section eq 'profile' or section eq 'guide'}"><c:set var="cssTrang" value="dieu-hanh"/></c:when>
+        <c:when test="${section eq 'settings' or section eq 'personal'}"><c:set var="cssTrang" value="dieu-hanh,cai-dat"/></c:when>
+        <c:when test="${section eq 'staff' or section eq 'access' or section eq 'handover' or section eq 'guide'}"><c:set var="cssTrang" value="dieu-hanh"/></c:when>
         <c:otherwise><c:set var="cssTrang" value="tong-quan"/></c:otherwise>
     </c:choose>
     <c:forTokens var="css" items="${cssTrang}" delims=",">
@@ -46,7 +47,7 @@
     <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=${v}'/>"></script></c:if>
     <script src="<c:url value='/assets/tien-ich.js?v=${v}'/>" defer></script>
     <script src="<c:url value='/assets/app.js?v=${v}'/>" defer></script>
-    <c:if test="${not empty menu and not isAdmin and section ne 'assistant'}"><script src="<c:url value='/assets/robot.js?v=${v}'/>" defer></script></c:if>
+    <c:if test="${not empty menu and not isAdmin and assistantOn and section ne 'assistant'}"><script src="<c:url value='/assets/robot.js?v=${v}'/>" defer></script></c:if>
 </head>
 <body>
 <c:if test="${not empty successMessage}">
@@ -60,15 +61,15 @@
 <c:choose><c:when test="${not empty menu and isAdmin}">
 <div class="qt-khung" id="shell">
     <header class="qt-top"><div class="qt-in">
-        <a class="qt-ten" href="<c:url value='/quan-tri'/>"><span><img src="<c:url value='/assets/img/logo-nho.webp'/>?v=2" alt="" width="41" height="30"></span>Quản trị nền tảng</a>
+        <a class="qt-ten" href="<c:url value='/quan-tri'/>"><span><img src="<c:url value='/assets/img/logo-nho.webp'/>?v=2" alt="" width="41" height="30"></span>Quản trị</a>
         <nav aria-label="Khu quản trị">
         <c:forEach var="i" items="${menu.groups()[0].items()}">
-            <a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><c:out value="${i.label()}"/></a>
+            <a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><c:out value="${i.label()}"/><c:if test="${i.count() gt 0}"> <span class="so-do" aria-label="${i.count()} phiếu mới">${i.count()}</span></c:if></a>
         </c:forEach>
         </nav>
-        <div class="qt-nguoi"><span><c:out value="${account.name}"/></span>
-            <form method="post" action="<c:url value='/dang-xuat'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
-                <button type="submit" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg></button></form>
+        <div class="tools">
+            <%@ include file="notification-panel.jspf" %>
+            <%@ include file="menu-nguoi.jspf" %>
         </div>
     </div></header>
     <div class="app-main">
@@ -107,7 +108,8 @@
         <ul class="mfoot">
         <c:forEach var="i" items="${menu.foot()}">
             <li><a href="<c:url value='${i.href()}'/>" title="<c:out value='${i.label()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>>
-                <svg class="ic" aria-hidden="true"><use href="#${i.icon()}"/></svg><span class="lbl"><c:out value="${i.label()}"/></span></a></li>
+                <svg class="ic" aria-hidden="true"><use href="#${i.icon()}"/></svg><span class="lbl"><c:out value="${i.label()}"/></span>
+                <c:if test="${i.count() gt 0}"><span class="so-do" aria-label="${i.count()} mục cần xem">${i.count()}</span></c:if></a></li>
         </c:forEach>
             <li><form method="post" action="<c:url value='/dang-xuat'/>" data-dang-xuat><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
                 <button class="out" type="submit" title="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Đăng xuất</span></button></form></li>
@@ -124,7 +126,7 @@
             </form>
             <div class="tools">
                 <%@ include file="notification-panel.jspf" %>
-                <a class="me" href="<c:url value='/ho-so'/>" title="Hồ sơ cá nhân"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></a>
+                <%@ include file="menu-nguoi.jspf" %>
             </div>
         </header>
         <main id="noi-dung" class="page" tabindex="-1">

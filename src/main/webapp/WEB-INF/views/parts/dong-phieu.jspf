@@ -1,0 +1,6 @@
+<%-- Một dòng phiếu ở khu quản trị. Cần biến tk. --%>
+<c:url var="mo" value="/ho-tro/chi-tiet"><c:param name="id" value="${tk.id}"/></c:url>
+<li><a href="<c:out value='${mo}'/>"><b><c:out value="${tk.title}"/></b>
+    <span class="meta"><c:out value="${tk.code}"/>, <c:out value="${communeNames[tk.commune]}"/>, <c:out value="${tk.byName}"/> gửi <c:out value="${ui:dt(tk.at)}"/></span></a>
+    <span class="phieu-tt"><span class="tt"><t:glyph st="${tk.glyph}" late="${tk.late}"/><c:out value="${tk.statusLabel}"/></span>
+    <small class="${tk.late or tk.level eq 'high' ? 'do' : ''}"><c:out value="${tk.late ? 'Quá giờ trả lời' : empty tk.levelLabel ? tk.typeLabel : tk.typeLabel.concat(', mức ').concat(fn:toLowerCase(tk.levelLabel))}"/></small></span></li>

@@ -110,6 +110,8 @@ html.mini .menu .fold svg.ic { rotate: 180deg; }
 /* Phần cuối: Cài đặt, Hướng dẫn, Đăng xuất */
 .menu .mfoot { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 10px; background: var(--men); border-top: 1px solid var(--ke); border-right: 1px solid var(--ke); }
 .menu .mfoot :is(a, button) { display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: var(--chu); font: 500 15px var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.menu .mfoot .so-do { flex: none; }
+html.mini .menu .mfoot .so-do { display: none; }
 .menu .mfoot a:hover { background: var(--mem); }
 .menu .mfoot a[aria-current="page"] { background: var(--nhat); color: var(--nhan-dam); font-weight: 600; }
 .menu .mfoot .out { background: var(--do-nhat); color: var(--do); font-weight: 600; }
@@ -135,9 +137,23 @@ html.mini .menu .fold svg.ic { rotate: 180deg; }
 .topline .icon-btn:hover { background: var(--mem); }
 .topline .icon-btn .ic { width: 20px; height: 20px; }
 .topline .icon-btn .so-do { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11.5px; }
-.topline .me { flex: none; padding-left: 14px; border-left: 1px solid var(--ke); color: var(--chu-2); font-size: 13px; line-height: 1.3; text-decoration: none; white-space: nowrap; }
-.topline .me b { display: block; color: var(--chu); font-size: 14.5px; font-weight: 600; }
-.topline .me:hover b { color: var(--nhan); }
+
+/* Menu mở từ tên người dùng */
+.me-menu { position: relative; }
+.me-menu summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; border-radius: 6px; list-style: none; cursor: pointer; }
+.me-menu summary::-webkit-details-marker { display: none; }
+.me-menu summary:hover, .me-menu[open] summary { background: var(--mem); }
+.me-menu .av { width: 34px; height: 34px; font-size: 13px; }
+.me-menu summary .ic { width: 16px; height: 16px; color: var(--chu-2); }
+.me { color: var(--chu-2); font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.me b { display: block; color: var(--chu); font-size: 14.5px; font-weight: 600; }
+.me-menu nav { position: absolute; top: calc(100% + 8px); right: 0; z-index: 45; width: 236px; padding: 6px; border-radius: 8px; background: var(--men); box-shadow: var(--sh-pop); }
+.me-menu nav :is(a, button) { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--chu); font: 400 14.5px var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.me-menu nav :is(a, button):hover { background: var(--mem); }
+.me-menu nav a[aria-current="page"] { background: var(--nhat); color: var(--nhan-dam); font-weight: 600; }
+.me-menu nav form { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--ke); }
+.me-menu nav button { color: var(--do); }
+.me-menu nav .ic { width: 18px; height: 18px; }
 .topline .drawer-btn { display: none; }
 .app-scrim { display: none; }
 
@@ -148,14 +164,16 @@ html.mini .menu .fold svg.ic { rotate: 180deg; }
 .qt-ten:hover { color: #fff; }
 .qt-ten span { display: inline-flex; padding: 4px 6px; border-radius: 8px; background: #fff; }
 .qt-ten img { width: 41px; height: 30px; object-fit: contain; }
-.qt-top nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
-.qt-top nav a { display: inline-flex; align-items: center; height: 60px; padding: 0 2px; border-block: 3px solid transparent; color: #C6D9EE; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
-.qt-top nav a:hover { color: #fff; }
-.qt-top nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--vang); font-weight: 600; }
-.qt-nguoi { display: flex; align-items: center; gap: 8px; font-size: 14.5px; white-space: nowrap; }
-.qt-nguoi form { margin: 0; }
-.qt-nguoi button { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #C6D9EE; cursor: pointer; }
-.qt-nguoi button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.qt-in > nav { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
+.qt-in > nav a { display: inline-flex; align-items: center; height: 60px; padding: 0 2px; border-block: 3px solid transparent; color: #C6D9EE; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.qt-in > nav a:hover { color: #fff; }
+.qt-in > nav a[aria-current="page"] { color: #fff; border-bottom-color: var(--vang); font-weight: 600; }
+.qt-in > nav .so-do { margin-left: 6px; }
+.qt-top .tools { display: flex; align-items: center; gap: 8px; }
+.qt-top .icon-btn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; color: #fff; cursor: pointer; }
+.qt-top .icon-btn .so-do { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11.5px; }
+.qt-top .me-menu .me, .qt-top .me-menu .me b, .qt-top .me-menu summary .ic { color: #fff; }
+.qt-top summary:hover, .qt-top .bell-panel[open] summary, .qt-top .me-menu[open] summary { background: var(--be-sang); }
 .qt-top :focus-visible { outline: 2px solid var(--vang); outline-offset: 2px; }
 .qt-khung .page { max-width: 1320px; margin: 0 auto; padding-inline: 28px; }
 
@@ -200,15 +218,14 @@ html.chat-mo .robot { display: none; }
   .menu .close-btn { display: grid; place-items: center; width: 44px; height: 44px; margin-right: 8px; border: 0; background: transparent; color: var(--chu); cursor: pointer; }
   .topline { padding: 0 12px; gap: 8px; }
   .topline .drawer-btn { display: grid; }
-  .topline .me { display: none; }
+  .me-menu :is(.me, summary > .ic) { display: none; }
   .robot { right: 14px; bottom: 14px; width: 56px; height: 56px; }
   .robot svg { width: 52px; height: 52px; }
   .chat { width: 100%; border-left: 0; }
   .qt-in { padding: 0 16px; }
-  .qt-top nav { order: 3; flex-basis: 100%; gap: 0 18px; }
-  .qt-top nav a { height: 44px; font-size: 14.5px; }
-  .qt-nguoi { margin-left: auto; }
-  .qt-nguoi span { display: none; }
+  .qt-in > nav { order: 3; flex-basis: 100%; gap: 0 18px; }
+  .qt-in > nav a { height: 44px; font-size: 14.5px; }
+  .qt-top .tools { margin-left: auto; }
   .qt-khung .page { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .menu, .menu .gbtn .chev, .chat, html.chat-mo .chat, .robot svg { transition: none; } }

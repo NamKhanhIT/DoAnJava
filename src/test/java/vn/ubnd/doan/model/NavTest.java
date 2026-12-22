@@ -26,6 +26,8 @@ class NavTest {
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-25T02:15:00Z"), ZoneOffset.UTC);
     private static final String PASSWORD = "DemoNamDan!2026";
 
+    private static final Set<String> LEADER = Set.of("docImport", "handover", "orgSettings");
+
     @TempDir
     Path data;
     private WorkspaceService service;
@@ -63,7 +65,7 @@ class NavTest {
     @Test
     void navCountsForLeader() throws Exception {
         View v = view("lan.ttm@namdan.example");
-        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "bang", true, true, 2, 8, v.now());
+        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "bang", LEADER, 2, 8, v.now());
         List<JsonObject> tasks = Views.rows(J.a(v.workspace(), "tasks"));
         long assigned = tasks.stream().filter(t -> J.s(t, "assigner").equals("u2")
             && Set.of("todo", "doing", "review").contains(J.s(t, "st"))).count();
@@ -79,27 +81,33 @@ class NavTest {
         assertEquals(unreadDocs, item(group(menu, "vb"), "vb-den").count());
         item(group(menu, "dh"), "ban-giao");
         assertEquals(2, item(group(menu, "vb"), "vb-di").count());
-        assertEquals(List.of("cai-dat", "huong-dan"), menu.foot().stream().map(Nav.Item::key).toList());
+        assertEquals(List.of("cai-dat", "ho-tro", "huong-dan"), menu.foot().stream().map(Nav.Item::key).toList());
     }
 
     @Test
     void navHidesItemsByRole() throws Exception {
         View officer = view("duc.hm@namdan.example");
-        Nav.Menu menu = Nav.build(officer.workspace(), officer.account(), "bang", false, false, 0, 0, officer.now());
+        Nav.Menu menu = Nav.build(officer.workspace(), officer.account(), "bang", Set.of(), 0, 0, officer.now());
         assertFalse(group(menu, "vb").items().stream().anyMatch(i -> i.key().equals("vb-tiep")));
-        // Bàn giao chỉ dành cho lãnh đạo xã (trang trả 403 với người khác), nên không hiện trong menu.
+        // Không có quyền bàn giao thì không hiện trong menu
         assertFalse(group(menu, "dh").items().stream().anyMatch(i -> i.key().equals("ban-giao")));
 
         View admin = view("bao.tq@dev.example");
-        Nav.Menu adminMenu = Nav.build(admin.workspace(), admin.account(), "qt-xa", false, false, 0, 0, admin.now());
+        Nav.Menu adminMenu = Nav.build(admin.workspace(), admin.account(), "qt-xa", Set.of(), 0, 0, admin.now());
         assertEquals(List.of("qt"), adminMenu.groups().stream().map(Nav.Group::key).toList());
         assertTrue(adminMenu.foot().isEmpty());
+        // Chưa được cấp quyền nào thì chỉ còn Tổng quan và nhật ký của mình
+        assertEquals(List.of("qt-tong", "qt-nhatky"), group(adminMenu, "qt").items().stream().map(Nav.Item::key).toList());
+        Nav.Menu support = Nav.build(admin.workspace(), admin.account(), "qt-hotro", Set.of("qtHoTro"), 0, 0, admin.now());
+        assertEquals(List.of("qt-tong", "qt-hotro", "qt-nhatky"), group(support, "qt").items().stream().map(Nav.Item::key).toList());
+        // Cán bộ không có quyền Cài đặt đơn vị thì không thấy mục Cài đặt
+        assertEquals(List.of("ho-tro", "huong-dan"), menu.foot().stream().map(Nav.Item::key).toList());
     }
 
     @Test
     void navOpensCurrentGroup() throws Exception {
         View v = view("lan.ttm@namdan.example");
-        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "vb-di", true, true, 2, 8, v.now());
+        Nav.Menu menu = Nav.build(v.workspace(), v.account(), "vb-di", LEADER, 2, 8, v.now());
         assertTrue(group(menu, "vb").open());
         Nav.Group work = group(menu, "viec");
         assertFalse(work.open());
@@ -114,13 +122,13 @@ class NavTest {
     void leadersAndDelegatedStaffHaveIndependentMenuRights() {
         for (String role : List.of("ct", "pct")) {
             Nav.Menu menu = Nav.build(new JsonObject(), J.obj("role", role), "ban-giao",
-                false, true, 0, 0, LocalDateTime.of(2026, 1, 1, 8, 0));
+                Set.of("handover"), 0, 0, LocalDateTime.of(2026, 1, 1, 8, 0));
             assertTrue(group(menu, "dh").open());
             assertEquals("/ban-giao", item(group(menu, "dh"), "ban-giao").href());
             assertFalse(group(menu, "vb").items().stream().anyMatch(i -> i.key().equals("vb-tiep")));
         }
         Nav.Menu staff = Nav.build(new JsonObject(), J.obj("role", "cc"), "vb-tiep",
-            true, false, 0, 0, LocalDateTime.of(2026, 1, 1, 8, 0));
+            Set.of("docImport"), 0, 0, LocalDateTime.of(2026, 1, 1, 8, 0));
         assertTrue(group(staff, "vb").open());
         assertFalse(group(staff, "dh").items().stream().anyMatch(i -> i.key().equals("ban-giao")));
     }
@@ -146,6 +154,8 @@ class NavTest {
         assertEquals("can-xu-ly", Nav.current("/viec-can-xu-ly", "", ""));
         assertEquals("", Nav.current("/tro-ly", "", ""));
         assertEquals("qt-hotro", Nav.current("/quan-tri/ho-tro", "", ""));
+        assertEquals("qt-xa", Nav.current("/quan-tri/xa", "", ""));
+        assertEquals("ho-tro", Nav.current("/ho-tro/chi-tiet", "", ""));
         assertEquals("", Nav.current("/ho-so", "", ""));
     }
 }

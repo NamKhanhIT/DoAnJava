@@ -275,7 +275,7 @@
             <div class="fld"><label for="reminder-start">Bắt đầu nhắc</label><input id="reminder-start" name="start" type="datetime-local" value="<c:out value='${empty reminder.startAt ? now : reminder.startAt}'/>"></div>
             <div class="fld"><label for="reminder-interval">Nhắc lại sau (phút)</label><input id="reminder-interval" name="interval" type="number" min="15" max="10080" value="<c:out value='${empty reminder.intervalMinutes ? 60 : reminder.intervalMinutes}'/>">
                 <span class="hint">Từ 15 phút đến 7 ngày. Hết hạn hoặc xong việc thì dừng nhắc.</span></div>
-            <c:if test="${dueMuted}"><p class="hint">Bạn đang tắt thông báo hạn xử lý nên sẽ không được nhắc. <a href="<c:url value='/cai-dat'/>#thong-bao">Bật lại trong Cài đặt</a></p></c:if>
+            <c:if test="${dueMuted}"><p class="hint">Bạn đang tắt thông báo hạn xử lý nên sẽ không được nhắc. <a href="<c:url value='/ho-so?muc=thong-bao'/>">Bật lại trong Cài đặt</a></p></c:if>
             <div class="form-foot"><button class="btn" type="submit">Lưu nhắc việc</button></div>
         </form>
     </details>

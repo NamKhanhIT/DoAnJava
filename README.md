@@ -50,6 +50,7 @@ Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\Un
 | Văn thư | `tam.ntt@namdan.example` |
 | Lãnh đạo | `lan.ttm@namdan.example` |
 | Cán bộ phụ trách | `duc.hm@namdan.example` |
+| Quản trị | `bao.tq@dev.example` |
 
 Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
 
@@ -57,6 +58,16 @@ Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng m�
 2. Lãnh đạo mở văn bản, chọn **Giao việc từ văn bản này**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
 3. Cán bộ làm checklist, đặt nhắc việc, mở tệp Word có sẵn, đính kèm tệp và nộp kết quả. Lãnh đạo có thể trả bổ sung rồi duyệt lần nộp lại.
 4. Kiểm tra **Lịch công tác**, **Thông báo**, **Thống kê, báo cáo** và luồng văn bản đi: duyệt, ký duyệt, cấp số.
+
+### Gửi mã đăng nhập qua email
+
+Mặc định bản local hiện mã ngay trên màn hình. Muốn gửi mã về email thật:
+
+1. Chép `mail.local.example.properties` thành `mail.local.properties` ở thư mục gốc. Tệp này đã nằm trong `.gitignore`.
+2. Điền `mail.key` (khóa API của dịch vụ gửi thư) và `mail.from` (địa chỉ gửi đã được dịch vụ xác nhận), rồi chạy lại `Start-Doan.ps1`.
+3. Trong phần mềm, bấm vào tên mình, chọn **Email và bảo mật** để xác minh địa chỉ nhận mã.
+
+Trên máy chủ có thể dùng biến môi trường `UBND_MAIL_KEY`, `UBND_MAIL_FROM` thay cho tệp.
 
 ## Chức năng và giao diện
 
@@ -75,10 +86,13 @@ Phần mềm mang tên **Hành chính số**. Giao diện dùng chữ Radio Cana
 | Duyệt kết quả | Danh sách bên trái, nội dung đã nộp bên phải; duyệt hoặc trả lại kèm nhận xét, đánh dấu đầu việc cần làm lại. |
 | Cán bộ và phòng ban | Thành viên từng phòng, khối lượng việc (mở, trễ, chờ duyệt, xong), mời cán bộ mới bằng liên kết kích hoạt, khôi phục tài khoản tạm ngưng. |
 | Bàn giao khi tạm ngưng | Lãnh đạo chọn cán bộ, chọn người nhận cùng phòng cho từng việc đang mở, xác nhận để chuyển việc và tạm ngưng tài khoản. |
-| Tài khoản và ủy quyền | Chuỗi ủy quyền có trạng thái hiệu lực, cấp mới trong phạm vi mình có, thu hồi có lý do, đăng xuất phiên khác. |
-| Hồ sơ, cấu hình, hướng dẫn | Sửa thông tin cá nhân; bật tắt kênh thông báo, nhắc việc, giờ yên lặng; lãnh đạo sửa giờ làm việc và quyết định yêu cầu hỗ trợ; trang hướng dẫn theo vai trò. |
+| Ủy quyền | Cấp quyền trong phạm vi mình có, thu hồi có lý do. Ngoài quyền xử lý công việc còn có Cài đặt đơn vị; Bàn giao, khóa tài khoản; Cho quản trị xem dữ liệu. |
+| Trang cá nhân | Mở từ menu tên người dùng: hồ sơ, xác minh email nhận mã đăng nhập, thiết bị đang đăng nhập, bật tắt thông báo theo nhóm, giao diện, quyền đang có. |
+| Cài đặt đơn vị | Giờ làm việc, nhắc hạn cho cả xã, bật tắt trợ lý. Cần quyền Cài đặt đơn vị. |
+| Hỗ trợ và góp ý | Cán bộ gửi yêu cầu theo loại và mức độ, kèm một ảnh; trao đổi qua lại với quản trị, chấm điểm khi xong. Quản trị muốn xem số liệu phải xin, người có quyền ở xã cho xem trong số giờ nhất định. Góp ý, phản ánh chỉ người gửi và quản trị đọc được. |
+| Hướng dẫn | Trang hướng dẫn theo vai trò. |
 | Trợ lý hỏi nhanh | Nút robot ở góc phải mọi trang, kéo được; trả lời câu hỏi thường gặp (hôm nay làm gì, việc trễ, chờ duyệt, văn bản chưa đọc, lịch tuần) và tìm theo từ khóa, chỉ trên dữ liệu được xem, không gọi AI bên ngoài. |
-| Khu quản trị nền tảng | Tài khoản vận hành xem các xã, đổi trạng thái dịch vụ, gửi yêu cầu hỗ trợ có thời hạn, xem nhật ký của mình. |
+| Khu quản trị | Tổng quan, Đơn vị, Tài khoản, Hỗ trợ, Góp ý, Cấp quyền, Nhật ký. Mỗi trang cần một quyền riêng, chưa được cấp thì không thấy trong menu và mở đường dẫn sẽ báo 403. |
 | Đăng nhập, kích hoạt | Đăng nhập bằng mật khẩu và mã xác minh; trang `/kich-hoat` để cán bộ được mời đặt mật khẩu. |
 | Tìm kiếm | Tìm chung trong công việc, văn bản và lịch trong phạm vi quyền của người đăng nhập. |
 

@@ -99,7 +99,7 @@ try {
     $robots = Invoke-Page $anonymous '/robots.txt' $null
     if (!$robots.Html.Contains('Allow: /chinh-sach')) { throw 'robots.txt thiếu cấu hình trang công khai.' }
     $loginPage = Invoke-Page $anonymous '/dang-nhap' $null
-    if (!$loginPage.Html.Contains('logo-chu.webp') -or !$loginPage.Html.Contains('lang-que.svg') -or !$loginPage.Html.Contains('Hành chính số') -or !$loginPage.Html.Contains('/chinh-sach') -or !$loginPage.Html.Contains('Nguyễn Nam Khánh') -or $loginPage.Html.Contains('quoc-huy') -or $loginPage.Html.Contains('namdan.gov.vn') -or $loginPage.Html.Contains('startup')) {
+    if (!$loginPage.Html.Contains('logo-nho.webp') -or !$loginPage.Html.Contains('lang-que.svg') -or !$loginPage.Html.Contains('Hành chính số') -or !$loginPage.Html.Contains('/chinh-sach') -or !$loginPage.Html.Contains('Nguyễn Nam Khánh') -or $loginPage.Html.Contains('quoc-huy') -or $loginPage.Html.Contains('namdan.gov.vn') -or $loginPage.Html.Contains('startup')) {
         throw 'Trang đăng nhập chưa đạt yêu cầu nhận diện hoặc vẫn còn nội dung cũ.'
     }
     $null = Invoke-Page $anonymous '/cong-viec' $null 303

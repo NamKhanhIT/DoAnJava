@@ -1,0 +1,17 @@
+<%-- Bảng các đơn vị, dùng ở Tổng quan và trang Đơn vị --%>
+<c:choose><c:when test="${empty communes}"><p class="empty">Không có đơn vị nào khớp.</p></c:when><c:otherwise>
+<div class="tbl-wrap"><table class="tbl stk qt-bang">
+  <caption class="sr-only">Danh sách đơn vị</caption>
+  <thead><tr><th scope="col">Đơn vị</th><th scope="col">Trạng thái</th><th scope="col" class="ta-r">Tài khoản</th><th scope="col">Dùng gần nhất</th><th scope="col" class="ta-r">Tệp đã lưu</th></tr></thead>
+  <tbody><c:forEach var="c" items="${communes}">
+    <c:url value="/quan-tri/xa" var="cUrl"><c:param name="id" value="${c.id}"/></c:url>
+    <tr>
+      <th scope="row"><a class="strong" href="<c:out value='${cUrl}'/>"><c:out value="${c.display}"/></a><span class="sub"><c:out value="${c.province}"/></span></th>
+      <td><%@ include file="trang-thai-xa.jspf" %></td>
+      <td class="ta-r" data-l="Tài khoản">${c.accounts}</td>
+      <td data-l="Dùng gần nhất"><c:out value="${empty c.last ? 'Chưa dùng' : ui:dt(c.last)}"/></td>
+      <td class="ta-r" data-l="Tệp đã lưu"><c:out value="${c.size}"/></td>
+    </tr>
+  </c:forEach></tbody>
+</table></div>
+</c:otherwise></c:choose>

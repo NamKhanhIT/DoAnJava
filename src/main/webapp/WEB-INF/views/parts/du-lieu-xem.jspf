@@ -1,0 +1,18 @@
+<%-- Phần dữ liệu quản trị đã được cho xem --%>
+<c:if test="${not empty dataError}"><p class="callout bad" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><c:out value="${dataError}"/></span></p></c:if>
+<c:if test="${not empty dataView}">
+<section class="card ht-the" aria-labelledby="sv-h">
+    <h2 id="sv-h"><c:out value="${dataView.scope}"/></h2>
+    <dl class="ht-so">
+        <c:if test="${not empty dataView.report}">
+            <div><dt>Việc đã giao</dt><dd><c:out value="${dataView.report.assigned}"/></dd></div>
+            <div><dt>Đang mở</dt><dd><c:out value="${dataView.report.open}"/></dd></div>
+            <div><dt>Chờ duyệt</dt><dd><c:out value="${dataView.report.review}"/></dd></div>
+            <div><dt>Đã hoàn thành</dt><dd><c:out value="${dataView.report.approved}"/></dd></div>
+        </c:if>
+        <c:if test="${not empty dataView.configuration.clock}"><div><dt>Giờ của đơn vị</dt><dd><c:out value="${ui:dt(dataView.configuration.clock)}"/></dd></div></c:if>
+        <c:if test="${not empty dataView.configuration.workFrom}"><div><dt>Giờ làm việc</dt><dd><c:out value="${dataView.configuration.workFrom}"/> đến <c:out value="${dataView.configuration.workTo}"/></dd></div></c:if>
+        <c:if test="${not empty dataView.configuration.delivery}"><div><dt>Gửi email</dt><dd><c:out value="${dataView.configuration.delivery}"/> (<c:out value="${dataView.configuration.mode}"/>)</dd></div></c:if>
+    </dl>
+</section>
+</c:if>

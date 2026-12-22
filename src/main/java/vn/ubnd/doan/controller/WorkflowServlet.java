@@ -36,14 +36,14 @@ public final class WorkflowServlet extends HttpServlet {
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
             // Lời mời (cán bộ hoặc lãnh đạo xã): hiện liên kết kích hoạt một lần để người mời tự gửi.
-            if (Set.of("inviteUser", "inviteLeader", "reinviteUser").contains(action)) {
+            if (Set.of("inviteUser", "inviteLeader", "inviteAdmin", "reinviteUser").contains(action)) {
                 request.setAttribute("invited", Views.of(result));
                 String role = J.s(result, "role");
                 boolean byAdmin = J.s(J.o(J.o(Web.service(request).sessionResult(Web.session(request)), "result"), "user"), "role").equals("admin");
                 boolean leaderRole = action.equals("inviteLeader") || Set.of("ct", "pct").contains(role);
                 String communeBack = !form.text("commune").isBlank() ? form.text("commune") : J.s(result, "commune");
                 request.setAttribute("inviteBack", byAdmin && leaderRole && !communeBack.isBlank()
-                    ? "/quan-tri/xa?id=" + Web.urlPart(communeBack) : "/can-bo");
+                    ? "/quan-tri/xa?id=" + Web.urlPart(communeBack) : byAdmin ? "/quan-tri/tai-khoan" : "/can-bo");
                 String expRaw = J.s(J.o(result, "activation"), "expiresAt");
                 if (!expRaw.isBlank()) {
                     try {
@@ -115,7 +115,13 @@ public final class WorkflowServlet extends HttpServlet {
             case "revokeGrant" -> List.of(id, form.text("reason"));
             case "inviteUser" -> List.of(J.obj("name", form.text("name"), "title", form.text("title"), "dept", form.text("dept"),
                 "email", form.text("email"), "phone", form.text("phone"), "skills", form.list("skills")));
-            case "reinviteUser", "cancelInvitation", "reactivate", "revokeSession", "revokeSupport" -> List.of(id);
+            case "inviteAdmin" -> List.of(J.obj("name", form.text("name"), "email", form.text("email"), "title", form.text("title")));
+            case "replyTicket" -> List.of(id, J.obj("text", form.text("text"), "status", form.text("status")));
+            case "assignTicket" -> List.of(id, form.text("handler"));
+            case "rateTicket" -> List.of(id, Integer.parseInt(form.number("stars").split("\\.")[0]), form.text("comment"));
+            case "setOrgSwitch" -> List.of(form.text("key"), form.text("value").equals("true"));
+            case "reinviteUser", "cancelInvitation", "reactivate", "revokeSession", "revokeSupport",
+                "lockUser", "unlockUser", "logoutUser" -> List.of(id);
             case "confirmHandover" -> List.of(form.handover());
             case "communeDecide" -> {
                 String decision = form.text("decision");
@@ -126,10 +132,10 @@ public final class WorkflowServlet extends HttpServlet {
             case "saveProfile" -> List.of(form.text("uid"), J.obj("name", form.text("name"), "phone", form.text("phone"),
                 "skills", form.list("skills")));
             case "setPref" -> List.of(form.text("group"), form.text("key"), form.prefValue());
-            case "saveOrgSettings" -> List.of(J.obj("workFrom", form.time("workFrom"), "workTo", form.time("workTo"),
-                "remindBefore", form.text("remindBefore"), "escalateLate", form.text("escalateLate").equals("true")));
+            case "saveOrgSettings" -> List.of(J.obj("workFrom", form.time("workFrom"), "workTo", form.time("workTo")));
             case "adminRequest" -> List.of(J.obj("commune", form.text("commune"), "reason", form.text("reason"),
-                "scopeReq", form.values("scope"), "durReq", form.number("hours") + " giờ"));
+                "scopeReq", form.values("scope"), "durReq", form.number("hours") + " giờ",
+                "ticket", form.text("ticket")));
             case "createCommune" -> List.of(J.obj("name", form.text("name"), "province", form.text("province")));
             case "inviteLeader" -> List.of(J.obj("commune", form.text("commune"), "name", form.text("name"),
                 "email", form.text("email"), "role", form.text("role")));
@@ -154,10 +160,14 @@ public final class WorkflowServlet extends HttpServlet {
             case "createGrant", "revokeGrant", "revokeSession" -> "/uy-quyen";
             case "cancelInvitation", "reactivate" -> "/can-bo";
             case "confirmHandover" -> "/ban-giao";
-            case "communeDecide", "revokeSupport", "setPref", "saveOrgSettings" -> "/cai-dat";
+            case "communeDecide", "revokeSupport" -> "/ho-tro";
+            case "saveOrgSettings", "setOrgSwitch" -> "/cai-dat";
+            case "setPref" -> "/ho-so?muc=thong-bao";
+            case "replyTicket", "assignTicket", "rateTicket" -> "/ho-tro/chi-tiet?id=" + Web.urlPart(id);
+            case "lockUser", "unlockUser", "logoutUser" -> "/quan-tri/tai-khoan";
             case "saveProfile" -> "/ho-so";
             case "adminRequest" -> "/quan-tri/ho-tro";
-            case "createCommune", "updateCommune" -> "/quan-tri";
+            case "createCommune", "updateCommune" -> "/quan-tri/xa";
             default -> "/cong-viec/chi-tiet?id=" + Web.urlPart(id);
         };
     }

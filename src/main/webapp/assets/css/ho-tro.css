@@ -1,0 +1,71 @@
+/* Hỗ trợ, góp ý: danh sách phiếu, trang chi tiết, xin xem dữ liệu */
+.ht-cot { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.ht-the { padding: 18px 20px; }
+.ht-the > .form, .ht-the > .ds-xin, .ht-the > .xin-moi { margin-top: 14px; }
+.ht-the > .meta { margin-top: 4px; }
+.ht-lui { display: flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 32px; margin-bottom: -12px; }
+.tt { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; white-space: nowrap; }
+.do { color: var(--do); }
+.hep { width: 120px; }
+
+/* Danh sách phiếu */
+.ds-phieu, .ds-xin, .tin { margin: 0; padding: 0; list-style: none; }
+.ds-phieu li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 4px 20px; padding: 13px 20px; border-top: 1px solid var(--ke); }
+.list-controls + .ds-phieu li:first-child { border-top: 0; }
+.ds-phieu li:hover { background: var(--mem); }
+.ds-phieu a { color: var(--chu); text-decoration: none; }
+.ds-phieu a::after { content: ""; position: absolute; inset: 0; }
+.ds-phieu b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.ds-phieu li:hover b { color: var(--nhan); }
+.phieu-tt { display: flex; flex-direction: column; gap: 2px; }
+.phieu-tt small { padding-left: 24px; }
+.phieu-tt small.do { color: var(--do); }
+
+/* Trao đổi trong một phiếu */
+.tin { display: flex; flex-direction: column; gap: 14px; }
+.tin li:not(.su-kien) { padding: 12px 16px; border-radius: 8px; background: var(--mem); }
+.tin li.qt { background: var(--nhat); }
+.tin-ai { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 14px; }
+.tin-ai b { font-weight: 600; }
+.tin-ai :is(span, time), .su-kien { color: var(--chu-2); font-size: 13.5px; }
+.tin-ai time { margin-left: auto; }
+.tin p { margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tin-anh { display: inline-block; margin-top: 10px; }
+.tin-anh img { display: block; max-width: 100%; max-height: 320px; border: 1px solid var(--ke); border-radius: 6px; }
+.su-kien { padding-left: 16px; }
+.su-kien time { margin-left: 8px; white-space: nowrap; }
+.tl-duoi { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.tl-duoi .fld { flex: 0 1 240px; margin-right: auto; }
+.diem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--chu-2); font-size: 14px; }
+.diem .btn { width: 44px; padding: 0; }
+
+/* Thông tin phiếu */
+.ht-tin { margin: 12px 0 0; font-size: 14.5px; }
+.ht-tin div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--ke); }
+.ht-tin div:first-child { border-top: 0; }
+.ht-tin dt { flex: none; color: var(--chu-2); }
+.ht-tin dd { min-width: 0; margin: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.chuyen { display: flex; align-items: flex-end; gap: 8px; margin: 0; padding-top: 14px; border-top: 1px solid var(--ke); }
+.chuyen .fld { flex: 1; }
+
+/* Xin xem dữ liệu của xã */
+.xin { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px 0; border-top: 1px solid var(--ke); }
+.xin:first-child { padding-top: 0; border-top: 0; }
+.xin b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.xin .tt { white-space: normal; }
+.xin form { width: 100%; margin: 0; }
+.xin .btn { white-space: normal; }
+.xin-moi summary { color: var(--nhan); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+.xin-moi .form { margin-top: 14px; }
+.ht-so { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 12px 0 0; }
+.ht-so dt { font-size: 13.5px; color: var(--chu-2); }
+.ht-so dd { margin: 2px 0 0; font-weight: 600; }
+
+@media (max-width: 1180px) { .ht-cot { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .ht-the { padding: 16px; }
+  .ds-phieu li { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+  .phieu-tt { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .phieu-tt small { padding-left: 0; }
+  .tl-duoi .fld { flex-basis: 100%; }
+}

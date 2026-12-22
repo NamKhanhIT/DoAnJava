@@ -17,14 +17,11 @@
     </c:choose></p></c:if>
     <ul class="notes">
     <c:forEach var="item" items="${listing.items()}">
-        <%-- Trang mở ra khi bấm vào tiêu đề thông báo. --%>
-        <c:set var="kind" value="${item.target.kind}"/>
-        <c:set var="path" value="${kind eq 'task' ? '/cong-viec/chi-tiet' : (kind eq 'event' ? '/lich/chi-tiet' : ((kind eq 'document' or kind eq 'doc') ? '/van-ban/chi-tiet' : (kind eq 'access' ? '/uy-quyen' : (kind eq 'support' ? '/cai-dat#ho-tro' : ''))))}"/>
-        <c:if test="${not empty path}"><c:url value="${path}" var="target"><c:if test="${fn:endsWith(path, '/chi-tiet')}"><c:param name="id" value="${item.target.id}"/></c:if></c:url></c:if>
+        <c:if test="${not empty item.link}"><c:url value="${item.link}" var="target"/></c:if>
         <li class="note${item.read ? '' : ' unread'}">
-            <svg class="ic" aria-hidden="true"><use href="#${item.type eq 'invite' ? 'i-cal' : (item.type eq 'review' ? 'i-check' : ((item.type eq 'due' or item.type eq 'taskReminder') ? 'i-clock' : (item.type eq 'return' ? 'i-return' : (item.type eq 'doc' ? 'i-doc' : (item.type eq 'assign' ? 'i-tasks' : 'i-bell')))))}"/></svg>
+            <svg class="ic" aria-hidden="true"><use href="#${item.type eq 'invite' ? 'i-cal' : (item.type eq 'review' ? 'i-check' : ((item.type eq 'due' or item.type eq 'taskReminder') ? 'i-clock' : (item.type eq 'return' ? 'i-return' : (item.type eq 'doc' ? 'i-doc' : (item.type eq 'assign' ? 'i-tasks' : (item.type eq 'support' ? 'i-chat' : 'i-bell'))))))}"/></svg>
             <div class="row-t">
-                <span class="ten"><c:if test="${not item.read}"><span class="unseen-dot"></span><span class="sr-only">Chưa đọc: </span></c:if><c:choose><c:when test="${not empty path}"><a href="<c:out value='${target}'/>"><c:out value="${item.title}"/></a></c:when><c:otherwise><c:out value="${item.title}"/></c:otherwise></c:choose></span>
+                <span class="ten"><c:if test="${not item.read}"><span class="unseen-dot"></span><span class="sr-only">Chưa đọc: </span></c:if><c:choose><c:when test="${not empty item.link}"><a href="<c:out value='${target}'/>"><c:out value="${item.title}"/></a></c:when><c:otherwise><c:out value="${item.title}"/></c:otherwise></c:choose></span>
                 <c:if test="${not empty item.body}"><span class="than"><c:out value="${item.body}"/></span></c:if>
                 <small><c:out value="${ui:dt(item.at)}"/></small>
             </div>

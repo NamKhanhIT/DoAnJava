@@ -8,4 +8,5 @@
 .env.*
 !.env.example
 /db.local.properties*
+/mail.local.properties*
 *.dll

@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import vn.ubnd.doan.model.Dashboard;
 import vn.ubnd.doan.model.Nav;
 import vn.ubnd.doan.model.TaskBoard;
@@ -43,7 +44,7 @@ final class WorkspacePage {
         Map<String, String> people,
         List<JsonObject> tasks,
         boolean admin,
-        boolean leader
+        Set<String> quyen
     ) {}
 
     @FunctionalInterface
@@ -77,8 +78,7 @@ final class WorkspacePage {
         }
         List<JsonObject> tasks = Views.rows(J.a(workspace, "tasks"));
         boolean admin = J.s(account, "role").equals("admin");
-        boolean leader = !admin && List.of("ct", "pct").contains(J.s(account, "role"))
-            && service.may(session, "regrant", null);
+        Set<String> quyen = service.permissions(session);
         String navCurrent = Nav.current(request.getServletPath(), Web.text(request, "pham-vi"), Web.text(request, "huong"));
 
         request.setAttribute("workspace", Views.of(workspace));
@@ -96,35 +96,53 @@ final class WorkspacePage {
         request.setAttribute("now", time.toString());
         request.setAttribute("soon", time.plusHours(1).toString());
         request.setAttribute("tomorrow", time.plusDays(1).toString());
-        request.setAttribute("canImport", service.may(session, "docImport", null));
-        request.setAttribute("canAssign", service.may(session, "assign", null));
-        request.setAttribute("canExport", service.may(session, "export", null));
+        request.setAttribute("quyen", quyen);
+        request.setAttribute("canImport", quyen.contains("docImport"));
+        request.setAttribute("canAssign", quyen.contains("assign"));
+        request.setAttribute("canExport", quyen.contains("export"));
+        request.setAttribute("assistantOn", J.b(J.o(J.o(workspace, "org"), "ai"), "assistant"));
         String back = request.getServletPath();
         if (back.isEmpty()) back = "/";
         if (request.getQueryString() != null) back += "?" + request.getQueryString();
         request.setAttribute("notificationBack", back);
         var notifications = notifications(workspace);
-        request.setAttribute("recentNotes", notifications.stream().limit(5).map(Views::map).toList());
+        request.setAttribute("recentNotes", notifications.stream().limit(5).map(n -> note(n, admin)).toList());
         request.setAttribute("unread", notifications.stream()
             .filter(item -> !J.b(item, "read")).count());
         request.setAttribute("navCounts", TaskBoard.scopeCounts(tasks, uid, time));
         request.setAttribute("isAdmin", admin);
-        request.setAttribute("isLeader", leader);
         request.setAttribute("navCurrent", navCurrent);
         long docsOut = Views.rows(J.a(workspace, "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("out") && J.s(doc, "status").equals("Chờ trình duyệt")
                 && J.b(service.documentActions(session, doc), "mayReview")).count();
         request.setAttribute("menu", Nav.build(workspace, account, navCurrent,
-            service.may(session, "docImport", null), leader, docsOut,
-            Dashboard.canXuLy(workspace, J.s(account, "id"), service.may(session, "assign", null), time), time));
+            quyen, docsOut, Dashboard.canXuLy(workspace, uid, quyen.contains("assign"), time), time));
         request.setAttribute("tenant", Views.tenant(workspace, account));
-        request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
-        return new Context(service, session, workspace, account, uid, time, people, tasks, admin, leader);
+        request.setAttribute("canRegrant", quyen.contains("regrant"));
+        return new Context(service, session, workspace, account, uid, time, people, tasks, admin, quyen);
     }
 
     static List<JsonObject> notifications(JsonObject workspace) {
         return Views.rows(J.a(workspace, "notifs")).stream()
             .sorted(Comparator.comparing((JsonObject note) -> J.s(note, "at")).reversed()).toList();
+    }
+
+    // Thông báo kèm trang mở ra khi bấm vào
+    static Map<String, Object> note(JsonObject note, boolean admin) {
+        Map<String, Object> row = Views.map(note);
+        String id = Web.urlPart(J.s(J.o(note, "target"), "id"));
+        row.put("link", switch (J.s(J.o(note, "target"), "kind")) {
+            case "task" -> "/cong-viec/chi-tiet?id=" + id;
+            case "event" -> "/lich/chi-tiet?id=" + id;
+            case "doc", "document" -> "/van-ban/chi-tiet?id=" + id;
+            case "ticket" -> "/ho-tro/chi-tiet?id=" + id;
+            case "support" -> admin ? "/quan-tri/ho-tro" : "/ho-tro";
+            case "access" -> admin ? "/ho-so?muc=quyen" : "/uy-quyen";
+            case "email" -> "/ho-so?muc=bao-mat";
+            case "mine" -> "/cong-viec?pham-vi=mine";
+            default -> "";
+        });
+        return row;
     }
 
     static void page(HttpServletRequest request, HttpServletResponse response, String template, String title,

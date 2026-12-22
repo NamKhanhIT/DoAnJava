@@ -1,7 +1,7 @@
 <%@ include file="parts/header.jspf" %>
 <div class="phead">
     <h1>Danh bạ và lịch cán bộ</h1>
-    <c:if test="${isLeader}"><a class="btn" href="<c:url value='/ban-giao'/>"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg>Bàn giao</a></c:if>
+    <c:if test="${quyen.contains('handover')}"><a class="btn" href="<c:url value='/ban-giao'/>"><svg class="ic" aria-hidden="true"><use href="#i-return"/></svg>Bàn giao</a></c:if>
     <c:if test="${not empty inviteDepts}">
     <details class="moi" id="moi">
         <summary class="btn btn-p"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Mời cán bộ</summary>
@@ -85,7 +85,7 @@
                     <c:if test="${not ban}"><span class="muted">Không có</span></c:if></td>
                 <td class="ta-r">
                     <c:if test="${m.status ne 'active'}"><span class="stp ${m.status eq 'invited' ? 'st-review' : 'st-bad'}"><c:out value="${m.statusLabel}"/></span></c:if>
-                    <c:if test="${isLeader and m.status eq 'suspended'}">
+                    <c:if test="${quyen.contains('handover') and m.status eq 'suspended'}">
                         <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                             <input type="hidden" name="action" value="reactivate"><input type="hidden" name="id" value="<c:out value='${m.id}'/>">
                             <button class="btn btn-sm" type="submit">Khôi phục</button></form></c:if>

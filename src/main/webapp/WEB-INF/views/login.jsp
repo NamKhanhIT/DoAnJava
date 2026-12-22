@@ -12,6 +12,7 @@
     <c:when test="${otpStep}">
       <input type="hidden" name="step" value="verify">
       <c:if test="${not empty demoOtp}"><p class="ma-mau">Mã của bạn trên máy này: <output data-demo-otp><c:out value="${demoOtp}"/></output></p></c:if>
+      <c:if test="${empty demoOtp and not empty mailedTo}"><p class="ma-mau">Mã đã gửi về <b><c:out value="${mailedTo}"/></b>. Mã dùng được trong 5 phút.</p></c:if>
       <div class="fld">
         <label for="code">Mã 6 số</label>
         <input id="code" data-otp name="code" type="text" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="done"

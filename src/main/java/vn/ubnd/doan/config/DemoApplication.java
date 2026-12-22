@@ -21,6 +21,7 @@ import vn.ubnd.doan.dal.JsonFileStore;
 import vn.ubnd.doan.dal.PostgresStore;
 import vn.ubnd.doan.dal.StateStore;
 import vn.ubnd.doan.service.J;
+import vn.ubnd.doan.service.MailSender;
 import vn.ubnd.doan.service.WorkspaceService;
 
 @WebListener
@@ -62,6 +63,7 @@ public final class DemoApplication implements ServletContextListener {
                     ? new PostgresStore(directory, DBContext.fromEnvironment(env, localDbConfig))
                     : new JsonFileStore(directory);
                 service = WorkspaceService.withStore(store, seed, Clock.systemUTC(), accounts);
+                service.useMail(MailSender.fromEnvironment(env));
             }
             context.setAttribute(WorkspaceService.class.getName(), service);
             scheduler = Executors.newSingleThreadScheduledExecutor(job -> {
@@ -73,6 +75,7 @@ public final class DemoApplication implements ServletContextListener {
                 try {
                     service.processReminders();
                     service.processAutomaticAlerts();
+                    service.processDigests();
                 } catch (Exception failure) {
                     context.log("Không thể cập nhật nhắc việc.", failure);
                 }

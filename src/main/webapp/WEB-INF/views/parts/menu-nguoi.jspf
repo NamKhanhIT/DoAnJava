@@ -1,0 +1,12 @@
+<%-- Bấm vào tên để mở các trang cá nhân --%>
+<details class="me-menu">
+    <summary aria-label="Tài khoản của <c:out value='${account.name}'/>"><span class="av" aria-hidden="true"><c:out value="${ui:initials(account.name)}"/></span>
+        <span class="me"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></span><svg class="ic" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+    <nav aria-label="Trang cá nhân">
+        <c:forEach var="i" items="${[['ho-so','Hồ sơ','i-user'],['bao-mat','Email và bảo mật','i-mail'],['thong-bao','Thông báo','i-bell'],['giao-dien','Giao diện','i-sliders'],['quyen','Quyền của tôi','i-key']]}">
+        <a href="<c:url value='/ho-so?muc=${i[0]}'/>" <c:if test="${tab eq i[0]}">aria-current="page"</c:if>><svg class="ic" aria-hidden="true"><use href="#${i[2]}"/></svg>${i[1]}</a></c:forEach>
+        <c:if test="${not isAdmin}"><a href="<c:url value='/gop-y'/>" <c:if test="${kind eq 'feedback'}">aria-current="page"</c:if>><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Góp ý, phản ánh</a></c:if>
+        <form method="post" action="<c:url value='/dang-xuat'/>" data-dang-xuat><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
+            <button type="submit"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg>Đăng xuất</button></form>
+    </nav>
+</details>

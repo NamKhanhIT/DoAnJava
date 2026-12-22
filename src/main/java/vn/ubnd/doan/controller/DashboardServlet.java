@@ -64,6 +64,7 @@ public final class DashboardServlet extends HttpServlet {
                 }
                 case "/tro-ly" -> {
                     J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
+                    checkAssistant(request);
                     // Trang trợ lý, câu trả lời lấy qua /tro-ly/hoi
                     request.setAttribute("cards", Assistant.CARDS);
                     request.setAttribute("groups", Assistant.GROUPS);
@@ -75,6 +76,7 @@ public final class DashboardServlet extends HttpServlet {
                 }
                 case "/tro-ly/hoi" -> {
                     J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
+                    checkAssistant(request);
                     Map<String, Object> answer = Assistant.answer(Web.text(request, "hoi"), Web.text(request, "q"),
                         Assistant.group(Web.text(request, "nhom")), ctx.workspace(), ctx.uid(), ctx.time());
                     response.setContentType("application/json; charset=UTF-8");
@@ -94,6 +96,10 @@ public final class DashboardServlet extends HttpServlet {
                 }
             }
         });
+    }
+
+    private static void checkAssistant(HttpServletRequest request) {
+        J.check(Boolean.TRUE.equals(request.getAttribute("assistantOn")), 403, "FORBIDDEN", "Đơn vị đang tắt trợ lý.");
     }
 
     private static Map<String, Object> board(WorkspacePage.Context ctx) {

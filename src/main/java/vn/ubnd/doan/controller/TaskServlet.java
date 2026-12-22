@@ -57,7 +57,8 @@ public final class TaskServlet extends HttpServlet {
                     request.setAttribute("actions", Views.of(ctx.service().taskActions(ctx.session(), id)));
                     request.setAttribute("reminder", Views.of(J.o(J.o(J.o(ctx.workspace(), "prefs"), "taskReminders"), id)));
                     request.setAttribute("dueMuted", Views.rows(J.a(J.o(ctx.workspace(), "prefs"), "types")).stream()
-                        .anyMatch(type -> J.s(type, "key").equals("due") && !J.b(type, "app")));
+                        .anyMatch(type -> J.s(type, "key").equals("due") && !J.b(type, "app"))
+                        || !J.b(J.o(J.o(ctx.workspace(), "prefs"), "master"), "types"));
                     request.setAttribute("sourceDoc", source(ctx.workspace(), "docs", J.s(task, "doc")));
                     request.setAttribute("sourceEvent", source(ctx.workspace(), "events", J.s(task, "event")));
                     WorkspacePage.page(request, response, "task-detail", "Chi tiết công việc", "tasks");

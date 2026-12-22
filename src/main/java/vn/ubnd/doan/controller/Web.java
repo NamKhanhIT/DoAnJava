@@ -43,12 +43,20 @@ public final class Web {
     static String successMessage(String action) {
         if (action.startsWith("delete") || action.startsWith("remove")) return "Đã xóa thành công.";
         if (action.startsWith("update")) return "Đã cập nhật thành công.";
-        if (action.startsWith("create") || action.startsWith("add") || action.equals("registerIncoming")
+        if (action.startsWith("create") && !action.equals("createTicket") || action.startsWith("add") || action.equals("registerIncoming")
                 || action.equals("attachTaskFile")) return "Đã thêm thành công.";
         return switch (action) {
             case "markAllRead" -> "Đã đánh dấu tất cả thông báo là đã đọc.";
             case "markRead" -> "Đã đánh dấu thông báo là đã đọc.";
-            case "inviteUser", "inviteLeader" -> "Đã tạo lời mời.";
+            case "inviteUser", "inviteLeader", "inviteAdmin" -> "Đã tạo lời mời.";
+            case "createTicket" -> "Đã gửi. Bạn sẽ được báo khi có trả lời.";
+            case "replyTicket" -> "Đã gửi trả lời.";
+            case "assignTicket" -> "Đã chuyển người xử lý.";
+            case "rateTicket" -> "Cảm ơn bạn đã chấm điểm.";
+            case "adminRequest" -> "Đã gửi yêu cầu xem dữ liệu.";
+            case "lockUser" -> "Đã khóa tài khoản.";
+            case "unlockUser" -> "Đã mở khóa tài khoản.";
+            case "logoutUser" -> "Đã đăng xuất tài khoản khỏi mọi thiết bị.";
             case "cancelEvent" -> "Đã hủy lịch công tác.";
             case "revokeGrant", "revokeSession", "revokeSupport" -> "Đã thu hồi thành công.";
             case "saveProfile" -> "Đã lưu hồ sơ cá nhân.";

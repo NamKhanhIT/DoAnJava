@@ -1,0 +1,26 @@
+<%-- Một yêu cầu xem dữ liệu. Cần biến sr và veLai (trang quay lại). --%>
+<li class="xin">
+    <div class="xin-t"><b><c:out value="${sr.reason}"/></b>
+        <span class="meta">Xin xem <c:forEach var="sc" items="${empty sr.scopeGranted ? sr.scopeReq : sr.scopeGranted}" varStatus="i"><c:if test="${not i.first}">, </c:if><c:out value="${fn:toLowerCase(sc)}"/></c:forEach>, trong <c:out value="${sr.durReq}"/>. Gửi <c:out value="${ui:dt(sr.at)}"/>.</span></div>
+    <span class="tt"><c:choose>
+        <c:when test="${sr.status eq 'pending'}"><t:glyph st="doing"/>${isAdmin ? 'Chờ xã đồng ý' : 'Chờ bạn quyết định'}</c:when>
+        <c:when test="${sr.status eq 'granted'}"><t:glyph st="done"/>Được xem đến <c:out value="${ui:dt(sr.expiresAt)}"/></c:when>
+        <c:otherwise>${sr.status eq 'rejected' ? 'Đã từ chối' : (sr.status eq 'expired' ? 'Đã hết hạn' : 'Đã thu hồi')}</c:otherwise>
+    </c:choose></span>
+    <c:choose>
+    <c:when test="${isAdmin and sr.status eq 'granted' and sr.requestedBy eq account.id}"><div class="actions"><c:forEach var="sc" items="${sr.scopeGranted}">
+        <c:url value="${empty sr.ticket ? '/quan-tri/ho-tro' : '/ho-tro/chi-tiet'}" var="xemUrl"><c:if test="${not empty sr.ticket}"><c:param name="id" value="${sr.ticket}"/></c:if><c:param name="xem" value="${sr.id}"/><c:param name="pham-vi" value="${sc}"/></c:url>
+        <a class="btn btn-sm" href="<c:out value='${xemUrl}'/>">Xem <c:out value="${fn:toLowerCase(sc)}"/></a></c:forEach></div></c:when>
+    <c:when test="${not isAdmin and quyen.contains('dataAccess') and sr.status eq 'pending'}">
+        <form class="form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="command.jspf" %>
+            <input type="hidden" name="action" value="communeDecide"><input type="hidden" name="back" value="<c:out value='${veLai}'/>"><input type="hidden" name="id" value="<c:out value='${sr.id}'/>">
+            <fieldset><legend>Cho xem</legend><c:forEach var="sc" items="${sr.scopeReq}"><label class="check"><input type="checkbox" name="scope" value="<c:out value='${sc}'/>" checked> <c:out value="${sc}"/></label></c:forEach></fieldset>
+            <div class="fld hep"><label for="h-<c:out value='${sr.id}'/>">Số giờ</label><input id="h-<c:out value='${sr.id}'/>" name="hours" type="number" min="0.5" max="<c:out value='${sr.maxHours}'/>" step="0.5" value="<c:out value='${sr.maxHours}'/>" required></div>
+            <div class="form-foot"><button class="btn btn-p" type="submit" name="decision" value="grant">Cho xem</button>
+                <button class="btn btn-do" type="submit" name="decision" value="reject" formnovalidate>Từ chối</button></div></form></c:when>
+    <c:when test="${not isAdmin and quyen.contains('dataAccess') and sr.status eq 'granted'}">
+        <form method="post" action="<c:url value='/thao-tac'/>"><%@ include file="command.jspf" %>
+            <input type="hidden" name="action" value="revokeSupport"><input type="hidden" name="back" value="<c:out value='${veLai}'/>"><input type="hidden" name="id" value="<c:out value='${sr.id}'/>">
+            <button class="btn btn-sm btn-do" type="submit">Thu hồi</button></form></c:when>
+    </c:choose>
+</li>

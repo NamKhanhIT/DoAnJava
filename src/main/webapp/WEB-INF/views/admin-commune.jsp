@@ -1,10 +1,9 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Chi tiết một đơn vị trong khu quản trị nền tảng --%>
+<%-- Chi tiết một đơn vị --%>
 <c:set var="c" value="${commune}"/>
 <c:set var="paused" value="${c.status eq 'paused'}"/>
 <c:set var="daDung" value="${not empty c.since and c.since ne '—'}"/>
-<c:set var="saoLuu" value="${not empty c.backup and c.backup ne '—'}"/>
-<a class="link qt-lui" href="<c:url value='/quan-tri'/>"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Các xã, phường</a>
+<a class="link qt-lui" href="<c:url value='/quan-tri/xa'/>"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>Đơn vị</a>
 <div class="phead">
   <div class="phead-t"><h1><c:out value="${empty c.display ? c.name : c.display}"/></h1>
     <p class="psub"><c:out value="${empty c.province ? 'Chưa ghi tỉnh' : provinceLabel}"/><c:if test="${daDung}">, bắt đầu dùng từ <c:out value="${fn:replace(c.since, '-', '/')}"/></c:if></p></div>
@@ -20,12 +19,10 @@
 </div>
 
 <dl class="card qt-the qt-so">
-  <div><dt>Trạng thái</dt><dd><c:out value="${c.status eq 'active' ? 'Đang dùng' : (paused ? 'Tạm dừng' : 'Đang chuẩn bị')}"/></dd>
-    <dd class="meta"><c:out value="${empty c.version or c.version eq '—' ? 'Chưa cài phiên bản' : fn:replace(c.version, 'Bản', 'Phiên bản')}"/></dd></div>
-  <div><dt>Tài khoản</dt><dd><c:out value="${c.accounts}"/></dd><dd class="meta"><c:out value="${empty c.leaders ? 0 : c.leaders}"/> tài khoản lãnh đạo</dd></div>
-  <div><dt>Sao lưu gần nhất</dt><dd><c:out value="${saoLuu ? fn:replace(c.backup, '-', '/') : 'Chưa sao lưu'}"/></dd>
-    <c:if test="${saoLuu}"><dd class="meta"><c:choose><c:when test="${c.backupOk eq false}"><span class="do">Bị lỗi</span></c:when><c:otherwise>Thành công</c:otherwise></c:choose></dd></c:if></div>
-  <div><dt>Dung lượng</dt><dd><c:out value="${empty c.storage ? '0 GB' : c.storage}"/></dd><c:if test="${not empty c.storage and c.storage ne '0 GB'}"><dd class="meta">Gồm tệp đính kèm</dd></c:if></div>
+  <div><dt>Trạng thái</dt><dd><c:out value="${c.status eq 'active' ? 'Đang dùng' : (paused ? 'Tạm dừng' : 'Đang chuẩn bị')}"/></dd></div>
+  <div><dt>Tài khoản</dt><dd>${c.accounts}</dd><dd class="meta">${c.leaders} tài khoản lãnh đạo</dd></div>
+  <div><dt>Dùng gần nhất</dt><dd><c:out value="${empty c.last ? 'Chưa dùng' : ui:dt(c.last)}"/></dd></div>
+  <div><dt>Tệp đã lưu</dt><dd><c:out value="${c.size}"/></dd></div>
 </dl>
 
 <div class="qt-cot">
@@ -49,16 +46,12 @@
   </c:otherwise>
   </c:choose>
 </section>
-<section class="card qt-the" aria-labelledby="sp-h">
-  <c:url value="/quan-tri/ho-tro" var="guiMoi"><c:param name="don-vi" value="${c.id}"/></c:url>
-  <div class="qt-dau"><h2 id="sp-h">Yêu cầu hỗ trợ</h2><a class="link" href="<c:out value='${guiMoi}'/>">Gửi yêu cầu mới</a></div>
-  <c:if test="${empty communeSupport}"><p class="qt-trong">Chưa gửi yêu cầu nào cho đơn vị này.</p></c:if>
-  <ul class="qt-yc"><c:forEach var="sr" items="${communeSupport}">
-    <li><div><b><c:out value="${sr.reason}"/></b>
-        <span class="meta">Gửi <c:out value="${ui:dt(sr.at)}"/>, xin xem <c:out value="${sr.durReq}"/><c:if test="${sr.status eq 'granted'}">, được xem đến <c:out value="${ui:dt(sr.expiresAt)}"/></c:if></span></div>
-      <%@ include file="parts/trang-thai-ho-tro.jspf" %></li>
-  </c:forEach></ul>
-</section>
+<c:if test="${quyen.contains('qtHoTro')}">
+<section class="card list-card" aria-labelledby="sp-h">
+  <div class="card-h"><h2 id="sp-h">Yêu cầu hỗ trợ của đơn vị</h2><a href="<c:url value='/quan-tri/ho-tro'/>">Tất cả yêu cầu</a></div>
+  <c:if test="${empty tickets}"><p class="empty">Đơn vị chưa gửi yêu cầu nào.</p></c:if>
+  <ul class="ds-phieu"><c:forEach var="tk" items="${tickets}"><%@ include file="parts/dong-phieu.jspf" %></c:forEach></ul>
+</section></c:if>
 </div>
 <section class="card qt-phu" aria-labelledby="in-h">
   <h2 id="in-h">Thông tin đơn vị</h2>
@@ -68,7 +61,7 @@
     <div><dt>Mã đơn vị</dt><dd><c:out value="${empty c.code ? 'Chưa có' : c.code}"/></dd></div>
     <div><dt>Bắt đầu dùng</dt><dd><c:out value="${daDung ? fn:replace(c.since, '-', '/') : 'Chưa ghi'}"/></dd></div>
   </dl>
-  <p class="meta">Muốn xem số liệu hay cấu hình của xã, hãy gửi yêu cầu hỗ trợ để lãnh đạo xã đồng ý.</p>
+  <p class="meta">Muốn xem số liệu hay cấu hình của xã, hãy mở một yêu cầu hỗ trợ của xã rồi xin xem dữ liệu.</p>
 </section>
 </div>
 <%@ include file="parts/footer.jspf" %>

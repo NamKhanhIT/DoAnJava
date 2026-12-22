@@ -24,14 +24,19 @@ public final class Nav {
     private Nav() {}
 
     // Menu theo quyền của người đăng nhập
-    public static Menu build(JsonObject workspace, JsonObject account, String current, boolean canImport, boolean isLeader,
+    public static Menu build(JsonObject workspace, JsonObject account, String current, Set<String> quyen,
             long docsOut, long todo, LocalDateTime now) {
         String uid = J.s(account, "id");
         if (J.s(account, "role").equals("admin")) {
-            return new Menu(List.of(group("qt", "Quản trị các xã", "i-shield", current, List.of(
-                item("qt-xa", "Các xã, phường", "/quan-tri", "i-home", 0, false),
-                item("qt-hotro", "Yêu cầu hỗ trợ", "/quan-tri/ho-tro", "i-chat", 0, false),
-                item("qt-nhatky", "Nhật ký", "/quan-tri/nhat-ky", "i-list", 0, false)))), List.of());
+            List<Item> admin = new ArrayList<>();
+            admin.add(item("qt-tong", "Tổng quan", "/quan-tri", "i-home", 0, false));
+            if (quyen.contains("qtDonVi")) admin.add(item("qt-xa", "Đơn vị", "/quan-tri/xa", "i-folder", 0, false));
+            if (quyen.contains("qtTaiKhoan")) admin.add(item("qt-taikhoan", "Tài khoản", "/quan-tri/tai-khoan", "i-users", 0, false));
+            if (quyen.contains("qtHoTro")) admin.add(item("qt-hotro", "Hỗ trợ", "/quan-tri/ho-tro", "i-chat", newTickets(workspace, "support"), true));
+            if (quyen.contains("qtGopY")) admin.add(item("qt-gopy", "Góp ý", "/quan-tri/gop-y", "i-mail", newTickets(workspace, "feedback"), true));
+            if (quyen.contains("qtCapQuyen")) admin.add(item("qt-capquyen", "Cấp quyền", "/quan-tri/cap-quyen", "i-key", 0, false));
+            admin.add(item("qt-nhatky", "Nhật ký", "/quan-tri/nhat-ky", "i-list", 0, false));
+            return new Menu(List.of(group("qt", "Quản trị", "i-shield", current, admin)), List.of());
         }
         List<JsonObject> tasks = Views.rows(J.a(workspace, "tasks"));
         List<JsonObject> docs = Views.rows(J.a(workspace, "docs"));
@@ -43,14 +48,14 @@ public final class Nav {
 
         List<Item> docItems = new ArrayList<>();
         docItems.add(item("vb-den", "Văn bản đến", "/van-ban?huong=in", "i-inbox", docsIn, false));
-        if (canImport) docItems.add(item("vb-tiep", "Tiếp nhận văn bản", "/van-ban/tiep-nhan", "i-upload", 0, false));
+        if (quyen.contains("docImport")) docItems.add(item("vb-tiep", "Tiếp nhận văn bản", "/van-ban/tiep-nhan", "i-upload", 0, false));
         docItems.add(item("vb-di", "Văn bản đi", "/van-ban?huong=out", "i-send", docsOut, docsOut > 0));
 
         List<Item> manage = new ArrayList<>(List.of(
             item("bao-cao", "Thống kê, báo cáo", "/bao-cao", "i-chart", 0, false),
             item("can-bo", "Danh bạ và lịch cán bộ", "/can-bo", "i-users", 0, false),
             item("uy-quyen", "Ủy quyền", "/uy-quyen", "i-key", 0, false)));
-        if (isLeader) manage.add(item("ban-giao", "Bàn giao", "/ban-giao", "i-return", 0, false));
+        if (quyen.contains("handover")) manage.add(item("ban-giao", "Bàn giao", "/ban-giao", "i-return", 0, false));
 
         List<Group> groups = List.of(
             group("tq", "Tổng quan", "i-home", current, List.of(
@@ -66,9 +71,14 @@ public final class Nav {
                 item("lich-toi", "Lịch của tôi", "/lich", "i-cal", 0, false),
                 item("lich-chung", "Lịch chung", "/lich?pham-vi=chung", "i-cal", 0, false))),
             group("dh", "Điều hành", "i-chart", current, manage));
-        List<Item> foot = List.of(
-            item("cai-dat", "Cài đặt", "/cai-dat", "i-gear", 0, false),
-            item("huong-dan", "Hướng dẫn", "/huong-dan", "i-help", 0, false));
+        // Phiếu đang chờ mình trả lời và yêu cầu xem dữ liệu chờ quyết định
+        long waiting = Views.rows(J.a(workspace, "tickets")).stream()
+            .filter(t -> J.s(t, "by").equals(uid) && Set.of("waiting", "solved").contains(J.s(t, "status"))).count()
+            + Views.rows(J.a(workspace, "support")).stream().filter(r -> J.s(r, "status").equals("pending")).count();
+        List<Item> foot = new ArrayList<>();
+        if (quyen.contains("orgSettings")) foot.add(item("cai-dat", "Cài đặt", "/cai-dat", "i-gear", 0, false));
+        foot.add(item("ho-tro", "Hỗ trợ", "/ho-tro", "i-chat", waiting, true));
+        foot.add(item("huong-dan", "Hướng dẫn", "/huong-dan", "i-help", 0, false));
         return new Menu(groups, foot);
     }
 
@@ -99,11 +109,21 @@ public final class Nav {
             case "/uy-quyen" -> "uy-quyen";
             case "/cai-dat" -> "cai-dat";
             case "/huong-dan" -> "huong-dan";
-            case "/quan-tri", "/quan-tri/xa" -> "qt-xa";
+            case "/ho-tro", "/ho-tro/chi-tiet", "/gop-y" -> "ho-tro";
+            case "/quan-tri" -> "qt-tong";
+            case "/quan-tri/xa" -> "qt-xa";
+            case "/quan-tri/tai-khoan" -> "qt-taikhoan";
+            case "/quan-tri/gop-y" -> "qt-gopy";
+            case "/quan-tri/cap-quyen" -> "qt-capquyen";
             case "/quan-tri/ho-tro" -> "qt-hotro";
             case "/quan-tri/nhat-ky" -> "qt-nhatky";
             default -> "";
         };
+    }
+
+    private static long newTickets(JsonObject workspace, String kind) {
+        return Views.rows(J.a(workspace, "tickets")).stream()
+            .filter(t -> J.s(t, "kind").equals(kind) && J.s(t, "status").equals("new")).count();
     }
 
     private static Item item(String key, String label, String href, String icon, long count, boolean hot) {

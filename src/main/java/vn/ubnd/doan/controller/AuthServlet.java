@@ -75,7 +75,7 @@ public final class AuthServlet extends HttpServlet {
             if (step.equals("login")) browser.setAttribute("rememberChoice", request.getParameter("remember"));
             String rememberChoice = (String) browser.getAttribute("rememberChoice");
             JsonObject result;
-            if (step.equals("verify") && !service.isShared()) {
+            if (step.equals("verify")) {
                 Object ch = browser.getAttribute("challenge");
                 J.check(ch != null, 401, "INVALID_OTP", "Phiên xác minh đã hết hạn. Vui lòng đăng nhập lại.");
                 try {
@@ -100,6 +100,8 @@ public final class AuthServlet extends HttpServlet {
                 JsonObject otp = J.o(result, "result");
                 browser.setAttribute("challenge", J.s(otp, "challengeId"));
                 request.setAttribute("demoOtp", J.s(otp, "demoOtp"));
+                // Có email đã xác minh thì mã gửi về đó, không hiện trên màn hình
+                browser.setAttribute("mailedTo", J.s(otp, "demoOtp").isBlank() ? J.s(otp, "maskedEmail") : "");
                 showLogin(request, response, null);
                 return;
             }
@@ -140,6 +142,7 @@ public final class AuthServlet extends HttpServlet {
         request.setAttribute("csrf", session.getAttribute("loginCsrf"));
         request.setAttribute("otpStep", request.getAttribute("demoOtp") != null || (error != null
             && Web.text(request, "step").equals("verify") && session.getAttribute("challenge") != null));
+        request.setAttribute("mailedTo", session.getAttribute("mailedTo"));
         request.setAttribute("shared", Web.service(request).isShared());
         request.setAttribute("errorMessage", error);
         request.setAttribute("returning", request.getAttribute("forgetReturning") == null ? Returning.read(request) : null);

@@ -1258,7 +1258,7 @@ public final class WorkspaceService implements AutoCloseable {
 
         // 5. Lưu ủy quyền và báo cho người nhận.
         JsonObject grant = J.obj("id", newId("g", clientId), "from", J.s(u, "id"), "to", recipient,
-            "title", J.s(f, "title").isBlank() ? "Ủy quyền" : J.s(f, "title"), "perms", perms, "dept", dept,
+            "title", !J.s(f, "title").isBlank() ? J.s(f, "title") : admin(u) ? "Quyền quản trị" : "Ủy quyền", "perms", perms, "dept", dept,
             "start", J.s(f, "start"), "end", endText, "regrant", allowRegrant, "grantable", grantable,
             "reason", J.s(f, "reason"), "revoked", null, "parentId", J.s(parent, "id"),
             "onBehalf", perms.contains("approve") ? J.s(u, "id") : null, "tenantId", tenant(u));

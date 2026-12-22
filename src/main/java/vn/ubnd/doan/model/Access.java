@@ -13,9 +13,14 @@ import vn.ubnd.doan.service.J;
 public final class Access {
     public static final Map<String, String> PERMS = ordered(
         "view", "Xem", "edit", "Sửa", "assign", "Giao việc", "changeDue", "Đổi hạn", "changeAssignee", "Đổi người làm",
-        "approve", "Duyệt kết quả", "export", "Xuất báo cáo", "regrant", "Cấp tiếp quyền", "docImport", "Tiếp nhận văn bản");
+        "approve", "Duyệt kết quả", "export", "Xuất báo cáo", "regrant", "Cấp tiếp quyền", "docImport", "Tiếp nhận văn bản",
+        "orgSettings", "Cài đặt đơn vị", "handover", "Bàn giao, khóa tài khoản", "dataAccess", "Cho quản trị xem dữ liệu");
+    public static final Map<String, String> ADMIN_PERMS = ordered("qtDonVi", "Quản lý đơn vị", "qtTaiKhoan", "Quản lý tài khoản",
+        "qtHoTro", "Xử lý hỗ trợ", "qtGopY", "Xử lý góp ý", "qtCapQuyen", "Cấp quyền quản trị", "qtNhatKy", "Xem nhật ký");
 
     private Access() {}
+
+    public static String label(String perm) { return PERMS.getOrDefault(perm, ADMIN_PERMS.getOrDefault(perm, perm)); }
 
     // Danh sách ủy quyền, mới nhất trước
     public static List<Map<String, Object>> grants(List<JsonObject> grants, String uid, LocalDate today) {
@@ -39,7 +44,7 @@ public final class Access {
             });
             row.put("direction", uid.equals(J.s(grant, "to")) ? "in" : uid.equals(J.s(grant, "from")) ? "out" : "other");
             List<String> labels = new ArrayList<>();
-            J.a(grant, "perms").forEach(perm -> labels.add(PERMS.getOrDefault(perm.getAsString(), perm.getAsString())));
+            J.a(grant, "perms").forEach(perm -> labels.add(label(perm.getAsString())));
             row.put("permLabels", labels);
             rows.add(row);
         }
@@ -56,7 +61,7 @@ public final class Access {
         }
     }
 
-    private static Map<String, String> ordered(String... pairs) {
+    static Map<String, String> ordered(String... pairs) {
         Map<String, String> map = new LinkedHashMap<>();
         for (int i = 0; i < pairs.length; i += 2) map.put(pairs[i], pairs[i + 1]);
         return map;

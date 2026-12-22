@@ -53,6 +53,10 @@ $localDbConfig = Join-Path $projectDir 'db.local.properties'
 if (Test-Path -LiteralPath $localDbConfig -PathType Leaf) {
     $env:UBND_DB_CONFIG = $localDbConfig
 }
+$localMailConfig = Join-Path $projectDir 'mail.local.properties'
+if (Test-Path -LiteralPath $localMailConfig -PathType Leaf) {
+    $env:UBND_MAIL_CONFIG = $localMailConfig
+}
 if ($Postgres) {
     $env:UBND_STORAGE = 'postgres'
 }

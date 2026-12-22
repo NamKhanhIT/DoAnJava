@@ -1,8 +1,0 @@
-<%-- Trạng thái của một yêu cầu hỗ trợ. Cần biến sr (một yêu cầu). --%>
-<span class="tt"><c:choose>
-  <c:when test="${sr.status eq 'pending'}"><t:glyph st="doing"/>Chờ lãnh đạo xã</c:when>
-  <c:when test="${sr.status eq 'granted'}"><t:glyph st="done"/>Được xem</c:when>
-  <c:when test="${sr.status eq 'rejected'}">Bị từ chối</c:when>
-  <c:when test="${sr.status eq 'expired'}">Đã hết hạn</c:when>
-  <c:otherwise>Đã thu hồi</c:otherwise>
-</c:choose></span>

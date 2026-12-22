@@ -50,14 +50,14 @@
     // Chặn gửi hai lần cùng một commandId.
     if (event.target.method === 'post' && !event.defaultPrevented) {
       event.target.querySelectorAll('button[type=submit]').forEach((button) => {
-        setTimeout(() => { button.disabled = true; }, 0);
+        if (!button.disabled) setTimeout(() => { button.disabled = true; button.dataset.dangGui = ''; }, 0);
       });
     }
   });
 
   // Khi quay lại bằng nút Back/Forward (bfcache), bật lại các nút submit.
   window.addEventListener('pageshow', () => {
-    document.querySelectorAll('form button[type=submit]:disabled').forEach((button) => {
+    document.querySelectorAll('button[data-dang-gui]').forEach((button) => {
       button.disabled = false;
     });
   });

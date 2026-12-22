@@ -77,17 +77,17 @@
         <li>Vắng vài ngày: cấp Ủy quyền cho người làm thay, có ngày bắt đầu, ngày kết thúc và lý do. Thu hồi được bất cứ lúc nào.</li>
         <li>Nghỉ hẳn hoặc chuyển công tác: lãnh đạo dùng Bàn giao để chuyển hết việc đang mở rồi tạm ngưng tài khoản.</li>
     </ul>
-    <p><a class="link" href="<c:url value='/uy-quyen'/>">Mở Ủy quyền</a><c:if test="${isLeader}"><a class="link" href="<c:url value='/ban-giao'/>">Mở Bàn giao</a></c:if></p>
+    <p><a class="link" href="<c:url value='/uy-quyen'/>">Mở Ủy quyền</a><c:if test="${quyen.contains('handover')}"><a class="link" href="<c:url value='/ban-giao'/>">Mở Bàn giao</a></c:if></p>
 </section>
 <section id="meo">
     <h2>Trợ lý và mẹo</h2>
     <ul>
         <li>Bấm vào robot ở góc phải dưới để hỏi, ví dụ “việc nào đang trễ hạn”. Trợ lý chỉ tra trong dữ liệu bạn được xem.</li>
         <li>Phím <kbd>/</kbd> đưa con trỏ vào ô tìm kiếm, phím <kbd>Esc</kbd> đóng menu trên điện thoại.</li>
-        <li>Chữ nhỏ quá hoặc muốn nền tối thì đổi trong Cài đặt, mục Giao diện.</li>
-        <li>Phần mềm nhắc trước hạn 3 ngày, 24 giờ và 3 giờ. Mốc nào không cần thì tắt trong Cài đặt, mục Nhắc việc.</li>
+        <li>Chữ nhỏ quá hoặc muốn nền tối thì bấm vào tên bạn ở góc phải trên, chọn Giao diện.</li>
+        <li>Phần mềm nhắc trước hạn 3 ngày, 24 giờ và 3 giờ. Mốc nào không cần thì tắt ở mục Thông báo, cũng trong menu tên bạn.</li>
     </ul>
-    <p><a class="link" href="<c:url value='/tro-ly'/>">Mở trang trợ lý</a><a class="link" href="<c:url value='/cai-dat'/>">Mở Cài đặt</a></p>
+    <p><a class="link" href="<c:url value='/tro-ly'/>">Mở trang trợ lý</a><a class="link" href="<c:url value='/ho-tro'/>">Gửi yêu cầu hỗ trợ</a></p>
 </section>
 </div>
 </div>
