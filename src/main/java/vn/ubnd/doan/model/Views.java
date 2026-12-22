@@ -67,6 +67,12 @@ public final class Views {
         }
     }
 
+    /** Phần ngày của một giá trị ngày giờ; null nếu trống hoặc sai định dạng. */
+    public static LocalDate day(String value) {
+        LocalDateTime time = parse(value, LocalTime.MIN);
+        return time == null ? null : time.toLocalDate();
+    }
+
     /** Hàm EL ui:dt — ngày giờ đầy đủ dd/MM/yyyy HH:mm, hoặc chỉ ngày nếu giá trị là ngày. */
     public static String dt(Object raw) {
         String value = raw == null ? "" : raw.toString();
