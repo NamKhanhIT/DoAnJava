@@ -96,4 +96,15 @@ class SampleDataTest {
         Matcher banned = BANNED.matcher(shown.replace("\"ioffice\":", ""));
         assertFalse(banned.find(), () -> "Còn từ: " + banned.group());
     }
+
+    @Test
+    void sampleMeetingHasADraftConclusionReadyToAssign() throws Exception {
+        JsonObject hoa = session("hoa.nv@namdan.example");
+        JsonObject before = J.o(row(hoa, "events", "e16"), "conclusion");
+        assertEquals("draft", J.s(before, "status"));
+        assertTrue(J.b(service.eventActions(hoa, row(hoa, "events", "e16")), "mayAssignAll"));
+        // Các dòng soạn sẵn phải giống hệt kết quả khi bấm "Tách nhiệm vụ".
+        UxClockTest.command(service, hoa, "saveConclusion", "event", "e16", J.obj("split", true));
+        assertEquals(J.a(before, "items"), J.a(J.o(row(hoa, "events", "e16"), "conclusion"), "items"));
+    }
 }

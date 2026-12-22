@@ -8046,6 +8046,106 @@
     "u21": "accepted"
    },
    "history": []
+  },
+  {
+   "id": "e16",
+   "title": "Họp giao ban tuần của lãnh đạo UBND xã",
+   "desc": "Nghe báo cáo rác thải, trợ cấp xã hội và kiến nghị của người dân.",
+   "host": "u1",
+   "createdBy": "u11",
+   "att": [
+    "u1",
+    "u2",
+    "u9",
+    "u3",
+    "u8",
+    "u10",
+    "u11"
+   ],
+   "start": "2026-10-28T14:00",
+   "end": "2026-10-28T15:30",
+   "place": "Phòng họp tầng 2",
+   "scope": "shared",
+   "status": "scheduled",
+   "docs": [],
+   "remind": "30 phút trước",
+   "resp": {
+    "u1": "accepted",
+    "u2": "accepted",
+    "u9": "accepted",
+    "u3": "accepted",
+    "u8": "accepted",
+    "u10": "accepted",
+    "u11": "accepted"
+   },
+   "history": [],
+   "conclusion": {
+    "text": "(1) Ghi nhận kết quả rà soát hộ nghèo của các xóm, biểu dương các xóm nộp danh sách sớm.\n(2) Giao Phòng Kinh tế chủ trì, phối hợp với Văn phòng HĐND và UBND, Công an xã kiểm tra các điểm đổ rác tự phát, lập danh sách kèm ảnh, báo cáo Chủ tịch UBND xã trước ngày {d:2026-11-10}.\n(3) Phòng Văn hóa – Xã hội cập nhật xong danh sách người hưởng trợ cấp trong tháng.\n(4) Văn phòng HĐND và UBND đôn đốc trả lời kiến nghị của người dân, báo cáo tại cuộc họp giao ban tới.",
+    "noticeNo": "",
+    "noticeDate": "",
+    "status": "draft",
+    "by": "u11",
+    "at": "2026-10-28T16:00:00",
+    "items": [
+     {
+      "source": "Ghi nhận kết quả rà soát hộ nghèo của các xóm, biểu dương các xóm nộp danh sách sớm.",
+      "on": false,
+      "title": "Ghi nhận kết quả rà soát hộ nghèo của các xóm, biểu dương các xóm nộp danh sách sớm.",
+      "dept": "",
+      "owner": "",
+      "collab": [],
+      "due": "",
+      "product": "",
+      "ask": [],
+      "taskId": null
+     },
+     {
+      "source": "Giao Phòng Kinh tế chủ trì, phối hợp với Văn phòng HĐND và UBND, Công an xã kiểm tra các điểm đổ rác tự phát, lập danh sách kèm ảnh, báo cáo Chủ tịch UBND xã trước ngày {d:2026-11-10}.",
+      "on": true,
+      "title": "Giao Phòng Kinh tế chủ trì, phối hợp với Văn phòng HĐND và UBND, Công an xã kiểm tra các điểm đổ rác tự phát, lập danh sách kèm ảnh, báo cáo Chủ tịch UBND xã trước ngày {d:2026-11-10}.",
+      "dept": "kt",
+      "owner": "u8",
+      "collab": [
+       "u10"
+      ],
+      "due": "2026-11-10",
+      "product": "",
+      "ask": [
+       "Đơn vị phối hợp chưa có tài khoản: Công an xã",
+       "Hạn: \"Trước ngày\" có tính ngày đó không?"
+      ],
+      "taskId": null
+     },
+     {
+      "source": "Phòng Văn hóa – Xã hội cập nhật xong danh sách người hưởng trợ cấp trong tháng.",
+      "on": true,
+      "title": "Phòng Văn hóa – Xã hội cập nhật xong danh sách người hưởng trợ cấp trong tháng.",
+      "dept": "vhxh",
+      "owner": "u3",
+      "collab": [],
+      "due": "",
+      "product": "",
+      "ask": [
+       "Hạn: chưa rõ ngày"
+      ],
+      "taskId": null
+     },
+     {
+      "source": "Văn phòng HĐND và UBND đôn đốc trả lời kiến nghị của người dân, báo cáo tại cuộc họp giao ban tới.",
+      "on": true,
+      "title": "Văn phòng HĐND và UBND đôn đốc trả lời kiến nghị của người dân, báo cáo tại cuộc họp giao ban tới.",
+      "dept": "vp",
+      "owner": "u10",
+      "collab": [],
+      "due": "",
+      "product": "",
+      "ask": [
+       "Hạn: chưa có"
+      ],
+      "taskId": null
+     }
+    ]
+   }
   }
  ],
  "grants": [
