@@ -95,11 +95,22 @@ public final class WorkspaceService implements AutoCloseable {
                 if (!event.has("readBy")) { event.add("readBy", new JsonArray()); migrated = true; }
                 if (!event.has("requireRead")) { event.addProperty("requireRead", false); migrated = true; }
             }
+            if (addReminderSwitches(J.o(workspace(), "prefs"))) migrated = true;
+            for (JsonElement prefs : J.o(state, "userPrefs").asMap().values()) if (addReminderSwitches(prefs.getAsJsonObject())) migrated = true;
             if (migrated) save();
         } catch (Exception err) {
             try { store.close(); } catch (Exception closeErr) { err.addSuppressed(closeErr); }
             throw err;
         }
+    }
+
+    /** Dữ liệu cũ chưa có công tắc nhắc trước 3 ngày và nhắc văn bản chưa giao: thêm vào, mặc định bật. */
+    private static boolean addReminderSwitches(JsonObject prefs) {
+        boolean added = false;
+        for (String key : List.of("d3", "docDue")) {
+            if (prefs.has("remind") && !J.o(prefs, "remind").has(key)) { J.o(prefs, "remind").addProperty(key, true); added = true; }
+        }
+        return added;
     }
 
     private static final Set<String> SAMPLE_DATE_FIELDS = Set.of("at", "date", "start", "end", "due", "created",
@@ -1370,7 +1381,48 @@ public final class WorkspaceService implements AutoCloseable {
         return emitted;
     }
 
-    /** Nhắc tự động trước hạn 24h / 3h / quá hạn và báo lãnh đạo khi quá hạn theo cấu hình từng người & xã. */
+    /** Mốc nhắc theo số phút còn lại đến hạn; trống nếu còn hơn 3 ngày. */
+    private static String alertStep(long minutesLeft) {
+        if (minutesLeft < 0) return "overdue";
+        if (minutesLeft <= 180) return "h3";
+        if (minutesLeft <= 1440) return "h24";
+        return minutesLeft <= 4320 ? "d3" : "";
+    }
+    private static final Map<String, String> TASK_ALERTS = Map.of("overdue", "Công việc đã quá hạn: ",
+        "h3", "Sắp đến hạn trong 3 giờ: ", "h24", "Sắp đến hạn trong 24 giờ: ", "d3", "Sắp đến hạn trong 3 ngày: ");
+    private static final Map<String, String> DOC_ALERTS = Map.of("overdue", "Văn bản quá hạn mà chưa giao việc: ",
+        "h3", "Văn bản còn dưới 3 giờ, chưa giao việc: ", "h24", "Văn bản còn dưới 24 giờ, chưa giao việc: ", "d3", "Văn bản còn dưới 3 ngày, chưa giao việc: ");
+
+    /** Người này có đang nhận nhắc hạn trong ứng dụng không. */
+    private boolean receivesAlerts(String uid) {
+        JsonObject u = user(uid);
+        return active(u) && !communePaused(u) && wantsInApp(uid, "due") && !inQuietHours(u);
+    }
+    /** Công tắc nhắc việc (nhóm "remind") của một người. */
+    private boolean remindOn(String uid, String key) {
+        JsonObject own = J.o(J.o(state, "userPrefs"), uid);
+        return J.b(J.o(own.isEmpty() ? J.o(workspace(), "prefs") : own, "remind"), key);
+    }
+    private JsonObject dueNote(String to, String title, JsonObject item, String kind) {
+        return J.obj("id", "n_" + UUID.randomUUID(), "to", to, "type", "due", "title", title + J.s(item, "title"),
+            "body", "Hạn xử lý: " + vn.ubnd.doan.model.Views.dt(J.s(item, "due")), "at", businessNow().withSecond(0).withNano(0).toString(),
+            "read", false, "tenantId", J.s(item, "tenantId"), "target", J.obj("kind", kind, "id", J.s(item, "id")));
+    }
+    /** Người cần nhắc khi văn bản chưa giao việc: người chủ trì được chuyển, chưa chuyển thì mọi người có quyền giao của phòng. */
+    private List<String> documentWatchers(JsonObject d) {
+        for (JsonElement raw : J.a(d, "routes")) {
+            JsonObject route = raw.getAsJsonObject();
+            if (J.s(route, "role").equals("lead") && active(user(J.s(route, "to")))) return List.of(J.s(route, "to"));
+        }
+        List<String> watchers = new ArrayList<>();
+        for (JsonElement raw : list("users")) if (has(raw.getAsJsonObject(), "assign", docDept(d)) && tenant(raw.getAsJsonObject()).equals(J.s(d, "tenantId"))) watchers.add(J.s(raw.getAsJsonObject(), "id"));
+        return watchers;
+    }
+
+    /**
+     * Nhắc tự động trước hạn 3 ngày, 24 giờ, 3 giờ và khi quá hạn; báo người giao khi việc quá hạn theo cấu hình của xã;
+     * nhắc văn bản đến có hạn mà chưa giao việc. alertCursors ghi các mốc đã nhắc để mỗi mốc chỉ nhắc một lần.
+     */
     public synchronized int processAutomaticAlerts() throws IOException {
         LocalDateTime current = businessNow();
         JsonObject alertCursors = J.o(state, "alertCursors");
@@ -1379,49 +1431,36 @@ public final class WorkspaceService implements AutoCloseable {
         List<String> cursorKeys = new ArrayList<>();
         for (JsonElement raw : list("tasks")) {
             JsonObject t = raw.getAsJsonObject();
-            String st = J.s(t, "st");
-            if (Set.of("done", "draft").contains(st) || J.s(t, "due").isBlank()) continue;
+            if (Set.of("done", "draft").contains(J.s(t, "st")) || J.s(t, "due").isBlank()) continue;
             LocalDateTime due;
             try { due = date(J.s(t, "due"), true); } catch (RuntimeException invalid) { continue; }
-            long minsLeft = Duration.between(current, due).toMinutes();
-            String tid = J.s(t, "id"), tenantId = J.s(t, "tenantId");
-            String ownerId = J.s(t, "owner");
-            JsonObject ownerUser = user(ownerId);
-            if (active(ownerUser) && !communePaused(ownerUser) && wantsInApp(ownerId, "due") && !inQuietHours(ownerUser)) {
-                JsonObject prefs = J.o(J.o(state, "userPrefs"), ownerId);
-                if (prefs.size() == 0) prefs = J.o(workspace(), "prefs");
-                JsonObject remind = J.o(prefs, "remind");
-                String kind = null;
-                String msg = null;
-                if (minsLeft < 0 && J.b(remind, "overdue")) { kind = "overdue"; msg = "Công việc đã quá hạn: " + J.s(t, "title"); }
-                else if (minsLeft >= 0 && minsLeft <= 180 && J.b(remind, "h3")) { kind = "h3"; msg = "Sắp đến hạn trong 3 giờ: " + J.s(t, "title"); }
-                else if (minsLeft > 180 && minsLeft <= 1440 && J.b(remind, "h24")) { kind = "h24"; msg = "Sắp đến hạn trong 24 giờ: " + J.s(t, "title"); }
-                if (kind != null) {
-                    String ck = ownerId + ":" + tid + ":" + kind + ":" + J.s(t, "due");
-                    if (!alertCursors.has(ck)) {
-                        cursorKeys.add(ck);
-                        pendingNotifs.add(J.obj("id", "n_" + UUID.randomUUID(), "to", ownerId, "type", "due",
-                            "title", msg, "body", "Hạn xử lý: " + vn.ubnd.doan.model.Views.dt(J.s(t, "due")),
-                            "at", current.withSecond(0).withNano(0).toString(), "read", false, "tenantId", tenantId,
-                            "target", J.obj("kind", "task", "id", tid)));
-                    }
-                }
+            String step = alertStep(Duration.between(current, due).toMinutes());
+            String owner = J.s(t, "owner"), assigner = J.s(t, "assigner"), mark = J.s(t, "id") + ":";
+            String key = owner + ":" + mark + step + ":" + J.s(t, "due");
+            if (!step.isEmpty() && !alertCursors.has(key) && remindOn(owner, step) && receivesAlerts(owner)) {
+                cursorKeys.add(key);
+                pendingNotifs.add(dueNote(owner, TASK_ALERTS.get(step), t, "task"));
             }
-            if (minsLeft < 0 && J.b(J.o(J.o(state, "orgSettings"), tenantId), "escalateLate")) {
-                String assignerId = J.s(t, "assigner");
-                JsonObject assignerUser = user(assignerId);
-                if (!assignerId.equals(ownerId) && active(assignerUser) && !communePaused(assignerUser)
-                        && wantsInApp(assignerId, "due") && !inQuietHours(assignerUser)) {
-                    String ck = "esc:" + assignerId + ":" + tid + ":" + J.s(t, "due");
-                    if (!alertCursors.has(ck)) {
-                        cursorKeys.add(ck);
-                        pendingNotifs.add(J.obj("id", "n_" + UUID.randomUUID(), "to", assignerId, "type", "due",
-                            "title", "Báo quá hạn: " + J.s(t, "title"),
-                            "body", "Hạn xử lý: " + vn.ubnd.doan.model.Views.dt(J.s(t, "due")),
-                            "at", current.withSecond(0).withNano(0).toString(), "read", false, "tenantId", tenantId,
-                            "target", J.obj("kind", "task", "id", tid)));
-                    }
-                }
+            key = "esc:" + assigner + ":" + mark + J.s(t, "due");
+            if (step.equals("overdue") && !alertCursors.has(key) && !assigner.equals(owner) && receivesAlerts(assigner)
+                    && J.b(J.o(J.o(state, "orgSettings"), J.s(t, "tenantId")), "escalateLate")) {
+                cursorKeys.add(key);
+                pendingNotifs.add(dueNote(assigner, "Báo quá hạn: ", t, "task"));
+            }
+        }
+        for (JsonElement raw : list("docs")) {
+            JsonObject d = raw.getAsJsonObject();
+            boolean finished = closed(d) || Set.of("Đã xử lý xong", "Để biết").contains(J.s(d, "status"));
+            if (!J.s(d, "dir").equals("in") || finished || J.s(d, "due").isBlank()) continue;
+            LocalDateTime due;
+            try { due = date(J.s(d, "due"), true); } catch (RuntimeException invalid) { continue; }
+            String step = alertStep(Duration.between(current, due).toMinutes());
+            if (step.isEmpty() || !assignedTasks(d).isEmpty()) continue;
+            for (String uid : documentWatchers(d)) {
+                String key = "doc:" + uid + ":" + J.s(d, "id") + ":" + step + ":" + J.s(d, "due");
+                if (alertCursors.has(key) || !remindOn(uid, "docDue") || !receivesAlerts(uid)) continue;
+                cursorKeys.add(key);
+                pendingNotifs.add(dueNote(uid, DOC_ALERTS.get(step), d, "document"));
             }
         }
         if (!pendingNotifs.isEmpty()) {
@@ -1783,16 +1822,17 @@ public final class WorkspaceService implements AutoCloseable {
         String dept = docDept(d);
         return J.s(d, "dir").equals("in") && (has(u, "docImport", dept) || has(u, "assign", dept) || leads(u, d));
     }
-    /** Số việc của văn bản đã giao mà chưa hoàn thành; bản nháp chưa giao cho ai nên không tính. */
-    private int openTasks(JsonObject d) {
-        int open = 0;
+    /** Các việc đã giao từ văn bản; bản nháp chưa giao cho ai nên không tính. */
+    private List<JsonObject> assignedTasks(JsonObject d) {
+        List<JsonObject> found = new ArrayList<>();
         for (JsonElement raw : list("tasks")) {
             JsonObject t = raw.getAsJsonObject();
             boolean linked = J.s(t, "doc").equals(J.s(d, "id")) || J.contains(J.a(d, "tasks"), J.s(t, "id"));
-            if (linked && !Set.of("done", "draft").contains(J.s(t, "st"))) open++;
+            if (linked && !J.s(t, "st").equals("draft")) found.add(t);
         }
-        return open;
+        return found;
     }
+    private long openTasks(JsonObject d) { return assignedTasks(d).stream().filter(t -> !J.s(t, "st").equals("done")).count(); }
     /** Gắn việc vừa giao vào văn bản nguồn; văn bản đến chuyển sang "Đã giao việc". */
     private void attachTaskToDocument(String docId, String taskId) {
         JsonObject d = find("docs", docId);
@@ -1946,7 +1986,7 @@ public final class WorkspaceService implements AutoCloseable {
         J.check(!closed(d), 409, "WORKFLOW_CONFLICT", "Văn bản đã kết thúc.");
         String result = J.s(f, "result").trim();
         J.check(!result.isBlank() && result.length() <= 4000, 400, "VALIDATION", "Cần ghi kết quả xử lý (tối đa 4000 ký tự).");
-        int open = openTasks(d);
+        long open = openTasks(d);
         J.check(open == 0, 409, "WORKFLOW_CONFLICT", "Văn bản còn " + open + " công việc chưa hoàn thành nên chưa kết thúc được.");
         d.addProperty("status", CLOSED);
         d.addProperty("updatedAt", now());
@@ -2165,9 +2205,10 @@ public final class WorkspaceService implements AutoCloseable {
         return commune;
     }
     private JsonObject registerIncoming(JsonObject user, JsonObject fields) {
-        J.allow(fields, "variant", "no", "title", "issuer", "issued", "due");
-        IncomingSample sample = IncomingSample.fromKey(J.s(fields, "variant"));
-        J.check(sample != null, 400, "VALIDATION", "Chọn một văn bản đến.");
+        J.allow(fields, "variant", "no", "title", "issuer", "issued", "due", "summary");
+        IncomingSample sample = IncomingSample.fromKey(J.s(fields, "variant")); // null khi văn thư tự nhập, không dùng mẫu
+        J.check(sample != null || J.s(fields, "variant").isBlank(), 400, "VALIDATION", "Mẫu văn bản không đúng.");
+        String summary = J.s(fields, "summary").trim();
         String serial = J.required(fields, "no"), issuer = J.required(fields, "issuer");
         String issued = J.required(fields, "issued"), due = J.s(fields, "due");
         String sourceId = J.sha(serial + "|" + issuer + "|" + issued).substring(0, 20);
@@ -2181,8 +2222,9 @@ public final class WorkspaceService implements AutoCloseable {
             J.GSON.toJsonTree(List.of(new JsonPrimitive(importId), verified)).getAsJsonArray(), "").getAsJsonObject();
         JsonObject document = find("docs", J.s(J.o(result, "doc"), "id"));
         document.addProperty("source", "Văn thư tiếp nhận");
-        document.addProperty("summary", sample.getSummary());
-        document.add("suggestion", J.obj("sample", sample.getKey(), "title", sample.getTask(),
+        document.addProperty("summary", summary.isBlank() && sample != null ? sample.getSummary() : summary);
+        if (sample == null) document.add("files", new JsonArray()); // tệp gốc do văn thư tải lên sau khi ghi sổ
+        else document.add("suggestion", J.obj("sample", sample.getKey(), "title", sample.getTask(),
             "result", sample.getResult(), "evidence", sample.getEvidence(), "due", due,
             "needsReview", due.isBlank()));
         return document;
@@ -2370,7 +2412,8 @@ public final class WorkspaceService implements AutoCloseable {
         return storeFile(session, input, false);
     }
 
-    public synchronized void attachTaskFile(JsonObject session, JsonObject input) throws Exception {
+    /** Tải tệp rồi gắn luôn vào công việc (contextType = task) hoặc văn bản (contextType = document). */
+    public synchronized void attachFile(JsonObject session, JsonObject input) throws Exception {
         storeFile(session, input, true);
     }
 
@@ -2392,9 +2435,10 @@ public final class WorkspaceService implements AutoCloseable {
             JsonObject record = J.obj("id", id, "name", name, "size", bytes.length + " B", "bytes", bytes.length, "kind", kind, "mime", mime, "contextType", type, "contextId", contextId, "tenantId", tenant(u), "by", J.s(u, "id"), "at", now());
             J.a(state, "fileRecords").add(record);
             if (attach) {
-                JsonObject task = task(u, contextId);
-                J.a(task, "files").add(publicFile(record));
-                history(task, u, "file", "Đính kèm " + name);
+                J.check(Set.of("task", "document").contains(type), 400, "VALIDATION", "Chỉ đính kèm tệp vào công việc hoặc văn bản.");
+                JsonObject holder = type.equals("task") ? task(u, contextId) : document(u, contextId);
+                J.a(holder, "files").add(publicFile(record));
+                history(holder, u, "file", "Đính kèm " + name);
             }
             state.addProperty("version", version() + 1); audit(u, "upload", id, tenant(u)); save();
             return J.obj("ok", true, "result", publicFile(record), "workspace", filtered(session), "version", version());

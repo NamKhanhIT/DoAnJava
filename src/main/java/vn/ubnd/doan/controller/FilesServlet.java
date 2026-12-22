@@ -50,16 +50,18 @@ public final class FilesServlet extends HttpServlet {
             J.check(part != null && part.getSubmittedFileName() != null && part.getSize() > 0,
                 400, "VALIDATION", "Chọn một tệp cần đính kèm.");
             String id = Web.text(request, "id");
+            // Trang văn bản gửi contextType=document; trang công việc không gửi gì.
+            String type = Web.text(request, "contextType").equals("document") ? "document" : "task";
             String version = Web.text(request, "version");
             J.check(version.matches("[0-9]{1,18}"), 400, "VALIDATION", "Thiếu phiên bản dữ liệu.");
             try (var input = part.getInputStream()) {
                 String encoded = Base64.getEncoder().encodeToString(input.readAllBytes());
-                Web.service(request).attachTaskFile(Web.session(request), J.obj(
-                    "contextType", "task", "contextId", id, "name", part.getSubmittedFileName(),
+                Web.service(request).attachFile(Web.session(request), J.obj(
+                    "contextType", type, "contextId", id, "name", part.getSubmittedFileName(),
                     "expectedVersion", version, "contentBase64", encoded));
             }
             Web.success(request, "attachTaskFile");
-            Web.redirect(request, response, "/cong-viec/chi-tiet?id=" + Web.urlPart(id));
+            Web.redirect(request, response, (type.equals("task") ? "/cong-viec" : "/van-ban") + "/chi-tiet?id=" + Web.urlPart(id));
         } catch (ApiError failure) {
             Web.error(request, response, failure);
         } catch (IllegalStateException oversized) {
