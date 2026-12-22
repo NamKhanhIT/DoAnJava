@@ -1,4 +1,14 @@
 (() => {
+  // Ô mã chỉ nhận chữ số, kể cả khi dán hoặc dùng bộ gõ tiếng Việt
+  document.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-chi-so]') || e.isComposing) return;
+    const so = e.target.value.replace(/[^0-9]/g, '');
+    if (so !== e.target.value) e.target.value = so;
+  });
+  document.addEventListener('compositionend', (e) => {
+    if (e.target.matches('[data-chi-so]')) e.target.value = e.target.value.replace(/[^0-9]/g, '');
+  });
+
   const code = document.querySelector('[data-otp]');
   if (code) {
     // Bộ gõ có thể giữ nhiều chữ số trong một lần soạn. Chỉ chia ô hiển thị.

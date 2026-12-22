@@ -47,6 +47,7 @@ public final class SessionFilter implements Filter {
         }
         String path = request.getServletPath();
         if (PublicRoutes.isStaticAsset(path)) {
+            response.setHeader("Cache-Control", PublicRoutes.assetCache(request.getParameter("v") != null));
             chain.doFilter(request, response);
             return;
         }

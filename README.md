@@ -74,6 +74,14 @@ Mặc định bản local hiện mã ngay trên màn hình. Muốn gửi mã v�
 
 Tài khoản chưa xác minh email vẫn thấy mã trên màn hình khi chạy trên máy cá nhân. Nếu Brevo báo địa chỉ IP lạ, vào **Security → Authorized IPs** để cho phép.
 
+### Soạn văn bản đi
+
+Vào **Kho văn bản → Văn bản đi → Soạn văn bản**, chọn một trong 19 mẫu rồi gõ thẳng trên trang giấy. Thể thức theo Nghị định 30/2020/NĐ-CP, viết ở `model/TheThuc.java`; mẫu nằm trong `mau-van-ban.json`. Báo cáo KPI khi in và tải Word cũng dùng chung phần này.
+
+### Nhắc khẩn
+
+Việc quá hạn mà chưa nộp kết quả có nút **Nhắc khẩn** ở phía người giao. Việc đó thành ưu tiên khẩn, đứng đầu danh sách của người phụ trách và được báo ngay. Mỗi việc nhắc lại được sau 60 phút.
+
 ### Thông báo đẩy
 
 Bấm vào tên mình, chọn **Thông báo**, bật **Thông báo đẩy** rồi cho phép khi trình duyệt hỏi. Không cần khóa hay cấu hình gì thêm. Trang phải mở bằng `https://` hoặc `localhost`.

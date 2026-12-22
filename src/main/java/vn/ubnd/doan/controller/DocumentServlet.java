@@ -11,11 +11,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import vn.ubnd.doan.model.IncomingSample;
+import vn.ubnd.doan.model.MauVanBan;
+import vn.ubnd.doan.model.TheThuc;
+import vn.ubnd.doan.model.TheThuc.Giay;
 import vn.ubnd.doan.model.Views;
+import vn.ubnd.doan.model.XuatWord;
 import vn.ubnd.doan.service.J;
 
 // Phân hệ văn bản: sổ văn bản đến/đi, tiếp nhận văn bản đến, chi tiết và soạn văn bản đi
-@WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan"})
+@WebServlet({"/van-ban", "/van-ban/tiep-nhan", "/van-ban/chi-tiet", "/van-ban/soan", "/van-ban/giay", "/van-ban/in", "/van-ban/word"})
 public final class DocumentServlet extends HttpServlet {
     private static final int PAGE_SIZE = 7;
 
@@ -48,6 +52,7 @@ public final class DocumentServlet extends HttpServlet {
                     request.setAttribute("openTasks", J.n(actions, "openTasks"));
                     ConclusionPage.prepare(request, ctx, actions, "doc", id);
                     request.setAttribute("unseen", WorkspacePage.unseen(document, ctx.uid()));
+                    if (J.s(document, "dir").equals("out") && !J.s(document, "body").isBlank()) dungGiay(request, ctx, document);
                     WorkspacePage.page(request, response, "document-detail", "Chi tiết văn bản", "docs");
                 }
                 case "/van-ban/soan" -> {
@@ -57,10 +62,34 @@ public final class DocumentServlet extends HttpServlet {
                         J.check(J.s(draft, "dir").equals("out") && J.s(draft, "author").equals(ctx.uid())
                             && J.s(draft, "status").equals("Dự thảo"), 403, "FORBIDDEN", "Chỉ người soạn được sửa bản dự thảo.");
                         request.setAttribute("draft", Views.of(draft));
+                        dungGiay(request, ctx, draft);
+                    } else {
+                        JsonObject moi = vanBanMoi(request, ctx);
+                        if (moi.has("body")) request.setAttribute("draft", Views.of(moi));
+                        dungGiay(request, ctx, moi);
                     }
+                    List<JsonObject> mau = cacMau(request, ctx);
+                    request.setAttribute("mauVanBan", mau.stream().map(Views::map).toList());
+                    request.setAttribute("mauJson", J.GSON.toJson(mau));
+                    request.setAttribute("loaiVanBan", TheThuc.LOAI.keySet());
+                    request.setAttribute("doKhan", TheThuc.DO_KHAN);
+                    request.setAttribute("today", ctx.time().toLocalDate().toString());
                     request.setAttribute("assignDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "assign", true)));
                     request.setAttribute("approverCandidates", Views.of(ctx.service().approverCandidates(ctx.session())));
                     WorkspacePage.page(request, response, "outgoing", "Soạn văn bản đi", "docs");
+                }
+                case "/van-ban/in", "/van-ban/word" -> {
+                    JsonObject document = WorkspacePage.find(ctx.workspace(), "docs", id);
+                    J.check(J.s(document, "dir").equals("out") && !J.s(document, "body").isBlank(), 404, "NOT_FOUND", "Văn bản này không có nội dung soạn trên trang.");
+                    dungGiay(request, ctx, document);
+                    if (request.getServletPath().endsWith("/word")) {
+                        guiWord(response, (Giay) request.getAttribute("giay"), J.s(document, "type") + " " + J.s(document, "title"));
+                        return;
+                    }
+                    request.setAttribute("tenTep", J.s(document, "title"));
+                    request.setAttribute("veTrang", "/van-ban/chi-tiet?id=" + Web.urlPart(id));
+                    request.setAttribute("wordUrl", "/van-ban/word?id=" + Web.urlPart(id));
+                    Web.view(request, response, "in-giay");
                 }
                 default -> {
                     boolean unseen = Web.text(request, "chua-doc").equals("1");
@@ -99,5 +128,63 @@ public final class DocumentServlet extends HttpServlet {
                 }
             }
         });
+    }
+
+    // Dựng lại tờ giấy theo thông tin đang nhập, không lưu gì
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        if (!request.getServletPath().equals("/van-ban/giay")) {
+            response.sendError(405);
+            return;
+        }
+        WorkspacePage.handle(request, response, ctx -> {
+            JsonObject vb = J.obj("author", ctx.uid());
+            for (String ten : List.of("type", "title", "date", "to", "body", "dept", "approver", "urgency", "kinhGui", "thamQuyen"))
+                vb.addProperty(ten, Web.text(request, ten));
+            J.check(J.s(vb, "body").length() <= TheThuc.DAI_TOI_DA, 400, "VALIDATION", "Nội dung văn bản tối đa 20.000 ký tự.");
+            dungGiay(request, ctx, vb);
+            Web.view(request, response, "giay");
+        });
+    }
+
+    private static void dungGiay(HttpServletRequest request, WorkspacePage.Context ctx, JsonObject vb) {
+        Giay giay = TheThuc.dung(vb, Views.tenant(ctx.workspace(), ctx.account()).get("name"), J.a(ctx.workspace(), "users"));
+        request.setAttribute("giay", giay);
+        request.setAttribute("soat", TheThuc.kiemTra(vb, giay));
+    }
+
+    static void guiWord(HttpServletResponse response, Giay giay, String ten) throws IOException {
+        byte[] tep = XuatWord.tao(giay);
+        response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        response.setHeader("Content-Disposition", "attachment; filename*=UTF-8''" + java.net.URLEncoder.encode(ten.replaceAll("[\\\\/:*?\"<>|]", "-") + ".docx", java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20"));
+        response.setContentLength(tep.length);
+        response.getOutputStream().write(tep);
+    }
+
+    private static List<JsonObject> cacMau(HttpServletRequest request, WorkspacePage.Context ctx) {
+        Map<String, String> xa = Views.tenant(ctx.workspace(), ctx.account());
+        return MauVanBan.tatCa(xa.get("name"), xa.get("province"), ctx.time().getYear());
+    }
+
+    // Văn bản mới: trống, theo mẫu (?mau=) hoặc trả lời một văn bản đến (?traLoi=)
+    private static JsonObject vanBanMoi(HttpServletRequest request, WorkspacePage.Context ctx) {
+        JsonObject vb = J.obj("author", ctx.uid(), "type", "Công văn", "date", ctx.time().toLocalDate().toString(), "dept", J.s(ctx.account(), "dept"));
+        String traLoi = Web.text(request, "traLoi"), ma = traLoi.isBlank() ? Web.text(request, "mau") : "cv-traloi";
+        JsonObject mau = cacMau(request, ctx).stream().filter(m -> J.s(m, "ma").equals(ma)).findFirst().orElse(null);
+        if (mau == null) return vb;
+        String nguon = "Văn bản số … ngày … tháng … năm … của … về …";
+        vb.addProperty("title", J.s(mau, "title"));
+        vb.addProperty("kinhGui", J.s(mau, "kinhGui"));
+        if (!traLoi.isBlank()) {
+            JsonObject den = WorkspacePage.find(ctx.workspace(), "docs", traLoi);
+            nguon = J.s(den, "type") + " số " + J.s(den, "no") + " ngày " + Views.d(J.s(den, "date")) + " của " + J.s(den, "issuer") + " về việc " + J.s(den, "title").replaceFirst("(?iu)^(v/v|về việc)\\s+", "");
+            vb.addProperty("title", "Trả lời " + J.s(den, "type") + " số " + J.s(den, "no") + " của " + J.s(den, "issuer"));
+            vb.addProperty("kinhGui", J.s(den, "issuer"));
+        }
+        vb.addProperty("type", J.s(mau, "loai"));
+        vb.addProperty("to", J.s(mau, "to"));
+        vb.addProperty("thamQuyen", J.s(mau, "thamQuyen"));
+        vb.addProperty("body", J.s(mau, "body").replace("{VANBAN}", nguon));
+        return vb;
     }
 }

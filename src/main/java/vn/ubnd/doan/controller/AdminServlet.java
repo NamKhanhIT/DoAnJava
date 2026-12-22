@@ -33,7 +33,7 @@ public final class AdminServlet extends HttpServlet {
         Map.entry("lockUser", "Khóa tài khoản"), Map.entry("unlockUser", "Mở khóa tài khoản"), Map.entry("logoutUser", "Đăng xuất tài khoản"),
         Map.entry("adminRequest", "Xin xem dữ liệu"), Map.entry("replyTicket", "Trả lời phiếu"), Map.entry("assignTicket", "Chuyển người xử lý"),
         Map.entry("createGrant", "Cấp quyền"), Map.entry("revokeGrant", "Thu hồi quyền"), Map.entry("saveProfile", "Sửa hồ sơ"),
-        Map.entry("revokeSession", "Đăng xuất một phiên"));
+        Map.entry("revokeSession", "Đăng xuất một phiên"), Map.entry("logoutOthers", "Đăng xuất khỏi các nơi khác"));
     // Việc nhỏ không cần hiện trong nhật ký
     private static final Set<String> HIDDEN_ACTIONS = Set.of("markRead", "markAllRead", "setPref");
 

@@ -1,0 +1,70 @@
+/* Tờ giấy A4 theo Phụ lục I Nghị định 30/2020: lề trên dưới 20 mm, trái 30 mm, phải 15 mm, chữ Times New Roman đen */
+.a4 { box-sizing: border-box; width: min(100%, 210mm); min-height: 297mm; margin: 0 auto; padding: 20mm 15mm 20mm 30mm; background: #fff; color: #000; font: 14pt/1.35 "Times New Roman", Tinos, "Liberation Serif", serif; box-shadow: 0 1px 3px rgba(20, 40, 60, .16), 0 6px 24px rgba(20, 40, 60, .08); overflow-wrap: anywhere; }
+.a4 :is(p, ul) { margin: 0; padding: 0; list-style: none; }
+.a4 b { font-weight: 700; }
+.a4-dau { display: grid; grid-template-columns: 40% 60%; font-size: 13pt; line-height: 1.25; text-align: center; }
+.a4-dau > div { display: flex; flex-direction: column; align-items: center; }
+.a4-qh > b:first-child { font-size: 12pt; white-space: nowrap; }
+.ke-dai, .ke-ngan { position: relative; padding-bottom: 5px; }
+.ke-dai::after, .ke-ngan::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; border-bottom: 1px solid #000; }
+.ke-ngan::after { right: 30%; left: 30%; }
+.a4-so { margin-top: 5px; white-space: pre; }
+.a4-ngay { margin-top: 5px; white-space: pre-wrap; }
+.a4-vv { margin-top: 6pt; padding: 0 6px; font-size: 12pt; }
+.a4-khan { margin-top: 8pt; padding: 3px 14px; border: 1.5px solid #C00000; color: #C00000; }
+.a4-ten { display: flex; flex-direction: column; align-items: center; margin-top: 18pt; text-align: center; }
+.a4-tq { display: block; margin-top: 14pt; text-align: center; }
+.a4-kg { margin-top: 18pt !important; text-align: center; }
+.a4-kg.nhieu { display: flex; justify-content: center; gap: 8px; text-align: left; }
+.a4-kg.nhieu ul { padding-top: 1.35em; }
+.a4-than { margin-top: 14pt; }
+.a4-than p { margin-top: 6pt; text-align: justify; text-indent: 1.27cm; min-height: 1.35em; }
+.a4-than .d-cancu { font-style: italic; }
+.a4-than .d-giua { font-weight: 700; text-align: center; text-indent: 0; }
+.a4-than :is(.d-muc, .d-khoan) { font-weight: 700; }
+.a4-than table { width: 100%; margin: 8pt 0; border-collapse: collapse; font-size: 12pt; line-height: 1.25; }
+.a4-than :is(th, td) { min-width: 24px; padding: 4px 6px; border: 1px solid #000; font-weight: 400; overflow-wrap: break-word; text-align: left; vertical-align: middle; }
+.a4-than td.so { text-align: center; }
+.a4-than th { font-weight: 700; text-align: center; }
+.doan-cuoi { margin-top: 0; }
+.a4-cuoi { display: grid; grid-template-columns: 48% 52%; margin-top: 16pt; break-inside: avoid; }
+.a4-nn { font-size: 11pt; line-height: 1.25; }
+.a4-nn > b { font-size: 12pt; }
+.a4-ky { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.a4-ky > b { max-width: 100%; }
+.cho-ky { display: grid; place-items: center; min-height: 62pt; font-size: 12pt; font-style: italic; }
+/* Cột hẹp hơn khổ A4: thu lề và chữ phần đầu để không chồng lên nhau */
+@container (max-width: 790px) {
+  .a4 { padding: 16mm 10mm 16mm 16mm; }
+  .a4-dau { font-size: 11.5pt; }
+  .a4-qh > b:first-child { font-size: 10.5pt; }
+}
+@media screen and (max-width: 760px) {
+  .a4 { min-height: 0; padding: 24px 18px; font-size: 16px; }
+  .a4-dau { grid-template-columns: 36% 64%; font-size: 9.6px; }
+  .a4-qh > b:first-child { font-size: 8.8px; }
+  .a4-vv { font-size: 9.6px; }
+  .a4-khan { padding: 2px 8px; }
+  .a4-than table { font-size: 11px; }
+  .a4-than :is(th, td) { padding: 3px 2px; }
+}
+
+/* Trang in riêng */
+.in-giay { margin: 0; padding: 76px 12px 32px; background: #E9EEF3; }
+.in-thanh { position: fixed; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 14px; padding: 10px 20px; background: #fff; box-shadow: 0 1px 0 #D3DDE6; color: #45566A; font: 14.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+.in-thanh span { flex: 1 1 300px; }
+.in-thanh :is(a, button) { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #9FB0C0; border-radius: 6px; background: #fff; color: #1C4E80; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+@media (max-width: 760px) { .in-giay { padding-top: 16px; } .in-thanh { position: static; margin: -16px -12px 16px; } }
+
+/* Lề in đặt ở trang giấy; số trang ở giữa lề trên, trang đầu không đánh số */
+@page { size: A4; margin: 20mm 15mm 20mm 30mm; @top-center { content: counter(page); font: 13pt "Times New Roman", serif; } }
+@page :first { @top-center { content: ""; } }
+@media print {
+  .in-thanh { display: none; }
+  .in-giay { padding: 0; background: none; }
+  .a4 { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+  .a4-than tr { break-inside: avoid; }
+  [data-phan=cuoi] { break-inside: avoid; }
+  .a4-than thead { display: table-header-group; }
+  .a4-than :is(.d-muc, .d-khoan, .d-giua) { break-after: avoid; }
+}

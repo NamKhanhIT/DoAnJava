@@ -15,8 +15,9 @@
     <div><dt>Người duyệt</dt><dd><c:out value="${people[document.approver]}" default="Chưa chọn"/></dd></div>
 </c:otherwise></c:choose>
 </dl>
-<h3 class="vb-muc">Nội dung chính</h3>
+<c:if test="${not chiTep}"><h3 class="vb-muc">Nội dung chính</h3></c:if>
 <c:choose>
+    <c:when test="${chiTep}"/>
     <c:when test="${empty document.summary and empty document.body}"><p class="muted">Chưa có tóm tắt. Hãy đọc tệp văn bản gốc.</p></c:when>
     <c:otherwise><c:if test="${not empty document.summary}"><p class="vb-chu"><c:out value="${document.summary}"/></p></c:if>
         <c:if test="${not empty document.body}"><p class="vb-chu"><c:out value="${document.body}"/></p></c:if></c:otherwise>

@@ -10,14 +10,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import vn.ubnd.doan.model.BaoCaoGiay;
 import vn.ubnd.doan.model.Charts;
 import vn.ubnd.doan.model.KyBaoCao;
 import vn.ubnd.doan.model.Reports;
+import vn.ubnd.doan.model.TheThuc;
 import vn.ubnd.doan.model.Views;
 import vn.ubnd.doan.service.J;
 
 // Phân hệ báo cáo điều hành theo kỳ
-@WebServlet({"/bao-cao", "/bao-cao/xuat"})
+@WebServlet({"/bao-cao", "/bao-cao/xuat", "/bao-cao/in", "/bao-cao/word"})
 public final class ReportServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
@@ -37,6 +39,10 @@ public final class ReportServlet extends HttpServlet {
                 response.setHeader("Content-Disposition", "attachment; filename=\"bao-cao-kpi-" + ctx.time().toLocalDate() + ".xlsx\"");
                 response.setContentLength(body.length);
                 response.getOutputStream().write(body);
+                return;
+            }
+            if (!request.getServletPath().equals("/bao-cao")) {
+                inBaoCao(request, response, ctx, period, dept, person, rows, departments);
                 return;
             }
             request.setAttribute("report", rows);
@@ -61,6 +67,29 @@ public final class ReportServlet extends HttpServlet {
             request.setAttribute("reportSenders", Reports.senders(incoming(ctx, period, dept)));
             WorkspacePage.page(request, response, "report", "Báo cáo và KPI", "report");
         });
+    }
+
+    // Bản in và tệp Word của báo cáo, trình bày theo Nghị định 30/2020/NĐ-CP
+    private static void inBaoCao(HttpServletRequest request, HttpServletResponse response, WorkspacePage.Context ctx, KyBaoCao period,
+            String dept, String person, List<Map<String, Object>> rows, List<Map<String, Object>> departments) throws IOException, ServletException {
+        String phamVi = !person.isBlank() ? "cán bộ " + ctx.people().getOrDefault(person, "")
+            : !dept.isBlank() ? Views.rows(J.a(ctx.workspace(), "depts")).stream().filter(d -> J.s(d, "id").equals(dept)).map(d -> J.s(d, "name")).findFirst().orElse("một phòng")
+            : ctx.service().may(ctx.session(), "view", "*") ? "toàn xã" : "các việc được phân quyền xem";
+        String ky = period.khongGioiHan() ? "từ trước đến nay" : period.nhan().substring(0, 1).toLowerCase() + period.nhan().substring(1);
+        JsonObject vb = BaoCaoGiay.vanBan(ky, phamVi, rows, departments, Reports.total(rows), ctx.time().toLocalDate().toString(), ctx.uid(), J.a(ctx.workspace(), "users"));
+        vb.addProperty("dept", J.s(ctx.account(), "dept"));
+        TheThuc.Giay giay = TheThuc.dung(vb, Views.tenant(ctx.workspace(), ctx.account()).get("name"), J.a(ctx.workspace(), "users"));
+        if (request.getServletPath().equals("/bao-cao/word")) {
+            J.check(ctx.service().may(ctx.session(), "export", null), 403, "FORBIDDEN", "Bạn chưa có quyền xuất báo cáo.");
+            DocumentServlet.guiWord(response, giay, "Báo cáo " + ky);
+            return;
+        }
+        String loc = request.getQueryString() == null ? "" : "?" + request.getQueryString();
+        request.setAttribute("giay", giay);
+        request.setAttribute("tenTep", "Báo cáo " + ky);
+        request.setAttribute("veTrang", "/bao-cao" + loc);
+        if (ctx.service().may(ctx.session(), "export", null)) request.setAttribute("wordUrl", "/bao-cao/word" + loc);
+        Web.view(request, response, "in-giay");
     }
 
     // Văn bản đến nhận trong kỳ của phòng đang chọn

@@ -66,7 +66,7 @@
         <form class="em-ma" method="post" action="<c:url value='/ho-so'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>"><input type="hidden" name="step" value="xac-nhan">
             <c:if test="${not empty demoCode}"><p>Mã của bạn trên máy này: <output class="ma"><c:out value="${demoCode}"/></output></p></c:if>
             <div class="fld"><label for="em-code">Mã 6 số gửi tới <c:out value="${workspace.pendingEmail}"/></label>
-                <div class="em-hang"><input id="em-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
+                <div class="em-hang"><input id="em-code" name="code" data-chi-so title="Mã gồm 6 chữ số" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required autofocus>
                 <button class="btn btn-p" type="submit">Xác minh</button></div>
                 <span class="hint">Mã dùng được trong 10 phút, nhập sai 5 lần thì phải gửi lại.</span></div>
         </form></c:if>
@@ -99,9 +99,13 @@
             <c:when test="${s.current}"><span class="muted">Đang dùng</span></c:when>
             <c:otherwise><form class="row-a" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
                 <input type="hidden" name="action" value="revokeSession"><input type="hidden" name="back" value="/ho-so?muc=bao-mat"><input type="hidden" name="id" value="<c:out value='${s.id}'/>">
-                <button class="btn btn-sm" type="submit">Đăng xuất phiên này</button></form></c:otherwise>
+                <button class="btn btn-sm" type="submit">Đăng xuất</button></form></c:otherwise>
             </c:choose></li>
     </c:forEach></ul>
+    <c:if test="${fn:length(sessions) gt 1}">
+    <form class="card-b" method="post" action="<c:url value='/thao-tac'/>" data-confirm="Đăng xuất tài khoản khỏi mọi nơi khác? Nơi bạn đang dùng vẫn giữ nguyên."><%@ include file="parts/command.jspf" %>
+        <input type="hidden" name="action" value="logoutOthers"><input type="hidden" name="back" value="/ho-so?muc=bao-mat">
+        <button class="btn btn-do" type="submit">Đăng xuất khỏi ${fn:length(sessions) - 1} nơi khác</button></form></c:if>
     <p class="card-f muted">Không gửi mật khẩu hay mã xác minh cho bất kỳ ai, kể cả bộ phận quản trị.</p>
 </section>
 </c:when>

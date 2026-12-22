@@ -65,23 +65,29 @@ public final class DocTep {
 
     // Tệp .docx là tệp nén, phần chữ nằm trong word/document.xml
     private static List<Doan> docWord(byte[] tep) throws Exception {
+        Element goc = phan(tep, "word/document.xml");
+        List<Doan> ketQua = new ArrayList<>();
+        if (goc == null) return ketQua;
+        for (Element con : cacCon(goc.getElementsByTagName("w:body").item(0))) {
+            if (con.getTagName().equals("w:p")) themDoan(ketQua, con);
+            else if (con.getTagName().equals("w:tbl")) themBang(ketQua, con);
+        }
+        return ketQua;
+    }
+
+    // Một phần XML trong tệp Word, null khi không có
+    static Element phan(byte[] tep, String ten) throws Exception {
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(tep))) {
             for (ZipEntry muc = zip.getNextEntry(); muc != null; muc = zip.getNextEntry()) {
-                if (!muc.getName().equals("word/document.xml")) continue;
+                if (!muc.getName().equals(ten)) continue;
                 byte[] xml = zip.readNBytes(XML_TOI_DA + 1);
                 J.check(xml.length <= XML_TOI_DA, 413, "UPLOAD_TOO_LARGE", "Văn bản quá dài.");
                 DocumentBuilderFactory nhaMay = DocumentBuilderFactory.newInstance();
                 nhaMay.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true); // chặn chèn thực thể ngoài
-                Node than = nhaMay.newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getElementsByTagName("w:body").item(0);
-                List<Doan> ketQua = new ArrayList<>();
-                for (Element con : cacCon(than)) {
-                    if (con.getTagName().equals("w:p")) themDoan(ketQua, con);
-                    else if (con.getTagName().equals("w:tbl")) themBang(ketQua, con);
-                }
-                return ketQua;
+                return nhaMay.newDocumentBuilder().parse(new ByteArrayInputStream(xml)).getDocumentElement();
             }
         }
-        return List.of();
+        return null;
     }
 
     private static void themDoan(List<Doan> ketQua, Element p) {
@@ -125,7 +131,7 @@ public final class DocTep {
         return chu.toString().trim();
     }
 
-    private static List<Element> cacCon(Node cha) {
+    static List<Element> cacCon(Node cha) {
         List<Element> con = new ArrayList<>();
         for (Node n = cha == null ? null : cha.getFirstChild(); n != null; n = n.getNextSibling()) if (n instanceof Element e) con.add(e);
         return con;

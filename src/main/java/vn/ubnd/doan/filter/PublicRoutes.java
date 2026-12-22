@@ -12,6 +12,11 @@ public final class PublicRoutes {
         return path != null && path.startsWith("/assets/");
     }
 
+    // Tệp có ?v= đổi địa chỉ mỗi lần khởi động nên giữ lâu được; tệp khác giữ một ngày
+    public static String assetCache(boolean versioned) {
+        return versioned ? "public, max-age=31536000, immutable" : "public, max-age=86400";
+    }
+
     // Trang và tệp công khai thuần, không phụ thuộc phiên đăng nhập
     public static boolean isPublicContent(String path) {
         return LANDING.equals(path) || POLICY.equals(path) || "/robots.txt".equals(path) || "/sw.js".equals(path);

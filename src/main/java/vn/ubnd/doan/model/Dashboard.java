@@ -37,7 +37,7 @@ public final class Dashboard {
         // Việc trễ đang chờ mình duyệt đã có ở bảng trên nên bỏ ra.
         List<JsonObject> late = scoped(workspace, uid, canAssign, now).stream()
             .filter(task -> isLate(task, now) && !TaskBoard.inScope(task, "review", uid, now))
-            .sorted(Comparator.comparing(Dashboard::due)).toList();
+            .sorted(TaskBoard.urgedFirst().thenComparing(Comparator.comparing(Dashboard::due))).toList();
         List<JsonObject> docs = !canAssign ? List.of() : Views.rows(J.a(workspace, "docs")).stream()
             .filter(doc -> J.s(doc, "dir").equals("in") && J.s(doc, "status").equals("Chờ xử lý") && J.a(doc, "tasks").isEmpty())
             .sorted(Comparator.comparing(Dashboard::due)).toList();
@@ -62,7 +62,7 @@ public final class Dashboard {
         List<JsonObject> mine = tasks.stream()
             .filter(task -> TaskBoard.inScope(task, "mine", uid, now))
             .filter(task -> List.of("todo", "doing").contains(J.s(task, "st")))
-            .sorted(Comparator.comparing(Dashboard::due))
+            .sorted(TaskBoard.urgedFirst().thenComparing(Comparator.comparing(Dashboard::due)))
             .toList();
         long late = mine.stream().filter(task -> TaskBoard.dueState(task, now).equals("late")).count();
         long soon = mine.stream().filter(task -> TaskBoard.dueState(task, now).equals("soon")).count();
@@ -88,6 +88,7 @@ public final class Dashboard {
         result.put("greeting", greeting(now));
         result.put("myOpen", mine.stream().limit(6).map(task -> TaskBoard.decorate(task, now)).toList());
         result.put("myOpenCount", mine.size());
+        result.put("urged", mine.stream().filter(TaskBoard::urged).map(task -> TaskBoard.decorate(task, now)).toList());
         result.put("lateCount", late);
         result.put("soonCount", soon);
         result.put("focus", mine.isEmpty() ? null : TaskBoard.decorate(mine.get(0), now));

@@ -14,7 +14,7 @@
         <p class="psub">Điểm kết quả thực hiện nhiệm vụ, tính tự động từ công việc được giao. Đây là điểm tham khảo, xếp loại chính thức do lãnh đạo có thẩm quyền quyết định.</p>
         <p class="psub"><c:out value="${phamVi}"/>, số liệu đến <c:out value="${ui:hm(now)}"/> ngày <c:out value="${ui:d(now)}"/></p></div>
     <div class="actions">
-        <button class="btn" type="button" data-in hidden>In báo cáo</button>
+        <a class="btn" href="<c:out value='${fn:replace(xuatUrl, "/bao-cao/xuat", "/bao-cao/in")}'/>">In báo cáo</a>
         <c:if test="${canExport}"><a class="btn btn-p" href="<c:out value='${xuatUrl}'/>"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Xuất Excel</a></c:if>
     </div>
 </div>

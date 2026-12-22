@@ -20,8 +20,8 @@
     <title><c:out value="${resolvedTitle}"/> · ${tenPhanMem}</title>
     <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>?v=2" type="image/webp">
     <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
-    <c:set var="v" value="2026122303"/>
+    <%-- v đổi mỗi lần khởi động, nên sửa CSS hoặc JS rồi chạy lại là trình duyệt tải bản mới --%>
+    <c:set var="v" value="${applicationScope.phienBanTep}"/>
     <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
     <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">

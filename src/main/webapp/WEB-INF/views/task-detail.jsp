@@ -13,8 +13,20 @@
             <a class="btn" href="<c:out value='${docUrl}'/>"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Văn bản nguồn <c:out value="${sourceDoc.no}"/></a></c:if>
         <c:if test="${not empty sourceEvent}"><c:url value="/lich/chi-tiet" var="eventUrl"><c:param name="id" value="${sourceEvent.id}"/></c:url>
             <a class="btn" href="<c:out value='${eventUrl}'/>#ket-luan"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Cuộc họp nguồn</a></c:if>
+        <c:if test="${actions.mayUrge}"><a class="btn btn-khan" href="#nhac-khan"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Nhắc khẩn</a></c:if>
     </div>
 </div>
+<c:if test="${actions.mayUrge}">
+<dialog class="truot" id="nhac-khan" aria-labelledby="nk-h">
+    <div class="card-h"><h2 id="nk-h">Nhắc khẩn</h2><a class="btn btn-g btn-ic" href="#noi-dung" data-dong-truot aria-label="Đóng biểu mẫu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></a></div>
+    <form class="card-b form" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %>
+        <input type="hidden" name="action" value="urgeTask"><input type="hidden" name="id" value="<c:out value='${task.id}'/>">
+        <p>Việc chuyển thành ưu tiên khẩn, đứng đầu danh sách của <b><c:out value="${people[task.owner]}"/></b> và được báo ngay, kể cả trong giờ yên lặng. Mỗi việc nhắc lại được sau 60 phút.</p>
+        <div class="fld"><label for="nk-note">Lời nhắc, không bắt buộc</label><textarea id="nk-note" name="note" rows="4" maxlength="500" placeholder="Ví dụ: nộp kết quả trước 16 giờ chiều nay"></textarea></div>
+        <div class="form-foot"><button class="btn btn-khan" type="submit">Gửi nhắc khẩn</button></div>
+    </form>
+</dialog>
+</c:if>
 <div class="viec-tt">
     <t:status st="${task.st}" late="${task.dueState eq 'late'}"/>
     <t:pri pr="${task.pr}"/>
@@ -25,6 +37,11 @@
     </c:choose></span>
 </div>
 
+<c:if test="${task.urgent}">
+    <div class="callout khan" role="status"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span><b><c:out value="${people[task.urged.by]}"/> nhắc khẩn${task.urged.count gt 1 ? ' lần ' : ''}${task.urged.count gt 1 ? task.urged.count : ''}, <c:out value="${ui:dt(task.urged.at)}"/>.</b>
+            <c:out value="${task.urged.note}" default="${cuaToi ? 'Cần làm ngay việc này trước các việc khác.' : 'Người phụ trách cần làm ngay việc này.'}"/></span></div>
+</c:if>
 <c:if test="${not empty task.wrong}">
     <div class="callout bad"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
         <span><b><c:out value="${people[task.wrong.by]}"/> báo giao chưa đúng:</b> <c:out value="${task.wrong.reason}"/>

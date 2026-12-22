@@ -79,7 +79,8 @@ public final class AuthServlet extends HttpServlet {
                 Object ch = browser.getAttribute("challenge");
                 J.check(ch != null, 401, "INVALID_OTP", "Phiên xác minh đã hết hạn. Vui lòng đăng nhập lại.");
                 try {
-                    result = service.verify(J.obj("challengeId", ch, "code", Web.text(request, "code")));
+                    result = service.verify(J.obj("challengeId", ch, "code", Web.text(request, "code"),
+                        "device", Web.device(request.getHeader("User-Agent"))));
                 } catch (ApiError failure) {
                     if (!service.hasLiveChallenge(String.valueOf(ch))) browser.removeAttribute("challenge");
                     throw failure;
@@ -94,7 +95,8 @@ public final class AuthServlet extends HttpServlet {
                     return;
                 }
                 result = service.login(J.obj("email", Web.text(request, "email"),
-                    "password", request.getParameter("password"), "remember", request.getParameter("remember") != null));
+                    "password", request.getParameter("password"), "remember", request.getParameter("remember") != null,
+                    "device", Web.device(request.getHeader("User-Agent"))));
             }
             if (!result.has("cookie")) {
                 JsonObject otp = J.o(result, "result");

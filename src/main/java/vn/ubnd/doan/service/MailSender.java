@@ -56,15 +56,26 @@ public class MailSender {
 
     String logo() { return logo; }
 
+    // Nói rõ vì sao dịch vụ thư từ chối, để người cài đặt biết chỗ cần sửa
+    static String loi(int status, String body) {
+        String chu = body.toLowerCase(java.util.Locale.ROOT);
+        if (chu.contains("ip address") || chu.contains("unrecognised ip")) return "Dịch vụ thư chặn địa chỉ mạng của máy này. Hãy cho phép địa chỉ đó trong phần bảo mật của dịch vụ.";
+        if (status == 401) return "Khóa mail.key không đúng hoặc đã bị xóa.";
+        if (chu.contains("sender")) return "Địa chỉ mail.from chưa được xác minh ở dịch vụ thư.";
+        if (status == 402 || status == 429) return "Đã hết lượt gửi thư, hãy thử lại sau.";
+        return "Dịch vụ thư trả mã " + status + ".";
+    }
+
     public void send(String to, String subject, String text, String html) throws IOException {
+        if (key.startsWith("xsmtpsib-")) throw new IOException("mail.key đang là khóa SMTP (xsmtpsib-). Hãy tạo khóa API (xkeysib-) rồi thay vào tệp " + LOCAL_CONFIG_FILE + ".");
         JsonObject body = J.obj("sender", Map.of("name", name, "email", from), "to", List.of(Map.of("email", to)),
             "subject", subject, "textContent", text, "htmlContent", html);
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
             .header("api-key", key).header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(J.GSON.toJson(body))).build();
         try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()) {
-            int status = client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
-            if (status / 100 != 2) throw new IOException("Dịch vụ thư trả mã " + status);
+            HttpResponse<String> answer = client.send(request, HttpResponse.BodyHandlers.ofString());
+            if (answer.statusCode() / 100 != 2) throw new IOException(loi(answer.statusCode(), answer.body()));
         } catch (InterruptedException stopped) {
             Thread.currentThread().interrupt();
             throw new IOException("Việc gửi thư bị dừng.", stopped);

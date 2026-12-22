@@ -38,6 +38,15 @@
     <img class="nguoi" src="<c:url value='/assets/img/can-bo-chao.svg'/>" alt="" width="232" height="136">
 </section>
 
+<%-- Việc đang bị nhắc khẩn đứng trước mọi thứ khác --%>
+<c:forEach var="row" items="${b.urged}">
+    <c:url value="/cong-viec/chi-tiet" var="u"><c:param name="id" value="${row.id}"/></c:url>
+    <div class="callout khan"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span><b><c:out value="${people[row.urged.by]}"/> nhắc khẩn:</b> <a href="<c:out value='${u}'/>"><c:out value="${row.title}"/></a>
+            <small><c:out value="${row.dueLabel}"/><c:if test="${not empty row.urged.note}">. <c:out value="${row.urged.note}"/></c:if></small></span>
+        <a class="btn btn-khan" href="<c:out value='${u}'/>">Làm ngay</a></div>
+</c:forEach>
+
 <div class="hang">
     <section class="the rong" aria-labelledby="han-h">
         <c:choose>

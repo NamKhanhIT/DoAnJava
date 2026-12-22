@@ -17,6 +17,7 @@
             <input type="hidden" name="id" value="<c:out value='${document.id}'/>"><button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Đánh dấu đã đọc</button></form></c:if>
         <c:url value="/lich" var="fromDoc"><c:param name="doc" value="${document.id}"/></c:url>
         <a class="btn" href="<c:out value='${fromDoc}'/>#tao-lich"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Tạo lịch liên quan</a>
+        <c:if test="${not isAdmin}"><c:url value="/van-ban/soan" var="traLoi"><c:param name="traLoi" value="${document.id}"/></c:url><a class="btn" href="<c:out value='${traLoi}'/>">Soạn văn bản trả lời</a></c:if>
         <c:if test="${canAssign and not daKetThuc}"><c:url value="/cong-viec/giao" var="assign"><c:param name="doc" value="${document.id}"/></c:url>
             <a class="btn btn-p" href="<c:out value='${assign}'/>">${empty document.suggestion ? 'Giao việc từ văn bản này' : 'Xác nhận đề xuất và giao việc'}</a></c:if>
     </div>
@@ -29,6 +30,13 @@
 <div class="grid-2">
 <div class="col">
     <section class="card vb-doc" aria-label="Nội dung văn bản">
+        <c:choose><c:when test="${not empty giay}">
+            <link rel="stylesheet" href="<c:url value='/assets/css/giay.css?v=${v}'/>">
+            <c:url value="/van-ban/in" var="inUrl"><c:param name="id" value="${document.id}"/></c:url><c:url value="/van-ban/word" var="wordUrl"><c:param name="id" value="${document.id}"/></c:url>
+            <div class="vb-giay-dau"><h2>Nội dung văn bản</h2><div class="actions"><a class="btn" href="<c:out value='${inUrl}'/>">In</a><a class="btn" href="<c:out value='${wordUrl}'/>"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Tải Word</a></div></div>
+            <div class="vb-giay"><t:giay g="${giay}"/></div>
+            <c:set var="chiTep" value="${true}"/>
+        </c:when></c:choose>
         <%@ include file="parts/van-ban-doc.jspf" %>
         <c:if test="${mayUpload and not daKetThuc}">
         <form class="vb-tai" method="post" enctype="multipart/form-data" action="<c:url value='/tep'/>">
@@ -151,6 +159,7 @@
                 <li class="${vs.count le buoc ? 'xong' : ''}"><t:glyph st="${vs.count le buoc ? 'done' : 'todo'}"/>${ten}<c:if test="${vs.count le buoc}"><span class="sr-only"> (đã xong)</span></c:if></li>
             </c:forEach>
             </ol>
+            <c:if test="${not empty soat and buoc le 3 and (author or mayReview)}"><t:soatThe ds="${soat}"/></c:if>
             <c:if test="${author and s eq 'Dự thảo'}">
                 <form class="actions" method="post" action="<c:url value='/thao-tac'/>"><%@ include file="parts/command.jspf" %><input type="hidden" name="action" value="transitionOutgoing">
                 <input type="hidden" name="id" value="<c:out value='${document.id}'/>">

@@ -102,8 +102,9 @@ try {
     $server.Server.Service.Connector.SetAttribute('port', [string]$Port)
     $server.Server.Service.Connector.SetAttribute('address', '127.0.0.1')
     $server.Server.Service.Connector.SetAttribute('maxPostSize', '6291456')
+    $server.Server.Service.Connector.SetAttribute('compression', 'on')
     $server.Server.Service.Engine.Host.SetAttribute('autoDeploy', 'false')
-    $server.Server.Service.Engine.Host.SetAttribute('unpackWARs', 'false')
+    $server.Server.Service.Engine.Host.SetAttribute('unpackWARs', 'true')
     $server.Save($serverPath)
     Copy-Item -LiteralPath $war -Destination (Join-Path $env:CATALINA_BASE 'webapps\ROOT.war') -Force
 

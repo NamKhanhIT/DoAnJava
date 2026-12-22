@@ -22,8 +22,45 @@
     return than;
   }
 
-  // Nội dung Word: đoạn giữ kiểu đậm và căn giữa, bảng giữ thành bảng
-  function trangGiay(doan) {
+  // Tệp Word: dựng lại lề, căn chỉnh, cỡ chữ và bảng như trên giấy A4
+  const CANH = { center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' };
+  function khoiWord(k) {
+    if (k.bang) {
+      const bang = the('table', '', k.vien ? '' : 'khong-vien'), tong = k.rong.reduce((a, b) => a + b, 0);
+      if (tong) {
+        const cot = document.createElement('colgroup');
+        k.rong.forEach((r) => { const c = document.createElement('col'); c.style.width = (r * 100 / tong).toFixed(1) + '%'; cot.append(c); });
+        bang.append(cot);
+      }
+      k.bang.forEach((h) => { const tr = bang.insertRow(); h.forEach((o) => { const td = tr.insertCell(); td.colSpan = o.gop; td.append(...o.khoi.map(khoiWord)); }); });
+      return bang;
+    }
+    const p = document.createElement('p'), s = p.style;
+    s.textAlign = CANH[k.canh] || 'left';
+    s.textIndent = k.dau + 'pt';
+    s.margin = `${k.truoc}pt ${k.phai}pt ${k.sau}pt ${k.trai}pt`;
+    if (k.ke) s.borderTop = '1px solid #000';
+    k.chu.forEach((c) => {
+      const n = the('span', c.chu);
+      n.style.fontSize = c.co + 'pt';
+      if (c.dam) n.style.fontWeight = '700';
+      if (c.nghieng) n.style.fontStyle = 'italic';
+      if (c.gach) n.style.textDecoration = 'underline';
+      if (c.hoa) n.style.textTransform = 'uppercase';
+      p.append(n);
+    });
+    if (!k.chu.length && !k.ke) p.append(document.createElement('br'));
+    return p;
+  }
+
+  // Có cách trình bày thì dựng như trên giấy, không thì chỉ hiện phần chữ
+  function trangGiay(doan, word) {
+    if (word && doan.length) {
+      const a4 = the('div', '', 'giay giay-word');
+      a4.style.padding = word.le.map((mm) => `min(${mm}mm, ${(mm / 2.1).toFixed(1)}%)`).join(' ');
+      a4.append(...word.khoi.map(khoiWord));
+      return a4;
+    }
     const giay = the('div', '', 'giay');
     if (!doan.length) giay.append(the('p', 'Tệp này không có chữ để đọc, có thể là bản quét từ giấy.', 'muted'));
     doan.forEach((d) => {
@@ -67,7 +104,8 @@
   async function noiDung(ten, { file, id }) {
     if (ANH.includes(duoi(ten)) || duoi(ten) === 'pdf') return khungGoc(ten, file || await goi('/tep?id=' + encodeURIComponent(id)));
     if (!['docx', 'txt', 'csv'].includes(duoi(ten))) return the('p', 'Loại tệp này chưa xem trước được. Hãy tải về để mở.', 'muted');
-    return trangGiay((file ? await docThu(file) : await goi('/tep/xem?id=' + encodeURIComponent(id))).doan);
+    const kq = file ? await docThu(file) : await goi('/tep/xem?id=' + encodeURIComponent(id));
+    return trangGiay(kq.doan, kq.giay);
   }
 
   async function xem(ten, nguon) {

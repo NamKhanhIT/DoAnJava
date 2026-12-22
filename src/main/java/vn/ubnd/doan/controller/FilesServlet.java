@@ -21,6 +21,7 @@ import vn.ubnd.doan.service.DocTep;
 import vn.ubnd.doan.service.J;
 import vn.ubnd.doan.service.TrichVanBan;
 import vn.ubnd.doan.service.WorkspaceService;
+import vn.ubnd.doan.service.XemWord;
 
 @WebServlet({"/tep", "/tep/doc", "/tep/xem", "/van-ban/mau"})
 @MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 5 * 1024 * 1024 + 128 * 1024)
@@ -97,7 +98,7 @@ public final class FilesServlet extends HttpServlet {
             List<DocTep.Doan> doan = DocTep.doc(part.getSubmittedFileName(), bytes);
             Map<String, String> phong = new LinkedHashMap<>();
             for (JsonObject d : Views.rows(J.a(workspace(request), "depts"))) phong.put(J.s(d, "id"), J.s(d, "name"));
-            json(response, 200, J.obj("ten", part.getSubmittedFileName(), "doan", doan, "vb", TrichVanBan.trich(doan, phong)));
+            json(response, 200, J.obj("ten", part.getSubmittedFileName(), "doan", doan, "giay", XemWord.doc(part.getSubmittedFileName(), bytes), "vb", TrichVanBan.trich(doan, phong)));
         } catch (ApiError failure) {
             json(response, failure.status(), J.obj("loi", failure.getMessage()));
         } catch (IllegalStateException oversized) {
@@ -121,7 +122,7 @@ public final class FilesServlet extends HttpServlet {
             }
             WorkspaceService.Download file = Web.service(request).download(Web.session(request), Web.text(request, "id"));
             String ten = J.s(file.metadata(), "name");
-            json(response, 200, J.obj("ten", ten, "doan", DocTep.doc(ten, file.bytes())));
+            json(response, 200, J.obj("ten", ten, "doan", DocTep.doc(ten, file.bytes()), "giay", XemWord.doc(ten, file.bytes())));
         } catch (ApiError failure) {
             json(response, failure.status(), J.obj("loi", failure.getMessage()));
         }

@@ -65,6 +65,7 @@
                         <c:if test="${row.clTotal gt 0 and row.st ne 'done'}"><t:bar pct="${row.pct}" tone="${row.dueState eq 'late' ? 'bad' : ''}" label="${true}"/></c:if>
                         <span class="the-chan"><span><c:out value="${people[row.owner]}" default="Chưa phân công"/></span>
                             <span class="due-${row.dueState}"><c:out value="${row.st eq 'done' ? ui:d(row.completedAt) : row.dueLabel}"/></span></span>
+                        <c:if test="${row.urgent}"><span class="stp st-khan">Nhắc khẩn</span></c:if>
                         <c:if test="${not empty row.wrong}"><span class="stp st-bad">Báo giao chưa đúng</span></c:if>
                         <c:if test="${not empty row.returned}"><span class="stp st-bad">Bị trả lại</span></c:if>
                     </a>
@@ -90,6 +91,7 @@
                 <tr>
                     <th scope="row"><a class="strong" href="<c:out value='${detail}'/>"><c:out value="${row.title}"/></a>
                         <span class="sub"><t:pri pr="${row.pr}"/> <c:out value="${row.code}"/><c:if test="${not empty row.doc}">, từ văn bản</c:if><c:if test="${not empty row.event}">, từ cuộc họp</c:if></span>
+                        <c:if test="${row.urgent}"><span class="stp st-khan">Nhắc khẩn</span></c:if>
                         <c:if test="${not empty row.wrong}"><span class="stp st-bad">Báo giao chưa đúng</span></c:if>
                         <c:if test="${not empty row.returned}"><span class="stp st-bad">Bị trả lại</span></c:if></th>
                     <td data-l="Phụ trách"><c:out value="${people[row.owner]}" default="Chưa phân công"/></td>

@@ -53,7 +53,7 @@
       }
       const kq = await window.xemTep.docThu(file);
       if (cua !== luot) return;
-      than.append(window.xemTep.trangGiay(kq.doan));
+      than.append(window.xemTep.trangGiay(kq.doan, kq.giay));
       if (!kq.doan.length) { trangThai.textContent = 'Tệp là bản quét từ giấy nên không có chữ để đọc. Bạn nhập các ô bên dưới, tệp vẫn được lưu.'; return; }
       const so = dien(kq.vb);
       hienViec(kq.vb.viec);

@@ -49,6 +49,16 @@ public final class Web {
         return request.getHeader("X-Gui-Ngam") != null;
     }
 
+    // Tên dễ nhận ra của nơi đăng nhập, ví dụ "Edge trên Windows"
+    static String device(String userAgent) {
+        String ua = userAgent == null ? "" : userAgent;
+        String trinhDuyet = ua.contains("Edg") ? "Edge" : ua.contains("coc_coc") ? "Cốc Cốc" : ua.contains("OPR/") ? "Opera"
+            : ua.contains("Firefox") ? "Firefox" : ua.contains("Chrome") ? "Chrome" : ua.contains("Safari") ? "Safari" : "Trình duyệt";
+        String may = ua.contains("Android") ? "Android" : ua.contains("iPhone") ? "iPhone" : ua.contains("iPad") ? "iPad"
+            : ua.contains("Windows") ? "Windows" : ua.contains("Mac OS") ? "máy Mac" : ua.contains("Linux") ? "Linux" : "";
+        return may.isEmpty() ? trinhDuyet : trinhDuyet + " trên " + may;
+    }
+
     static String successMessage(String action) {
         if (action.startsWith("delete") || action.startsWith("remove")) return "Đã xóa thành công.";
         if (action.startsWith("update")) return "Đã cập nhật thành công.";
@@ -66,6 +76,8 @@ public final class Web {
             case "lockUser" -> "Đã khóa tài khoản.";
             case "unlockUser" -> "Đã mở khóa tài khoản.";
             case "logoutUser" -> "Đã đăng xuất tài khoản khỏi mọi thiết bị.";
+            case "logoutOthers" -> "Đã đăng xuất khỏi các nơi khác.";
+            case "urgeTask" -> "Đã nhắc khẩn. Việc này đứng đầu danh sách của người phụ trách.";
             case "cancelEvent" -> "Đã hủy lịch công tác.";
             case "revokeGrant", "revokeSession", "revokeSupport" -> "Đã thu hồi thành công.";
             case "saveProfile" -> "Đã lưu hồ sơ cá nhân.";

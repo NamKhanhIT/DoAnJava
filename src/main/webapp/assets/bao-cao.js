@@ -1,11 +1,5 @@
-// Nút in và kiểm tra khoảng ngày của báo cáo
+// Kiểm tra khoảng ngày của báo cáo
 (() => {
-  const print = document.querySelector('[data-in]');
-  if (print) {
-    print.hidden = false;
-    print.addEventListener('click', () => window.print());
-  }
-
   const form = document.querySelector('[data-loc-bao-cao]');
   if (!form) return;
   const { ky, tu, den, phong, nguoi } = form.elements;

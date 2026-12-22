@@ -108,16 +108,19 @@ class WebPush {
     // Gọi sau mỗi lần lưu: có thông báo mới thì báo tới trình duyệt của người nhận
     void afterSave() {
         if (known == null) return;
-        Set<String> old = known, people = new HashSet<>();
+        Set<String> old = known, people = new HashSet<>(), urgent = new HashSet<>();
         known = ids();
         for (JsonElement raw : s.list("notifs")) {
             JsonObject note = raw.getAsJsonObject();
-            if (!old.contains(J.s(note, "id")) && !J.b(note, "read")) people.add(J.s(note, "to"));
+            if (!old.contains(J.s(note, "id")) && !J.b(note, "read")) {
+                people.add(J.s(note, "to"));
+                if (J.s(note, "type").equals("urge")) urgent.add(J.s(note, "to"));
+            }
         }
         JsonObject push = J.o(s.state(), "push"), browsers = J.o(push, "browsers");
         for (String uid : people) {
             JsonObject u = s.user(uid);
-            if (!s.active(u) || s.inQuietHours(u)) continue;
+            if (!s.active(u) || s.inQuietHours(u) && !urgent.contains(uid)) continue;
             for (JsonElement endpoint : J.a(browsers, uid)) {
                 String to = endpoint.getAsString();
                 String key = J.s(push, "publicKey"), secret = J.s(push, "privateKey");

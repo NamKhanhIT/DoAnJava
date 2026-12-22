@@ -73,7 +73,7 @@ cat > "${BASE}/conf/server.xml" <<XML
   <Service name="Catalina">
     <!-- Chỉ nghe loopback; Nginx kết thúc TLS và chuyển tiếp vào đây. -->
     <Connector port="${PORT}" address="127.0.0.1" protocol="HTTP/1.1" connectionTimeout="20000"
-               maxPostSize="6291456" scheme="https" secure="true" proxyName="${DOMAIN}" proxyPort="443"
+               maxPostSize="6291456" compression="on" scheme="https" secure="true" proxyName="${DOMAIN}" proxyPort="443"
                server="Doan"/>
     <Engine name="Catalina" defaultHost="localhost">
       <Host name="localhost" appBase="webapps" unpackWARs="true" autoDeploy="false">

@@ -28,6 +28,7 @@ import vn.ubnd.doan.service.WorkspaceService;
 public final class DemoApplication implements ServletContextListener {
     private WorkspaceService service;
     private ScheduledExecutorService scheduler;
+    private volatile java.util.concurrent.ExecutorService bienDich;
 
     public static WorkspaceService service(ServletContext context) {
         return (WorkspaceService) context.getAttribute(WorkspaceService.class.getName());
@@ -66,6 +67,7 @@ public final class DemoApplication implements ServletContextListener {
                 service.useMail(MailSender.fromEnvironment(env));
             }
             context.setAttribute(WorkspaceService.class.getName(), service);
+            context.setAttribute("phienBanTep", Long.toString(System.currentTimeMillis() / 1000, 36));
             scheduler = Executors.newSingleThreadScheduledExecutor(job -> {
                 Thread thread = new Thread(job, "doan-reminder");
                 thread.setDaemon(true);
@@ -80,6 +82,7 @@ public final class DemoApplication implements ServletContextListener {
                     context.log("Không thể cập nhật nhắc việc.", failure);
                 }
             }, 0, 30, TimeUnit.SECONDS);
+            scheduler.schedule(() -> { bienDich = BienDichTrang.chayNen(context); }, 1, TimeUnit.SECONDS);
         } catch (Exception failure) {
             close(context);
             throw new IllegalStateException("Không khởi tạo được dữ liệu demo.", failure);
@@ -116,6 +119,7 @@ public final class DemoApplication implements ServletContextListener {
 
     private void close(ServletContext context) {
         if (scheduler != null) scheduler.shutdownNow();
+        if (bienDich != null) bienDich.shutdownNow();
         if (service != null) {
             try {
                 service.close();

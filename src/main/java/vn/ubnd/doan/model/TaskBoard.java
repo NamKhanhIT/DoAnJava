@@ -45,11 +45,20 @@ public final class TaskBoard {
         return "ok";
     }
 
+    // Đang bị nhắc khẩn: hết khi người phụ trách nộp kết quả
+    public static boolean urged(JsonObject task) {
+        return !J.o(task, "urged").isEmpty() && (J.s(task, "st").equals("todo") || J.s(task, "st").equals("doing"));
+    }
+
+    // Việc bị nhắc khẩn luôn đứng đầu danh sách
+    static Comparator<JsonObject> urgedFirst() { return Comparator.comparing((JsonObject task) -> !urged(task)); }
+
     // Thêm hạn và tiến độ để hiển thị
     public static Map<String, Object> decorate(JsonObject task, LocalDateTime now) {
         Map<String, Object> row = Views.map(task);
         String state = dueState(task, now);
         row.put("dueState", state);
+        row.put("urgent", urged(task));
         LocalDateTime due = Views.parse(J.s(task, "due"), LocalTime.MAX);
         row.put("dueLabel", switch (state) {
             case "closed" -> "Đã hoàn thành";
@@ -106,7 +115,7 @@ public final class TaskBoard {
             .filter(task -> filter.status().isBlank() || filter.status().equals(J.s(task, "st")))
             .filter(task -> filter.priority().isBlank() || filter.priority().equals(J.s(task, "pr")))
             .filter(task -> filter.query().isBlank() || haystack(task).contains(filter.query()))
-            .sorted(order)
+            .sorted(urgedFirst().thenComparing(order))
             .map(task -> decorate(task, now))
             .toList();
     }

@@ -43,10 +43,17 @@ public final class WorkflowServlet extends HttpServlet {
             }
             List<?> args = arguments(form, action);
             List<Tep> tep = KEM_TEP.containsKey(action) ? docTep(request) : List.of();
-            JsonObject responseData = luu(request, form, action, args);
+            // Tạo mới và lưu dự thảo của mình thì người khác vừa sửa việc khác không ảnh hưởng, nên thử lại với phiên bản mới
+            boolean thuLai = action.equals("saveOutgoing") || KEM_TEP.containsKey(action) && !action.equals("updateEvent");
+            JsonObject responseData = luu(request, action, args, form.text("commandId"), thuLai ? "" : form.version());
             Web.success(request, action);
             JsonObject result = J.o(responseData, "result");
             String id = J.s(result, "id");
+            // Nút "Lưu và trình duyệt" ở trang soạn văn bản đi
+            if (action.equals("saveOutgoing") && form.text("trinh").equals("1")) {
+                luu(request, "transitionOutgoing", List.of(id, "submit", ""), form.text("commandId") + "-trinh", "");
+                Web.message(request, "Đã lưu và trình duyệt.");
+            }
             for (Tep t : tep) {
                 Web.service(request).attachFile(Web.session(request), J.obj("contextType", KEM_TEP.get(action), "contextId", id,
                     "name", t.ten(), "contentBase64", Base64.getEncoder().encodeToString(t.noiDung())));
@@ -85,16 +92,15 @@ public final class WorkflowServlet extends HttpServlet {
         }
     }
 
-    // Tạo mới không ghi đè của ai nên dùng phiên bản hiện tại; người khác vừa lưu xen vào thì thử lại
-    private static JsonObject luu(HttpServletRequest request, Form form, String action, List<?> args) throws Exception {
-        boolean taoMoi = KEM_TEP.containsKey(action) && !action.equals("updateEvent");
+    // phienBan trống: lấy phiên bản mới nhất và thử lại khi trùng lúc với người khác
+    private static JsonObject luu(HttpServletRequest request, String action, List<?> args, String commandId, String phienBan) throws Exception {
         for (int lan = 1; ; lan++) {
-            String version = taoMoi ? J.s(Web.service(request).workspaceResult(Web.session(request)), "version") : form.version();
+            String version = phienBan.isEmpty() ? J.s(Web.service(request).workspaceResult(Web.session(request)), "version") : phienBan;
             try {
                 return Web.service(request).command(Web.session(request), J.obj(
-                    "action", action, "args", args, "expectedVersion", version, "commandId", form.text("commandId")));
+                    "action", action, "args", args, "expectedVersion", version, "commandId", commandId));
             } catch (ApiError failure) {
-                if (!taoMoi || lan == 3 || !failure.code().equals("VERSION_CONFLICT")) throw failure;
+                if (!phienBan.isEmpty() || lan == 3 || !failure.code().equals("VERSION_CONFLICT")) throw failure;
             }
         }
     }
@@ -152,7 +158,8 @@ public final class WorkflowServlet extends HttpServlet {
             case "addComment" -> List.of(id, form.text("comment"));
             case "setTaskReminder" -> List.of(id, form.reminder());
             case "markRead", "markDocSeen", "eventRead" -> List.of(id);
-            case "markAllRead" -> List.of();
+            case "markAllRead", "logoutOthers" -> List.of();
+            case "urgeTask" -> List.of(id, form.text("note"));
             case "createEvent" -> List.of(form.event());
             case "updateEvent" -> List.of(id, form.event(), form.text("reason"));
             case "respond" -> List.of(id, form.text("response"), form.text("reason"));
@@ -205,7 +212,7 @@ public final class WorkflowServlet extends HttpServlet {
             case "createEvent", "updateEvent", "eventRead", "respond", "cancelEvent" ->
                 "/lich/chi-tiet?id=" + Web.urlPart(id);
             case "markRead", "markAllRead" -> "/thong-bao";
-            case "createGrant", "revokeGrant", "revokeSession" -> "/uy-quyen";
+            case "createGrant", "revokeGrant", "revokeSession", "logoutOthers" -> "/uy-quyen";
             case "cancelInvitation", "reactivate" -> "/can-bo";
             case "confirmHandover" -> "/ban-giao";
             case "communeDecide", "revokeSupport" -> "/ho-tro";
@@ -223,7 +230,7 @@ public final class WorkflowServlet extends HttpServlet {
     private record Form(HttpServletRequest request) {
         String text(String field) {
             String value = Web.text(request, field);
-            J.check(value.length() <= 10_000, 400, "VALIDATION", "Nội dung quá dài.");
+            J.check(value.length() <= (field.equals("body") ? 20_000 : 10_000), 400, "VALIDATION", "Nội dung quá dài.");
             return value;
         }
 
@@ -337,7 +344,8 @@ public final class WorkflowServlet extends HttpServlet {
         JsonObject outgoing() {
             return J.obj("id", text("id"), "title", text("title"), "type", text("type"), "date", text("date"),
                 "to", text("to"), "summary", text("summary"), "body", text("body"),
-                "dept", text("dept"), "approver", text("approver"));
+                "dept", text("dept"), "approver", text("approver"), "urgency", text("urgency"),
+                "kinhGui", text("kinhGui"), "thamQuyen", text("thamQuyen"));
         }
     }
 }

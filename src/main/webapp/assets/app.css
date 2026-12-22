@@ -207,6 +207,15 @@ kbd{padding:1px 6px;border:1px solid var(--ke-nut);border-radius:4px;background:
 .callout{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:6px;background:var(--vang-nhat);color:var(--ink);font-size:14.5px}
 .callout .ic{margin-top:2px}
 .callout.bad{background:var(--do-nhat)}
+/* Nhắc khẩn: đỏ, chữ trắng, chỉ dùng cho việc bị nhắc khẩn */
+.callout.khan{align-items:center;border:1px solid #B3261E;background:var(--do-nhat)}
+.callout.khan>.ic{color:var(--do)}
+.callout.khan>span{flex:1;min-width:0}
+.callout.khan small{display:block;color:var(--chu-2);font-size:14px}
+.st-khan{background:#B3261E;color:#fff}
+.btn.btn-khan{border-color:#B3261E;background:#B3261E;color:#fff}
+.btn.btn-khan:hover{background:#96201A}
+.hai-nut{display:flex;flex-wrap:wrap;gap:8px}
 .callout.info{background:var(--nhat)}
 .callout.ok{background:var(--ngoc-nhat)}
 

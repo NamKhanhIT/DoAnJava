@@ -60,6 +60,7 @@ final class EmailCheck {
             String uid = J.s(u, "id");
             JsonObject check = J.o(J.o(s.state(), "emailChecks"), uid);
             J.check(usable(check), 400, "INVALID_OTP", "Mã đã hết hạn hoặc nhập sai quá 5 lần. Hãy gửi lại mã.");
+            J.check(code.trim().matches("[0-9]{6}"), 400, "VALIDATION", "Mã gồm đúng 6 chữ số.");
             JsonObject backup = s.state().deepCopy();
             try {
                 if (!J.constant(J.s(check, "hash"), J.sha(uid + ":" + code.trim()))) {
@@ -101,7 +102,9 @@ final class EmailCheck {
             s.mail().send(to, code + " là " + subject.toLowerCase(Locale.ROOT) + " của bạn", "Mã của bạn là " + code + ", dùng được trong " + minutes
                 + " phút.\nKhông đưa mã này cho bất kỳ ai, kể cả người của bộ phận hỗ trợ.", MauThu.ma(subject, code, minutes, s.mail().logo()));
         } catch (IOException failure) {
-            throw new ApiError(502, "MAIL_FAILED", "Chưa gửi được thư. Hãy thử lại sau ít phút.");
+            // Chạy trên máy thì nói rõ cần sửa gì, bản dùng chung chỉ ghi vào nhật ký máy chủ
+            System.getLogger("doan").log(System.Logger.Level.WARNING, "Chưa gửi được thư: " + failure.getMessage());
+            throw new ApiError(502, "MAIL_FAILED", s.isShared() ? "Chưa gửi được thư. Hãy thử lại sau ít phút." : "Chưa gửi được thư. " + failure.getMessage());
         }
     }
 

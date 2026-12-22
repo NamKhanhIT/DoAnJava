@@ -1,0 +1,211 @@
+[
+ {
+  "ma": "cv-chung",
+  "loai": "Công văn",
+  "ten": "Đề nghị, phối hợp",
+  "moTa": "Gửi cơ quan khác để đề nghị hoặc phối hợp một việc",
+  "title": "Phối hợp thực hiện …",
+  "kinhGui": "…",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Thực hiện Kế hoạch số …/KH-UBND ngày … tháng … năm … của Ủy ban nhân dân {XA} về …, Ủy ban nhân dân {XA} đề nghị … phối hợp thực hiện một số nội dung sau:\n1. Nội dung phối hợp\n…\n2. Thời gian thực hiện\nTừ ngày … đến ngày ….\n3. Đầu mối liên hệ\nĐồng chí …, chức vụ …, số điện thoại ….\nỦy ban nhân dân {XA} đề nghị … quan tâm phối hợp./."
+ },
+ {
+  "ma": "cv-traloi",
+  "loai": "Công văn",
+  "ten": "Trả lời văn bản",
+  "moTa": "Phúc đáp công văn của cơ quan khác",
+  "title": "Trả lời …",
+  "kinhGui": "…",
+  "to": "Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Ủy ban nhân dân {XA} nhận được {VANBAN}. Sau khi xem xét, Ủy ban nhân dân {XA} có ý kiến như sau:\n1. …\n2. …\nỦy ban nhân dân {XA} trả lời để … biết, tổng hợp./."
+ },
+ {
+  "ma": "cv-dondoc",
+  "loai": "Công văn",
+  "ten": "Đôn đốc thực hiện",
+  "moTa": "Nhắc các đơn vị nhiệm vụ sắp đến hạn hoặc đã trễ hạn",
+  "title": "Đôn đốc thực hiện …",
+  "kinhGui": "Các phòng, trung tâm thuộc UBND xã",
+  "to": "Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Ngày … tháng … năm …, Ủy ban nhân dân {XA} đã giao các phòng, trung tâm thực hiện … tại Văn bản số …. Đến nay còn một số đơn vị chưa hoàn thành.\nĐể bảo đảm tiến độ, Ủy ban nhân dân {XA} yêu cầu:\n1. Các đơn vị chưa hoàn thành khẩn trương thực hiện, gửi kết quả trước ngày ….\n2. Văn phòng HĐND và UBND theo dõi, tổng hợp, báo cáo Chủ tịch Ủy ban nhân dân xã trước ngày ….\nYêu cầu Trưởng các phòng, Giám đốc các trung tâm nghiêm túc thực hiện./."
+ },
+ {
+  "ma": "bc-thang",
+  "loai": "Báo cáo",
+  "ten": "Báo cáo công tác định kỳ",
+  "moTa": "Kết quả tháng, quý và nhiệm vụ kỳ tới",
+  "title": "Kết quả công tác tháng … và nhiệm vụ trọng tâm tháng …",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã; Các phòng, trung tâm thuộc UBND xã",
+  "thamQuyen": "",
+  "body": "I. KẾT QUẢ THỰC HIỆN NHIỆM VỤ\n1. Công tác chỉ đạo, điều hành\n…\n2. Kết quả thực hiện các chỉ tiêu, nhiệm vụ\n| TT | Nhiệm vụ | Kế hoạch | Kết quả | Tỷ lệ |\n| 1 | … | … | … | … |\n| 2 | … | … | … | … |\n3. Kết quả trên từng lĩnh vực\na) Lĩnh vực kinh tế: …\nb) Lĩnh vực văn hóa, xã hội: …\nc) Quốc phòng, an ninh: …\nII. TỒN TẠI, HẠN CHẾ VÀ NGUYÊN NHÂN\n1. Tồn tại, hạn chế\n…\n2. Nguyên nhân\n…\nIII. NHIỆM VỤ TRỌNG TÂM THỜI GIAN TỚI\n1. …\n2. …\nIV. KIẾN NGHỊ, ĐỀ XUẤT\n…\nTrên đây là báo cáo của Ủy ban nhân dân {XA}./."
+ },
+ {
+  "ma": "bc-nhiemvu",
+  "loai": "Báo cáo",
+  "ten": "Báo cáo kết quả một nhiệm vụ",
+  "moTa": "Báo cáo cấp trên về việc đã được giao",
+  "title": "Kết quả thực hiện …",
+  "kinhGui": "…",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Thực hiện Văn bản số … ngày … tháng … năm … của … về …, Ủy ban nhân dân {XA} báo cáo kết quả như sau:\n1. Công tác triển khai\n…\n2. Kết quả đạt được\n…\n3. Khó khăn, vướng mắc\n…\n4. Kiến nghị, đề xuất\n…\nỦy ban nhân dân {XA} báo cáo để … theo dõi, chỉ đạo./."
+ },
+ {
+  "ma": "kh-chung",
+  "loai": "Kế hoạch",
+  "ten": "Kế hoạch triển khai",
+  "moTa": "Có mục đích, nội dung, bảng phân công và kinh phí",
+  "title": "Triển khai … trên địa bàn {XA} năm {NAM}",
+  "kinhGui": "",
+  "to": "UBND tỉnh {TINH}; Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã; Các phòng, trung tâm thuộc UBND xã; Các thôn, xóm",
+  "thamQuyen": "",
+  "body": "Căn cứ Luật Tổ chức chính quyền địa phương ngày 16 tháng 6 năm 2025;\nCăn cứ … ngày … tháng … năm … của … về ….\nỦy ban nhân dân {XA} xây dựng Kế hoạch triển khai … như sau:\nI. MỤC ĐÍCH, YÊU CẦU\n1. Mục đích\n…\n2. Yêu cầu\n…\nII. NỘI DUNG THỰC HIỆN\n1. …\n2. …\nIII. PHÂN CÔNG VÀ TIẾN ĐỘ\n| TT | Nội dung công việc | Đơn vị chủ trì | Đơn vị phối hợp | Thời hạn |\n| 1 | … | … | … | … |\n| 2 | … | … | … | … |\nIV. KINH PHÍ THỰC HIỆN\n…\nV. TỔ CHỨC THỰC HIỆN\n1. Phòng … chủ trì, theo dõi, đôn đốc việc thực hiện Kế hoạch này.\n2. Các phòng, trung tâm và các thôn, xóm căn cứ nhiệm vụ được giao tổ chức thực hiện, báo cáo kết quả trước ngày ….\nTrong quá trình thực hiện, nếu có vướng mắc, các đơn vị phản ánh về Phòng … để tổng hợp, báo cáo Ủy ban nhân dân xã xem xét, giải quyết./."
+ },
+ {
+  "ma": "ttr-pheduyet",
+  "loai": "Tờ trình",
+  "ten": "Trình phê duyệt",
+  "moTa": "Đề nghị cấp có thẩm quyền xem xét, phê duyệt",
+  "title": "Đề nghị phê duyệt …",
+  "kinhGui": "…",
+  "to": "Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Căn cứ …;\nCăn cứ ….\nỦy ban nhân dân {XA} kính trình … xem xét, phê duyệt … với các nội dung chủ yếu sau:\n1. Sự cần thiết\n…\n2. Nội dung đề nghị phê duyệt\n…\n3. Kinh phí và nguồn kinh phí\n…\n4. Thời gian thực hiện\n…\nỦy ban nhân dân {XA} kính trình … xem xét, quyết định./."
+ },
+ {
+  "ma": "tb-ketluan",
+  "loai": "Thông báo",
+  "ten": "Thông báo kết luận cuộc họp",
+  "moTa": "Ghi ý kiến kết luận của người chủ trì và nhiệm vụ đã giao",
+  "title": "Kết luận của Chủ tịch Ủy ban nhân dân xã tại cuộc họp …",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã; Các phòng, trung tâm thuộc UBND xã",
+  "thamQuyen": "",
+  "body": "Ngày … tháng … năm …, tại …, đồng chí … chủ trì cuộc họp về …. Tham dự có ….\nSau khi nghe … báo cáo và ý kiến của các đại biểu, đồng chí … kết luận như sau:\n1. Đánh giá chung\n…\n2. Nhiệm vụ trong thời gian tới\n| TT | Nhiệm vụ | Đơn vị chủ trì | Đơn vị phối hợp | Thời hạn |\n| 1 | … | … | … | … |\n| 2 | … | … | … | … |\n3. Văn phòng HĐND và UBND theo dõi, đôn đốc việc thực hiện Thông báo này, báo cáo Chủ tịch Ủy ban nhân dân xã.\nỦy ban nhân dân {XA} thông báo để các đơn vị biết, thực hiện./."
+ },
+ {
+  "ma": "tb-chung",
+  "loai": "Thông báo",
+  "ten": "Thông báo cho người dân, đơn vị",
+  "moTa": "Báo một việc cần biết và cần làm",
+  "title": "Về việc …",
+  "kinhGui": "",
+  "to": "Các phòng, trung tâm thuộc UBND xã; Các thôn, xóm",
+  "thamQuyen": "",
+  "body": "Thực hiện …, Ủy ban nhân dân {XA} thông báo như sau:\n1. Nội dung\n…\n2. Đối tượng\n…\n3. Thời gian, địa điểm\n…\nỦy ban nhân dân {XA} thông báo để các đơn vị và Nhân dân biết, thực hiện./."
+ },
+ {
+  "ma": "gm-hop",
+  "loai": "Giấy mời",
+  "ten": "Mời họp",
+  "moTa": "Có người mời, thời gian, địa điểm theo mẫu 1.7",
+  "title": "Dự họp …",
+  "kinhGui": "",
+  "to": "Như thành phần mời; Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "",
+  "body": "Ủy ban nhân dân {XA} trân trọng kính mời: …\nTới dự: …\nChủ trì: …\nThời gian: … giờ … phút, ngày … tháng … năm ….\nĐịa điểm: ….\nĐề nghị các đại biểu chuẩn bị … và đến dự họp đúng thời gian, thành phần./."
+ },
+ {
+  "ma": "qd-to",
+  "loai": "Quyết định",
+  "ten": "Thành lập tổ, ban",
+  "moTa": "Quyết định quy định trực tiếp theo mẫu 1.2",
+  "title": "Về việc thành lập Tổ …",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã",
+  "thamQuyen": "CT",
+  "body": "Căn cứ Luật Tổ chức chính quyền địa phương ngày 16 tháng 6 năm 2025;\nCăn cứ …;\nTheo đề nghị của Trưởng phòng ….\nQUYẾT ĐỊNH:\nĐiều 1. Thành lập Tổ …, gồm các ông, bà có tên sau:\n| TT | Họ và tên | Chức vụ | Nhiệm vụ |\n| 1 | … | … | Tổ trưởng |\n| 2 | … | … | Thành viên |\nĐiều 2. Tổ … có nhiệm vụ:\n1. …\n2. …\nTổ … tự giải thể sau khi hoàn thành nhiệm vụ.\nĐiều 3. Quyết định này có hiệu lực kể từ ngày ký.\nĐiều 4. Chánh Văn phòng HĐND và UBND, Trưởng phòng …, Thủ trưởng các đơn vị có liên quan và các ông, bà có tên tại Điều 1 chịu trách nhiệm thi hành Quyết định này./."
+ },
+ {
+  "ma": "qd-banhanh",
+  "loai": "Quyết định",
+  "ten": "Ban hành văn bản kèm theo",
+  "moTa": "Quyết định quy định gián tiếp theo mẫu 1.3",
+  "title": "Ban hành Quy chế …",
+  "kinhGui": "",
+  "to": "UBND tỉnh {TINH}; Đảng ủy, HĐND xã",
+  "thamQuyen": "",
+  "body": "Căn cứ Luật Tổ chức chính quyền địa phương ngày 16 tháng 6 năm 2025;\nCăn cứ …;\nTheo đề nghị của Trưởng phòng ….\nQUYẾT ĐỊNH:\nĐiều 1. Ban hành kèm theo Quyết định này Quy chế ….\nĐiều 2. Quyết định này có hiệu lực kể từ ngày ký.\nĐiều 3. Chánh Văn phòng HĐND và UBND, Trưởng các phòng, Giám đốc các trung tâm và các tổ chức, cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này./."
+ },
+ {
+  "ma": "pa-chung",
+  "loai": "Phương án",
+  "ten": "Phương án ứng phó, tổ chức",
+  "moTa": "Tình huống, lực lượng, phương tiện và phân công",
+  "title": "Phòng, chống … trên địa bàn {XA} năm {NAM}",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã; Các phòng, trung tâm thuộc UBND xã; Các thôn, xóm",
+  "thamQuyen": "",
+  "body": "I. ĐẶC ĐIỂM TÌNH HÌNH\n…\nII. TÌNH HUỐNG VÀ BIỆN PHÁP XỬ LÝ\n1. Tình huống …\na) Dấu hiệu: …\nb) Biện pháp: …\nIII. LỰC LƯỢNG, PHƯƠNG TIỆN\n| TT | Lực lượng, phương tiện | Số lượng | Đơn vị quản lý |\n| 1 | … | … | … |\nIV. TỔ CHỨC THỰC HIỆN\n…\nYêu cầu các đơn vị nghiêm túc thực hiện Phương án này./."
+ },
+ {
+  "ma": "ctr-congtac",
+  "loai": "Chương trình",
+  "ten": "Chương trình công tác",
+  "moTa": "Lịch các việc trọng tâm trong tháng, quý, năm",
+  "title": "Công tác … của Ủy ban nhân dân {XA}",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã; Các phòng, trung tâm thuộc UBND xã",
+  "thamQuyen": "",
+  "body": "I. NHIỆM VỤ TRỌNG TÂM\n…\nII. NỘI DUNG CỤ THỂ\n| TT | Nội dung | Đơn vị thực hiện | Người chỉ đạo | Thời gian |\n| 1 | … | … | … | … |\n| 2 | … | … | … | … |\nIII. TỔ CHỨC THỰC HIỆN\nCác phòng, trung tâm căn cứ Chương trình này chủ động thực hiện, báo cáo kết quả về Văn phòng HĐND và UBND trước ngày …./."
+ },
+ {
+  "ma": "hd-chung",
+  "loai": "Hướng dẫn",
+  "ten": "Hướng dẫn thực hiện",
+  "moTa": "Giải thích cách làm một việc cho đơn vị, thôn, xóm",
+  "title": "Thực hiện …",
+  "kinhGui": "",
+  "to": "Các phòng, trung tâm thuộc UBND xã; Các thôn, xóm",
+  "thamQuyen": "",
+  "body": "Thực hiện …, Ủy ban nhân dân {XA} hướng dẫn như sau:\n1. Đối tượng, phạm vi áp dụng\n…\n2. Hồ sơ, trình tự thực hiện\na) Bước 1: …\nb) Bước 2: …\n3. Thời hạn\n…\nTrong quá trình thực hiện, nếu có vướng mắc, đề nghị liên hệ … để được hướng dẫn./."
+ },
+ {
+  "ma": "ct-chung",
+  "loai": "Chỉ thị",
+  "ten": "Chỉ thị tăng cường",
+  "moTa": "Chủ tịch yêu cầu các đơn vị tăng cường một lĩnh vực",
+  "title": "Về việc tăng cường …",
+  "kinhGui": "",
+  "to": "UBND tỉnh {TINH}; Đảng ủy, HĐND xã; Các phòng, trung tâm thuộc UBND xã; Các thôn, xóm",
+  "thamQuyen": "CT",
+  "body": "Thời gian qua, công tác … trên địa bàn {XA} đã đạt được một số kết quả. Tuy nhiên, …\nĐể khắc phục những hạn chế trên, Chủ tịch Ủy ban nhân dân {XA} yêu cầu:\n1. Trưởng các phòng, Giám đốc các trung tâm\n…\n2. Trưởng các thôn, xóm\n…\n3. Văn phòng HĐND và UBND theo dõi, đôn đốc, báo cáo Chủ tịch Ủy ban nhân dân xã kết quả thực hiện Chỉ thị này./."
+ },
+ {
+  "ma": "cd-khan",
+  "loai": "Công điện",
+  "ten": "Công điện khẩn",
+  "moTa": "Chỉ đạo ngay khi có thiên tai, sự cố",
+  "title": "Về việc tập trung ứng phó …",
+  "kinhGui": "",
+  "to": "Đảng ủy, HĐND xã; Chủ tịch, các Phó Chủ tịch UBND xã",
+  "thamQuyen": "CT",
+  "body": "**CHỦ TỊCH ỦY BAN NHÂN DÂN {XAHOA} ĐIỆN:**\n- Trưởng các phòng, Giám đốc các trung tâm thuộc UBND xã;\n- Trưởng các thôn, xóm.\nTheo bản tin của …, ….\nĐể chủ động ứng phó, Chủ tịch Ủy ban nhân dân {XA} yêu cầu:\n1. …\n2. …\nYêu cầu các đơn vị thực hiện ngay, báo cáo về Văn phòng HĐND và UBND trước … giờ ngày …./."
+ },
+ {
+  "ma": "ggt-chung",
+  "loai": "Giấy giới thiệu",
+  "ten": "Giới thiệu cán bộ",
+  "moTa": "Cử cán bộ đến cơ quan khác làm việc, theo mẫu 1.8",
+  "title": "Cử cán bộ đến làm việc",
+  "kinhGui": "",
+  "to": "",
+  "thamQuyen": "",
+  "body": "Ủy ban nhân dân {XA} trân trọng giới thiệu:\nÔng (bà): …\nChức vụ: …\nĐược cử đến: …\nVề việc: …\nĐề nghị Quý cơ quan tạo điều kiện để ông (bà) có tên ở trên hoàn thành nhiệm vụ.\nGiấy này có giá trị đến hết ngày …./."
+ },
+ {
+  "ma": "bb-hop",
+  "loai": "Biên bản",
+  "ten": "Biên bản cuộc họp",
+  "moTa": "Ghi diễn biến và kết luận, theo mẫu 1.9",
+  "title": "Họp …",
+  "kinhGui": "",
+  "to": "Các thành phần tham dự",
+  "thamQuyen": "",
+  "body": "Thời gian bắt đầu: … giờ …, ngày … tháng … năm ….\nĐịa điểm: ….\nThành phần tham dự: ….\nChủ trì (chủ tọa): …\nThư ký (người ghi biên bản): …\nNội dung:\n1. …\n2. Ý kiến thảo luận\n…\n3. Kết luận của chủ trì\n…\nCuộc họp kết thúc vào … giờ …, ngày … tháng … năm …./."
+ }
+]
