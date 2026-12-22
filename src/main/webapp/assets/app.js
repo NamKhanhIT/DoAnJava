@@ -30,7 +30,7 @@
       const box = document.querySelector('[data-hotkey="/"]');
       if (box) { event.preventDefault(); box.focus(); }
     }
-    if (event.key === 'Escape') { setDrawer(false); closeFlyouts(); closeActivePicker(true); }
+    if (event.key === 'Escape') { setDrawer(false); closeActivePicker(true); }
   });
 
   // Hỏi lại trước thao tác khó hoàn tác và kiểm tra tối thiểu khi lưu bản nháp.
@@ -83,44 +83,42 @@
   document.querySelectorAll('[data-autosubmit] select').forEach((select) => {
     select.addEventListener('change', () => select.form.requestSubmit());
   });
-  // Menu chia nhóm (Đợt 0). Nhóm là <details> nên vẫn mở được khi tắt JavaScript.
-  // Nhớ menu thu gọn và các nhóm đang mở trên máy này; khi thu gọn, nhóm mở thành bảng nổi.
+  // Menu chia nhóm. Nhóm là <details> nên vẫn mở được khi tắt JavaScript.
+  // Nhớ trên máy này: menu có thu gọn không, nhóm nào đang mở. Đang thu gọn mà bấm một nhóm thì menu mở rộng ra.
   const store = {
     get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* chế độ riêng tư */ } },
   };
-  const groups = [...document.querySelectorAll('.menu .grp')];
+  const root = document.documentElement;
   const fold = document.querySelector('[data-fold]');
-  function closeFlyouts(except) {
-    if (!shell?.classList.contains('mini')) return;
-    groups.forEach((g) => { const d = g.querySelector('details'); if (d && d !== except) d.open = false; });
-  }
+  const isMini = () => root.classList.contains('mini') && window.matchMedia('(min-width: 761px)').matches;
   function setMini(mini) {
-    shell?.classList.toggle('mini', mini);
-    if (fold) {
-      const label = mini ? 'Mở rộng menu' : 'Thu gọn menu';
-      fold.setAttribute('aria-expanded', String(!mini));
-      fold.setAttribute('aria-label', label);
-      fold.title = label;
-    }
-    if (mini) closeFlyouts();
+    const label = mini ? 'Mở rộng menu' : 'Thu gọn menu';
+    root.classList.toggle('mini', mini);
+    store.set('menuMini', mini);
+    fold.setAttribute('aria-expanded', String(!mini));
+    fold.setAttribute('aria-label', label);
+    fold.title = label;
   }
-  if (shell && groups.length) {
+  if (fold) {
     const opened = new Set(store.get('menuOpen', []));
-    groups.forEach((g) => {
-      const d = g.querySelector('details');
-      if (opened.has(g.dataset.group)) d.open = true;
-      d.addEventListener('toggle', () => {
-        if (shell.classList.contains('mini')) { if (d.open) closeFlyouts(d); return; }
+    document.querySelectorAll('.menu .grp').forEach((group) => {
+      const details = group.querySelector('details');
+      if (opened.has(group.dataset.group)) details.open = true;
+      details.querySelector('summary').addEventListener('click', (event) => {
+        if (!isMini()) return;
+        event.preventDefault();
+        setMini(false);
+        details.open = true;
+      });
+      details.addEventListener('toggle', () => {
         const keys = new Set(store.get('menuOpen', []));
-        if (d.open) keys.add(g.dataset.group); else keys.delete(g.dataset.group);
+        if (details.open) keys.add(group.dataset.group); else keys.delete(group.dataset.group);
         store.set('menuOpen', [...keys]);
       });
     });
-    // Thu gọn chỉ áp dụng trên màn rộng; trên điện thoại menu là ngăn kéo đầy đủ.
-    setMini(store.get('menuMini', false) === true && window.matchMedia('(min-width: 768px)').matches);
-    fold?.addEventListener('click', () => { const mini = !shell.classList.contains('mini'); store.set('menuMini', mini); setMini(mini); });
-    document.addEventListener('click', (event) => { if (!event.target.closest('.menu .grp')) closeFlyouts(); });
+    if (isMini()) setMini(true);
+    fold.addEventListener('click', () => setMini(!isMini()));
   }
 
   // Nền trống đồng xoay: tự tạm dừng khi ẩn tab hoặc cuộn ra khỏi màn hình, và cho phép tự dừng/chạy lại (WCAG 2.2.2).
@@ -337,7 +335,7 @@
     targets.forEach((item) => observer.observe(item.el));
   });
 
-  // Hộp chọn ngày, ngày giờ và giờ bật lên: nền xanh lam sẫm nổi bật, giữ nguyên input gốc để kiểm tra hợp lệ và gửi biểu mẫu.
+  // Hộp chọn ngày, ngày giờ và giờ bật lên: giữ nguyên input gốc để kiểm tra hợp lệ và gửi biểu mẫu.
   const dateTimeInputs = [...document.querySelectorAll('input[type="date"], input[type="datetime-local"], input[type="time"]')];
   if (dateTimeInputs.length) {
     const SVG_NS = 'http://www.w3.org/2000/svg';

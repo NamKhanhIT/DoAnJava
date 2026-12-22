@@ -1,0 +1,2 @@
+<%-- Tên phần mềm, đổi ở một chỗ này là các trang đổi theo. --%>
+<c:set var="tenPhanMem" value="Hành chính số" scope="request"/>

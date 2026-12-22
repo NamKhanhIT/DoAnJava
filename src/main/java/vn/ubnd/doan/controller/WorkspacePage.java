@@ -113,8 +113,11 @@ final class WorkspacePage {
         request.setAttribute("isAdmin", admin);
         request.setAttribute("isLeader", leader);
         request.setAttribute("navCurrent", navCurrent);
+        long docsOut = Views.rows(J.a(workspace, "docs")).stream()
+            .filter(doc -> J.s(doc, "dir").equals("out") && J.s(doc, "status").equals("Chờ trình duyệt")
+                && J.b(service.documentActions(session, doc), "mayReview")).count();
         request.setAttribute("menu", Nav.build(workspace, account, navCurrent,
-            service.may(session, "docImport", null), leader, time));
+            service.may(session, "docImport", null), leader, docsOut, time));
         request.setAttribute("tenant", Views.tenant(workspace, account));
         request.setAttribute("canRegrant", !admin && service.may(session, "regrant", null));
         return new Context(service, session, workspace, account, uid, time, people, tasks, admin, leader);

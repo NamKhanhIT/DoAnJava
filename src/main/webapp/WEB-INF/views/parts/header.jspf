@@ -3,33 +3,50 @@
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <%@ taglib prefix="ui" uri="urn:doan:ui" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<%@ include file="ten.jspf" %>
 <!doctype html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#12245A">
+    <meta name="theme-color" content="#2A5480">
     <c:set var="resolvedTitle" value="${empty pageTitle ? 'Giới thiệu' : pageTitle}"/>
-    <c:set var="metaDesc" value="${empty pageDescription ? 'Phần mềm Quản lý công vụ do Nguyễn Nam Khánh phát triển, định hướng triển khai quản lý văn bản, công việc và lịch công tác cho các đơn vị cấp xã.' : pageDescription}"/>
+    <c:set var="metaDesc" value="${empty pageDescription ? 'Phần mềm quản lý công việc, văn bản và lịch công tác cho UBND xã, phường, do Nguyễn Nam Khánh phát triển.' : pageDescription}"/>
     <meta name="description" content="<c:out value='${metaDesc}'/>">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="vi_VN">
-    <meta property="og:title" content="<c:out value='${resolvedTitle}'/> · Phần mềm Quản lý công vụ">
+    <meta property="og:title" content="<c:out value='${resolvedTitle}'/> · ${tenPhanMem}">
     <meta property="og:description" content="<c:out value='${metaDesc}'/>">
-    <title><c:out value="${resolvedTitle}"/> · Phần mềm Quản lý công vụ</title>
-    <link rel="preload" href="<c:url value='/assets/fonts/source-sans-3-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=2026121509'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=2026121509'/>">
-    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=2026122102'/>">
-    <c:if test="${publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/cong-khai.css?v=2026121509'/>"></c:if>
-    <c:if test="${empty menu and not publicPage}"><link rel="stylesheet" href="<c:url value='/assets/css/dang-nhap.css?v=2026121509'/>"></c:if>
-    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=9'/>">
-    <c:if test="${requestScope.prefs ne null}"><link rel="stylesheet" href="<c:url value='/assets/css/cai-dat.css?v=3'/>"></c:if>
-    <c:if test="${section eq 'assistant'}"><link rel="stylesheet" href="<c:url value='/assets/css/tro-ly.css?v=2026121705'/>"></c:if>
-    <%-- Nền tối, cỡ chữ chỉ dành cho trang sau đăng nhập; trang công khai và đăng nhập có bảng màu riêng. --%>
-    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=2026121509'/>"></script></c:if>
-    <script src="<c:url value='/assets/tien-ich.js?v=9'/>" defer></script>
-    <script src="<c:url value='/assets/app.js?v=2026122101'/>" defer></script>
+    <title><c:out value="${resolvedTitle}"/> · ${tenPhanMem}</title>
+    <link rel="icon" href="<c:url value='/assets/img/logo-nho.webp'/>" type="image/webp">
+    <link rel="preload" href="<c:url value='/assets/fonts/radio-canada-vietnamese.woff2'/>" as="font" type="font/woff2" crossorigin>
+    <%-- v: tăng số này mỗi khi sửa CSS hoặc JS để trình duyệt tải bản mới. --%>
+    <c:set var="v" value="2026122204"/>
+    <link rel="stylesheet" href="<c:url value='/assets/css/fonts.css?v=${v}'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/khung.css?v=${v}'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/app.css?v=${v}'/>">
+    <link rel="stylesheet" href="<c:url value='/assets/css/tien-ich.css?v=${v}'/>">
+    <%-- Mỗi nhóm trang một tệp CSS riêng. --%>
+    <c:choose>
+        <c:when test="${publicPage}"><c:set var="cssTrang" value="cong-khai"/></c:when>
+        <c:when test="${empty menu}"><c:set var="cssTrang" value="dang-nhap"/></c:when>
+        <c:when test="${section eq 'tasks' or section eq 'approvals'}"><c:set var="cssTrang" value="cong-viec"/></c:when>
+        <c:when test="${section eq 'docs'}"><c:set var="cssTrang" value="van-ban,bang-nhap"/></c:when>
+        <c:when test="${section eq 'calendar'}"><c:set var="cssTrang" value="lich,bang-nhap"/></c:when>
+        <c:when test="${section eq 'report'}"><c:set var="cssTrang" value="bao-cao"/></c:when>
+        <c:when test="${section eq 'admin'}"><c:set var="cssTrang" value="quan-tri"/></c:when>
+        <c:when test="${section eq 'assistant'}"><c:set var="cssTrang" value="tro-ly"/></c:when>
+        <c:when test="${section eq 'settings'}"><c:set var="cssTrang" value="dieu-hanh,cai-dat"/></c:when>
+        <c:when test="${section eq 'staff' or section eq 'access' or section eq 'handover' or section eq 'profile' or section eq 'guide'}"><c:set var="cssTrang" value="dieu-hanh"/></c:when>
+        <c:otherwise><c:set var="cssTrang" value="tong-quan"/></c:otherwise>
+    </c:choose>
+    <c:forTokens var="css" items="${cssTrang}" delims=",">
+    <link rel="stylesheet" href="<c:url value='/assets/css/${css}.css?v=${v}'/>"></c:forTokens>
+    <%-- Nền tối, cỡ chữ, menu thu gọn chỉ dành cho trang sau đăng nhập. --%>
+    <c:if test="${not empty menu}"><script src="<c:url value='/assets/giao-dien.js?v=${v}'/>"></script></c:if>
+    <script src="<c:url value='/assets/tien-ich.js?v=${v}'/>" defer></script>
+    <script src="<c:url value='/assets/app.js?v=${v}'/>" defer></script>
+    <c:if test="${not empty menu and not isAdmin and section ne 'assistant'}"><script src="<c:url value='/assets/robot.js?v=${v}'/>" defer></script></c:if>
 </head>
 <body>
 <c:if test="${not empty successMessage}">
@@ -40,72 +57,76 @@
 </c:if>
 <%@ include file="icons.jspf" %>
 <a class="skip" href="#noi-dung">Đến nội dung</a>
-<c:choose><c:when test="${not empty menu}">
+<c:choose><c:when test="${not empty menu and isAdmin}">
+<div class="qt-khung" id="shell">
+    <header class="qt-top"><div class="qt-in">
+        <a class="qt-ten" href="<c:url value='/quan-tri'/>"><span><img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="" width="45" height="30"></span>Quản trị nền tảng</a>
+        <nav aria-label="Khu quản trị">
+        <c:forEach var="i" items="${menu.groups()[0].items()}">
+            <a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><c:out value="${i.label()}"/></a>
+        </c:forEach>
+        </nav>
+        <div class="qt-nguoi"><span><c:out value="${account.name}"/></span>
+            <form method="post" action="<c:url value='/dang-xuat'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
+                <button type="submit" aria-label="Đăng xuất" title="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg></button></form>
+        </div>
+    </div></header>
+    <div class="app-main">
+        <main id="noi-dung" class="page" tabindex="-1">
+</c:when><c:when test="${not empty menu}">
 <div class="app" id="shell">
     <nav class="menu" id="menu" aria-label="Phân hệ">
+        <%-- Nút thu gọn/mở rộng menu; app.js đổi nhãn khi bấm và nhớ lựa chọn trên máy này. --%>
+        <button class="fold" type="button" data-fold aria-expanded="true" aria-controls="menu" aria-label="Thu gọn menu" title="Thu gọn menu">
+            <span><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></span></button>
         <div class="mhead">
             <a class="unit" href="<c:url value='/'/>">
-                <span><b><c:out value="${tenant.name}"/></b><small><c:out value="${tenant.province}"/></small></span>
+                <img src="<c:url value='/assets/img/logo-nho.webp'/>" alt="${tenPhanMem}" width="52" height="35">
+                <span class="lbl"><b title="<c:out value='${tenant.name}'/>"><c:out value="${tenant.name}"/></b><small><c:if test="${not fn:startsWith(tenant.province, 'Đơn vị') and not fn:startsWith(tenant.province, 'Tỉnh')}">Tỉnh </c:if><c:out value="${tenant.province}"/></small></span>
             </a>
-            <%-- Nút thu gọn/mở rộng menu; app.js đổi nhãn khi bấm và nhớ lựa chọn trên máy này. --%>
-            <button class="fold" type="button" data-fold aria-expanded="true" aria-controls="menu" aria-label="Thu gọn menu" title="Thu gọn menu">
-                <svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg></button>
+            <button class="close-btn" type="button" data-close-sidebar aria-label="Đóng menu"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
         </div>
-        <ul class="nav">
-        <c:forEach var="g" items="${menu.groups()}">
-            <c:choose><c:when test="${g.single()}">
-            <li><a class="top-a" href="<c:url value='${g.href()}'/>" <c:if test="${g.key() eq navCurrent}">aria-current="page"</c:if>>
-                <svg class="ic" aria-hidden="true"><use href="#${g.icon()}"/></svg><span class="lbl"><c:out value="${g.label()}"/></span></a></li>
-            </c:when><c:otherwise>
-            <li class="grp${g.open() ? ' here' : ''}" data-group="${g.key()}"><details<c:if test="${g.open()}"> open</c:if>>
-                <summary class="gbtn"><svg class="ic" aria-hidden="true"><use href="#${g.icon()}"/></svg><span class="lbl"><c:out value="${g.label()}"/></span>
-                    <c:if test="${g.count() gt 0}"><span class="c${g.hot() ? ' hot' : ''}" aria-label="${g.count()} mục cần xem"><c:out value="${g.count()}"/></span></c:if>
-                    <svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
-                <ul class="sub">
-                <c:forEach var="i" items="${g.items()}">
-                    <li><a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><span class="lbl"><c:out value="${i.label()}"/></span>
-                        <c:if test="${i.count() gt 0}"><span class="c${i.hot() ? ' hot' : ''}" aria-label="${i.count()} mục"><c:out value="${i.count()}"/></span></c:if></a></li>
-                </c:forEach>
-                </ul>
-                <div class="fly" role="group" aria-label="${g.label()}"><b><c:out value="${g.label()}"/></b><ul>
-                <c:forEach var="i" items="${g.items()}">
-                    <li><a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><c:out value="${i.label()}"/>
-                        <c:if test="${i.count() gt 0}"><span class="c${i.hot() ? ' hot' : ''}"><c:out value="${i.count()}"/></span></c:if></a></li>
-                </c:forEach>
-                </ul></div>
-            </details></li>
-            </c:otherwise></c:choose>
-        </c:forEach>
-        </ul>
-        <ul class="nav mfoot">
+        <div class="mid">
+            <div class="drum" aria-hidden="true"><img src="<c:url value='/assets/img/trong-dong-trang.webp'/>" alt="" width="480" height="480"></div>
+            <ul class="nav">
+            <c:forEach var="g" items="${menu.groups()}">
+                <li class="grp${g.open() ? ' here' : ''}" data-group="${g.key()}"><details<c:if test="${g.open()}"> open</c:if>>
+                    <summary class="gbtn" title="<c:out value='${g.label()}'/>"><svg class="ic" aria-hidden="true"><use href="#${g.icon()}"/></svg><span class="lbl"><c:out value="${g.label()}"/></span>
+                        <c:if test="${g.hotCount() gt 0}"><span class="c hot" aria-label="${g.hotCount()} mục cần xử lý">${g.hotCount()}</span></c:if>
+                        <svg class="ic chev" aria-hidden="true"><use href="#i-chev-down"/></svg></summary>
+                    <ul class="sub">
+                    <c:forEach var="i" items="${g.items()}">
+                        <li><a href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>><span class="lbl"><c:out value="${i.label()}"/></span>
+                            <c:if test="${i.count() gt 0}"><span class="c${i.hot() ? ' hot' : ''}" aria-label="${i.count()} mục">${i.count()}</span></c:if></a></li>
+                    </c:forEach>
+                    </ul>
+                </details></li>
+            </c:forEach>
+            </ul>
+        </div>
+        <ul class="mfoot">
         <c:forEach var="i" items="${menu.foot()}">
-            <li><a class="top-a" href="<c:url value='${i.href()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>>
-                <svg class="ic" aria-hidden="true"><use href="#${i.icon()}"/></svg><span class="lbl"><c:out value="${i.label()}"/></span>
-                <c:if test="${i.count() gt 0}"><span class="c" aria-label="${i.count()} mục"><c:out value="${i.count()}"/></span></c:if></a></li>
+            <li><a href="<c:url value='${i.href()}'/>" title="<c:out value='${i.label()}'/>" <c:if test="${i.key() eq navCurrent}">aria-current="page"</c:if>>
+                <svg class="ic" aria-hidden="true"><use href="#${i.icon()}"/></svg><span class="lbl"><c:out value="${i.label()}"/></span></a></li>
         </c:forEach>
-            <li><form method="post" action="<c:url value='/dang-xuat'/>"><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
-                <button class="out" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Đăng xuất</span></button></form></li>
+            <li><form method="post" action="<c:url value='/dang-xuat'/>" data-dang-xuat><input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
+                <button class="out" type="submit" title="Đăng xuất"><svg class="ic" aria-hidden="true"><use href="#i-logout"/></svg><span class="lbl">Đăng xuất</span></button></form></li>
         </ul>
     </nav>
     <div class="app-scrim" data-close-sidebar></div>
     <div class="app-main">
         <header class="topline">
             <button class="icon-btn drawer-btn" type="button" data-toggle-sidebar aria-controls="menu" aria-expanded="false" aria-label="Mở menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
-            <c:if test="${not isAdmin}">
             <form class="find" role="search" method="get" action="<c:url value='/tim-kiem'/>">
+                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
                 <label class="sr-only" for="global-q">Tìm việc, văn bản, lịch</label>
                 <input id="global-q" name="q" type="search" placeholder="Tìm công việc, văn bản, lịch" value="<c:out value='${query}'/>" minlength="2" maxlength="100" data-hotkey="/">
             </form>
-            </c:if>
             <div class="tools">
-                <c:if test="${not isAdmin}"><a class="ask" href="<c:url value='/tro-ly'/>"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Hỏi trợ lý</span></a>
-                <%@ include file="notification-panel.jspf" %></c:if>
-                <span class="me"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></span>
-                <c:choose><c:when test="${isAdmin}"><span class="avatar" aria-hidden="true"><c:out value="${ui:initials(account.name)}"/></span></c:when>
-                <c:otherwise><a class="avatar" href="<c:url value='/ho-so'/>" aria-label="Hồ sơ cá nhân"><c:out value="${ui:initials(account.name)}"/></a></c:otherwise></c:choose>
+                <%@ include file="notification-panel.jspf" %>
+                <a class="me" href="<c:url value='/ho-so'/>" title="Hồ sơ cá nhân"><b><c:out value="${account.name}"/></b><c:out value="${account.title}"/></a>
             </div>
         </header>
-        <%@ include file="sen.jspf" %>
         <main id="noi-dung" class="page" tabindex="-1">
 </c:when><c:otherwise>
     <main id="noi-dung" tabindex="-1">

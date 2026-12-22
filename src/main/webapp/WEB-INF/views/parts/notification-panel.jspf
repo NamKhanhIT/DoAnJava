@@ -1,7 +1,7 @@
 <details class="bell-panel">
     <summary class="icon-btn" aria-label="Thông báo, ${unread} chưa đọc">
         <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
-        <c:if test="${unread gt 0}"><span class="c">${unread}</span></c:if>
+        <c:if test="${unread gt 0}"><span class="so-do">${unread}</span></c:if>
     </summary>
     <section aria-label="Thông báo gần đây">
         <div class="bell-head"><strong>Thông báo</strong><span>${unread} chưa đọc</span></div>
@@ -26,6 +26,6 @@
                 <c:out value="${recent.title}"/><small><c:out value="${ui:dt(recent.at)}"/></small>
             </a>
         </c:forEach>
-        <a class="all-link" href="<c:url value='/thong-bao'/>">Xem tất cả thông báo →</a>
+        <a class="all-link" href="<c:url value='/thong-bao'/>">Xem tất cả thông báo</a>
     </section>
 </details>

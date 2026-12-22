@@ -1,0 +1,14 @@
+/* Công việc: danh sách, bảng cột, giao việc, chi tiết, duyệt. */
+/* Kanban */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+.col-k{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;min-width:0}
+.col-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--line-soft)}
+.col-b{display:flex;flex-direction:column;gap:8px;padding:10px}
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.kcard:hover{border-color:var(--line-strong)}
+.kcard a.t{color:var(--ink);text-decoration:none;font-weight:500;line-height:1.4}
+.kcard a.t:hover{color:var(--primary-text)}
+.kcard-f{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kcard.late{border-left:3px solid var(--bad)}
+.col-empty{padding:12px;text-align:center;font-size:13.5px;color:var(--ink-4)}
+

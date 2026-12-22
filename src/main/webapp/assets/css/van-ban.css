@@ -1,0 +1,26 @@
+/* Kho văn bản: văn bản đến, tiếp nhận, văn bản đi, chi tiết. */
+.doc-follow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 20px;
+  border-left: 4px solid var(--nhan);
+  overflow-wrap: anywhere;
+}
+.doc-follow-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.doc-follow-head h2 { margin: 0; font-size: 19.5px; }
+.doc-deadline { padding: 3px 10px; background: var(--nhat); color: var(--nhan-dam); font-size: 15px; border-radius: 20px; font-weight: 600; }
+.doc-soon { background: var(--vang-nhat); color: var(--warn); }
+.doc-late { background: var(--do-nhat); color: var(--do); }
+.doc-follow p { margin: 9px 0; }
+.doc-next-link { display: block; margin-bottom: 10px; font-weight: 600; }
+.doc-progress { display: grid; gap: 7px; background: var(--mem); padding: 14px 16px; border-radius: 10px; font-size: 15px; }
+.doc-progress progress { width: 100%; height: 10px; accent-color: var(--ngoc); }
+.doc-brief summary { width: fit-content; font-weight: 600; cursor: pointer; color: var(--nhan); }
+.doc-brief textarea { display: block; width: 100%; padding: 10px; border: 1px solid var(--ke-nhap); border-radius: 8px; margin: 10px 0; resize: vertical; font: inherit; }
+.doc-brief [role=status] { font-size: 15px; color: var(--ok); }
+@media (max-width: 820px) {
+  .doc-follow { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 12px; }
+}
+

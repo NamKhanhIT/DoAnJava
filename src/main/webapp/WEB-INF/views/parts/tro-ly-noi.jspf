@@ -1,0 +1,20 @@
+<%-- Trợ lý nổi: robot ở góc phải dưới và khung hỏi đáp. Câu trả lời tra từ /tro-ly/hoi, robot.js vẽ ra. --%>
+<svg class="sr-only" aria-hidden="true" focusable="false"><symbol id="robot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#DCEBFB"/><rect x="13" y="25" width="38" height="27" rx="11" fill="#fff" stroke="#143E6E" stroke-width="2.4"/><rect x="18" y="30" width="28" height="16" rx="7" fill="#143E6E"/><circle cx="26" cy="37" r="3" fill="#8FD3F5"/><circle cx="38" cy="37" r="3" fill="#8FD3F5"/><path d="M28.5 41.4a4 3 0 0 0 7 0" fill="none" stroke="#8FD3F5" stroke-width="1.8" stroke-linecap="round"/><path d="M10 35.5v7M54 35.5v7" stroke="#143E6E" stroke-width="3" stroke-linecap="round"/><path d="M32 6.5L57 25.5C49 29.5 15 29.5 7 25.5Z" fill="#F6CB4B" stroke="#143E6E" stroke-width="2.2" stroke-linejoin="round"/><path d="M21.5 15.8C28 18.2 36 18.2 42.5 15.8M14.5 21C25 24.6 39 24.6 49.5 21" fill="none" stroke="#C79A1E" stroke-width="1.6"/></symbol></svg>
+<button class="robot" type="button" id="robot-nut" aria-controls="khung-tro-ly" aria-expanded="false" aria-label="Mở trợ lý công vụ, có thể kéo sang chỗ khác" title="Hỏi trợ lý. Giữ và kéo để dời chỗ">
+    <svg aria-hidden="true"><use href="#robot"/></svg></button>
+<aside class="chat" id="khung-tro-ly" aria-label="Trợ lý công vụ" data-base="<c:url value='/'/>" data-uid="<c:out value='${account.id}'/>">
+    <div class="chat-dau"><svg class="bot" aria-hidden="true"><use href="#robot"/></svg>
+        <div><b>Trợ lý công vụ</b>Chỉ tra trong dữ liệu bạn được xem</div>
+        <button type="button" data-dong-chat aria-label="Đóng khung trợ lý"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="chat-tin" aria-live="polite" tabindex="0" aria-label="Nội dung hỏi đáp"><div>Chào bạn. Bạn hỏi về việc, văn bản hay lịch đều được.</div></div>
+    <div class="chat-hoi">
+        <div class="chat-goi">
+            <button type="button" data-hoi="hom-nay">Hôm nay tôi có việc gì?</button>
+            <button type="button" data-hoi="tre-han">Việc nào trễ hạn?</button>
+            <button type="button" data-hoi="van-ban">Văn bản nào chưa đọc?</button>
+            <button type="button" data-hoi="nhieu-viec">Ai đang giữ nhiều việc?</button>
+        </div>
+        <form><input type="text" minlength="2" maxlength="200" required autocomplete="off" aria-label="Câu hỏi cho trợ lý" placeholder="Hỏi về việc, văn bản, lịch">
+            <button type="submit" aria-label="Gửi câu hỏi"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></form>
+    </div>
+</aside>

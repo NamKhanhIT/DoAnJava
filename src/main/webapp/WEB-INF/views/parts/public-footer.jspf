@@ -2,7 +2,7 @@
 <footer class="pub-foot">
   <div class="pub-in pub-foot-in">
     <div class="pub-foot-brand">
-      <b>Phần mềm Quản lý công vụ</b>
+      <b>${tenPhanMem}</b>
       <p>Sản phẩm quản lý công việc nội bộ do Nguyễn Nam Khánh phát triển độc lập, định hướng triển khai hỗ trợ các đơn vị cấp xã trong tương lai. Trang web phanmemcongvu.com không thuộc và không phải cổng dịch vụ công của cơ quan nhà nước.</p>
     </div>
     <div class="pub-foot-cols">

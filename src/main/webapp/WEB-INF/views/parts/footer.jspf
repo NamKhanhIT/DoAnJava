@@ -1,6 +1,7 @@
         </main>
 <c:if test="${not empty menu}">
     </div>
+    <c:if test="${not isAdmin and section ne 'assistant'}"><%@ include file="tro-ly-noi.jspf" %></c:if>
 </div>
 </c:if>
 </body>
