@@ -1,69 +1,39 @@
-.settings { display:grid; gap:18px; min-width:0; grid-template-columns:minmax(0,1fr) }
-.settings-nav {
-    display:flex; gap:5px; padding:6px; background:var(--surface);
-    border:1px solid var(--line); border-radius:14px;
+/* Cài đặt: các dòng bật tắt, giờ, lựa chọn giao diện, yêu cầu hỗ trợ. */
+.cd { max-width: 760px; }
+.cd .row { min-height: 60px; padding-block: 8px; }
+.cd .row form { margin: 0; }
+
+/* Công tắc: nút gửi form, aria-pressed cho biết đang bật hay tắt */
+.tgl { display: inline-flex; align-items: center; gap: 9px; min-width: 84px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; color: var(--chu-2); font-size: 14.5px; cursor: pointer; }
+.tgl:hover { background: var(--mem); }
+.tgl i { position: relative; width: 38px; height: 22px; border: 1px solid var(--ke-nhap); border-radius: 11px; background: var(--men); }
+.tgl i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ke-nhap); }
+.tgl[aria-pressed="true"] { color: var(--chu); }
+.tgl[aria-pressed="true"] i { border-color: var(--nhan); background: var(--nhat); }
+.tgl[aria-pressed="true"] i::after { left: 19px; background: var(--nhan); }
+
+/* Chọn giờ và phút */
+.time-columns { display: flex; gap: 8px; }
+.time-columns label { display: flex; align-items: center; gap: 6px; color: var(--chu-2); font-size: 14px; }
+.time-columns select, .form .time-columns select { width: 74px; }
+.cd .row:has(.gio) { grid-template-columns: minmax(0, 1fr); }
+.gio { display: flex; align-items: center; gap: 12px; }
+.gio fieldset { flex: 1; display: flex; align-items: center; }
+.gio legend { float: left; flex: 1; margin: 0; font-size: 15px; font-weight: 400; }
+
+/* Sáng tối, cỡ chữ, phông chữ */
+.chon { display: flex; flex-wrap: wrap; gap: 8px; }
+.chon label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--ke-nut); border-radius: 6px; cursor: pointer; }
+.chon label:hover { background: var(--mem); }
+.chon label:has(:checked) { border-color: var(--nhat-vien); background: var(--nhat); color: var(--nhan-dam); font-weight: 600; }
+
+.yc { align-items: start; padding-block: 16px; }
+.yc form { width: 320px; max-width: 100%; }
+
+@media (max-width: 760px) {
+  .cd .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .gio { flex-wrap: wrap; align-items: flex-end; }
+  .gio fieldset { flex-basis: 232px; flex-wrap: wrap; gap: 6px; }
+  .gio legend { flex: 1 0 100%; }
+  .yc form { width: 100%; }
 }
-.settings-nav a {
-    flex:1; display:flex; align-items:center; justify-content:center; gap:9px;
-    padding:10px 6px; color:var(--ink-3); font-size:15px; font-weight:600;
-    text-decoration:none; text-align:center; border-radius:9px;
-}
-.settings-nav a:hover { background:var(--surface-2) }
-.settings-nav a[aria-current=page] { background:var(--primary); color:white }
-.settings-nav strong {
-    border-radius:20px; padding:1px 8px; background:#fff0cf; color:#844100; font-size:13px;
-}
-.settings .card { min-width:0; margin:0 }
-.settings .card-h { flex-wrap:wrap; gap:6px }
-.settings .pref-tbl :is(td,th:not(:first-child)) { text-align:center; width:22% }
-.settings .pref-tbl small { font-weight:400 }
-.settings .tgl { min-width:80px; justify-content:center; flex-shrink:0 }
-.settings-note {
-    display:flex; align-items:center; gap:9px; padding:14px 20px;
-    background:var(--surface-2); color:var(--ink-3); font-size:14px;
-}
-.settings-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px }
-.settings-group,.settings .sr-form { border:1px solid var(--line); border-radius:12px; padding:16px }
-.settings h3 { color:var(--primary); margin:0 0 10px; font-size:17px }
-.settings .pref-row { padding:12px 0; min-height:66px; flex-wrap:wrap }
-.settings .pref-row>span:first-child { flex:1 }
-.settings .pref-row:last-child { border:0 }
-.settings .pref-row label { font-weight:400; font-size:15px }
-.settings .pref-inline { align-items:center }
-.settings-rules { border-top:1px solid var(--line); background:var(--surface-2) }
-.settings-rules .facts { margin:12px 0 0 }
-.settings .sr-form { align-items:flex-start; gap:12px; background:var(--surface-2) }
-.settings .sr-row { align-items:flex-start; gap:18px; padding:20px }
-.settings .sr-row .row-t { overflow-wrap:anywhere }
-@media(max-width:1100px) {
-    .settings-nav { display:grid; grid-template-columns:1fr 1fr }
-    .settings .sr-row { flex-direction:column }
-    .settings .sr-row .row-a,.settings .sr-form { width:100%; min-width:0 }
-}
-@media(max-width:700px) {
-    .settings-nav a { font-size:14px; gap:4px; padding:8px 3px }
-    .settings-nav .ic { display:none }
-    .settings .pref-tbl { min-width:0; width:100%; display:block }
-    .settings .pref-tbl tbody { display:block }
-    .settings .pref-tbl tr { display:grid; grid-template-columns:1fr 1fr }
-    .settings .pref-tbl :is(td,th:not(:first-child)) { width:auto; padding:9px 2px }
-    .settings .pref-tbl tbody th { grid-column:1/-1; padding:12px 14px 3px; border:0; white-space:normal }
-    .settings .pref-tbl td::before { display:block; color:var(--ink-3); font-size:13px; margin-bottom:4px }
-    .settings .pref-tbl td:nth-child(2)::before { content:"Trong ứng dụng" }
-    .settings .pref-tbl td:last-child::before { content:"Email (mô phỏng)" }
-    .settings .pref-tbl thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-    .settings .sr-row,.settings .sr-form,.settings-group { padding:12px }
-    .settings .form-grid { grid-template-columns:minmax(0,1fr) }
-    .settings-rules .facts { grid-template-columns:1fr; gap:4px }
-    .settings-rules dt { font-weight:700; margin-top:8px }
-}
-.settings .time-pair { margin:0; padding:0; border:0; min-width:0; flex:1 1 156px }
-.settings .time-pair legend { font-weight:600; padding:0; margin-bottom:5px; font-size:15px }
-.settings .time-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-.settings .time-columns label { display:grid; gap:4px; color:var(--ink-3); font-size:14px; font-weight:400 }
-.settings .time-columns select { min-width:0; width:100%; padding:7px 6px; font-variant-numeric:tabular-nums }
-#to-chuc label[for="o-remind"] { font-size:15px; font-weight:600 }
-#to-chuc #o-remind { margin-top:auto }
-#to-chuc .time-columns select, #to-chuc #o-remind { height:2.5rem }
-.settings .pref-row.form { align-items:flex-end }
-.settings .pref-row.form button { min-height:40px }

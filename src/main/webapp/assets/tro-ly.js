@@ -1,7 +1,6 @@
-// Trợ lý hỏi nhanh, ba cột: lịch sử | hỏi đáp dạng trò chuyện | đã tra cứu (assistant.jsp, assets/css/tro-ly.css).
-// Cuộc hỏi mở đầu bằng lời chào theo tên tài khoản; câu hỏi nằm bên phải, trợ lý trả lời bên trái.
-// Câu trả lời lấy từ /tro-ly/hoi (dữ liệu đã lọc quyền, model/Assistant.java). Giờ hỏi là giờ thật trên máy
-// người dùng tại lúc bấm Hỏi; lịch sử lưu trong localStorage của trình duyệt, theo từng tài khoản, 90 ngày.
+// Trang trợ lý: lịch sử hỏi | hỏi đáp | đã tra cứu (assistant.jsp, assets/css/tro-ly.css).
+// Câu trả lời lấy từ /tro-ly/hoi (đã lọc quyền, model/Assistant.java). Lịch sử lưu trong localStorage
+// theo từng tài khoản, giữ 90 ngày.
 (() => {
   const root = document.getElementById('tl');
   if (!root) return;
@@ -83,7 +82,7 @@
         raw.sent = raw.sent || {};
         return raw;
       }
-    } catch (e) { /* dữ liệu hỏng: bắt đầu sổ mới */ }
+    } catch (e) { /* dữ liệu hỏng: bắt đầu lại từ đầu */ }
     return { v: 1, convs: [], sent: {} };
   }
   const db = load();
@@ -123,7 +122,7 @@
       summary: `Đã nhận ${fileCount} tệp${folders ? `, trong đó có ${folders} thư mục` : ''}, tổng ${fmtSize(bytes)}. Bấm từng tệp để xem ở khung Đã tra cứu.`,
       sources: [['Tệp đính kèm', `${fileCount} tệp${folders ? `, ${folders} thư mục` : ''}`], ['Kiểm tra định dạng', `${recs.filter((r) => previewKind(r) !== 'none').length} tệp xem trước được`]],
       items: recs.map(fileItem), total: recs.length, basis: [],
-      aside: 'Trợ lý mới liệt kê và xem trước tệp (ảnh, PDF, văn bản thuần) ngay trên máy bạn, chưa đọc nội dung tệp để đối chiếu với sổ sách. Tệp không được gửi lên máy chủ.',
+      aside: 'Trợ lý mới liệt kê và xem trước tệp (ảnh, PDF, văn bản thuần) ngay trên máy bạn, chưa đọc nội dung tệp để đối chiếu. Tệp không được gửi lên máy chủ.',
       stamp: { kind: 'check', note: 'Tệp ngoài hệ thống' }
     };
   }
@@ -181,19 +180,15 @@
     if (blank) {
       if (composer.parentElement !== $('#heroSlot')) $('#heroSlot').appendChild(composer);
       composer.classList.add('hero-mode');
-      $('#greetLine').textContent = greetLine(Date.now());
-      q.placeholder = narrow() ? 'Hỏi trợ lý… ví dụ: tiếp dân' : 'Hỏi về văn bản, công việc, lịch trình, cán bộ… ví dụ: tiếp dân';
-      renderChips(); renderSuggest();
+      q.placeholder = narrow() ? 'Hỏi trợ lý' : 'Hỏi về việc, văn bản, lịch, cán bộ';
+      renderSuggest();
     } else {
       if (composer.parentElement !== $('#chatFoot')) $('#chatFoot').appendChild(composer);
       composer.classList.remove('hero-mode');
-      q.placeholder = narrow() ? 'Hỏi tiếp…' : 'Ghi câu hỏi tiếp theo, hoặc kéo thả tệp vào đây';
+      q.placeholder = 'Hỏi tiếp';
       renderEntries();
     }
     renderPending(); updateAsk();
-  }
-  function renderChips() {
-    document.querySelectorAll('#chips [data-scope]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.scope === state.scope)));
   }
   function renderSuggest() {
     const cards = [...document.querySelectorAll('#suggest .sg')];
@@ -205,7 +200,7 @@
     state.scope = s in GROUPS ? s : '';
     $('#scopeSel').value = state.scope;
     renderScopeBtn();
-    if (root.classList.contains('is-blank')) { renderChips(); renderSuggest(); }
+    if (root.classList.contains('is-blank')) renderSuggest();
   }
 
   function renderScopeBtn() {
@@ -236,7 +231,7 @@
       <p class="to">Gửi tới <b>${esc(r.to)}</b> thành ý kiến trong phiếu giao việc</p>
       <label for="${fid}">Nội dung đôn đốc</label>
       <textarea id="${fid}" maxlength="2000">${esc(r.text)}</textarea>
-      <div class="r-foot"><button type="button" class="tl-btn tl-btn-lam" data-send="${esc(it.id)}" data-n="${n}">Gửi đôn đốc</button><button type="button" class="tl-btn" data-cancel="${n}">Hủy</button><span class="hint">Người xử lý thấy nội dung này trong mục Trao đổi của việc.</span></div>
+      <div class="r-foot"><button type="button" class="btn btn-p" data-send="${esc(it.id)}" data-n="${n}">Gửi đôn đốc</button><button type="button" class="btn" data-cancel="${n}">Hủy</button><span class="hint">Người xử lý thấy nội dung này trong mục Trao đổi của việc.</span></div>
     </div>`;
   }
   function rowHTML(it, n) {
@@ -252,17 +247,15 @@
       <div class="r-when">${it.flag ? `<span class="flag ${esc(it.tone)}">${esc(it.flag)}</span>` : ''}${esc(it.when)}</div>
       <div class="r-acts">${acts}</div>${state.drafting === it.id + '@' + n ? remindHTML(it, n) : ''}</li>`;
   }
+  // Dòng cuối câu trả lời: đã đối chiếu với dữ liệu nào, lúc nào.
   function stampHTML(a, e) {
     const s = a.stamp;
     if (!s) return '';
-    const word = s.kind === 'ok' ? 'ĐÃ ĐỐI CHIẾU' : 'CẦN KIỂM TRA';
-    const label = s.kind === 'ok' ? `Đã đối chiếu với dữ liệu hệ thống, ${s.note}, lúc ${hm(e.at)} ngày ${dmy(e.at)}` : `Cần kiểm tra lại: ${s.note}`;
-    return `<div class="stamp ${esc(s.kind)}${e.land && !reduce ? ' landing' : ''}" role="img" aria-label="${esc(label)}"><b>${word}</b><span>${esc(s.note)}</span><span>${hm(e.at)} ${dmy(e.at)}</span></div>`;
+    return `<span class="stamp">${s.kind === 'ok' ? 'Đã đối chiếu' : 'Cần kiểm tra lại'}: ${esc(lc(s.note))}, ${hm(e.at)} ngày ${dmy(e.at)}</span>`;
   }
   function fileChips(list) {
     return `<div class="e-files">${list.map((r) => `<button type="button" class="fchip" data-ref="${esc(r.id)}">${icon(fileIcon(r))}<span class="fn">${esc(r.name)}</span><span class="fs">${r.kind === 'folder' ? r.count + ' tệp' : fmtSize(r.bytes)}</span></button>`).join('')}</div>`;
   }
-  const BOT_AV = `<span class="av" aria-hidden="true">${icon('i-spark')}</span>`;
   function dayLabel(ms) {
     if (sameDay(ms, Date.now())) return `Hôm nay, ${lc(weekday(ms))} ${dmy(ms)}`;
     if (sameDay(ms, Date.now() - 86400000)) return `Hôm qua, ${lc(weekday(ms))} ${dmy(ms)}`;
@@ -272,8 +265,8 @@
   const timeHTML = (ms) => `<time datetime="${new Date(ms).toISOString()}">${hm(ms)}</time>`;
   // Lời chào mở đầu mỗi cuộc hỏi (giờ là lúc bắt đầu cuộc hỏi).
   function greetHTML(c) {
-    return `<li class="msg bot greet-row">${BOT_AV}<div class="m-col"><div class="who"><b>Trợ lý</b></div>
-      <div class="bubble"><p class="g-hi">Xin chào, ${esc(userName)}!</p><p>${greetLine(c.createdAt)} Tôi có thể giúp tra cứu văn bản, công việc, lịch công tác và cán bộ trong phạm vi bạn được xem.</p></div>
+    return `<li class="msg bot greet-row"><div class="m-col"><div class="who"><b>Trợ lý</b></div>
+      <div class="bubble"><p>Chào ${esc(userName)}. ${greetLine(c.createdAt)} Bạn hỏi về việc, văn bản, lịch hay cán bộ đều được.</p></div>
       <div class="m-meta">${timeHTML(c.createdAt)}</div></div></li>`;
   }
   function entryHTML(e) {
@@ -284,7 +277,7 @@
     const fl = e.files && e.files.length ? fileChips(e.files) : '';
     // Câu người dùng hỏi: bên phải, kèm giờ thật lúc bấm gửi.
     const me = `<div class="msg me"><div class="m-col">${fl}<div class="bubble">${esc(e.q)}</div>
-      <div class="m-meta">${timeHTML(e.at)}${e.scope ? ` · tra trong ${esc(SCOPE_TXT(e.scope))}` : ''}</div></div></div>`;
+      <div class="m-meta">${timeHTML(e.at)}${e.scope ? `, tra trong ${esc(SCOPE_TXT(e.scope))}` : ''}</div></div></div>`;
     let who = '<b>Trợ lý</b>';
     let body;
     let meta = '';
@@ -311,7 +304,7 @@
           : (e.files && e.files.length ? e.files.slice(0, 3).map((r) => `<button type="button" class="ref" data-ref="${esc(r.id)}">${icon(fileIcon(r))}${esc(r.name)}</button>`).join('') : '<span>Không có căn cứ phù hợp</span>')}</div>${stampHTML(a, e)}</div>`;
     }
     if (e.done && e.doneAt) meta = `<div class="m-meta">Trả lời lúc ${timeHTML(e.doneAt)}</div>`;
-    const bot = `<div class="msg bot${wide ? ' wide' : ''}">${BOT_AV}<div class="m-col"><div class="who">${who}</div><div class="bubble">${body}</div>${meta}</div></div>`;
+    const bot = `<div class="msg bot${wide ? ' wide' : ''}"><div class="m-col"><div class="who">${who}</div><div class="bubble">${body}</div>${meta}</div></div>`;
     return `<li class="entry" id="e${e.n}">${sameDay(e.at, prevAt) ? '' : dayHTML(e.at)}${me}${bot}</li>`;
   }
   function renderEntries(keepScroll) {
@@ -449,7 +442,7 @@
   }
   function detailBody(it) {
     const kind = KIND[it.type] || 'register';
-    const go = (label, primary) => `<a class="tl-btn${primary ? ' tl-btn-lam' : ''}" href="${esc(link(it.href))}">${esc(label)}</a>`;
+    const go = (label, primary) => `<a class="btn${primary ? ' btn-p' : ''}" href="${esc(link(it.href))}">${esc(label)}</a>`;
     switch (kind) {
       case 'task': {
         const flag = it.flag ? `<span class="flag ${esc(it.tone)} inline">${esc(lc(it.flag))}</span>` : '';
@@ -459,7 +452,7 @@
         return `<div class="slip"><p class="kind">Phiếu giao việc</p><h3>${esc(it.title)}</h3>
           <dl class="facts">${facts}${progress}</dl>
           ${it.note ? `<p class="slip-note">${esc(it.note)}</p>` : ''}</div>
-          <div class="d-acts">${canRemind ? `<button type="button" class="tl-btn tl-btn-son" data-remind-panel="${esc(it.id)}">Đôn đốc</button>` : ''}${go('Mở trong Công việc')}</div>`;
+          <div class="d-acts">${canRemind ? `<button type="button" class="btn btn-do" data-remind-panel="${esc(it.id)}">Đôn đốc</button>` : ''}${go('Mở trong Công việc')}</div>`;
       }
       case 'doc':
         return `<div class="slip"><p class="kind">${esc((it.facts || []).find((f) => f[0] === 'Loại')?.[1] || 'Văn bản')}</p><h3>${esc(it.title)}</h3>
@@ -603,10 +596,9 @@
       await wait(reduce ? 0 : 200);
       e.answer = answer;
     }
-    e.done = true; e.land = true; e.doneAt = Date.now();
+    e.done = true; e.doneAt = Date.now();
     delete e.trail;
     if (state.cur === c.id) { rerender(e); scrollToEntry(e.n); $('#convMeta').textContent = convMeta(c); }
-    e.land = false;
     save(); renderHistory();
     state.busy = false; updateAsk();
     $('#tlLive').textContent = e.error ? `Câu hỏi số ${pad(e.n)} chưa có trả lời.` : `Trợ lý đã trả lời câu hỏi số ${pad(e.n)}. Kết quả nằm trong khung Đã tra cứu.`;
@@ -662,7 +654,6 @@
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); ask(q.value); } });
   composer.addEventListener('submit', (ev) => { ev.preventDefault(); ask(q.value); });
   $('#scopeSel').addEventListener('change', (ev) => setScope(ev.target.value));
-  $('#chips').addEventListener('click', (ev) => { const b = ev.target.closest('[data-scope]'); if (b) setScope(b.dataset.scope); });
   $('#hero').addEventListener('click', (ev) => {
     const a = ev.target.closest('[data-ask]');
     if (!a) return;
@@ -726,7 +717,7 @@
       const it = itemOf(entryOf(n), send.dataset.send);
       const text = $(`#e${n} .remind textarea`).value.trim();
       if (!it || !text) return;
-      // Gửi thành ý kiến trong phiếu việc qua biểu mẫu thường (có CSRF); máy chủ đưa về lại sổ hỏi đáp.
+      // Gửi thành ý kiến trong phiếu việc qua biểu mẫu thường (có CSRF); máy chủ đưa về lại trang trợ lý.
       db.sent[it.remind.taskId] = Date.now();
       save();
       sessionStorage.setItem(TAB, state.cur);
@@ -781,8 +772,9 @@
     menu.innerHTML = `<button type="button" role="menuitem" data-act="pin">${icon('i-pushpin')}${c.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}</button><button type="button" role="menuitem" class="danger" data-act="del">${icon('i-trash')}Xóa cuộc hỏi</button>`;
     menu.hidden = false;
     const r = btn.getBoundingClientRect();
-    menu.style.top = Math.min(r.bottom + 4, innerHeight - menu.offsetHeight - 8) + 'px';
-    menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';
+    const z = menu.currentCSSZoom || 1;          // trang có thể đang phóng to theo cỡ chữ
+    menu.style.top = Math.min(r.bottom / z + 4, innerHeight / z - menu.offsetHeight - 8) + 'px';
+    menu.style.left = Math.max(8, Math.min(r.left / z, innerWidth / z - menu.offsetWidth - 8)) + 'px';
     menu.querySelector('button').focus();
   }
   function closeHistMenu() { menu.hidden = true; if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); menuFor = null; menuBtn = null; }

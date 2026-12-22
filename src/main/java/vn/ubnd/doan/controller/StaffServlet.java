@@ -47,7 +47,7 @@ public final class StaffServlet extends HttpServlet {
             Web.text(request, "q"), Web.text(request, "phong"), Web.text(request, "loc"), Web.text(request, "sap")));
         request.setAttribute("depts", departments.stream().map(Views::map).toList());
         request.setAttribute("inviteDepts", Views.of(ctx.service().permittedDepartments(ctx.session(), "regrant", false)));
-        WorkspacePage.page(request, response, "staff", "Cán bộ và phòng ban", "staff");
+        WorkspacePage.page(request, response, "staff", "Danh bạ và lịch cán bộ", "staff");
     }
 
     /**
@@ -75,7 +75,7 @@ public final class StaffServlet extends HttpServlet {
                 .filter(user -> !J.s(user, "id").equals(leavingId)).map(Views::map).toList());
         }
         request.setAttribute("lastHandover", Views.of(ctx.workspace().get("handover")));
-        WorkspacePage.page(request, response, "handover", "Bàn giao khi tạm ngưng", "handover");
+        WorkspacePage.page(request, response, "handover", "Bàn giao", "handover");
     }
 
     /** Ủy quyền đã cấp và đã nhận, danh sách quyền, phiên đăng nhập và người có thể nhận ủy quyền. */
@@ -94,7 +94,7 @@ public final class StaffServlet extends HttpServlet {
             .filter(user -> !J.s(user, "id").equals(ctx.uid()))
             .map(Views::map).toList();
         request.setAttribute("staffList", staff);
-        WorkspacePage.page(request, response, "access", "Tài khoản và ủy quyền", "access");
+        WorkspacePage.page(request, response, "access", "Ủy quyền", "access");
     }
 
     /** Hồ sơ của chính người đăng nhập và các quyền họ đang được nhận. */
@@ -136,7 +136,7 @@ public final class StaffServlet extends HttpServlet {
             supports.add(row);
         }
         request.setAttribute("supportRequests", supports);
-        WorkspacePage.page(request, response, "settings", "Cấu hình và tùy chọn", "settings");
+        WorkspacePage.page(request, response, "settings", "Cài đặt", "settings");
     }
 
     /** Thông báo của người đăng nhập, mới nhất lên đầu. */

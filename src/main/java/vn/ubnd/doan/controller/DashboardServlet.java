@@ -71,7 +71,7 @@ public final class DashboardServlet extends HttpServlet {
                     request.setAttribute("asked", Web.text(request, "hoi"));
                     request.setAttribute("group", Assistant.group(Web.text(request, "nhom")));
                     request.setAttribute("astQuery", Web.text(request, "q"));
-                    WorkspacePage.page(request, response, "assistant", "Trợ lý hỏi nhanh", "assistant");
+                    WorkspacePage.page(request, response, "assistant", "Trợ lý", "assistant");
                 }
                 case "/tro-ly/hoi" -> {
                     J.check(!ctx.admin(), 403, "FORBIDDEN", "Trợ lý nghiệp vụ chỉ dành cho cán bộ đơn vị.");
@@ -83,7 +83,7 @@ public final class DashboardServlet extends HttpServlet {
                     response.getWriter().write(J.GSON.toJson(answer == null
                         ? Map.of("error", "Câu hỏi cần ít nhất 2 ký tự.") : answer));
                 }
-                case "/huong-dan" -> WorkspacePage.page(request, response, "guide", "Hướng dẫn sử dụng", "guide");
+                case "/huong-dan" -> WorkspacePage.page(request, response, "guide", "Hướng dẫn", "guide");
                 default -> {
                     if (ctx.admin()) {
                         Web.redirect(request, response, "/quan-tri");
