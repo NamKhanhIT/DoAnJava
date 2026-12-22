@@ -12,6 +12,6 @@
 </div>
 <p class="hint" id="iv-note">Gửi riêng liên kết này cho người được mời trước khi rời trang. Liên kết dùng một lần, hết hạn lúc
   <b><c:out value="${not empty inviteExpiresVn ? inviteExpiresVn : ui:dt(fn:substring(invited.activation.expiresAt, 0, 16)).concat(' (giờ UTC)')}"/></b>.</p>
-<a class="btn btn-p to" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về trang Cán bộ' : 'Về trang của đơn vị'}"/></a>
+<a class="btn btn-p to" href="<c:url value='${inviteBack}'/>"><c:out value="${inviteBack eq '/can-bo' ? 'Về Danh bạ và lịch cán bộ' : 'Về trang của đơn vị'}"/></a>
 <%@ include file="parts/lang-chan.jspf" %>
 <%@ include file="parts/footer.jspf" %>

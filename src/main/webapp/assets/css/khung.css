@@ -202,6 +202,8 @@ html.chat-mo .robot { display: none; }
   .topline { padding: 0 12px; gap: 8px; }
   .topline .drawer-btn { display: grid; }
   .topline .me { display: none; }
+  .robot { right: 14px; bottom: 14px; width: 56px; height: 56px; }
+  .robot svg { width: 52px; height: 52px; }
   .chat { width: 100%; border-left: 0; }
   .qt-in { padding: 0 16px; }
   .qt-top nav { order: 3; flex-basis: 100%; gap: 0 18px; }
