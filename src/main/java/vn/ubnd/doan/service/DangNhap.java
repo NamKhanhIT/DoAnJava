@@ -92,10 +92,11 @@ final class DangNhap {
             releaseLogin(email);
             J.check(!s.communePaused(u), 403, "COMMUNE_PAUSED", "Đơn vị đang tạm dừng dịch vụ.");
             sendTo = s.mail().ready() ? s.emailCheck.verified(J.s(u, "id")) : "";
-            if (s.shared && sendTo.isBlank()) {
+            boolean byMail = s.mail().ready();
+            if (s.shared && !byMail) {
                 return createSession(u, J.b(input, "remember"), "Đăng nhập bằng tài khoản được cấp", J.s(input, "device"));
             }
-            J.check(s.demo || !sendTo.isBlank(),
+            J.check(s.demo || byMail,
                 501, "INTEGRATION_NOT_CONFIGURED", "Chưa cấu hình gửi mã xác minh qua email, nên chưa đăng nhập được.");
             JsonObject attempts = J.o(s.state(), "challenges");
             int recent = 0;
@@ -103,22 +104,46 @@ final class DangNhap {
                 JsonObject c = raw.getAsJsonObject();
                 if (J.s(c, "uid").equals(J.s(u, "id")) && J.n(c, "created") > s.epoch() - 300) recent++;
             }
-            J.check(recent < (sendTo.isBlank() ? 20 : 5),
+            J.check(recent < (byMail ? 5 : 20),
                 429, "RATE_LIMITED", "Đã yêu cầu mã xác minh quá nhiều lần. Vui lòng đợi ít phút.");
             String id = J.token();
             code = EmailCheck.newCode();
+            // Chưa có email nhận mã thì chưa gửi, hỏi email trước
+            boolean askEmail = byMail && sendTo.isBlank();
             JsonObject backup = s.state().deepCopy();
             try {
-                attempts.add(id, J.obj("uid", J.s(u, "id"), "hash", J.sha(id + ":" + code), "created", s.epoch(),
-                    "expires", s.epoch() + 300, "attempts", 0, "remember", J.b(input, "remember"), "used", false));
+                attempts.add(id, J.obj("uid", J.s(u, "id"), "hash", askEmail ? "" : J.sha(id + ":" + code), "created", s.epoch(),
+                    "expires", s.epoch() + (askEmail ? 600 : 300), "attempts", 0, "remember", J.b(input, "remember"), "used", false,
+                    "askEmail", askEmail));
                 s.save();
             } catch (Exception err) { s.restore(backup); throw err; }
+            if (askEmail) return J.ok(J.obj("challengeId", id, "askEmail", true));
             answer = J.obj("challengeId", id, "maskedEmail", EmailCheck.mask(sendTo.isBlank() ? email : sendTo),
                 "expiresInSeconds", 300);
         }
         if (sendTo.isBlank()) answer.addProperty("demoOtp", code);
         else s.emailCheck.deliver(sendTo, "Mã đăng nhập", code, 5); // gửi ngoài khóa để không chặn người khác
         return J.ok(answer);
+    }
+
+    // Lần đầu đăng nhập: gửi mã về email người dùng vừa nhập
+    JsonObject sendCode(String id, String rawEmail) throws Exception {
+        String email = EmailCheck.clean(rawEmail), code = EmailCheck.newCode();
+        synchronized (s) {
+            J.check(hasLiveChallenge(id), 401, "INVALID_OTP", "Phiên xác minh đã hết hạn. Vui lòng đăng nhập lại.");
+            JsonObject c = J.o(J.o(s.state(), "challenges"), id);
+            J.check(J.b(c, "askEmail"), 409, "WORKFLOW_CONFLICT", "Tài khoản này đã có email nhận mã.");
+            JsonObject backup = s.state().deepCopy();
+            try {
+                s.emailCheck.countSend(J.s(c, "uid"));
+                c.addProperty("email", email);
+                c.addProperty("hash", J.sha(id + ":" + code));
+                c.addProperty("expires", s.epoch() + 300);
+                s.save();
+            } catch (IOException err) { s.restore(backup); throw err; }
+        }
+        s.emailCheck.deliver(email, "Mã đăng nhập", code, 5);
+        return J.ok(J.obj("challengeId", id, "maskedEmail", EmailCheck.mask(email)));
     }
 
     // Bước 2: kiểm tra mã xác minh rồi mở phiên
@@ -138,6 +163,7 @@ final class DangNhap {
                 throw new ApiError(401, "INVALID_OTP", "Mã xác minh không hợp lệ, đã hết hạn hoặc đã dùng.");
             }
             c.addProperty("used", true);
+            if (!J.s(c, "email").isBlank()) s.emailCheck.remember(u, J.s(c, "email")); // lần sau gửi thẳng về đây
             return createSession(u, J.b(c, "remember"), "Đăng nhập và nhập mã xác minh", J.s(input, "device"));
         } catch (IOException err) { s.restore(backup); throw err; }
     }

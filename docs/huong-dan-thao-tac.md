@@ -38,9 +38,10 @@ Thử với tài khoản mẫu:
 **Ai dùng:** tất cả.
 
 1. Nhập email và mật khẩu.
-2. Nhập mã 6 số. Bản chạy trên máy cá nhân hiện mã ngay trên màn hình.
-3. Bấm vào tên mình ở góc phải trên để mở hồ sơ, thông báo, giao diện.
-4. Ở Email và bảo mật: xác minh email để nhận mã, xem danh sách máy đang đăng nhập và đăng xuất từng máy.
+2. Lần đầu, nhập email bạn đang dùng để nhận mã. Từ lần sau mã tự gửi về email đó.
+3. Nhập mã 6 số trong thư. Máy chưa cài gửi thư thì mã hiện ngay trên màn hình.
+4. Bấm vào tên mình ở góc phải trên để mở hồ sơ, thông báo, giao diện.
+5. Ở Email và bảo mật: đổi email nhận mã, xem danh sách máy đang đăng nhập và đăng xuất từng máy.
 
 ## 3. Phòng ban
 

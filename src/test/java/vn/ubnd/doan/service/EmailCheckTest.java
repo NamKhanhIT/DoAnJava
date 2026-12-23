@@ -45,7 +45,39 @@ class EmailCheckTest {
         assertTrue(mail.sent.get(1).matches("duc@example.com \\d{6} là mã đăng nhập của bạn"));
         assertTrue(mail.htmls.get(0).contains(code) && mail.htmls.get(0).contains("<img src=\"https://"), "thư có mã và logo");
         s.removeOtpEmail(duc, PASS);
-        assertTrue(J.o(s.login(J.obj("email", "quyen.nh@namdan.example", "password", PASS)), "result").has("demoOtp"));
+        assertTrue(J.b(J.o(s.login(J.obj("email", "quyen.nh@namdan.example", "password", PASS)), "result"), "askEmail"));
+    }
+
+    // Chưa có email nhận mã: hỏi email, gửi mã thật rồi nhớ cho lần sau
+    @Test
+    void firstLoginAsksForARealAddress() throws Exception {
+        FakeMail mail = new FakeMail();
+        s.useMail(mail);
+        JsonObject account = J.obj("email", "quyen.nh@namdan.example", "password", PASS);
+        JsonObject step = J.o(s.login(account), "result");
+        String id = J.s(step, "challengeId");
+        assertFalse(step.has("demoOtp"));
+        assertTrue(mail.sent.isEmpty(), "chưa có email thì chưa gửi gì");
+        rejected(401, () -> s.verify(J.obj("challengeId", id, "code", "000000")), "chưa gửi mã thì không vào được");
+        rejected(400, () -> s.sendLoginCode(id, "sai"), "email sai dạng");
+        rejected(401, () -> s.sendLoginCode("khong-co", "quyen@example.com"), "phải qua bước mật khẩu");
+
+        assertFalse(J.o(s.sendLoginCode(id, "Quyen@Example.com"), "result").has("demoOtp"));
+        String code = mail.sent.get(0).replaceAll(".* (\\d{6}) là .*", "$1");
+        assertTrue(J.b(s.verify(J.obj("challengeId", id, "code", code)), "ok"));
+
+        JsonObject next = J.o(s.login(account), "result");
+        assertFalse(next.has("askEmail"));
+        assertTrue(mail.sent.get(1).startsWith("quyen@example.com "));
+        rejected(409, () -> s.sendLoginCode(J.s(next, "challengeId"), "nguoi-khac@example.com"), "không đổi email ở bước đăng nhập");
+    }
+
+    @Test
+    void firstLoginSendsAtMostFiveCodesAnHour() throws Exception {
+        s.useMail(new FakeMail());
+        String id = J.s(J.o(s.login(J.obj("email", "quyen.nh@namdan.example", "password", PASS)), "result"), "challengeId");
+        for (int i = 0; i < 5; i++) s.sendLoginCode(id, "quyen@example.com");
+        rejected(429, () -> s.sendLoginCode(id, "quyen@example.com"), "lần thứ 6");
     }
 
     @Test

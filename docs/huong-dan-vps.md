@@ -94,6 +94,20 @@ resize2fs /dev/vda1
 
 Dữ liệu và tệp đính kèm được giữ nguyên. Thêm `-NoBuild` nếu WAR vừa build xong. Khi đổi CSS/JS, tăng số `?v=` trong `WEB-INF/views/parts/header.jspf` để trình duyệt của nhóm tải bản mới.
 
+## Gửi mã đăng nhập qua email
+
+Làm một lần, các lần cập nhật sau không phải làm lại. Chạy sau khi đã triển khai bản mới:
+
+```powershell
+scp -i "$env:USERPROFILE\.ssh\doan_vps_ed25519" mail.local.properties root@<IP>:/etc/doan/mail.local.properties
+```
+
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\doan_vps_ed25519" root@<IP> "chown root:doan /etc/doan/mail.local.properties; chmod 640 /etc/doan/mail.local.properties; systemctl restart doan"
+```
+
+Từ lúc đó mọi tài khoản phải nhập mã gửi về email. Lần đầu mỗi người tự nhập email của mình. Muốn quay về chỉ dùng mật khẩu thì xóa tệp trên rồi khởi động lại dịch vụ.
+
 ## Nạp lại dữ liệu mẫu
 
 ```powershell

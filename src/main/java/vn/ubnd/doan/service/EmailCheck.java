@@ -19,6 +19,32 @@ final class EmailCheck {
         return email.isBlank() ? "" : email.charAt(0) + "***" + email.substring(email.indexOf('@'));
     }
 
+    // Bỏ khoảng trắng, đổi chữ thường và kiểm tra email
+    static String clean(String raw) {
+        String email = raw.trim().toLowerCase(Locale.ROOT);
+        J.check(email.length() <= 200 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+"), 400, "VALIDATION", "Email không hợp lệ.");
+        return email;
+    }
+
+    // Mỗi người nhận tối đa 5 mã trong một giờ
+    JsonArray countSend(String uid) {
+        JsonObject all = J.o(s.state(), "emailChecks"), old = J.o(all, uid);
+        JsonArray sent = new JsonArray();
+        for (JsonElement at : J.a(old, "sent")) if (at.getAsLong() > s.epoch() - 3600) sent.add(at);
+        J.check(sent.size() < MAX_SENDS_PER_HOUR, 429, "RATE_LIMITED", "Bạn đã nhận 5 mã trong một giờ. Hãy thử lại sau.");
+        sent.add(s.epoch());
+        old.add("sent", sent);
+        all.add(uid, old);
+        return sent;
+    }
+
+    // Nhớ email nhận mã của một người
+    void remember(JsonObject u, String email) {
+        J.o(s.state(), "otpEmails").add(J.s(u, "id"), J.obj("email", email, "at", s.now()));
+        tellOwner(u, "Mã đăng nhập từ nay gửi về " + mask(email));
+        s.audit(u, "Xác minh email nhận mã", mask(email), s.tenant(u));
+    }
+
     // Email đã xác minh của một người, chưa có thì trống
     String verified(String uid) { return J.s(J.o(J.o(s.state(), "otpEmails"), uid), "email"); }
 
@@ -34,23 +60,17 @@ final class EmailCheck {
 
     // Gửi mã tới địa chỉ mới; chạy trên máy mà chưa có dịch vụ thư thì trả mã để hiện lên màn hình
     JsonObject send(JsonObject session, String rawEmail, String password) throws Exception {
-        String email = rawEmail.trim().toLowerCase(Locale.ROOT), code = newCode();
-        J.check(email.length() <= 200 && email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s.]+"),
-            400, "VALIDATION", "Email không hợp lệ.");
+        String email = clean(rawEmail), code = newCode();
         boolean byMail = s.mail().ready();
         J.check(byMail || !s.isShared(),
             501, "INTEGRATION_NOT_CONFIGURED", "Hệ thống chưa bật gửi thư nên chưa xác minh được email.");
         checkPassword(session, password);
         synchronized (s) {
             JsonObject u = s.me(s.ensureSession(session));
-            JsonObject all = J.o(s.state(), "emailChecks"), old = J.o(all, J.s(u, "id"));
-            JsonArray sent = new JsonArray();
-            for (JsonElement at : J.a(old, "sent")) if (at.getAsLong() > s.epoch() - 3600) sent.add(at);
-            J.check(sent.size() < MAX_SENDS_PER_HOUR, 429, "RATE_LIMITED", "Bạn đã nhận 5 mã trong một giờ. Hãy thử lại sau.");
-            sent.add(s.epoch());
             JsonObject backup = s.state().deepCopy();
             try {
-                all.add(J.s(u, "id"), J.obj("email", email, "hash", J.sha(J.s(u, "id") + ":" + code),
+                JsonArray sent = countSend(J.s(u, "id"));
+                J.o(s.state(), "emailChecks").add(J.s(u, "id"), J.obj("email", email, "hash", J.sha(J.s(u, "id") + ":" + code),
                     "expires", s.epoch() + CODE_SECONDS, "wrong", 0, "sent", sent));
                 s.save();
             } catch (IOException failure) { s.restore(backup); throw failure; }
@@ -77,9 +97,7 @@ final class EmailCheck {
                 }
                 String email = J.s(check, "email");
                 check.addProperty("hash", "");
-                J.o(s.state(), "otpEmails").add(uid, J.obj("email", email, "at", s.now()));
-                tellOwner(u, "Mã đăng nhập từ nay gửi về " + mask(email));
-                s.audit(u, "Xác minh email nhận mã", mask(email), s.tenant(u));
+                remember(u, email);
                 s.save();
                 return J.obj("email", email);
             } catch (IOException failure) { s.restore(backup); throw failure; }

@@ -778,6 +778,10 @@ public final class WorkspaceService implements AutoCloseable {
         return dangNhap.login(input);
     }
 
+    public JsonObject sendLoginCode(String challengeId, String email) throws Exception {
+        return dangNhap.sendCode(challengeId, email);
+    }
+
     public synchronized JsonObject verify(JsonObject input) throws Exception {
         return dangNhap.verify(input);
     }

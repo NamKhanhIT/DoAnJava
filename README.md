@@ -55,7 +55,7 @@ Trên máy đang làm đồ án, mở **File → Open Folder** và chọn `E:\Un
 
 Dữ liệu mẫu có sẵn 24 cán bộ, 70 văn bản, 46 công việc, 16 lịch, 7 phiếu hỗ trợ và góp ý, ngày tháng tự dời theo hôm nay. Máy đã chạy bản cũ vẫn giữ dữ liệu cũ, muốn xem bộ mới thì chạy `.\scripts\Start-Doan.ps1 -DataDirectory .\data\mau-moi`.
 
-Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng mã OTP hiển thị trên màn hình đăng nhập local. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
+Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Mã 6 số hiện trên màn hình, hoặc gửi về email nếu máy đã điền khóa gửi thư. Có thể mở cửa sổ riêng tư hoặc ba hồ sơ trình duyệt để thao tác bằng ba vai trò.
 
 1. Văn thư vào **Kho văn bản → Tiếp nhận văn bản**, thả tệp Word hoặc PDF vào, kiểm tra các ô đã tự điền rồi ghi sổ.
 2. Lãnh đạo mở văn bản, chọn **Giao việc từ văn bản này**, chọn phòng và người phụ trách, đặt hạn và nhập checklist.
@@ -64,15 +64,16 @@ Cấu hình **local** dùng mật khẩu mẫu `DemoNamDan!2026`. Sử dụng m�
 
 ### Gửi mã đăng nhập qua email
 
-Mặc định bản local hiện mã ngay trên màn hình. Muốn gửi mã về email thật:
+Máy chưa điền khóa gửi thư thì mã hiện ngay trên màn hình. Muốn gửi mã về email thật:
 
 1. Đăng nhập [Brevo](https://app.brevo.com). Vào **Senders, Domains & Dedicated IPs → Senders**, thêm địa chỉ gửi và xác nhận bằng mã Brevo gửi về.
 2. Vào **SMTP & API → API Keys**, bấm **Generate a new API key** rồi chép khóa bắt đầu bằng `xkeysib-`. Khóa SMTP không dùng được ở đây.
 3. Chép `mail.local.example.properties` thành `mail.local.properties` ở thư mục gốc. Tệp này đã nằm trong `.gitignore`, không đưa lên GitHub.
 4. Điền `mail.key` là khóa vừa chép và `mail.from` là địa chỉ gửi ở bước 1, rồi chạy lại `Start-Doan.ps1`.
-5. Trong phần mềm, bấm vào tên mình, chọn **Email và bảo mật**, nhập email thật và mã nhận được. Từ lần sau mã đăng nhập gửi về địa chỉ đó.
+5. Vào **Security → Authorized IPs**, thêm địa chỉ mạng của máy đang chạy phần mềm.
+6. Đăng nhập. Lần đầu phần mềm hỏi email nhận mã, từ lần sau mã tự gửi về địa chỉ đó. Muốn đổi thì vào **Email và bảo mật**.
 
-Tài khoản chưa xác minh email vẫn thấy mã trên màn hình khi chạy trên máy cá nhân. Nếu Brevo báo địa chỉ IP lạ, vào **Security → Authorized IPs** để cho phép.
+Mạng ở nhà có thể đổi địa chỉ. Khi đó đăng nhập báo dịch vụ thư chặn địa chỉ mạng, hãy làm lại bước 5. Gói miễn phí gửi được 300 thư mỗi ngày.
 
 ### Soạn văn bản đi
 
@@ -86,7 +87,7 @@ Việc quá hạn mà chưa nộp kết quả có nút **Nhắc khẩn** ở ph�
 
 Bấm vào tên mình, chọn **Thông báo**, bật **Thông báo đẩy** rồi cho phép khi trình duyệt hỏi. Không cần khóa hay cấu hình gì thêm. Trang phải mở bằng `https://` hoặc `localhost`.
 
-Trên máy chủ có thể dùng biến môi trường `UBND_MAIL_KEY`, `UBND_MAIL_FROM` thay cho tệp.
+Trên VPS, chép tệp `mail.local.properties` vào `/etc/doan/`. [Hướng dẫn VPS](docs/huong-dan-vps.md#gửi-mã-đăng-nhập-qua-email)
 
 ## Chức năng và giao diện
 

@@ -1,14 +1,26 @@
 <%@ include file="parts/header.jspf" %>
-<%-- Đăng nhập hai bước: email và mật khẩu, sau đó mã 6 số --%>
+<%-- Đăng nhập: email và mật khẩu, lần đầu hỏi thêm email nhận mã, sau đó mã 6 số --%>
 <c:set var="quenThuoc" value="${not empty returning and not emailInvalid}"/>
 <c:set var="emailDaNhap" value="${pageContext.request.method eq 'POST' ? param.email : ''}"/>
-<c:set var="canHoTro" value="${otpStep}"/>
+<c:set var="canHoTro" value="${otpStep or emailStep}"/>
 <%@ include file="parts/lang-dau.jspf" %>
 <form method="post" action="<c:url value='/dang-nhap'/>" data-validate-after>
   <input type="hidden" name="csrf" value="<c:out value='${csrf}'/>">
-  <h1><c:out value="${otpStep ? 'Nhập mã xác thực' : 'Đăng nhập'}"/></h1>
+  <h1><c:out value="${otpStep ? 'Nhập mã xác thực' : emailStep ? 'Email nhận mã' : 'Đăng nhập'}"/></h1>
   <c:if test="${not empty errorMessage}"><p class="callout bad" role="alert"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg><span><c:out value="${errorMessage}"/></span></p></c:if>
   <c:choose>
+    <c:when test="${emailStep}">
+      <input type="hidden" name="step" value="email">
+      <p>Tài khoản này chưa có email nhận mã. Nhập email bạn đang dùng, từ lần sau mã sẽ gửi thẳng về đó.</p>
+      <div class="fld">
+        <label for="email-ma">Email của bạn</label>
+        <input id="email-ma" name="email" type="email" autocomplete="email" spellcheck="false" enterkeyhint="send" maxlength="200" required autofocus
+               pattern="[^@\s]+@[^@\s]+\.[^@\s.]+" value="<c:out value="${param.step eq 'email' ? param.email : ''}"/>" data-error="email-ma-err">
+        <p class="loi" id="email-ma-err">Nhập email đủ tên miền, ví dụ ten@gmail.com.</p>
+      </div>
+      <button class="btn btn-p to" type="submit">Gửi mã</button>
+      <p class="giua"><a class="link" href="<c:url value='/dang-nhap?khac=1'/>">Dùng tài khoản khác</a></p>
+    </c:when>
     <c:when test="${otpStep}">
       <input type="hidden" name="step" value="verify">
       <c:if test="${not empty demoOtp}"><p class="ma-mau">Mã của bạn trên máy này: <output data-demo-otp><c:out value="${demoOtp}"/></output></p></c:if>

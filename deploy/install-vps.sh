@@ -160,6 +160,7 @@ CATALINA_BASE=${BASE}
 CATALINA_PID=${BASE}/temp/tomcat.pid
 CATALINA_OPTS=-Xms256m -Xmx1024m -Duser.timezone=Asia/Ho_Chi_Minh -Dfile.encoding=UTF-8
 UBND_DEMO_PROFILE=vps
+UBND_MAIL_CONFIG=${CONF}/mail.local.properties
 UBND_DATA_DIR=${DATA}
 UBND_TEAM_ACCOUNTS=${CONF}/team-accounts.json
 UBND_STORAGE=postgres

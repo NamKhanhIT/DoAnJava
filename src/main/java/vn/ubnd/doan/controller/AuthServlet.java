@@ -86,6 +86,10 @@ public final class AuthServlet extends HttpServlet {
                     if (!service.hasLiveChallenge(String.valueOf(ch))) browser.removeAttribute("challenge");
                     throw failure;
                 }
+            } else if (step.equals("email")) {
+                Object ch = browser.getAttribute("challenge");
+                J.check(ch != null, 401, "INVALID_OTP", "Phiên xác minh đã hết hạn. Vui lòng đăng nhập lại.");
+                result = service.sendLoginCode(String.valueOf(ch), Web.text(request, "email"));
             } else {
                 J.check(step.equals("login"), 400, "VALIDATION", "Bước đăng nhập không hợp lệ.");
                 if (!Returning.emailLooksValid(Web.text(request, "email"))) {
@@ -102,6 +106,11 @@ public final class AuthServlet extends HttpServlet {
             if (!result.has("cookie")) {
                 JsonObject otp = J.o(result, "result");
                 browser.setAttribute("challenge", J.s(otp, "challengeId"));
+                if (J.b(otp, "askEmail")) {
+                    request.setAttribute("emailStep", true);
+                    showLogin(request, response, null);
+                    return;
+                }
                 request.setAttribute("demoOtp", J.s(otp, "demoOtp"));
                 // Có email đã xác minh thì mã gửi về đó, không hiện trên màn hình
                 browser.setAttribute("mailedTo", J.s(otp, "demoOtp").isBlank() ? J.s(otp, "maskedEmail") : "");
@@ -146,6 +155,9 @@ public final class AuthServlet extends HttpServlet {
         request.setAttribute("csrf", session.getAttribute("loginCsrf"));
         request.setAttribute("otpStep", request.getAttribute("demoOtp") != null || (error != null
             && Web.text(request, "step").equals("verify") && session.getAttribute("challenge") != null));
+        // Nhập sai email thì ở lại bước nhập email, trừ khi đã quá giờ
+        if (error != null && Web.text(request, "step").equals("email")
+            && Web.service(request).hasLiveChallenge((String) session.getAttribute("challenge"))) request.setAttribute("emailStep", true);
         request.setAttribute("mailedTo", session.getAttribute("mailedTo"));
         request.setAttribute("shared", Web.service(request).isShared());
         request.setAttribute("errorMessage", error);
